@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inventaire Galia</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventaire">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier, direct, lisible à bout de bras sur un terminal Zebra
+   IDEA: l'étiquette Galia / le tableau d'affichage du magasin
+   PICTURE: l'emplacement actif en très grand, comme une étiquette de rack
+   COLOUR and TYPE: noir encre, jaune sécurité #f6c400, statuts vert/rouge/orange/violet; Barlow Condensed + Barlow
+   LAYOUT: une colonne, onglets Scanner / Rapport, cibles 48px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5d5d58,#a9a9a3);--line:light-dark(#d9d7cf,#333);--y:#f6c400;--ok:light-dark(#1f7a3a,#4fd17a);--ko:light-dark(#b3261e,#ff7a70);--wa:light-dark(#a35a00,#ffb44d);--vi:light-dark(#5b3cc4,#b9a4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:#141414;color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:6px solid var(--y)}
+header h1{font-size:28px;flex:1}
+nav{display:flex;gap:6px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;border:1px solid #444;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--y);color:#141414;border-color:var(--y)}
+main{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{font-weight:600;font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=text],select{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:48px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--y);border-color:var(--y);color:#141414}
+button.dan{border-color:var(--ko);color:var(--ko)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.loc{background:var(--y);color:#141414;border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.loc .big{font-size:clamp(48px,14vw,96px)}
+.loc small{font-weight:600;font-size:14px;display:block}
+#scan{font-size:24px;border:3px solid var(--ink);margin-top:12px}
+.fb{margin-top:10px;padding:12px 14px;border-radius:8px;font-weight:600;font-size:18px;border-left:8px solid var(--line);background:var(--bg)}
+.fb.ok{border-color:var(--ok);color:var(--ok)}.fb.ko{border-color:var(--ko);color:var(--ko)}.fb.wa{border-color:var(--wa);color:var(--wa)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;border-top:6px solid var(--line)}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:40px;line-height:1}
+.stat span{font-size:14px;color:var(--mute);font-weight:600}
+.s-ok{border-top-color:var(--ok)}.s-ko{border-top-color:var(--ko)}.s-wa{border-top-color:var(--wa)}.s-vi{border-top-color:var(--vi)}.s-y{border-top-color:var(--y)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:600;border:1.5px solid currentColor}
+.t-ok{color:var(--ok)}.t-ko{color:var(--ko)}.t-wa{color:var(--wa)}.t-vi{color:var(--vi)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:40px;padding:6px 12px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.hint{font-size:14px;color:var(--mute)}
+.hide{display:none}
+.cam{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .aim{position:absolute;inset:18% 12%;border:3px solid var(--y);border-radius:12px;pointer-events:none}
+.cam .cnt{position:absolute;left:10px;bottom:10px;background:#141414;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600}
+.modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
+@media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{opacity:.3}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header><h1>Inventaire Galia</h1><nav><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<main>
+<section id="v-scan">
+  <div class="card">
+    <div class="row">
+      <div><label for="op">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule"></div>
+      <div><label for="mode">Validation du scan</label><select id="mode"><option value="auto">Automatique (Zebra sans Entrée)</option><option value="enter">Touche Entrée</option></select></div>
+    </div>
+  </div>
+  <div class="loc"><div><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small>Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="b-cam">Scanner avec la caméra</button><label class="hint" style="flex:1 1 200px;margin:0">Ou une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label></div>
+  <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="cnt" id="camc">Caméra active</div></div>
+  <input type="text" id="scan" autocomplete="off" autocapitalize="characters" placeholder="Scannez la barre, puis les étiquettes Galia" aria-label="Zone de scan">
+  <div class="fb" id="fb">Prêt. Scannez d'abord l'étiquette de la barre (emplacement).</div>
+  <div class="stats">
+    <div class="stat s-y"><b id="c-g">0</b><span>Galia scannés</span></div>
+    <div class="stat"><b id="c-e">0</b><span>Emplacements</span></div>
+    <div class="stat s-wa"><b id="c-d">0</b><span>Doublons évités</span></div>
+  </div>
+  <div class="row">
+    <button class="pri" id="b-exp">Exporter le CSV</button>
+    <button id="b-cpy">Copier le CSV</button>
+    <button id="b-undo">Annuler le dernier</button>
+    <button class="dan" id="b-clr">Tout effacer</button>
+  </div>
+  <div class="modal hide" id="m-clr"><b>Effacer tous les scans de cet appareil ?</b><p class="hint">Exportez d'abord le CSV si ce n'est pas fait.</p><div class="row"><button class="dan" id="b-clr-ok">Oui, effacer</button><button id="b-clr-no">Annuler</button></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Emplacement</th><th>N° Galia</th></tr></thead><tbody id="last"></tbody></table></div>
+    <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
+  </div>
+  <textarea id="out" class="hide" readonly aria-label="CSV"></textarea>
+</section>
+
+<section id="v-rap" class="hide">
+  <div class="card">
+    <h2 style="font-size:24px;margin-bottom:10px">1. Les scans terrain</h2>
+    <div class="row"><button class="pri" id="b-local">Utiliser les scans de cet appareil</button><div><label for="f-scan">Ou importer un ou plusieurs CSV (un par Zebra)</label><input type="file" id="f-scan" accept=".csv,.txt" multiple></div></div>
+    <p class="hint" id="i-scan">Aucun scan chargé.</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size:24px;margin-bottom:10px">2. L'export SAP</h2>
+    <label for="f-sap">Fichier .xlsx, .csv ou .txt (une ligne par bac / UM)</label><input type="file" id="f-sap" accept=".csv,.txt,.xlsx,.xls">
+    <div class="row hide" id="map" style="margin-top:10px">
+      <div><label for="m-g">Colonne N° Galia / UM</label><select id="m-g"></select></div>
+      <div><label for="m-r">Colonne Référence</label><select id="m-r"></select></div>
+      <div><label for="m-e">Colonne Emplacement</label><select id="m-e"></select></div>
+    </div>
+    <p class="hint" id="i-sap">Aucun export chargé.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="partiel" style="width:22px;height:22px"> Inventaire partiel : ne comparer que les emplacements scannés</label>
+  </div>
+  <div class="row"><button class="pri" id="b-cmp">Comparer</button><button id="b-demo">Charger un exemple</button></div>
+  <div id="res" class="hide" style="margin-top:16px">
+    <div class="stats">
+      <div class="stat s-y"><b id="r-f">0 %</b><span>Fiabilité</span></div>
+      <div class="stat s-ok"><b id="r-ok">0</b><span>OK</span></div>
+      <div class="stat s-wa"><b id="r-me">0</b><span>Mauvais emplacement</span></div>
+      <div class="stat s-ko"><b id="r-ma">0</b><span>Manquant</span></div>
+      <div class="stat s-vi"><b id="r-ab">0</b><span>Absent de SAP</span></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="pri" id="b-rexp">Exporter le rapport</button><button id="b-rcpy">Copier le rapport</button></div>
+    <div class="card" style="margin-top:12px"><div class="scroll"><table class="stack"><thead><tr><th>Statut</th><th>N° Galia</th><th>Référence (SAP)</th><th>Empl. scanné</th><th>Empl. SAP</th></tr></thead><tbody id="rt"></tbody></table></div></div>
+  </div>
+  <textarea id="rout" class="hide" readonly aria-label="Rapport CSV"></textarea>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='inv_galia_v1';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=store.get(KEY,{scans:[],loc:'',dup:0,op:'',mode:'auto'});
+const normG=v=>{const m=String(v??'').match(/400\d{6,}/);return m?m[0]:''};
+const normE=v=>String(v??'').trim().toUpperCase().replace(/[\s\-_.]/g,'');
+const isLoc=v=>/^[A-Z0-9]{2,8}$/i.test(v.trim())&&/[A-Z]/i.test(v)&&/\d/.test(v);
+let actx=null;
+function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.15;o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function fb(msg,cls){const e=$('fb');e.textContent=msg;e.className='fb '+(cls||'')+' flash';void e.offsetWidth}
+function save(){store.set(KEY,S)}
+const hhmm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+function render(){
+  $('locv').textContent=S.loc||'—';
+  $('locn').textContent=S.scans.filter(s=>s.e===S.loc).length;
+  $('c-g').textContent=S.scans.length;
+  $('c-e').textContent=new Set(S.scans.map(s=>s.e)).size;
+  $('c-d').textContent=S.dup;
+  const last=S.scans.slice(-15).reverse();
+  $('last').innerHTML=last.map(s=>`<tr><td>${esc(hhmm(s.t))}</td><td>${esc(s.e||'(aucun)')}</td><td><b>${esc(s.g)}</b></td></tr>`).join('');
+  $('empty1').classList.toggle('hide',last.length>0);
+}
+function handle(raw){
+  const v=raw.trim(); if(!v) return;
+  const g=normG(v);
+  if(g){
+    const ex=S.scans.find(s=>s.g===g);
+    if(ex){S.dup++;save();render();beep(220,.35);fb(`Doublon : ${g} déjà scanné sur ${ex.e||'(aucun)'}`,'wa');return}
+    if(!S.loc){beep(220,.35);fb('Scannez d\'abord l\'emplacement (barre du rack).','ko');return}
+    S.scans.push({g,e:S.loc,t:Date.now(),o:S.op});save();render();beep(1200,.08);fb(`✓ ${g}  →  ${S.loc}`,'ok');return;
+  }
+  if(isLoc(v)){S.loc=normE(v);save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
+  beep(400,.2);fb(`Ignoré : « ${v.slice(0,30)} » (QR référence ? scannez le QR qui commence par 400)`,'wa');
+}
+const inp=$('scan');let tm=null;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);handle(inp.value);inp.value=''}});
+inp.addEventListener('input',()=>{if(S.mode!=='auto')return;clearTimeout(tm);tm=setTimeout(()=>{if(inp.value.trim().length>=2){handle(inp.value);inp.value=''}},250)});
+document.addEventListener('click',e=>{if(location.hash!=='#rapport'&&!stream&&!matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,select,button,textarea,a'))inp.focus()});
+$('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim();save()});
+$('mode').value=S.mode;$('mode').addEventListener('change',e=>{S.mode=e.target.value;save();inp.focus()});
+
+const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
+const scanCSV=()=>toCSV([['Emplacement','N_Galia','Heure','Operateur'],...S.scans.map(s=>[s.e,s.g,new Date(s.t).toISOString(),s.o])]);
+let dl=null;
+async function download(name,text,ta){
+  try{if(window.claude&&!dl)dl=await claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:text});return}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  ta.value=text;ta.classList.remove('hide');
+}
+async function copy(text,ta,btn){try{await navigator.clipboard.writeText(text);btn.textContent='Copié ✓';setTimeout(()=>btn.textContent=btn.dataset.t,1500)}catch(e){ta.value=text;ta.classList.remove('hide');ta.select()}}
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+$('b-exp').onclick=()=>download(`scans_${(S.op||'zebra').replace(/\W/g,'')}_${stamp()}.csv`,scanCSV(),$('out'));
+$('b-cpy').dataset.t='Copier le CSV';$('b-cpy').onclick=e=>copy(scanCSV(),$('out'),e.target);
+$('b-undo').onclick=()=>{const s=S.scans.pop();save();render();fb(s?`Annulé : ${s.g}`:'Rien à annuler.','wa');inp.focus()};
+$('b-clr').onclick=()=>$('m-clr').classList.remove('hide');
+$('b-clr-no').onclick=()=>{$('m-clr').classList.add('hide');inp.focus()};
+$('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;save();render();$('m-clr').classList.add('hide');fb('Tous les scans ont été effacés.','wa')};
+
+/* ---- Rapport ---- */
+let SC=[],SAP={head:[],rows:[]},R=[],filt='Tous';
+function parseText(t){
+  t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';
+  const d=[';','\t',',','|'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const out=[];let row=[],cur='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===d){row.push(cur);cur=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}
+  if(cur||row.length){row.push(cur);out.push(row)}
+  return out.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();
+  if(/\.xlsx?$/i.test(f.name)){r.onload=()=>{try{if(!window.XLSX)throw new Error('xlsx');const wb=XLSX.read(r.result,{type:'array'});res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}))}catch(e){rej(e)}};r.onerror=rej;r.readAsArrayBuffer(f)}
+  else{r.onload=()=>res(parseText(r.result));r.onerror=rej;r.readAsText(f)}})}
+function scansFromRows(rows){
+  const h=rows[0].map(x=>String(x).toLowerCase());let ie=h.findIndex(x=>x.includes('empl')),ig=h.findIndex(x=>x.includes('galia'));
+  const body=(ie<0||ig<0)?rows:rows.slice(1);if(ie<0)ie=0;if(ig<0)ig=1;
+  return body.map(r=>({e:normE(r[ie]),g:normG(r[ig])})).filter(s=>s.g);
+}
+function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(s.g)&&seen.add(s.g));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
+$('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g})),'cet appareil');
+$('f-scan').onchange=async e=>{let all=[];for(const f of e.target.files){try{all=all.concat(scansFromRows(await readFile(f)))}catch(x){}}setScans(all,`${e.target.files.length} fichier(s)`)};
+function guess(head,rows,tests){
+  for(const t of tests){const i=head.findIndex(h=>t.test(String(h)));if(i>=0)return i}
+  return -1;
+}
+function setSAP(rows,label){
+  if(!rows.length){$('i-sap').textContent='Fichier vide.';return}
+  const head=rows[0].map((h,i)=>String(h).trim()||`Colonne ${i+1}`);SAP={head,rows:rows.slice(1)};
+  let ig=guess(head,SAP.rows,[/galia/i,/^(um|hu|su)$/i,/unit[ée]? de manut|handling unit|storage unit|n.?\s?um/i]);
+  if(ig<0){ig=head.findIndex((_,i)=>SAP.rows.slice(0,30).filter(r=>normG(r[i])).length>=Math.min(5,SAP.rows.length*.5))}
+  const ir=guess(head,SAP.rows,[/^r[ée]f/i,/article|material|mat[ée]riel/i]);
+  const ie=guess(head,SAP.rows,[/empl/i,/storage bin|bin|casier/i]);
+  for(const [id,idx] of [['m-g',ig],['m-r',ir],['m-e',ie]]){$(id).innerHTML='<option value="-1">(aucune)</option>'+head.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');$(id).value=String(idx)}
+  $('map').classList.remove('hide');$('i-sap').textContent=`${SAP.rows.length} lignes SAP (${label}). Vérifiez les colonnes ci-dessus.`;
+}
+$('f-sap').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setSAP(await readFile(f),f.name)}catch(x){$('i-sap').textContent=/xlsx?$/i.test(f.name)?'Lecture .xlsx impossible ici : enregistrez l\'export en CSV puis réessayez.':'Fichier illisible.'}};
+const ST={OK:['OK','t-ok'],ME:['Mauvais emplacement','t-wa'],MA:['Manquant','t-ko'],AB:['Absent de SAP','t-vi']};
+$('b-cmp').onclick=()=>{
+  if(!SC.length){$('i-scan').textContent='Chargez d\'abord les scans.';return}
+  const ig=+$('m-g').value,ir=+$('m-r').value,ie=+$('m-e').value;
+  if(ig<0){$('i-sap').textContent='Choisissez la colonne N° Galia / UM.';return}
+  const sap=new Map();for(const r of SAP.rows){const g=normG(r[ig]);if(g)sap.set(g,{r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
+  const locs=new Set(SC.map(s=>s.e));const part=$('partiel').checked;R=[];
+  for(const s of SC){const x=sap.get(s.g);
+    if(!x)R.push({s:'AB',g:s.g,r:'',es:s.e,ea:''});
+    else R.push({s:(!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r,es:s.e,ea:x.e})}
+  const scanned=new Set(SC.map(s=>s.g));
+  for(const [g,x] of sap){if(scanned.has(g))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g,r:x.r,es:'',ea:x.e})}
+  const order={MA:0,ME:1,AB:2,OK:3};R.sort((a,b)=>order[a.s]-order[b.s]||String(a.ea||a.es).localeCompare(String(b.ea||b.es)));
+  const n=k=>R.filter(x=>x.s===k).length,base=n('OK')+n('ME')+n('MA');
+  $('r-ok').textContent=n('OK');$('r-me').textContent=n('ME');$('r-ma').textContent=n('MA');$('r-ab').textContent=n('AB');
+  $('r-f').textContent=base?(n('OK')/base*100).toFixed(1).replace('.',',')+' %':'—';
+  filt='Tous';drawR();$('res').classList.remove('hide');
+};
+function drawR(){
+  $('chips').innerHTML=['Tous','MA','ME','AB','OK'].map(k=>`<button data-k="${k}" class="${filt===k?'on':''}">${k==='Tous'?'Tous':ST[k][0]} (${k==='Tous'?R.length:R.filter(x=>x.s===k).length})</button>`).join('');
+  const rows=R.filter(x=>filt==='Tous'||x.s===filt).slice(0,2000);
+  $('rt').innerHTML=rows.map(x=>`<tr><td><span class="tag ${ST[x.s][1]}">${ST[x.s][0]}</span></td><td><b>${esc(x.g)}</b></td><td>${esc(x.r)}</td><td>${esc(x.es)}</td><td>${esc(x.ea)}</td></tr>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.k;drawR()}});
+const repCSV=()=>toCSV([['Statut','N_Galia','Reference_SAP','Empl_scanne','Empl_SAP'],...R.map(x=>[ST[x.s][0],x.g,x.r,x.es,x.ea])]);
+$('b-rexp').onclick=()=>download(`rapport_ecarts_${stamp()}.csv`,repCSV(),$('rout'));
+$('b-rcpy').dataset.t='Copier le rapport';$('b-rcpy').onclick=e=>copy(repCSV(),$('rout'),e.target);
+$('b-demo').onclick=()=>{
+  setScans([['J31C','400147466'],['J31C','400160224'],['J31C','400160225'],['J31B','400147760'],['J31B','400147759'],['J31A','400146815'],['J31A','400146814'],['J31A','400132225'],['J31A','400199001']].map(([e,g])=>({e,g})),'exemple');
+  setSAP([['N° UM','Article','Emplacement','Quantité'],['400147466','EXEMPLE-REF-01','J31C','60'],['400160224','EXEMPLE-REF-02','J31C','72'],['400160225','EXEMPLE-REF-03','J31C','120'],['400147760','EXEMPLE-REF-04','J31B','60'],['400147759','EXEMPLE-REF-04','J31B','60'],['400146815','EXEMPLE-REF-05','J31A','60'],['400146814','EXEMPLE-REF-05','J31A','60'],['400132225','EXEMPLE-REF-06','J30C','60'],['400147761','EXEMPLE-REF-05','J31A','60']],'exemple fictif');
+  $('b-cmp').click();
+};
+
+
+/* ---- Caméra ---- */
+const recent=new Map();
+function fromCam(code){const now=Date.now();for(const [k,v] of recent)if(now-v>4000)recent.delete(k);if(recent.has(code))return;recent.set(code,now);handle(code)}
+let stream=null,raf=null;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+function decode(img,w,h){if(!window.jsQR)return null;const r=jsQR(img,w,h,{inversionAttempts:'dontInvert'});return r&&r.data?r.data:null}
+function loop(){if(!stream)return;if(vid.readyState>=2){const w=vid.videoWidth,h=vid.videoHeight,s=Math.min(1,1000/w);cv.width=w*s|0;cv.height=h*s|0;cx.drawImage(vid,0,0,cv.width,cv.height);const c=decode(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(c)fromCam(c)}raf=setTimeout(loop,120)}
+async function startCam(){
+  if(!window.jsQR){fb('Lecteur QR non chargé : vérifiez la connexion internet.','ko');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){fb('Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l\'appli installée.','ko');return}
+  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('b-cam').textContent='Arrêter la caméra';loop();
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearTimeout(raf);$('camw').classList.add('hide');$('b-cam').textContent='Scanner avec la caméra'}
+$('b-cam').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}stream?stopCam():startCam()};
+$('f-photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!window.jsQR){fb('Lecteur QR non chargé.','ko');return}
+  const im=new Image();im.onload=()=>{const W=Math.min(im.width,3000),H=im.height*W/im.width;cv.width=W;cv.height=H;cx.drawImage(im,0,0,W,H);
+    const found=new Set();
+    for(const n of [1,2,3,4])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const tw=W/n*1.3,th=H/n*1.3,x=Math.max(0,W/n*i-tw*.12),y=Math.max(0,H/n*j-th*.12),w=Math.min(tw,W-x)|0,h=Math.min(th,H-y)|0;if(w<40||h<40)continue;const c=decode(cx.getImageData(x|0,y|0,w,h).data,w,h);if(c)found.add(c)}
+    const codes=[...found];const locs=codes.filter(c=>!normG(c)),gs=codes.filter(c=>normG(c));
+    locs.forEach(handle);gs.forEach(handle);
+    if(!codes.length)fb('Aucun QR lu sur la photo : rapprochez-vous ou évitez le reflet.','wa');else if(codes.length>1)fb(`${gs.length} Galia lus sur la photo (${S.loc||'sans emplacement'}).`,'ok');
+    URL.revokeObjectURL(im.src);e.target.value=''};
+  im.src=URL.createObjectURL(f)};
+addEventListener('hashchange',()=>{if(location.hash==='#rapport')stopCam()});
+function route(){const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
+addEventListener('hashchange',route);route();render();
+}
+</script>
+</body>
+</html>
