@@ -27,6 +27,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
 - Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
 - Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
+- **Priorité actuelle (v1.9)** : inventaire à l'iPhone (caméra) + export Excel. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
 
 ## Étiquette Galia (format réel observé)
 
@@ -37,7 +38,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 | Gros code (DR50, XCVJ, 7CRN…) | `DR50` | — | **Sebango** : ce n'est PAS la référence, à ignorer |
 | Quantity (Q) | `72` | — | Non utilisé pour l'instant |
 
-- N° Galia : 9 chiffres, commence par **400** ou par **0**. Dans le QR il est précédé de `S`, à retirer.
+- N° Galia : 9 chiffres, commence par **400** ou par **0**. Dans le QR il est précédé de `S`, à retirer. Depuis la v1.9, un QR n'est accepté comme Galia que s'il vaut exactement `S` + 9 chiffres (`S400…` ou `S0…`).
 - Comparaison avec SAP : ignorer les zéros en tête (`014192053` = `0000014192053`).
 - Référence : se termine par `_KZ` (espace dans le texte imprimé, underscore dans le QR).
 - Codes à ignorer : codes uniquement numériques sans `S` (ex. vieilles étiquettes), QR des barres de rack en mode sans emplacement.
@@ -45,7 +46,25 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (v1.8)
+## Fonctionnement de l'app (v1.9)
+
+Écran principal (pensé pour l'iPhone, une main) : bouton **Démarrer le scan** → caméra → bandeau de statut en couleur → compteurs **OK / NOK / Doublons / Total bacs** → **Exporter Excel** + **Annuler** → derniers scans. Opérateur, type d'inventaire, saisie Zebra/manuelle, photo, CSV et « Tout effacer » sont dans le bloc repliable **Réglages et outils**.
+
+Statuts à chaque bac (son + vibreur + grand message sur la caméra + couleur du cadre) :
+
+| Statut | Quand | Son | Vibreur |
+|---|---|---|---|
+| ✅ OK (vert) | Galia + référence lus | 2 bips aigus | 1 impulsion |
+| ❌ NOK (rouge) | Galia lu mais référence non lue après 1,5 s (bac enregistré quand même), ou référence lue seule sans Galia pendant 4 s (rien n'est enregistré) | 2 bips graves | 2 impulsions |
+| 🟣 DOUBLON (violet) | Galia déjà scanné | 1 son grave long | 3 impulsions |
+
+- Vibreur : `navigator.vibrate` si disponible ; sur iPhone (Safari ne l'a pas), astuce iOS 18+ : clic sur un `<input type="checkbox" switch>` caché, qui déclenche un retour haptique. À valider sur le terrain.
+- Son : Web Audio, avec `navigator.audioSession.type='playback'` pour sonner même en mode silencieux.
+- Un code vu en continu par la caméra ne redéclenche rien tant qu'il n'a pas quitté l'image pendant 4 s.
+- Lampe 💡 (si l'iPhone l'autorise) et écran maintenu allumé pendant le scan.
+- **Export Excel** (.xlsx via SheetJS) : feuille *Scans* (`N° Galia` en texte, `Référence`, `Statut`, `Source`, `Date`, `Heure`, `Opérateur`, + `Emplacement` en premier en mode avec emplacement) et feuille *Résumé*. Sur iPhone, le menu Partager s'ouvre (Fichiers, Mail, WhatsApp…).
+
+Détails techniques hérités de la v1.8 :
 
 Onglet **Scanner** :
 - Réglages : Opérateur, **Type d'inventaire** (Sans / Avec emplacement), Validation du scan (Automatique pour Zebra / Touche Entrée).
@@ -89,3 +108,4 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v1.9 | Focus iPhone : export Excel, statuts OK / NOK / Doublon (son + vibreur + affichage), nouvel écran, lampe, écran allumé ; SAP masqué ; Galia QR strict (S + 9 chiffres) |
