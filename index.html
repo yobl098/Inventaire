@@ -65,7 +65,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 .lst .rt{text-align:right;flex:none}.lst .rt span{color:var(--ink);font-weight:600}.lst .rt .warn{color:var(--wa)}.lst small{color:var(--mute)}
 html,body{max-width:100%;overflow-x:hidden}
 .cam{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh}
-.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cam .aim{position:absolute;inset:18% 12%;border:3px solid var(--y);border-radius:12px;pointer-events:none}
 .cam .zm{position:absolute;right:10px;top:10px;display:flex;gap:6px}.cam .zm button{min-height:40px;padding:4px 12px;background:#141414;color:#fff;border-color:#141414}.cam .zm button.on{background:var(--y);color:#141414;border-color:var(--y)}
 .cam .cnt{position:absolute;left:10px;bottom:10px;background:#141414;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600}
@@ -97,7 +97,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.0 · 30/11/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.1 · 30/11/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -431,10 +431,14 @@ function numberCrop(r){const q=r.q||0;if(q<18)return null;const W=cv.width,H=cv.
 const recent=new Map();
 let stream=null,raf=null,busy=false,wake=null;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 let tileI=0;
+/* Ne garder que la partie de la vidéo visible dans la fenêtre (recadrage « cover ») : ce qui est lu = ce qui est vu */
+function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clientWidth||4)/(b.clientHeight||3);
+  let sw=vw,sh=vh;if(vw/vh>A)sw=Math.round(vh*A);else sh=Math.round(vw/A);
+  const sx=(vw-sw)>>1,sy=(vh-sh)>>1;cv.width=sw;cv.height=sh;cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return [sw,sh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 async function loop(){if(!stream)return;
   if(vid.readyState>=2&&!busy){busy=true;
-    try{const w=vid.videoWidth,h=vid.videoHeight;cv.width=w;cv.height=h;cx.drawImage(vid,0,0,w,h);
+    try{const [w,h]=grab();
       let codes=await decodeAll(cx.getImageData(0,0,w,h));
       if(!codes.some(c=>normG(c.t))){const [fx,fy]=TILES[tileI++%TILES.length];const cw=w*.6|0,ch=h*.6|0,x0=w*fx|0,y0=h*fy|0;
         const c2=document.createElement('canvas');c2.width=cw*2;c2.height=ch*2;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingQuality='high';g2.drawImage(cv,x0,y0,cw,ch,0,0,cw*2,ch*2);
@@ -488,7 +492,7 @@ function pickGalia(txt){const toks=txt.replace(/[Oo]/g,'0').split(/[^\dS]+/).map
 async function runOcr(){
   if(!stream){fb('Démarrez d\'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.','wa');return}
   $('ocrp').classList.remove('hide');$('ocri').textContent='Lecture en cours… (la 1re fois prend quelques secondes)';$('ocrv').value='';
-  try{cv.width=vid.videoWidth;cv.height=vid.videoHeight;cx.drawImage(vid,0,0);const c=frameCrop();const g=pickGalia(await ocrRead(c,'11'));
+  try{grab();const c=frameCrop();const g=pickGalia(await ocrRead(c,'11'));
     $('ocrv').value=g;$('ocri').textContent=g?'Comparez avec l\'étiquette, corrigez si besoin, puis Valider.':'Numéro non trouvé : rapprochez-vous du numéro (en bas à gauche de l\'étiquette) et appuyez sur Relire, ou tapez-le.'}
   catch(e){$('ocri').textContent='Lecture impossible (connexion ?). Tapez le numéro à la main.'}
 }

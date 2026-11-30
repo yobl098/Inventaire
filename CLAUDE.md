@@ -58,6 +58,7 @@ Parcours en 3 écrans (`view()` choisit selon `S.sess`) :
 
 - Statuts v2.0 : **OK** = Galia lu (QR, texte ou saisi), la référence n'est plus exigée ; **NOK** = étiquette vue (QR référence) mais aucun Galia lu pendant 4 s, compté dans `S.nok`, rien n'est enregistré ; **DOUBLON** = Galia déjà scanné.
 - Excel : feuille *Rapport* puis feuille *Galia* (`N° Galia` en texte, Shopstock, Rack, Source, Date, Heure, Opérateur). Nom : `inventaire_<shopstock>_<rack>_<date>.xlsx`.
+- Caméra (v2.1) : la vidéo iPhone arrive en portrait (1080×1920) ; elle est recadrée pour remplir la fenêtre 4:3 (`video` en `position:absolute` + `object-fit:cover`, sinon Safari laisse des bandes noires) et `grab()` ne copie dans le canevas d'analyse **que la partie visible** : ce qui est lu = ce qui est vu (pas d'étiquette voisine lue hors cadre).
 - Le sélecteur « Type d'inventaire » est masqué et `S.wl` est forcé à `false` (le rack remplace l'emplacement).
 
 ### Détails v1.9 toujours valables
@@ -122,5 +123,6 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v2.1 | Caméra : vidéo recadrée pour remplir la fenêtre (plus de bandes noires sur iPhone) et lecture limitée à la zone visible |
 | v2.0 | Inventaire par rack + shopstock, Galia uniquement, caméra rectangulaire, clôture avec comptage manuel, rapport VALIDÉ / NON VALIDÉ, Excel Rapport + Galia |
 | v1.9 | Focus iPhone : export Excel, statuts OK / NOK / Doublon (son + vibreur + affichage), nouvel écran, lampe, écran allumé ; SAP masqué ; Galia QR strict (S + 9 chiffres) |
