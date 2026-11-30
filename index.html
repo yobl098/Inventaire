@@ -60,9 +60,10 @@ th{font-size:13px;color:var(--mute)}
 textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mute)}
 .hide{display:none}
-.cam{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh}
+.cam{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam .aim{position:absolute;inset:18% 12%;border:3px solid var(--y);border-radius:12px;pointer-events:none}
+.cam .zm{position:absolute;right:10px;top:10px;display:flex;gap:6px}.cam .zm button{min-height:40px;padding:4px 12px;background:#141414;color:#fff;border-color:#141414}.cam .zm button.on{background:var(--y);color:#141414;border-color:var(--y)}
 .cam .cnt{position:absolute;left:10px;bottom:10px;background:#141414;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600}
 .modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
 @media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
@@ -81,7 +82,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
   </div>
   <div class="loc"><div><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small>Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="b-cam">Scanner avec la caméra</button><label class="hint" style="flex:1 1 200px;margin:0">Ou une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label></div>
-  <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="cnt" id="camc">Caméra active</div></div>
+  <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
+  <p class="hint" id="dbg">Dernier code lu : —</p>
   <input type="text" id="scan" autocomplete="off" autocapitalize="characters" placeholder="Scannez la barre, puis les étiquettes Galia" aria-label="Zone de scan">
   <div class="fb" id="fb">Prêt. Scannez d'abord l'étiquette de la barre (emplacement).</div>
   <div class="stats">
@@ -97,7 +99,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
   </div>
   <div class="modal hide" id="m-clr"><b>Effacer tous les scans de cet appareil ?</b><p class="hint">Exportez d'abord le CSV si ce n'est pas fait.</p><div class="row"><button class="dan" id="b-clr-ok">Oui, effacer</button><button id="b-clr-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Emplacement</th><th>N° Galia</th></tr></thead><tbody id="last"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Emplacement</th><th>Référence</th><th>N° Galia</th></tr></thead><tbody id="last"></tbody></table></div>
     <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
   </div>
   <textarea id="out" class="hide" readonly aria-label="CSV"></textarea>
@@ -131,7 +133,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
     </div>
     <div class="chips" id="chips"></div>
     <div class="row"><button class="pri" id="b-rexp">Exporter le rapport</button><button id="b-rcpy">Copier le rapport</button></div>
-    <div class="card" style="margin-top:12px"><div class="scroll"><table class="stack"><thead><tr><th>Statut</th><th>N° Galia</th><th>Référence (SAP)</th><th>Empl. scanné</th><th>Empl. SAP</th></tr></thead><tbody id="rt"></tbody></table></div></div>
+    <div class="card" style="margin-top:12px"><div class="scroll"><table class="stack"><thead><tr><th>Statut</th><th>N° Galia</th><th>Référence</th><th>Empl. scanné</th><th>Empl. SAP</th></tr></thead><tbody id="rt"></tbody></table></div></div>
   </div>
   <textarea id="rout" class="hide" readonly aria-label="Rapport CSV"></textarea>
 </section>
@@ -161,20 +163,27 @@ function render(){
   $('c-e').textContent=new Set(S.scans.map(s=>s.e)).size;
   $('c-d').textContent=S.dup;
   const last=S.scans.slice(-15).reverse();
-  $('last').innerHTML=last.map(s=>`<tr><td>${esc(hhmm(s.t))}</td><td>${esc(s.e||'(aucun)')}</td><td><b>${esc(s.g)}</b></td></tr>`).join('');
+  $('last').innerHTML=last.map(s=>`<tr><td>${esc(hhmm(s.t))}</td><td>${esc(s.e||'(aucun)')}</td><td>${esc(s.r||'—')}</td><td><b>${esc(s.g)}</b></td></tr>`).join('');
   $('empty1').classList.toggle('hide',last.length>0);
 }
-function handle(raw){
-  const v=raw.trim(); if(!v) return;
+const normR=v=>String(v??'').trim().replace(/\s+/g,'_');
+let lastRef=null;
+function attachRef(r){const s=S.scans[S.scans.length-1];if(s&&!s.r&&Date.now()-s.t<6000){s.r=r;save();render();return true}return false}
+function handle(raw,ref){
+  const v=String(raw).trim(); if(!v) return;
   const g=normG(v);
   if(g){
     const ex=S.scans.find(s=>s.g===g);
-    if(ex){S.dup++;save();render();beep(220,.35);fb(`Doublon : ${g} déjà scanné sur ${ex.e||'(aucun)'}`,'wa');return}
-    if(!S.loc){beep(220,.35);fb('Scannez d\'abord l\'emplacement (barre du rack).','ko');return}
-    S.scans.push({g,e:S.loc,t:Date.now(),o:S.op});save();render();beep(1200,.08);fb(`✓ ${g}  →  ${S.loc}`,'ok');return;
+    if(ex){if(ref&&!ex.r){ex.r=normR(ref);save();render()}S.dup++;save();render();beep(220,.35);fb(`Doublon : ${g} déjà scanné sur ${ex.e||'(aucun)'}`,'wa');return}
+    let r=ref?normR(ref):'';
+    if(!r&&lastRef&&Date.now()-lastRef.t<6000){r=lastRef.v;lastRef=null}
+    S.scans.push({g,r,e:S.loc||'',t:Date.now(),o:S.op});save();render();beep(1200,.08);
+    fb(`✓ ${g}${r?'  ·  '+r:''}  →  ${S.loc||'sans emplacement'}`,S.loc?'ok':'wa');return;
   }
-  if(isLoc(v)){S.loc=normE(v);save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
-  beep(400,.2);fb(`Ignoré : « ${v.slice(0,30)} » (QR référence ? scannez le QR qui commence par 400)`,'wa');
+  if(isLoc(v)){S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
+  const r=normR(v);
+  if(!attachRef(r))lastRef={v:r,t:Date.now()};
+  beep(600,.06);fb(`Référence lue : ${r.slice(0,40)}`,'ok');
 }
 const inp=$('scan');let tm=null;
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);handle(inp.value);inp.value=''}});
@@ -184,7 +193,7 @@ $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim
 $('mode').value=S.mode;$('mode').addEventListener('change',e=>{S.mode=e.target.value;save();inp.focus()});
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
-const scanCSV=()=>toCSV([['Emplacement','N_Galia','Heure','Operateur'],...S.scans.map(s=>[s.e,s.g,new Date(s.t).toISOString(),s.o])]);
+const scanCSV=()=>toCSV([['Emplacement','Reference','N_Galia','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,new Date(s.t).toISOString(),s.o])]);
 let dl=null;
 async function download(name,text,ta){
   try{if(window.claude&&!dl)dl=await claude.use('downloads')}catch(e){}
@@ -220,10 +229,10 @@ function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();
 function scansFromRows(rows){
   const h=rows[0].map(x=>String(x).toLowerCase());let ie=h.findIndex(x=>x.includes('empl')),ig=h.findIndex(x=>x.includes('galia'));
   const body=(ie<0||ig<0)?rows:rows.slice(1);if(ie<0)ie=0;if(ig<0)ig=1;
-  return body.map(r=>({e:normE(r[ie]),g:normG(r[ig])})).filter(s=>s.g);
+  const ir=h.findIndex(x=>x.startsWith('ref'));return body.map(r=>({e:normE(r[ie]),g:normG(r[ig]),r:ir>=0?r[ir]:''})).filter(s=>s.g);
 }
 function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(s.g)&&seen.add(s.g));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
-$('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g})),'cet appareil');
+$('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g,r:s.r||''})),'cet appareil');
 $('f-scan').onchange=async e=>{let all=[];for(const f of e.target.files){try{all=all.concat(scansFromRows(await readFile(f)))}catch(x){}}setScans(all,`${e.target.files.length} fichier(s)`)};
 function guess(head,rows,tests){
   for(const t of tests){const i=head.findIndex(h=>t.test(String(h)));if(i>=0)return i}
@@ -248,8 +257,8 @@ $('b-cmp').onclick=()=>{
   const sap=new Map();for(const r of SAP.rows){const g=normG(r[ig]);if(g)sap.set(g,{r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
   const locs=new Set(SC.map(s=>s.e));const part=$('partiel').checked;R=[];
   for(const s of SC){const x=sap.get(s.g);
-    if(!x)R.push({s:'AB',g:s.g,r:'',es:s.e,ea:''});
-    else R.push({s:(!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r,es:s.e,ea:x.e})}
+    if(!x)R.push({s:'AB',g:s.g,r:s.r||'',es:s.e,ea:''});
+    else R.push({s:(!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r||s.r||'',es:s.e,ea:x.e})}
   const scanned=new Set(SC.map(s=>s.g));
   for(const [g,x] of sap){if(scanned.has(g))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g,r:x.r,es:'',ea:x.e})}
   const order={MA:0,ME:1,AB:2,OK:3};R.sort((a,b)=>order[a.s]-order[b.s]||String(a.ea||a.es).localeCompare(String(b.ea||b.es)));
@@ -275,26 +284,64 @@ $('b-demo').onclick=()=>{
 
 
 /* ---- Caméra ---- */
+let ZX=null,zxTried=false;
+async function loadZX(){if(ZX||zxTried)return ZX;zxTried=true;
+  for(const u of ['https://cdn.jsdelivr.net/npm/zxing-wasm@1/reader/+esm','https://cdn.jsdelivr.net/npm/zxing-wasm@2/reader/+esm']){
+    try{const m=await import(u);const f=m.readBarcodesFromImageData||m.readBarcodes;if(f){ZX=f;break}}catch(e){}}
+  return ZX}
+const ZOPT={tryHarder:true,maxNumberOfSymbols:12,formats:['QRCode','MicroQRCode','DataMatrix','Code128','Code39','PDF417']};
+async function decodeAll(id){
+  const out=[];
+  if(ZX){try{const r=await ZX(id,ZOPT);for(const b of r||[]){if(b.isValid!==false&&b.text){const p=b.position;out.push({t:b.text,x:p?(p.topLeft.x+p.bottomRight.x)/2:0,y:p?(p.topLeft.y+p.bottomRight.y)/2:0})}}}catch(e){}}
+  if(!out.length&&window.jsQR){const r=jsQR(id.data,id.width,id.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)out.push({t:r.data,x:r.location.topLeftCorner.x,y:r.location.topLeftCorner.y})}
+  return out}
+function process(codes){
+  if(!codes.length)return;
+  $('dbg').textContent='Dernier code lu : '+codes.map(c=>c.t).join('  |  ').slice(0,160);
+  const now=Date.now();for(const [k,v] of recent)if(now-v>5000)recent.delete(k);
+  const locs=codes.filter(c=>!normG(c.t)&&isLoc(c.t)),gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>!normG(c.t)&&!isLoc(c.t));
+  for(const c of locs){if(!recent.has(c.t)){recent.set(c.t,now);handle(c.t)}}
+  for(const c of gs){
+    let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d){d=dd;best=r}}
+    const k=normG(c.t);
+    if(recent.has(k)){if(best){const s=S.scans.find(s=>s.g===k);if(s&&!s.r){s.r=normR(best.t);save();render()}}continue}
+    recent.set(k,now);handle(c.t,best?best.t:'');}
+  if(!gs.length)for(const r of refs){if(!recent.has(r.t)){recent.set(r.t,now);handle(r.t)}}
+}
 const recent=new Map();
-function fromCam(code){const now=Date.now();for(const [k,v] of recent)if(now-v>4000)recent.delete(k);if(recent.has(code))return;recent.set(code,now);handle(code)}
-let stream=null,raf=null;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-function decode(img,w,h){if(!window.jsQR)return null;const r=jsQR(img,w,h,{inversionAttempts:'dontInvert'});return r&&r.data?r.data:null}
-function loop(){if(!stream)return;if(vid.readyState>=2){const w=vid.videoWidth,h=vid.videoHeight,s=Math.min(1,1000/w);cv.width=w*s|0;cv.height=h*s|0;cx.drawImage(vid,0,0,cv.width,cv.height);const c=decode(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(c)fromCam(c)}raf=setTimeout(loop,120)}
+let stream=null,raf=null,busy=false;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+async function loop(){if(!stream)return;
+  if(vid.readyState>=2&&!busy){busy=true;
+    try{const w=vid.videoWidth,h=vid.videoHeight;cv.width=w;cv.height=h;cx.drawImage(vid,0,0,w,h);
+      let codes=await decodeAll(cx.getImageData(0,0,w,h));
+      if(!codes.length){const cw=w*.6|0,ch=h*.6|0,x0=(w-cw)/2|0,y0=(h-ch)/2|0;const c2=document.createElement('canvas');c2.width=cw*2;c2.height=ch*2;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingEnabled=true;g2.drawImage(cv,x0,y0,cw,ch,0,0,cw*2,ch*2);codes=await decodeAll(g2.getImageData(0,0,cw*2,ch*2))}
+      process(codes)}catch(e){}
+    busy=false}
+  raf=setTimeout(loop,ZX?60:120)}
+async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:z}]});[...$('zm').children].forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}catch(e){}}
 async function startCam(){
-  if(!window.jsQR){fb('Lecteur QR non chargé : vérifiez la connexion internet.','ko');return}
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  fb('Chargement du lecteur…','');await loadZX();
+  if(!ZX&&!window.jsQR){fb('Lecteur non chargé : vérifiez la connexion internet.','ko');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},focusMode:'continuous'},audio:false})}
   catch(e){fb('Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l\'appli installée.','ko');return}
-  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('b-cam').textContent='Arrêter la caméra';loop();
+  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('b-cam').textContent='Arrêter la caméra';
+  const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
+  if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
+  const st=tr.getSettings?tr.getSettings():{};$('camc').textContent=`Caméra ${st.width||''}×${st.height||''} · ${ZX?'lecteur avancé':'lecteur simple'}`;
+  fb('Visez les étiquettes à 15–30 cm. Le QR de la barre définit l\'emplacement.','');loop();
 }
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearTimeout(raf);$('camw').classList.add('hide');$('b-cam').textContent='Scanner avec la caméra'}
 $('b-cam').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}stream?stopCam():startCam()};
-$('f-photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!window.jsQR){fb('Lecteur QR non chargé.','ko');return}
-  const im=new Image();im.onload=()=>{const W=Math.min(im.width,3000),H=im.height*W/im.width;cv.width=W;cv.height=H;cx.drawImage(im,0,0,W,H);
-    const found=new Set();
-    for(const n of [1,2,3,4])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const tw=W/n*1.3,th=H/n*1.3,x=Math.max(0,W/n*i-tw*.12),y=Math.max(0,H/n*j-th*.12),w=Math.min(tw,W-x)|0,h=Math.min(th,H-y)|0;if(w<40||h<40)continue;const c=decode(cx.getImageData(x|0,y|0,w,h).data,w,h);if(c)found.add(c)}
-    const codes=[...found];const locs=codes.filter(c=>!normG(c)),gs=codes.filter(c=>normG(c));
-    locs.forEach(handle);gs.forEach(handle);
-    if(!codes.length)fb('Aucun QR lu sur la photo : rapprochez-vous ou évitez le reflet.','wa');else if(codes.length>1)fb(`${gs.length} Galia lus sur la photo (${S.loc||'sans emplacement'}).`,'ok');
+$('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;fb('Lecture de la photo…','');await loadZX();
+  if(!ZX&&!window.jsQR){fb('Lecteur non chargé.','ko');return}
+  const im=new Image();im.onload=async()=>{const W=Math.min(im.width,4000),H=im.height*W/im.width|0;cv.width=W;cv.height=H;cx.drawImage(im,0,0,W,H);
+    let codes=await decodeAll(cx.getImageData(0,0,W,H));
+    const seen=new Set(codes.map(c=>c.t));
+    for(const n of [2,3])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const tw=W/n*1.25|0,th=H/n*1.25|0,x=Math.max(0,(W/n*i-tw*.1)|0),y=Math.max(0,(H/n*j-th*.1)|0),w=Math.min(tw,W-x),h=Math.min(th,H-y);
+      for(const c of await decodeAll(cx.getImageData(x,y,w,h)))if(!seen.has(c.t)){seen.add(c.t);codes.push({t:c.t,x:c.x+x,y:c.y+y})}}
+    recent.clear();const before=S.scans.length;process(codes);
+    const n=S.scans.length-before;
+    if(!codes.length)fb('Aucun code lu sur la photo : rapprochez-vous ou évitez le reflet.','wa');else fb(`${n} Galia ajoutés depuis la photo (${codes.length} codes lus).`,'ok');
     URL.revokeObjectURL(im.src);e.target.value=''};
   im.src=URL.createObjectURL(f)};
 addEventListener('hashchange',()=>{if(location.hash==='#rapport')stopCam()});
