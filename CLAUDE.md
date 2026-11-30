@@ -27,7 +27,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
 - Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
 - Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
-- **Priorité actuelle (v1.9)** : inventaire à l'iPhone (caméra) + export Excel. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
+- **Priorité actuelle (v2.0)** : inventaire **par rack** à l'iPhone (caméra), **N° Galia uniquement** (ID unique ; référence et autres infos retrouvées plus tard via le Galia), rapport de fin + export Excel. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
 
 ## Étiquette Galia (format réel observé)
 
@@ -46,7 +46,21 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (v1.9)
+## Fonctionnement de l'app (v2.0)
+
+Parcours en 3 écrans (`view()` choisit selon `S.sess`) :
+
+| Écran | Contenu |
+|---|---|
+| 1. Nouvel inventaire (`S.sess` vide) | Opérateur, **N° du rack** (obligatoire), **Shopstock** obligatoire : Découpe · AMS · ABL · ZUND · Glaçage → « Commencer » (efface les scans précédents, démarre le chrono) |
+| 2. Scan (`S.sess.end` vide) | Bandeau Rack · Shopstock · opérateur, caméra **rectangulaire 4:3** avec cadre de visée large (forme de l'étiquette), compteurs **Galia OK / NOK / Doublons / Durée**, boutons **🏁 Clôturer** + Annuler |
+| 3. Rapport (`S.sess.end` rempli) | Saisie manuelle du nombre de boxes à la clôture → **VALIDÉ** si boxes scannées = boxes comptées, sinon **NON VALIDÉ** (écart affiché). Tableau : shopstock, rack, opérateur, début, fin, durée, durée moyenne par Galia, boxes comptées / scannées, écart, OK, NOK, doublons. Boutons Exporter Excel, Reprendre (rouvre le scan), Nouvel inventaire |
+
+- Statuts v2.0 : **OK** = Galia lu (QR, texte ou saisi), la référence n'est plus exigée ; **NOK** = étiquette vue (QR référence) mais aucun Galia lu pendant 4 s, compté dans `S.nok`, rien n'est enregistré ; **DOUBLON** = Galia déjà scanné.
+- Excel : feuille *Rapport* puis feuille *Galia* (`N° Galia` en texte, Shopstock, Rack, Source, Date, Heure, Opérateur). Nom : `inventaire_<shopstock>_<rack>_<date>.xlsx`.
+- Le sélecteur « Type d'inventaire » est masqué et `S.wl` est forcé à `false` (le rack remplace l'emplacement).
+
+### Détails v1.9 toujours valables
 
 Écran principal (pensé pour l'iPhone, une main) : bouton **Démarrer le scan** → caméra → bandeau de statut en couleur → compteurs **OK / NOK / Doublons / Total bacs** → **Exporter Excel** + **Annuler** → derniers scans. Opérateur, type d'inventaire, saisie Zebra/manuelle, photo, CSV et « Tout effacer » sont dans le bloc repliable **Réglages et outils**.
 
@@ -108,4 +122,5 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v2.0 | Inventaire par rack + shopstock, Galia uniquement, caméra rectangulaire, clôture avec comptage manuel, rapport VALIDÉ / NON VALIDÉ, Excel Rapport + Galia |
 | v1.9 | Focus iPhone : export Excel, statuts OK / NOK / Doublon (son + vibreur + affichage), nouvel écran, lampe, écran allumé ; SAP masqué ; Galia QR strict (S + 9 chiffres) |
