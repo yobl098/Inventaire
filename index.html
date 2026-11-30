@@ -81,12 +81,15 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="card">
     <div class="row">
       <div><label for="op">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule"></div>
+      <div><label for="wl">Type d'inventaire</label><select id="wl"><option value="0">Sans emplacement</option><option value="1">Avec emplacement</option></select></div>
       <div><label for="mode">Validation du scan</label><select id="mode"><option value="auto">Automatique (Zebra sans Entrée)</option><option value="enter">Touche Entrée</option></select></div>
     </div>
   </div>
-  <div class="loc"><div><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small>Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
+  <div class="loc"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="b-cam">Scanner avec la caméra</button><label class="hint" style="flex:1 1 200px;margin:0">Ou une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label></div>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
+  <div class="row hide" id="ocrrow" style="margin-top:10px;align-items:center"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="autoocr" checked style="width:22px;height:22px"> Lecture auto du numéro si le QR Galia ne passe pas</label><button id="b-ocr">Lire le numéro (manuel)</button></div>
+  <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <p class="hint" id="dbg">Dernier code lu : —</p>
   <input type="text" id="scan" autocomplete="off" autocapitalize="characters" placeholder="Scannez la barre, puis les étiquettes Galia" aria-label="Zone de scan">
   <div class="fb" id="fb">Prêt. Scannez d'abord l'étiquette de la barre (emplacement).</div>
@@ -124,6 +127,7 @@ html,body{max-width:100%;overflow-x:hidden}
       <div><label for="m-e">Colonne Emplacement</label><select id="m-e"></select></div>
     </div>
     <p class="hint" id="i-sap">Aucun export chargé.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="useloc" style="width:22px;height:22px"> Comparer aussi les emplacements</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="partiel" style="width:22px;height:22px"> Inventaire partiel : ne comparer que les emplacements scannés</label>
   </div>
   <div class="row"><button class="pri" id="b-cmp">Comparer</button><button id="b-demo">Charger un exemple</button></div>
@@ -162,30 +166,32 @@ function save(){store.set(KEY,S)}
 const hhmm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 function render(){
+  const W=!!S.wl;$('wl').value=W?'1':'0';$('locbox').classList.toggle('hide',!W);$('locl').textContent=W?'Bacs sur cet emplacement':'Galia scannés';
   $('locv').textContent=S.loc||'—';
-  $('locn').textContent=S.scans.filter(s=>s.e===S.loc).length;
+  $('locn').textContent=W?S.scans.filter(s=>s.e===S.loc).length:S.scans.length;
+  $('scan').placeholder=W?'Scannez la barre, puis les étiquettes Galia':'Scannez ou tapez un n° Galia';
   $('c-g').textContent=S.scans.length;
   $('c-e').textContent=new Set(S.scans.map(s=>s.e)).size;
   $('c-d').textContent=S.dup;
   const last=S.scans.slice(-15).reverse();
-  $('last').innerHTML=last.map(s=>`<li><div><b>${esc(s.g)}</b><span>${esc(s.r||'référence non lue')}</span></div><div class="rt"><span class="${s.e?'':'warn'}">${esc(s.e||'sans empl.')}</span><small>${esc(hhmm(s.t))}</small></div></li>`).join('');
+  $('last').innerHTML=last.map(s=>`<li><div><b>${esc(s.g)}</b><span>${esc(s.r||'référence non lue')}</span></div><div class="rt">${W?`<span class="${s.e?'':'warn'}">${esc(s.e||'sans empl.')}</span>`:''}${s.m==1?'<span class="warn">saisi</span>':s.m==2?'<span class="warn">lu (texte)</span>':''}<small>${esc(hhmm(s.t))}</small></div></li>`).join('');
   $('empty1').classList.toggle('hide',last.length>0);
 }
 const normR=v=>String(v??'').trim().replace(/\s+/g,'_');
 let lastRef=null;
 function attachRef(r){const s=S.scans[S.scans.length-1];if(s&&!s.r&&Date.now()-s.t<6000){s.r=r;save();render();return true}return false}
-function handle(raw,ref){
+function handle(raw,ref,manual){
   const v=String(raw).trim(); if(!v) return;
-  const g=normG(v);
+  const g=normG(v)||(/^(400\d{6}|0\d{8})$/.test(v)?v:'');
   if(g){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref&&!ex.r){ex.r=normR(ref);save();render()}S.dup++;save();render();beep(220,.35);fb(`Doublon : ${g} déjà scanné sur ${ex.e||'(aucun)'}`,'wa');return}
-    let r=ref?normR(ref):'';
+    let r=ref?normR(ref):'';if(r)lastRef=null;
     if(!r&&lastRef&&Date.now()-lastRef.t<6000){r=lastRef.v;lastRef=null}
-    S.scans.push({g,r,e:S.loc||'',t:Date.now(),o:S.op});save();render();beep(1200,.08);
-    fb(`✓ ${g}${r?'  ·  '+r:''}  →  ${S.loc||'sans emplacement'}`,S.loc?'ok':'wa');return;
+    const e=S.wl?(S.loc||''):'';S.scans.push({g,r,e,t:Date.now(),o:S.op,m:manual?(+manual||1):0});save();render();beep(1200,.08);
+    fb(`✓ ${g}${r?'  ·  '+r:''}${S.wl?'  →  '+(S.loc||'sans emplacement'):''}`,(!S.wl||S.loc)?'ok':'wa');return;
   }
-  if(isLoc(v)){S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
+  if(isLoc(v)){if(!S.wl){beep(400,.15);fb(`Code « ${v} » ignoré (inventaire sans emplacement)`,'wa');return}S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
   if(/^[A-Z]?\d{5,}$/i.test(v)||!/[A-Z]/i.test(v)){beep(400,.15);fb(`Code ignoré : ${v.slice(0,30)} (ni Galia, ni référence)`,'wa');return}
   const r=normR(v);
   if(!attachRef(r))lastRef={v:r,t:Date.now()};
@@ -196,10 +202,12 @@ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearT
 inp.addEventListener('input',()=>{if(S.mode!=='auto')return;clearTimeout(tm);tm=setTimeout(()=>{if(inp.value.trim().length>=2){handle(inp.value);inp.value=''}},250)});
 document.addEventListener('click',e=>{if(location.hash!=='#rapport'&&!stream&&!matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,select,button,textarea,a'))inp.focus()});
 $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim();save()});
+$('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
+$('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 $('mode').value=S.mode;$('mode').addEventListener('change',e=>{S.mode=e.target.value;save();inp.focus()});
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
-const scanCSV=()=>toCSV([['Emplacement','Reference','N_Galia','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,new Date(s.t).toISOString(),s.o])]);
+const scanCSV=()=>toCSV([['Emplacement','Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,s.m==1?'Saisi':s.m==2?'Texte':'QR',new Date(s.t).toISOString(),s.o])]);
 let dl=null;
 async function download(name,text,ta){
   try{if(window.claude&&!dl)dl=await claude.use('downloads')}catch(e){}
@@ -262,10 +270,10 @@ $('b-cmp').onclick=()=>{
   if(ig<0){$('i-sap').textContent='Choisissez la colonne N° Galia / UM.';return}
   const sap=new Map();const gSap=v=>{const s=String(v??'').trim();const d=s.replace(/\D/g,'');return normG(s)||(d.length>=6?d:'')};
   for(const r of SAP.rows){const g=gSap(r[ig]);if(g)sap.set(keyG(g),{g,r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
-  const locs=new Set(SC.map(s=>s.e));const part=$('partiel').checked;R=[];
+  const useLoc=$('useloc').checked&&SC.some(s=>s.e);const locs=new Set(SC.map(s=>s.e));const part=useLoc&&$('partiel').checked;R=[];
   for(const s of SC){const x=sap.get(keyG(s.g));
     if(!x)R.push({s:'AB',g:s.g,r:s.r||'',es:s.e,ea:''});
-    else R.push({s:(!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r||s.r||'',es:s.e,ea:x.e})}
+    else R.push({s:(!useLoc||!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r||s.r||'',es:s.e,ea:x.e})}
   const scanned=new Set(SC.map(s=>keyG(s.g)));
   for(const [k,x] of sap){if(scanned.has(k))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g:x.g,r:x.r,es:'',ea:x.e})}
   const order={MA:0,ME:1,AB:2,OK:3};R.sort((a,b)=>order[a.s]-order[b.s]||String(a.ea||a.es).localeCompare(String(b.ea||b.es)));
@@ -314,7 +322,9 @@ function process(codes){
     const k=normG(c.t);
     if(recent.has(k)){if(best){const s=S.scans.find(s=>keyG(s.g)===keyG(k));if(s&&!s.r){s.r=normR(best.t);save();render()}}continue}
     recent.set(k,now);handle(c.t,best?best.t:'');}
+  if(gs.length)lastGaliaT=now;
   if(!gs.length)for(const r of refs){if(!recent.has(r.t)){recent.set(r.t,now);handle(r.t)}}
+  if(!gs.length&&refs.length&&stream)autoOcr(refs[0].t);
 }
 const recent=new Map();
 let stream=null,raf=null,busy=false;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -332,13 +342,13 @@ async function startCam(){
   if(!ZX&&!window.jsQR){fb('Lecteur non chargé : vérifiez la connexion internet.','ko');return}
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},focusMode:'continuous'},audio:false})}
   catch(e){fb('Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l\'appli installée.','ko');return}
-  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('b-cam').textContent='Arrêter la caméra';
+  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('ocrrow').classList.remove('hide');$('b-cam').textContent='Arrêter la caméra';
   const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
   if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
   const st=tr.getSettings?tr.getSettings():{};$('camc').textContent=`Caméra ${st.width||''}×${st.height||''} · ${ZX?'lecteur avancé':'lecteur simple'}`;
-  fb('Visez les étiquettes à 15–30 cm. Le QR de la barre définit l\'emplacement.','');loop();
+  fb('Visez les étiquettes à 15–30 cm.','');loop();if($('autoocr').checked)ocrWorker().catch(()=>{});
 }
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearTimeout(raf);$('camw').classList.add('hide');$('b-cam').textContent='Scanner avec la caméra'}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}clearTimeout(raf);$('camw').classList.add('hide');$('ocrrow').classList.add('hide');$('b-cam').textContent='Scanner avec la caméra'}
 $('b-cam').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}stream?stopCam():startCam()};
 $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;fb('Lecture de la photo…','');await loadZX();
   if(!ZX&&!window.jsQR){fb('Lecteur non chargé.','ko');return}
@@ -353,8 +363,42 @@ $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;fb('Lectu
     URL.revokeObjectURL(im.src);e.target.value=''};
   im.src=URL.createObjectURL(f)};
 addEventListener('hashchange',()=>{if(location.hash==='#rapport')stopCam()});
+/* ---- Lecture du numéro imprimé (OCR) ---- */
+let OCRW=null;
+function loadScript(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function ocrWorker(){if(OCRW)return OCRW;
+  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  OCRW=await Tesseract.createWorker('eng');
+  await OCRW.setParameters({tessedit_char_whitelist:'0123456789S',tessedit_pageseg_mode:'6'});return OCRW}
+function frameCrop(){const w=vid.videoWidth,h=vid.videoHeight;if(!w)return null;
+  const x=w*.12|0,y=h*.18|0,cw=w*.76|0,ch=h*.64|0,c=document.createElement('canvas');c.width=cw*2;c.height=ch*2;const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(vid,x,y,cw,ch,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){let l=.3*a[i]+.59*a[i+1]+.11*a[i+2];l=l<128?Math.max(0,l*1.4-60):Math.min(255,l*1.2+20);a[i]=a[i+1]=a[i+2]=l}
+  g.putImageData(d,0,0);return c}
+function pickGalia(txt){const toks=txt.replace(/[Oo]/g,'0').split(/[^\dS]+/).map(x=>x.replace(/^S/,'')).filter(x=>/^(400\d{6}|0\d{8})$/.test(x));return toks[0]||''}
+async function runOcr(){
+  if(!stream){fb('Démarrez d\'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.','wa');return}
+  $('ocrp').classList.remove('hide');$('ocri').textContent='Lecture en cours… (la 1re fois prend quelques secondes)';$('ocrv').value='';
+  try{const w=await ocrWorker();const c=frameCrop();const {data}=await w.recognize(c);const g=pickGalia(data.text||'');
+    $('ocrv').value=g;$('ocri').textContent=g?'Comparez avec l\'étiquette, corrigez si besoin, puis Valider.':'Numéro non trouvé : rapprochez-vous du numéro (en bas à gauche de l\'étiquette) et appuyez sur Relire, ou tapez-le.'}
+  catch(e){$('ocri').textContent='Lecture impossible (connexion ?). Tapez le numéro à la main.'}
+}
+$('b-ocr').onclick=runOcr;$('ocr-re').onclick=runOcr;
+$('ocr-no').onclick=()=>$('ocrp').classList.add('hide');
+$('ocr-ok').onclick=()=>{const v=$('ocrv').value.replace(/\D/g,'');if(!/^(400\d{6}|0\d{8})$/.test(v)){$('ocri').textContent='Le numéro doit faire 9 chiffres et commencer par 400 ou 0.';return}
+  handle(v,lastRef&&Date.now()-lastRef.t<8000?lastRef.v:'',1);$('ocrp').classList.add('hide')};
+/* ---- Lecture auto du numéro ---- */
+let aBusy=false,aLast=0,aCand=null,lastGaliaT=0;
+async function autoOcr(ref){
+  if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<900||now-lastGaliaT<2500)return;
+  aBusy=true;aLast=now;
+  try{const w=await ocrWorker();const c=frameCrop();if(!c)return;const {data}=await w.recognize(c);const g=pickGalia(data.text||'');
+    if(g){$('dbg').textContent='Numéro lu sur l\'étiquette : '+g+(aCand&&aCand.g===g?' (confirmé)':' (vérification…)');
+      if(aCand&&aCand.g===g&&Date.now()-aCand.t<5000){aCand=null;if(!S.scans.find(s=>keyG(s.g)===keyG(g))){handle(g,ref,2);lastGaliaT=Date.now()}}
+      else aCand={g,t:Date.now()}}}
+  catch(e){}finally{aBusy=false}}
 function route(){const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
-addEventListener('hashchange',route);route();render();
+addEventListener('hashchange',route);route();render();$('useloc').checked=!!S.wl;
 }
 </script>
 </body>
