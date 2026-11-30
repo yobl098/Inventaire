@@ -75,7 +75,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v1.6 · 30/11/2026</span></h1><nav><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v1.8 · 30/11/2026</span></h1><nav><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-scan">
   <div class="card">
@@ -95,7 +95,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="fb" id="fb">Prêt. Scannez d'abord l'étiquette de la barre (emplacement).</div>
   <div class="stats">
     <div class="stat s-y"><b id="c-g">0</b><span>Galia scannés</span></div>
-    <div class="stat"><b id="c-e">0</b><span>Emplacements</span></div>
+    <div class="stat" id="st-e"><b id="c-e">0</b><span>Emplacements</span></div>
     <div class="stat s-wa"><b id="c-d">0</b><span>Doublons évités</span></div>
   </div>
   <div class="row">
@@ -166,7 +166,7 @@ function save(){store.set(KEY,S)}
 const hhmm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 function render(){
-  const W=!!S.wl;$('wl').value=W?'1':'0';$('locbox').classList.toggle('hide',!W);$('locl').textContent=W?'Bacs sur cet emplacement':'Galia scannés';
+  const W=!!S.wl;$('wl').value=W?'1':'0';$('st-e').classList.toggle('hide',!W);$('locbox').classList.toggle('hide',!W);$('locl').textContent=W?'Bacs sur cet emplacement':'Galia scannés';
   $('locv').textContent=S.loc||'—';
   $('locn').textContent=W?S.scans.filter(s=>s.e===S.loc).length:S.scans.length;
   $('scan').placeholder=W?'Scannez la barre, puis les étiquettes Galia':'Scannez ou tapez un n° Galia';
@@ -191,7 +191,8 @@ function handle(raw,ref,manual){
     const e=S.wl?(S.loc||''):'';S.scans.push({g,r,e,t:Date.now(),o:S.op,m:manual?(+manual||1):0});save();render();beep(1200,.08);
     fb(`✓ ${g}${r?'  ·  '+r:''}${S.wl?'  →  '+(S.loc||'sans emplacement'):''}`,(!S.wl||S.loc)?'ok':'wa');return;
   }
-  if(isLoc(v)){if(!S.wl){beep(400,.15);fb(`Code « ${v} » ignoré (inventaire sans emplacement)`,'wa');return}S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
+  if(!S.wl&&!isRef(v))return;
+  if(isLoc(v)&&!isRef(v)){S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
   if(/^[A-Z]?\d{5,}$/i.test(v)||!/[A-Z]/i.test(v)){beep(400,.15);fb(`Code ignoré : ${v.slice(0,30)} (ni Galia, ni référence)`,'wa');return}
   const r=normR(v);
   if(!attachRef(r))lastRef={v:r,t:Date.now()};
@@ -207,7 +208,8 @@ $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.a
 $('mode').value=S.mode;$('mode').addEventListener('change',e=>{S.mode=e.target.value;save();inp.focus()});
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
-const scanCSV=()=>toCSV([['Emplacement','Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,s.m==1?'Saisi':s.m==2?'Texte':'QR',new Date(s.t).toISOString(),s.o])]);
+const src=s=>s.m==1?'Saisi':s.m==2?'Texte':'QR';
+const scanCSV=()=>S.wl?toCSV([['Emplacement','Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]):toCSV([['Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]);
 let dl=null;
 async function download(name,text,ta){
   try{if(window.claude&&!dl)dl=await claude.use('downloads')}catch(e){}
@@ -242,8 +244,8 @@ function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();
   else{r.onload=()=>res(parseText(r.result));r.onerror=rej;r.readAsText(f)}})}
 function scansFromRows(rows){
   const h=rows[0].map(x=>String(x).toLowerCase());let ie=h.findIndex(x=>x.includes('empl')),ig=h.findIndex(x=>x.includes('galia'));
-  const body=(ie<0||ig<0)?rows:rows.slice(1);if(ie<0)ie=0;if(ig<0)ig=1;
-  const ir=h.findIndex(x=>x.startsWith('ref'));return body.map(r=>({e:normE(r[ie]),g:normG(r[ig]),r:ir>=0?r[ir]:''})).filter(s=>s.g);
+  const hdr=ig>=0;const body=hdr?rows.slice(1):rows;if(!hdr){ie=0;ig=1}
+  const ir=h.findIndex(x=>x.startsWith('ref'));return body.map(r=>({e:ie>=0?normE(r[ie]):'',g:normG(r[ig])||(/^(400\d{6}|0\d{8})$/.test(String(r[ig]).trim())?String(r[ig]).trim():''),r:ir>=0?r[ir]:''})).filter(s=>s.g);
 }
 function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(keyG(s.g))&&seen.add(keyG(s.g)));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
 $('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g,r:s.r||''})),'cet appareil');
@@ -307,33 +309,45 @@ async function loadZX(){if(ZX||zxTried)return ZX;zxTried=true;
 const ZOPT={tryHarder:true,maxNumberOfSymbols:12,formats:['QRCode','MicroQRCode','DataMatrix','Code128','Code39','PDF417']};
 async function decodeAll(id){
   const out=[];
-  if(ZX){try{const r=await ZX(id,ZOPT);for(const b of r||[]){if(b.isValid!==false&&b.text){const p=b.position;out.push({t:b.text,x:p?(p.topLeft.x+p.bottomRight.x)/2:0,y:p?(p.topLeft.y+p.bottomRight.y)/2:0})}}}catch(e){}}
-  if(!out.length&&window.jsQR){const r=jsQR(id.data,id.width,id.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)out.push({t:r.data,x:r.location.topLeftCorner.x,y:r.location.topLeftCorner.y})}
+  if(ZX){try{const r=await ZX(id,ZOPT);for(const b of r||[]){if(b.isValid!==false&&b.text){const p=b.position;out.push({t:b.text,x:p?(p.topLeft.x+p.bottomRight.x)/2:0,y:p?(p.topLeft.y+p.bottomRight.y)/2:0,q:p?Math.hypot(p.topRight.x-p.topLeft.x,p.topRight.y-p.topLeft.y):0})}}}catch(e){}}
+  if(!out.length&&window.jsQR){const r=jsQR(id.data,id.width,id.height,{inversionAttempts:'attemptBoth'});if(r&&r.data){const L=r.location;out.push({t:r.data,x:(L.topLeftCorner.x+L.bottomRightCorner.x)/2,y:(L.topLeftCorner.y+L.bottomRightCorner.y)/2,q:Math.hypot(L.topRightCorner.x-L.topLeftCorner.x,L.topRightCorner.y-L.topLeftCorner.y)})}}
   return out}
+const isRef=v=>!normG(v)&&/^[A-Z0-9]{4,}[ _][A-Z0-9]{1,3}$/i.test(String(v).trim());
 function process(codes){
   if(!codes.length)return;
   $('dbg').textContent='Dernier code lu : '+codes.map(c=>c.t).join('  |  ').slice(0,160);
   const now=Date.now();for(const [k,v] of recent)if(now-v>5000)recent.delete(k);
-  const isRef=v=>!normG(v)&&!isLoc(v)&&!/^[A-Z]?\d{5,}$/i.test(v.trim())&&/[A-Z]/i.test(v)&&/\d/.test(v);
-  const locs=codes.filter(c=>!normG(c.t)&&isLoc(c.t)),gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>isRef(c.t));
-  for(const c of locs){if(!recent.has(c.t)){recent.set(c.t,now);handle(c.t)}}
+  const gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>isRef(c.t));
+  if(S.wl){const locs=codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&isLoc(c.t));for(const c of locs){if(!recent.has(c.t)){recent.set(c.t,now);handle(c.t)}}}
   for(const c of gs){
-    let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d){d=dd;best=r}}
+    let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d&&dd<8*Math.max(r.q||0,c.q||0,20)){d=dd;best=r}}
     const k=normG(c.t);
     if(recent.has(k)){if(best){const s=S.scans.find(s=>keyG(s.g)===keyG(k));if(s&&!s.r){s.r=normR(best.t);save();render()}}continue}
     recent.set(k,now);handle(c.t,best?best.t:'');}
-  if(gs.length)lastGaliaT=now;
-  if(!gs.length)for(const r of refs){if(!recent.has(r.t)){recent.set(r.t,now);handle(r.t)}}
-  if(!gs.length&&refs.length&&stream)autoOcr(refs[0].t);
+  const lone=refs.filter(r=>!gs.some(g=>Math.hypot(g.x-r.x,g.y-r.y)<7*Math.max(r.q||0,20)));
+  if(!gs.length)for(const r of lone){if(!recent.has(r.t)){recent.set(r.t,now);handle(r.t)}}
+  if(lone.length&&stream){const r=lone[0];const crop=numberCrop(r);autoOcr(r.t,crop)}
 }
+function otsu(a){const h=new Array(256).fill(0);for(let i=0;i<a.length;i+=4)h[a[i]]++;const n=a.length/4;let s=0;for(let i=0;i<256;i++)s+=i*h[i];let sb=0,wb=0,mx=0,th=128;for(let i=0;i<256;i++){wb+=h[i];if(!wb)continue;const wf=n-wb;if(!wf)break;sb+=i*h[i];const mb=sb/wb,mf=(s-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>mx){mx=v;th=i}}return th}
+function prep(src,sx,sy,sw,sh){const H=200,W=Math.round(sw*H/sh),c=document.createElement('canvas');c.width=W+40;c.height=H+40;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,20,20,W,H);
+  const d=g.getImageData(20,20,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];a[i]=a[i+1]=a[i+2]=l}const th=otsu(a);for(let i=0;i<a.length;i+=4){const v=a[i]>th?255:0;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,20,20);return c}
+function numberCrop(r){const q=r.q||0;if(q<18)return null;const W=cv.width,H=cv.height;
+  let x1=r.x-6.6*q,x2=r.x-2.0*q,y1=r.y+3.4*q,y2=r.y+5.4*q;x1=Math.max(0,x1);y1=Math.max(0,y1);x2=Math.min(W,x2);y2=Math.min(H,y2);
+  if(x2-x1<2*q||y2-y1<q)return null;return prep(cv,x1|0,y1|0,(x2-x1)|0,(y2-y1)|0)}
 const recent=new Map();
 let stream=null,raf=null,busy=false;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+let tileI=0;
+const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 async function loop(){if(!stream)return;
   if(vid.readyState>=2&&!busy){busy=true;
     try{const w=vid.videoWidth,h=vid.videoHeight;cv.width=w;cv.height=h;cx.drawImage(vid,0,0,w,h);
       let codes=await decodeAll(cx.getImageData(0,0,w,h));
-      if(!codes.length){const cw=w*.6|0,ch=h*.6|0,x0=(w-cw)/2|0,y0=(h-ch)/2|0;const c2=document.createElement('canvas');c2.width=cw*2;c2.height=ch*2;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingEnabled=true;g2.drawImage(cv,x0,y0,cw,ch,0,0,cw*2,ch*2);codes=await decodeAll(g2.getImageData(0,0,cw*2,ch*2))}
-      process(codes)}catch(e){}
+      if(!codes.some(c=>normG(c.t))){const [fx,fy]=TILES[tileI++%TILES.length];const cw=w*.6|0,ch=h*.6|0,x0=w*fx|0,y0=h*fy|0;
+        const c2=document.createElement('canvas');c2.width=cw*2;c2.height=ch*2;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingQuality='high';g2.drawImage(cv,x0,y0,cw,ch,0,0,cw*2,ch*2);
+        const more=(await decodeAll(g2.getImageData(0,0,cw*2,ch*2))).map(c=>({t:c.t,x:x0+c.x/2,y:y0+c.y/2,q:c.q/2}));
+        for(const m of more)if(!codes.some(c=>c.t===m.t))codes.push(m)}
+      process(codes);
+      if(!codes.some(c=>normG(c.t))&&!codes.some(c=>isRef(c.t)))fullOcr()}catch(e){}
     busy=false}
   raf=setTimeout(loop,ZX?60:120)}
 async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:z}]});[...$('zm').children].forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}catch(e){}}
@@ -369,17 +383,16 @@ function loadScript(u){return new Promise((ok,ko)=>{const s=document.createEleme
 async function ocrWorker(){if(OCRW)return OCRW;
   if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
   OCRW=await Tesseract.createWorker('eng');
-  await OCRW.setParameters({tessedit_char_whitelist:'0123456789S',tessedit_pageseg_mode:'6'});return OCRW}
-function frameCrop(){const w=vid.videoWidth,h=vid.videoHeight;if(!w)return null;
-  const x=w*.12|0,y=h*.18|0,cw=w*.76|0,ch=h*.64|0,c=document.createElement('canvas');c.width=cw*2;c.height=ch*2;const g=c.getContext('2d',{willReadFrequently:true});
-  g.drawImage(vid,x,y,cw,ch,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
-  for(let i=0;i<a.length;i+=4){let l=.3*a[i]+.59*a[i+1]+.11*a[i+2];l=l<128?Math.max(0,l*1.4-60):Math.min(255,l*1.2+20);a[i]=a[i+1]=a[i+2]=l}
-  g.putImageData(d,0,0);return c}
+  await OCRW.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'6'});OCRW._psm='6';return OCRW}
+async function ocrRead(img,psm){const w=await ocrWorker();if(w._psm!==psm){await w.setParameters({tessedit_pageseg_mode:psm});w._psm=psm}const {data}=await w.recognize(img);return data.text||''}
+function frameCrop(){const w=cv.width,h=cv.height;if(!w)return null;return prep2(cv,w*.08|0,h*.15|0,w*.84|0,h*.7|0)}
+function prep2(src,sx,sy,sw,sh){const c=document.createElement('canvas');c.width=sw*1.5|0;c.height=sh*1.5|0;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];a[i]=a[i+1]=a[i+2]=l}const th=otsu(a);for(let i=0;i<a.length;i+=4){const v=a[i]>th?255:0;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);return c}
 function pickGalia(txt){const toks=txt.replace(/[Oo]/g,'0').split(/[^\dS]+/).map(x=>x.replace(/^S/,'')).filter(x=>/^(400\d{6}|0\d{8})$/.test(x));return toks[0]||''}
 async function runOcr(){
   if(!stream){fb('Démarrez d\'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.','wa');return}
   $('ocrp').classList.remove('hide');$('ocri').textContent='Lecture en cours… (la 1re fois prend quelques secondes)';$('ocrv').value='';
-  try{const w=await ocrWorker();const c=frameCrop();const {data}=await w.recognize(c);const g=pickGalia(data.text||'');
+  try{cv.width=vid.videoWidth;cv.height=vid.videoHeight;cx.drawImage(vid,0,0);const c=frameCrop();const g=pickGalia(await ocrRead(c,'11'));
     $('ocrv').value=g;$('ocri').textContent=g?'Comparez avec l\'étiquette, corrigez si besoin, puis Valider.':'Numéro non trouvé : rapprochez-vous du numéro (en bas à gauche de l\'étiquette) et appuyez sur Relire, ou tapez-le.'}
   catch(e){$('ocri').textContent='Lecture impossible (connexion ?). Tapez le numéro à la main.'}
 }
@@ -388,15 +401,18 @@ $('ocr-no').onclick=()=>$('ocrp').classList.add('hide');
 $('ocr-ok').onclick=()=>{const v=$('ocrv').value.replace(/\D/g,'');if(!/^(400\d{6}|0\d{8})$/.test(v)){$('ocri').textContent='Le numéro doit faire 9 chiffres et commencer par 400 ou 0.';return}
   handle(v,lastRef&&Date.now()-lastRef.t<8000?lastRef.v:'',1);$('ocrp').classList.add('hide')};
 /* ---- Lecture auto du numéro ---- */
-let aBusy=false,aLast=0,aCand=null,lastGaliaT=0;
-async function autoOcr(ref){
-  if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<900||now-lastGaliaT<2500)return;
+let aBusy=false,aLast=0,aCand=null;
+function accept(g,ref){if(S.scans.find(s=>keyG(s.g)===keyG(g)))return;
+  $('dbg').textContent='Numéro lu sur l\'étiquette : '+g+(aCand&&aCand.g===g?' (confirmé)':' (vérification…)');
+  if(aCand&&aCand.g===g&&Date.now()-aCand.t<6000){aCand=null;handle(g,ref,2)}else aCand={g,t:Date.now()}}
+async function autoOcr(ref,crop){
+  if(aBusy||!stream||!$('autoocr').checked||!crop)return;const now=Date.now();if(now-aLast<500)return;
   aBusy=true;aLast=now;
-  try{const w=await ocrWorker();const c=frameCrop();if(!c)return;const {data}=await w.recognize(c);const g=pickGalia(data.text||'');
-    if(g){$('dbg').textContent='Numéro lu sur l\'étiquette : '+g+(aCand&&aCand.g===g?' (confirmé)':' (vérification…)');
-      if(aCand&&aCand.g===g&&Date.now()-aCand.t<5000){aCand=null;if(!S.scans.find(s=>keyG(s.g)===keyG(g))){handle(g,ref,2);lastGaliaT=Date.now()}}
-      else aCand={g,t:Date.now()}}}
-  catch(e){}finally{aBusy=false}}
+  try{const g=pickGalia(await ocrRead(crop,'6'));if(g)accept(g,ref)}catch(e){}finally{aBusy=false}}
+async function fullOcr(){
+  if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<1200)return;
+  aBusy=true;aLast=now;const crop=frameCrop();
+  try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'')}catch(e){}finally{aBusy=false}}
 function route(){const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
 addEventListener('hashchange',route);route();render();$('useloc').checked=!!S.wl;
 }
