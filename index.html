@@ -60,13 +60,17 @@ th{font-size:13px;color:var(--mute)}
 textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 .hint{font-size:14px;color:var(--mute)}
 .hide{display:none}
+.lst{list-style:none;margin:8px 0 0;padding:0}.lst li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lst li b{display:block;font-size:18px}.lst li span{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.lst .rt{text-align:right;flex:none}.lst .rt span{color:var(--ink);font-weight:600}.lst .rt .warn{color:var(--wa)}.lst small{color:var(--mute)}
+html,body{max-width:100%;overflow-x:hidden}
 .cam{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam .aim{position:absolute;inset:18% 12%;border:3px solid var(--y);border-radius:12px;pointer-events:none}
 .cam .zm{position:absolute;right:10px;top:10px;display:flex;gap:6px}.cam .zm button{min-height:40px;padding:4px 12px;background:#141414;color:#fff;border-color:#141414}.cam .zm button.on{background:var(--y);color:#141414;border-color:var(--y)}
 .cam .cnt{position:absolute;left:10px;bottom:10px;background:#141414;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600}
 .modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
-@media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{opacity:.3}to{opacity:1}}}
 </style>
 </head>
@@ -99,7 +103,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
   </div>
   <div class="modal hide" id="m-clr"><b>Effacer tous les scans de cet appareil ?</b><p class="hint">Exportez d'abord le CSV si ce n'est pas fait.</p><div class="row"><button class="dan" id="b-clr-ok">Oui, effacer</button><button id="b-clr-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Emplacement</th><th>Référence</th><th>N° Galia</th></tr></thead><tbody id="last"></tbody></table></div>
+    <ul class="lst" id="last"></ul>
     <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
   </div>
   <textarea id="out" class="hide" readonly aria-label="CSV"></textarea>
@@ -147,7 +151,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='inv_galia_v1';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S=store.get(KEY,{scans:[],loc:'',dup:0,op:'',mode:'auto'});
-const normG=v=>{const m=String(v??'').match(/400\d{6,}/);return m?m[0]:''};
+const normG=v=>{const s=String(v??'').trim();let m=s.match(/^S(\d{6,})$/i);if(m)return m[1];m=s.match(/400\d{6,}/);return m?m[0]:''};
+const keyG=g=>String(g).replace(/^0+/,'');
 const normE=v=>String(v??'').trim().toUpperCase().replace(/[\s\-_.]/g,'');
 const isLoc=v=>/^[A-Z0-9]{2,8}$/i.test(v.trim())&&/[A-Z]/i.test(v)&&/\d/.test(v);
 let actx=null;
@@ -163,7 +168,7 @@ function render(){
   $('c-e').textContent=new Set(S.scans.map(s=>s.e)).size;
   $('c-d').textContent=S.dup;
   const last=S.scans.slice(-15).reverse();
-  $('last').innerHTML=last.map(s=>`<tr><td>${esc(hhmm(s.t))}</td><td>${esc(s.e||'(aucun)')}</td><td>${esc(s.r||'—')}</td><td><b>${esc(s.g)}</b></td></tr>`).join('');
+  $('last').innerHTML=last.map(s=>`<li><div><b>${esc(s.g)}</b><span>${esc(s.r||'référence non lue')}</span></div><div class="rt"><span class="${s.e?'':'warn'}">${esc(s.e||'sans empl.')}</span><small>${esc(hhmm(s.t))}</small></div></li>`).join('');
   $('empty1').classList.toggle('hide',last.length>0);
 }
 const normR=v=>String(v??'').trim().replace(/\s+/g,'_');
@@ -173,7 +178,7 @@ function handle(raw,ref){
   const v=String(raw).trim(); if(!v) return;
   const g=normG(v);
   if(g){
-    const ex=S.scans.find(s=>s.g===g);
+    const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref&&!ex.r){ex.r=normR(ref);save();render()}S.dup++;save();render();beep(220,.35);fb(`Doublon : ${g} déjà scanné sur ${ex.e||'(aucun)'}`,'wa');return}
     let r=ref?normR(ref):'';
     if(!r&&lastRef&&Date.now()-lastRef.t<6000){r=lastRef.v;lastRef=null}
@@ -181,6 +186,7 @@ function handle(raw,ref){
     fb(`✓ ${g}${r?'  ·  '+r:''}  →  ${S.loc||'sans emplacement'}`,S.loc?'ok':'wa');return;
   }
   if(isLoc(v)){S.loc=normE(v);lastRef=null;save();render();beep(800,.12);setTimeout(()=>beep(1000,.12),140);fb(`Emplacement ${S.loc} actif. Scannez les bacs.`,'ok');return}
+  if(/^[A-Z]?\d{5,}$/i.test(v)||!/[A-Z]/i.test(v)){beep(400,.15);fb(`Code ignoré : ${v.slice(0,30)} (ni Galia, ni référence)`,'wa');return}
   const r=normR(v);
   if(!attachRef(r))lastRef={v:r,t:Date.now()};
   beep(600,.06);fb(`Référence lue : ${r.slice(0,40)}`,'ok');
@@ -231,7 +237,7 @@ function scansFromRows(rows){
   const body=(ie<0||ig<0)?rows:rows.slice(1);if(ie<0)ie=0;if(ig<0)ig=1;
   const ir=h.findIndex(x=>x.startsWith('ref'));return body.map(r=>({e:normE(r[ie]),g:normG(r[ig]),r:ir>=0?r[ir]:''})).filter(s=>s.g);
 }
-function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(s.g)&&seen.add(s.g));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
+function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(keyG(s.g))&&seen.add(keyG(s.g)));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
 $('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g,r:s.r||''})),'cet appareil');
 $('f-scan').onchange=async e=>{let all=[];for(const f of e.target.files){try{all=all.concat(scansFromRows(await readFile(f)))}catch(x){}}setScans(all,`${e.target.files.length} fichier(s)`)};
 function guess(head,rows,tests){
@@ -242,7 +248,7 @@ function setSAP(rows,label){
   if(!rows.length){$('i-sap').textContent='Fichier vide.';return}
   const head=rows[0].map((h,i)=>String(h).trim()||`Colonne ${i+1}`);SAP={head,rows:rows.slice(1)};
   let ig=guess(head,SAP.rows,[/galia/i,/^(um|hu|su)$/i,/unit[ée]? de manut|handling unit|storage unit|n.?\s?um/i]);
-  if(ig<0){ig=head.findIndex((_,i)=>SAP.rows.slice(0,30).filter(r=>normG(r[i])).length>=Math.min(5,SAP.rows.length*.5))}
+  if(ig<0){ig=head.findIndex((_,i)=>SAP.rows.slice(0,30).filter(r=>/^(S?0*400\d{6,}|S\d{6,})$/i.test(String(r[i]).trim())).length>=Math.min(5,SAP.rows.length*.5))}
   const ir=guess(head,SAP.rows,[/^r[ée]f/i,/article|material|mat[ée]riel/i]);
   const ie=guess(head,SAP.rows,[/empl/i,/storage bin|bin|casier/i]);
   for(const [id,idx] of [['m-g',ig],['m-r',ir],['m-e',ie]]){$(id).innerHTML='<option value="-1">(aucune)</option>'+head.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');$(id).value=String(idx)}
@@ -254,13 +260,14 @@ $('b-cmp').onclick=()=>{
   if(!SC.length){$('i-scan').textContent='Chargez d\'abord les scans.';return}
   const ig=+$('m-g').value,ir=+$('m-r').value,ie=+$('m-e').value;
   if(ig<0){$('i-sap').textContent='Choisissez la colonne N° Galia / UM.';return}
-  const sap=new Map();for(const r of SAP.rows){const g=normG(r[ig]);if(g)sap.set(g,{r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
+  const sap=new Map();const gSap=v=>{const s=String(v??'').trim();const d=s.replace(/\D/g,'');return normG(s)||(d.length>=6?d:'')};
+  for(const r of SAP.rows){const g=gSap(r[ig]);if(g)sap.set(keyG(g),{g,r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
   const locs=new Set(SC.map(s=>s.e));const part=$('partiel').checked;R=[];
-  for(const s of SC){const x=sap.get(s.g);
+  for(const s of SC){const x=sap.get(keyG(s.g));
     if(!x)R.push({s:'AB',g:s.g,r:s.r||'',es:s.e,ea:''});
     else R.push({s:(!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r||s.r||'',es:s.e,ea:x.e})}
-  const scanned=new Set(SC.map(s=>s.g));
-  for(const [g,x] of sap){if(scanned.has(g))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g,r:x.r,es:'',ea:x.e})}
+  const scanned=new Set(SC.map(s=>keyG(s.g)));
+  for(const [k,x] of sap){if(scanned.has(k))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g:x.g,r:x.r,es:'',ea:x.e})}
   const order={MA:0,ME:1,AB:2,OK:3};R.sort((a,b)=>order[a.s]-order[b.s]||String(a.ea||a.es).localeCompare(String(b.ea||b.es)));
   const n=k=>R.filter(x=>x.s===k).length,base=n('OK')+n('ME')+n('MA');
   $('r-ok').textContent=n('OK');$('r-me').textContent=n('ME');$('r-ma').textContent=n('MA');$('r-ab').textContent=n('AB');
@@ -270,7 +277,7 @@ $('b-cmp').onclick=()=>{
 function drawR(){
   $('chips').innerHTML=['Tous','MA','ME','AB','OK'].map(k=>`<button data-k="${k}" class="${filt===k?'on':''}">${k==='Tous'?'Tous':ST[k][0]} (${k==='Tous'?R.length:R.filter(x=>x.s===k).length})</button>`).join('');
   const rows=R.filter(x=>filt==='Tous'||x.s===filt).slice(0,2000);
-  $('rt').innerHTML=rows.map(x=>`<tr><td><span class="tag ${ST[x.s][1]}">${ST[x.s][0]}</span></td><td><b>${esc(x.g)}</b></td><td>${esc(x.r)}</td><td>${esc(x.es)}</td><td>${esc(x.ea)}</td></tr>`).join('');
+  $('rt').innerHTML=rows.map(x=>`<tr><td data-l="Statut"><span class="tag ${ST[x.s][1]}">${ST[x.s][0]}</span></td><td data-l="N° Galia"><b>${esc(x.g)}</b></td><td data-l="Référence">${esc(x.r)}</td><td data-l="Empl. scanné">${esc(x.es)}</td><td data-l="Empl. SAP">${esc(x.ea)}</td></tr>`).join('');
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.k;drawR()}});
 const repCSV=()=>toCSV([['Statut','N_Galia','Reference_SAP','Empl_scanne','Empl_SAP'],...R.map(x=>[ST[x.s][0],x.g,x.r,x.es,x.ea])]);
@@ -299,12 +306,13 @@ function process(codes){
   if(!codes.length)return;
   $('dbg').textContent='Dernier code lu : '+codes.map(c=>c.t).join('  |  ').slice(0,160);
   const now=Date.now();for(const [k,v] of recent)if(now-v>5000)recent.delete(k);
-  const locs=codes.filter(c=>!normG(c.t)&&isLoc(c.t)),gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>!normG(c.t)&&!isLoc(c.t));
+  const isRef=v=>!normG(v)&&!isLoc(v)&&!/^[A-Z]?\d{5,}$/i.test(v.trim())&&/[A-Z]/i.test(v)&&/\d/.test(v);
+  const locs=codes.filter(c=>!normG(c.t)&&isLoc(c.t)),gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>isRef(c.t));
   for(const c of locs){if(!recent.has(c.t)){recent.set(c.t,now);handle(c.t)}}
   for(const c of gs){
     let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d){d=dd;best=r}}
     const k=normG(c.t);
-    if(recent.has(k)){if(best){const s=S.scans.find(s=>s.g===k);if(s&&!s.r){s.r=normR(best.t);save();render()}}continue}
+    if(recent.has(k)){if(best){const s=S.scans.find(s=>keyG(s.g)===keyG(k));if(s&&!s.r){s.r=normR(best.t);save();render()}}continue}
     recent.set(k,now);handle(c.t,best?best.t:'');}
   if(!gs.length)for(const r of refs){if(!recent.has(r.t)){recent.set(r.t,now);handle(r.t)}}
 }
