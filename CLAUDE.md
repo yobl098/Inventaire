@@ -1,0 +1,91 @@
+# Inventaire Galia — contexte du projet
+
+Application web (un seul fichier `index.html`) pour l'inventaire physique quotidien du magasin FORVIA de Salé.
+Utilisateur : Younes (Master Scheduler & Digitalization Leader). Il travaille uniquement depuis un iPhone, sans PC.
+Langue : toujours répondre en **français**, avec des tableaux quand c'est utile.
+
+## Hébergement
+
+- Dépôt : `yobl098/Inventaire` (branche `main`, fichier `index.html` à la racine).
+- En ligne via GitHub Pages : https://yobl098.github.io/Inventaire/ (le **I** majuscule compte).
+- Pas de build, pas de dépendances locales : tout est dans `index.html` (HTML + CSS + JS).
+- Bibliothèques chargées depuis des CDN :
+  - SheetJS `xlsx@0.18.5` (cdnjs) : lecture des exports SAP en .xlsx
+  - `jsqr@1.4.0` (jsdelivr) : lecteur QR de secours
+  - `zxing-wasm@1` puis `@2` (jsdelivr, import dynamique) : lecteur principal (QR, Micro QR, Data Matrix…)
+  - `tesseract.js@5` (jsdelivr, chargé à la demande) : lecture du numéro imprimé (OCR)
+
+## Règle de version (obligatoire)
+
+- La version est affichée dans une pastille à côté du titre : `<span class="ver" id="ver">vX.Y · JJ/MM/AAAA</span>`.
+- **À chaque modification**, incrémenter la version (v1.8 → v1.9…), mettre la date du jour, et ajouter une ligne à l'historique ci-dessous.
+- Garder le fichier unique `index.html` et vérifier la syntaxe JS avant de pousser.
+
+## Contexte métier
+
+- Magasin d'environ **7 000 bacs**, inventaire **complet tous les jours**, 2 à 3 opérateurs.
+- Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
+- Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
+- Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
+
+## Étiquette Galia (format réel observé)
+
+| Zone | Exemple | Contenu du QR | Rôle |
+|---|---|---|---|
+| Plant part number + QR du haut | `F67DR50FA01 KZ` | `F67DR50FA01_KZ` | **Référence** |
+| Label HU (S) + QR du bas | `014323282` ou `400159448` | `S014323282` / `S400159448` | **N° Galia** = n° HU dans SAP |
+| Gros code (DR50, XCVJ, 7CRN…) | `DR50` | — | **Sebango** : ce n'est PAS la référence, à ignorer |
+| Quantity (Q) | `72` | — | Non utilisé pour l'instant |
+
+- N° Galia : 9 chiffres, commence par **400** ou par **0**. Dans le QR il est précédé de `S`, à retirer.
+- Comparaison avec SAP : ignorer les zéros en tête (`014192053` = `0000014192053`).
+- Référence : se termine par `_KZ` (espace dans le texte imprimé, underscore dans le QR).
+- Codes à ignorer : codes uniquement numériques sans `S` (ex. vieilles étiquettes), QR des barres de rack en mode sans emplacement.
+- Les bacs portent souvent d'anciennes étiquettes collées dessous ou à côté.
+- Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
+- Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
+
+## Fonctionnement de l'app (v1.8)
+
+Onglet **Scanner** :
+- Réglages : Opérateur, **Type d'inventaire** (Sans / Avec emplacement), Validation du scan (Automatique pour Zebra / Touche Entrée).
+- Caméra : lecture continue en pleine résolution (1920×1080), zoom x1/x2/x3 si l'iPhone le permet, et à chaque image agrandissement ×2 d'une zone différente (centre puis 4 coins) pour trouver les petits QR.
+- Association référence ↔ Galia : par proximité des deux QR dans la même image (sinon la dernière référence lue dans les 6 s).
+- **Lecture automatique du numéro imprimé** si le QR Galia ne passe pas :
+  - si le QR référence est lu : découpe de la zone du numéro relative au QR référence (centre c, taille q) : x de c−6,6q à c−2,0q ; y de c+3,4q à c+5,4q ; agrandi à 200 px de haut, noir et blanc (seuil d'Otsu), Tesseract psm 6 ;
+  - sinon : lecture de toute la zone centrale (Otsu, psm 11) ;
+  - n'accepte qu'un nombre de 9 chiffres en 400… ou 0… ;
+  - enregistrement **seulement si 2 lectures identiques de suite** ; ligne marquée « lu (texte) ».
+- La lecture OCR de la **référence** a été testée et n'est pas fiable (police étroite) : ne pas l'activer. La référence vient du QR ou de SAP.
+- Anti-doublon, Annuler le dernier, Tout effacer, saisie manuelle possible (marquée « saisi »).
+- Export CSV (séparateur `;`, BOM UTF-8) :
+  - sans emplacement : `Reference;N_Galia;Source;Heure;Operateur`
+  - avec emplacement : `Emplacement;Reference;N_Galia;Source;Heure;Operateur`
+  - Source = QR / Texte / Saisi.
+- Données gardées dans le navigateur (localStorage, clé `inv_galia_v1`).
+
+Onglet **Rapport d'écarts** :
+- Entrées : scans de l'appareil ou un ou plusieurs CSV (un par Zebra) + export SAP (.xlsx, .csv, .txt).
+- Détection automatique des colonnes SAP (N° Galia/HU, Référence, Emplacement), modifiable.
+- Statuts : **OK**, **Manquant** (dans SAP, pas scanné), **Absent de SAP** (scanné, inconnu dans SAP), **Mauvais emplacement** (seulement si « Comparer aussi les emplacements »).
+- Fiabilité % = OK ÷ (OK + Mauvais empl. + Manquant). Export / copie du rapport en CSV.
+
+## Points ouverts
+
+- Pas encore testé avec un **vrai export SAP** : à valider (nom exact de la colonne HU, zéros en tête).
+- Contenu du QR des **barres de rack** inconnu (utile seulement pour le mode avec emplacement).
+- Vérifier sur le terrain la lecture auto du numéro (étiquettes DR50 abîmées, étiquettes vertes).
+
+## Historique des versions
+
+| Version | Changement |
+|---|---|
+| v1.0 | Scan Zebra + rapport d'écarts |
+| v1.1 | Scan caméra iPhone + photo |
+| v1.2 | Lecteur avancé (zxing), zoom, lecture de la référence |
+| v1.3 | Codes parasites ignorés, liste compacte |
+| v1.4 | Galia en S0… acceptés, comparaison sans zéros en tête |
+| v1.5 | Mode avec/sans emplacement + lecture manuelle du numéro |
+| v1.6 | Lecture automatique du numéro + pastille de version |
+| v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
+| v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
