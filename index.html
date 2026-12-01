@@ -109,7 +109,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v3.1 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.2 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -323,24 +323,34 @@ function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div clas
   return L.h.map(row=>`<div class="pz">${row.map(z=>`<div style="min-width:calc(230px*var(--z))">${(z||[]).map(r=>`<div class="hk"><h4 data-r="${r}" style="display:inline-block">${r}</h4>${sides(r).reverse().map(s=>`<div class="hr"><small data-d="${s.d}">${s.d}</small>${s.ms.map(cell).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('')}
 function tapIds(e,shop){const t=e.target.closest('[data-m],[data-d],[data-r]');if(!t)return null;const all=allMods(shop);
   return t.dataset.m?[t.dataset.m]:t.dataset.d?all.filter(m=>m.dr===t.dataset.d).map(m=>m.id):all.filter(m=>m.rk===t.dataset.r).map(m=>m.id)}
+/* v3.2 : traduit une selection du plan en valeurs de listes (rack / cote / module) ; sel reste non nul si la selection ne correspond a aucun niveau entier */
+function canon(shop,ids){const all=allMods(shop),set=new Set(ids),u=a=>[...new Set(a)];if(ids.length&&ids.length===all.length)return {r:'',d:'',m:'',sel:null};
+  const sm=all.filter(m=>set.has(m.id)),rks=u(sm.map(m=>m.rk));if(rks.length!==1)return {r:'',d:'',m:'',sel:sm.map(m=>m.id)};
+  const r=rks[0];if(sm.length===all.filter(m=>m.rk===r).length)return {r,d:'',m:'',sel:null};
+  const drs=u(sm.map(m=>m.dr));if(drs.length!==1)return {r,d:'',m:'',sel:sm.map(m=>m.id)};
+  const d=drs[0];if(sm.length===all.filter(m=>m.dr===d).length)return {r,d,m:'',sel:null};
+  if(sm.length===1)return {r,d,m:sm[0].id,sel:null};return {r,d,m:'',sel:sm.map(m=>m.id)}}
+const PLO=n=>`<option value="__plan">Sélection sur le plan (${n})</option>`;
+const plvOf=(sel,r,d)=>sel?(!r?'rk':!d?'dr':'md'):'';
 function toggleIds(base,ids){const cur=new Set(base),allIn=ids.every(i=>cur.has(i));ids.forEach(i=>allIn?cur.delete(i):cur.add(i));return [...cur]}
 const applyZoom=()=>document.querySelectorAll('.plan').forEach(p=>p.style.setProperty('--z',S.pz||1));
 const zoomBy=f=>{S.pz=Math.min(2.5,Math.max(0.6,(S.pz||1)*f));save();applyZoom()};
 $('pz-in').onclick=$('apz-in').onclick=()=>zoomBy(1.25);$('pz-out').onclick=$('apz-out').onclick=()=>zoomBy(0.8);
 function drawPlan(){$('planw').classList.toggle('hide',!S.shop);const set=new Set(S.shop?scopeMods().map(m=>m.id):[]);$('plan').innerHTML=planHTML(S.shop,id=>set.has(id)?'s':'');applyZoom()}
 $('plan').onclick=e=>{const ids=tapIds(e,S.shop);if(!ids)return;const base=S.sel?S.sel:(S.srk||S.sdr||S.smd)?scopeMods().map(m=>m.id):[];
-  S.sel=toggleIds(base,ids);S.srk=S.sdr=S.smd='';save();fillScope()};
+  const c=canon(S.shop,toggleIds(base,ids));S.srk=c.r;S.sdr=c.d;S.smd=c.m;S.sel=c.sel;save();fillScope()};
 function scopeMods(){if(S.sel){const s=new Set(S.sel);return allMods(S.shop).filter(m=>s.has(m.id))}return allMods(S.shop).filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)&&(!S.smd||m.id===S.smd))}
 function fillScope(){const all=allMods(S.shop),uniq=a=>[...new Set(a)];const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   $('scope').classList.toggle('hide',!S.shop||S.shop==='ABL');
-  $('s-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('');$('s-rk').value=S.srk||'';
-  $('s-dr').innerHTML=opt('','Tous')+(S.srk?uniq(all.filter(m=>m.rk===S.srk).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'');$('s-dr').value=S.sdr||'';
-  $('s-md').innerHTML=opt('','Tous')+all.filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)).map(m=>opt(m.id,m.id)).join('');$('s-md').value=S.smd||'';
+  const pv=plvOf(S.sel,S.srk,S.sdr),pn=S.sel?S.sel.length:0;
+  $('s-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('')+(pv==='rk'?PLO(pn):'');$('s-rk').value=pv==='rk'?'__plan':S.srk||'';
+  $('s-dr').innerHTML=opt('','Tous')+(S.srk?uniq(all.filter(m=>m.rk===S.srk).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'')+(pv==='dr'?PLO(pn):'');$('s-dr').value=pv==='dr'?'__plan':S.sdr||'';
+  $('s-md').innerHTML=opt('','Tous')+all.filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)).map(m=>opt(m.id,m.id)).join('')+(pv==='md'?PLO(pn):'');$('s-md').value=pv==='md'?'__plan':S.smd||'';
   const n=S.shop?scopeMods().length:0;$('i-scope').textContent=S.shop?`→ ${n} module${n>1?'s':''} à inventorier${S.sel?' (choisis sur le plan)':''}${n?' : '+scopeMods()[0].id+(n>1?' … '+scopeMods()[n-1].id:''):''}`:'';drawPlan()}
 $('shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shop=b.textContent;S.srk=S.sdr=S.smd='';S.sel=null;save();render();fillScope()};
-$('s-rk').onchange=e=>{S.srk=e.target.value;S.sdr=S.smd='';S.sel=null;save();fillScope()};
-$('s-dr').onchange=e=>{S.sdr=e.target.value;S.smd='';S.sel=null;save();fillScope()};
-$('s-md').onchange=e=>{S.smd=e.target.value;S.sel=null;save();fillScope()};
+$('s-rk').onchange=e=>{if(e.target.value==='__plan')return;S.srk=e.target.value;S.sdr=S.smd='';S.sel=null;save();fillScope()};
+$('s-dr').onchange=e=>{if(e.target.value==='__plan')return;S.sdr=e.target.value;S.smd='';S.sel=null;save();fillScope()};
+$('s-md').onchange=e=>{if(e.target.value==='__plan')return;S.smd=e.target.value;S.sel=null;save();fillScope()};
 fillScope();
 /* ---- v2.8 : mode admin (repartition) et inventaire assigne par lien ---- */
 const scMods=sc=>allMods(sc.s).filter(m=>(!sc.r||m.rk===sc.r)&&(!sc.d||m.dr===sc.d)&&(!sc.m||m.id===sc.m));
@@ -365,14 +375,15 @@ function drawAPlan(){$('a-planw').classList.toggle('hide',!AD.s);if(!AD.s)return
   $('a-plan').innerHTML=planHTML(AD.s,id=>(as.has(id)&&as.get(id).toLowerCase()!==op)?'a':sel.has(id)?'s':'');applyZoom()}
 $('a-plan').onclick=e=>{const ids=tapIds(e,AD.s);if(!ids)return;const as=assignedMap(),op=$('a-op').value.trim().toLowerCase(),taken=ids.find(i=>as.has(i)&&as.get(i).toLowerCase()!==op);
   if(taken){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ Le module ${taken} est déjà affecté à ${as.get(taken)}.`;return}
-  const base=AD.sel?AD.sel:(AD.r||AD.d||AD.m)?scMods(AD).map(m=>m.id):[];AD.sel=toggleIds(base,ids);AD.r=AD.d=AD.m='';$('a-err').textContent='';fillA()};
+  const base=AD.sel?AD.sel:(AD.r||AD.d||AD.m)?scMods(AD).map(m=>m.id):[];const c=canon(AD.s,toggleIds(base,ids));AD.r=c.r;AD.d=c.d;AD.m=c.m;AD.sel=c.sel;$('a-err').textContent='';fillA()};
 $('a-op').addEventListener('input',()=>drawAPlan());
 function newAdm(){const d=new Date(),p=n=>String(n).padStart(2,'0');S.adm={i:`INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`,dt:d.toLocaleDateString('fr-FR'),rows:[]};save()}
 function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   [...$('a-shops').children].forEach(b=>b.classList.toggle('on',b.textContent===AD.s));$('a-scope').classList.toggle('hide',!AD.s||AD.s==='ABL');
-  $('a-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('');$('a-rk').value=AD.r;
-  $('a-dr').innerHTML=opt('','Tous')+(AD.r?uniq(all.filter(m=>m.rk===AD.r).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'');$('a-dr').value=AD.d;
-  $('a-md').innerHTML=opt('','Tous')+all.filter(m=>(!AD.r||m.rk===AD.r)&&(!AD.d||m.dr===AD.d)).map(m=>opt(m.id,m.id)).join('');$('a-md').value=AD.m;
+  const pv=plvOf(AD.sel,AD.r,AD.d),pn=AD.sel?AD.sel.length:0;
+  $('a-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('')+(pv==='rk'?PLO(pn):'');$('a-rk').value=pv==='rk'?'__plan':AD.r;
+  $('a-dr').innerHTML=opt('','Tous')+(AD.r?uniq(all.filter(m=>m.rk===AD.r).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'')+(pv==='dr'?PLO(pn):'');$('a-dr').value=pv==='dr'?'__plan':AD.d;
+  $('a-md').innerHTML=opt('','Tous')+all.filter(m=>(!AD.r||m.rk===AD.r)&&(!AD.d||m.dr===AD.d)).map(m=>opt(m.id,m.id)).join('')+(pv==='md'?PLO(pn):'');$('a-md').value=pv==='md'?'__plan':AD.m;
   const n=AD.s?adMods().length:0;$('a-n').textContent=AD.s?`→ ${n} module${n>1?'s':''}${AD.sel?' (choisis sur le plan)':''}`:'';drawAPlan()}
 const linkOf=row=>location.origin+location.pathname+'#a='+b64e({i:S.adm.i,dt:S.adm.dt,o:row.op,c:row.c});
 function drawAdm(){if(!S.adm)newAdm();$('a-inv').textContent=`Inventaire n° ${S.adm.i} · ${S.adm.dt}`;
@@ -394,9 +405,9 @@ $('pin-ok').onclick=async()=>{const I=$('i-pin'),lock=+(store.get('inv_pin_lock'
 $('a-back').onclick=()=>{adminOpen=false;render()};
 $('a-new').onclick=()=>{if(S.adm&&S.adm.rows.length&&!confirm('Effacer toute la répartition et créer un nouvel inventaire ?'))return;newAdm();CF=[];CONS=null;$('a-cons').innerHTML='';$('a-cxls').classList.add('hide');$('a-err').textContent='';drawAdm()};
 $('a-shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.s=b.textContent;AD.r=AD.d=AD.m='';AD.sel=null;fillA()};
-$('a-rk').onchange=e=>{AD.r=e.target.value;AD.d=AD.m='';AD.sel=null;fillA()};
-$('a-dr').onchange=e=>{AD.d=e.target.value;AD.m='';AD.sel=null;fillA()};
-$('a-md').onchange=e=>{AD.m=e.target.value;AD.sel=null;fillA()};
+$('a-rk').onchange=e=>{if(e.target.value==='__plan')return;AD.r=e.target.value;AD.d=AD.m='';AD.sel=null;fillA()};
+$('a-dr').onchange=e=>{if(e.target.value==='__plan')return;AD.d=e.target.value;AD.m='';AD.sel=null;fillA()};
+$('a-md').onchange=e=>{if(e.target.value==='__plan')return;AD.m=e.target.value;AD.sel=null;fillA()};
 $('a-add').onclick=()=>{const op=$('a-op').value.trim(),E=$('a-err');E.style.color='var(--ko)';
   if(!op){E.textContent="Indiquez le nom de l'opérateur.";return}if(!AD.s){E.textContent='Choisissez le shopstock.';return}
   const ms=adMods();if(!ms.length){E.textContent='Aucun module sélectionné.';return}const ids=new Set(ms.map(m=>m.id)),scs=AD.sel?compress(AD.s,[...ids]):[{s:AD.s,r:AD.r,d:AD.d,m:AD.m}];
