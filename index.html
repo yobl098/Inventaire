@@ -485,10 +485,11 @@ const analysisScale=(ms,w)=>ms>=LIGHT_MS&&w>LIGHT_W?LIGHT_W/w:1;
 /* v2.6 : choisir l'objectif arriere qui a la mise au point automatique (evite le grand-angle a mise au point fixe) */
 const pickCam=list=>{const c=list.find(d=>(d.focus||[]).includes('continuous'));return c?c.deviceId:null};
 const needProbe=c=>Array.isArray(c.focusMode)&&c.focusMode.length>0&&!c.focusMode.includes('continuous');
-window.__inv={analysisScale,pickCam,needProbe};
+const nextLight=(prev,ms)=>prev||ms>=LIGHT_MS;
+window.__inv={analysisScale,pickCam,needProbe,nextLight};
 function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clientWidth||4)/(b.clientHeight||3);
   let sw=vw,sh=vh;if(vw/vh>A)sw=Math.round(vh*A);else sh=Math.round(vw/A);
-  const sx=(vw-sw)>>1,sy=(vh-sh)>>1,k=analysisScale(D.ms,sw),dw=Math.round(sw*k),dh=Math.round(sh*k);D.light=k<1;
+  const sx=(vw-sw)>>1,sy=(vh-sh)>>1,light=D.light=nextLight(D.light,D.ms),k=light&&sw>LIGHT_W?LIGHT_W/sw:1,dw=Math.round(sw*k),dh=Math.round(sh*k);
   cv.width=dw;cv.height=dh;cx.drawImage(vid,sx,sy,sw,sh,0,0,dw,dh);return [dw,dh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 /* ---- Diagnostic (v2.2) : mesures affichees, aucun effet sur la lecture ---- */
@@ -532,7 +533,7 @@ async function startCam(){
   $('zm').innerHTML='';if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
   if(caps.torch){let on=false;const b=document.createElement('button');b.textContent='💡';b.setAttribute('aria-label','Lampe');b.onclick=async e=>{e.stopPropagation();on=!on;try{await tr.applyConstraints({advanced:[{torch:on}]});b.classList.toggle('on',on)}catch(x){}};$('zm').appendChild(b)}
   try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
-  D.n=0;D.ms=0;D.full=0;D.tile=0;D.qr=0;D.zoom=caps.zoom?`${caps.zoom.min}–${caps.zoom.max}`:'non';D.label=tr.label||'';D.focus=(caps.focusMode||[]).join('/')||'non indiqué';
+  D.light=false;D.n=0;D.ms=0;D.full=0;D.tile=0;D.qr=0;D.zoom=caps.zoom?`${caps.zoom.min}–${caps.zoom.max}`:'non';D.label=tr.label||'';D.focus=(caps.focusMode||[]).join('/')||'non indiqué';
   try{const ds=await navigator.mediaDevices.enumerateDevices();const v=ds.filter(d=>d.kind==='videoinput');D.cams=`${v.filter(d=>/back|arri|rear|environment/i.test(d.label)).length} (sur ${v.length} caméras)`}catch(e){}
   const st=tr.getSettings?tr.getSettings():{};$('camc').textContent=`Caméra ${st.width||''}×${st.height||''} · ${ZX?'lecteur avancé':'lecteur simple'}`;
   fb('Visez les étiquettes à 15–30 cm.','');loop();if($('autoocr').checked)ocrWorker().catch(()=>{});
