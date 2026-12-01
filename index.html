@@ -78,7 +78,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .cam .ovl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 24px;border-radius:14px;font:700 44px/1 "Barlow Condensed",sans-serif;color:#fff;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
 .cam .ovl.show{opacity:.95}.cam .ovl.ok{background:#1f7a3a}.cam .ovl.ko{background:#b3261e}.cam .ovl.du{background:#5b3cc4}
 .cam.r-ok .aim{border:8px solid #4fd17a}.cam.r-ko .aim{border:8px solid #ff5a4f}.cam.r-du .aim{border:8px solid #b9a4ff}
-#b-cam{width:100%;font-size:22px;min-height:60px;margin-top:4px}
+#b-cam{width:100%;font-size:19px;min-height:60px}
+#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
+#b-end{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
 .cnt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .cnt4>div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
 .cnt4 b{display:block;font:700 36px/1 "Barlow Condensed",sans-serif}.cnt4 span{font-size:13px;font-weight:600;color:var(--mute)}
@@ -97,7 +99,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.6 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.7 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -121,17 +123,16 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 <section id="v-scan">
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span></span></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
-  <button class="pri" id="b-cam">📷 Démarrer le scan</button>
+  <div class="act" id="topact"><button class="pri" id="b-cam">📷 Démarrer le scan</button><button class="pri" id="b-end">✅ Valider le module</button></div>
+  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman" id="l-nman">Nombre de boxes comptées dans le module</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider le module</button><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="ovl" id="ovl"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
   <div class="fb" id="fb">Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.</div>
-  <div class="row" style="margin-top:10px"><button id="b-man">⌨️ Saisir le n° à la main</button></div>
+  <div class="row" style="margin-top:10px"><button id="b-man">⌨️ Saisir le n° à la main</button><button id="b-undo">↩ Annuler</button></div>
   <div class="row hide" id="ocrrow" style="margin-top:10px"><button id="b-ocr">🔢 Lire le numéro imprimé</button></div>
   <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
-  <div class="act"><button class="pri" id="b-end">✅ Valider le module</button><button id="b-undo">↩ Annuler</button></div>
-  <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
+    <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
   <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">⬇ Exporter Excel d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
-  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman" id="l-nman">Nombre de boxes comptées dans le module</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider le module</button><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
     <ul class="lst" id="last"></ul>
     <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
