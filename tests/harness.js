@@ -10,7 +10,7 @@ function serve(){if(server)return Promise.resolve();return new Promise(ok=>{serv
 async function makeCam(text='S400123456'){const y4m=path.join(OUT,'cam.y4m');if(fs.existsSync(y4m))return y4m;fs.mkdirSync(OUT,{recursive:true});
   const png=path.join(OUT,'qr.png');await require('qrcode').toFile(png,text,{width:300,margin:2,errorCorrectionLevel:'H'});
   execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=gray:s=1080x1920:d=3:r=10','-i',png,'-filter_complex','overlay=(W-w)/2:(H-h)/2','-pix_fmt','yuv420p',y4m]);return y4m}
-async function openApp({camera=false,storage=null}={}){await serve();
+async function openApp({camera=false,storage=null,hash=""}={}){await serve();
   const args=camera?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+await makeCam()]:[];
   const browser=await chromium.launch({args});const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true,permissions:camera?['camera']:[]});
   await ctx.route('**/xlsx.full.min.js',r=>r.fulfill({path:path.join(NM,'xlsx/dist/xlsx.full.min.js'),contentType:'text/javascript'}));
@@ -18,7 +18,7 @@ async function openApp({camera=false,storage=null}={}){await serve();
   await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
   if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
   const page=await ctx.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(`http://localhost:${port}/index.html`);await page.waitForFunction(()=>!!window.XLSX);
+  await page.goto(`http://localhost:${port}/index.html${hash}`);await page.waitForFunction(()=>!!window.XLSX);
   return {page,browser,errors}}
 async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.click(`#shops >> text=${shop}`);
   if(await page.isVisible('#s-rk')){await page.selectOption('#s-rk',rack);await page.selectOption('#s-dr',demi);await page.selectOption('#s-md',mod)}
