@@ -40,10 +40,10 @@ Format : `Shopstock` (1re lettre) → `Rack` (2 lettres) → `Demi-rack` (rack +
 | Glaçage | `G` | GA : 1 côté × 4 (`GA1-A01…A04`) ; GB, GC, GD : 2 côtés × 5 ; GE, GF : 2 côtés × 6 | 58 |
 | Zund | `Z` | ZZ : 1 côté × 7, écrit **`ZZ-Z01…Z07`** (sans 1/2) | 7 |
 | AMS | `A` | AA→AH : 2 côtés × 5 ; AI→AL : 2 côtés × 4 | 112 |
-| Découpe | `D` | **plan à fournir par Younes** | ? |
+| Découpe | `C` | CA, CB, CC, CE, CF, CG, CI, CJ, CK, CN : 2 côtés × 15 ; CD : 13 / 13 ; CH : 15 / 13 ; CL : 14 / 13 ; CM : 13 / 15 (côté 1 / côté 2) | 409 |
 | ABL | `B` | pas d'adresse : **un seul module** (`ABL`) | 1 |
 
-Ces plans sont **intégrés dans l'app** sous forme de liste (un tableau par shopstock). ABL n'a pas d'adresses : c'est **un seul module** (`ABL`) couvrant tout le shopstock. Le plan de **Découpe** sera fourni plus tard par Younes.
+Ces plans sont **intégrés dans l'app** sous forme de liste (un tableau par shopstock). ABL n'a pas d'adresses : c'est **un seul module** (`ABL`) couvrant tout le shopstock. Plan de **Découpe** reçu le 01/12/2026 (lettre `C`, à confirmer par Younes).
 
 ## 5. Approches étudiées
 
@@ -122,7 +122,7 @@ Accueil
 | Version | Contenu |
 |---|---|
 | v2.4 | Étape 0 : temps de lecture + changements 7 bis (réglages automatique seul, quitter/annuler, durée par Galia en X.XX s) |
-| v2.5 | Plans d'adresses dans l'app (G, Z, A + ABL en module unique ; Découpe dès réception du plan) + inventaire libre par **module** avec validation module par module (un téléphone) |
+| v2.5 | Plans d'adresses dans l'app (G, Z, A, C + ABL en module unique) + inventaire libre par **module** avec validation module par module (un téléphone) |
 | v2.6 | Admin : périmètre, opérateurs, répartition, liens / QR ; opérateur : ouvre son lien, ne voit que ses modules, envoie son fichier |
 | v2.7 | Admin : import des fichiers + Excel consolidé + anomalies + envoi par mail |
 | (plus tard) | Option B : base en ligne, prise de module en direct, avancement en direct |
