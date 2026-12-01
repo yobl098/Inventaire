@@ -97,7 +97,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.5 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.6 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -238,7 +238,7 @@ const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',ye
 const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
 function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['Périmètre',s.rack],['Modules validés',`${smods().filter(m=>m.st!=='todo').length} / ${smods().length}${smods().some(m=>m.st==='ecart')?' (dont '+smods().filter(m=>m.st==='ecart').length+' avec écart)':''}`],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],rtLine(),...diagLines(s.diag),['— Détail par module —',''],...smods().map(m=>[m.id,`${inMod(m.id)} scannés / ${m.man==null?'—':m.man} comptés · ${STL[m.st]}`])]}
 function rtLine(){const v=S.scans.map(x=>x.rt).filter(x=>typeof x==='number');const f=ms=>(ms/1000).toFixed(2)+' s';return ['Temps de lecture moyen / max',v.length?`${f(v.reduce((a,b)=>a+b,0)/v.length)} / ${f(Math.max(...v))} (${v.length} Galia)`:'non mesuré']}
-function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
+function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?'],['Mode léger (téléphone lent)',d.light?'oui':'non']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
   $('rtab').innerHTML=repLines().map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}
@@ -310,7 +310,7 @@ $('b-clo-ok').onclick=()=>{const v=$('nman').value.trim();if(!/^\d+$/.test(v)){$
   pendMan=+v;$('i-clo').textContent=`⚠️ Écart dans ${id} : ${n} scannés ≠ ${v} comptés. Reprenez le module ou validez avec écart.`;$('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
 function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;
   if(s.cur<ms.length-1){s.cur++;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}
-  s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h};save();render();scrollTo(0,0);
+  s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0);
   const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')}
 $('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
@@ -478,9 +478,17 @@ const recent=new Map();
 let stream=null,raf=null,busy=false,wake=null;const vid=$('vid'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 let tileI=0;
 /* Ne garder que la partie de la vidéo visible dans la fenêtre (recadrage « cover ») : ce qui est lu = ce qui est vu */
+/* v2.6 : mode leger pour telephones lents (> 400 ms par image) : image analysee reduite a 720 px de large */
+const LIGHT_MS=400,LIGHT_W=720;
+const analysisScale=(ms,w)=>ms>=LIGHT_MS&&w>LIGHT_W?LIGHT_W/w:1;
+/* v2.6 : choisir l'objectif arriere qui a la mise au point automatique (evite le grand-angle a mise au point fixe) */
+const pickCam=list=>{const c=list.find(d=>(d.focus||[]).includes('continuous'));return c?c.deviceId:null};
+const needProbe=c=>Array.isArray(c.focusMode)&&c.focusMode.length>0&&!c.focusMode.includes('continuous');
+window.__inv={analysisScale,pickCam,needProbe};
 function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clientWidth||4)/(b.clientHeight||3);
   let sw=vw,sh=vh;if(vw/vh>A)sw=Math.round(vh*A);else sh=Math.round(vw/A);
-  const sx=(vw-sw)>>1,sy=(vh-sh)>>1;cv.width=sw;cv.height=sh;cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return [sw,sh]}
+  const sx=(vw-sw)>>1,sy=(vh-sh)>>1,k=analysisScale(D.ms,sw),dw=Math.round(sw*k),dh=Math.round(sh*k);D.light=k<1;
+  cv.width=dw;cv.height=dh;cx.drawImage(vid,sx,sy,sw,sh,0,0,dw,dh);return [dw,dh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 /* ---- Diagnostic (v2.2) : mesures affichees, aucun effet sur la lecture ---- */
 let seenAt=0,lastSeen=0;
@@ -507,8 +515,17 @@ async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)ret
 async function startCam(){
   fb('Chargement du lecteur…','');await loadZX();
   if(!ZX&&!window.jsQR){fb('Lecteur non chargé : vérifiez la connexion internet.','ko');return}
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},focusMode:'continuous'},audio:false})}
+  const V={width:{ideal:1920},height:{ideal:1080}},open=c=>navigator.mediaDevices.getUserMedia({video:{...V,...c},audio:false});
+  try{stream=null;if(S.camId){try{stream=await open({deviceId:{exact:S.camId}})}catch(e){S.camId=''}}if(!stream)stream=await open({facingMode:'environment'})}
   catch(e){fb('Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l\'appli installée.','ko');return}
+  {const cap=t=>{try{return t.getCapabilities?t.getCapabilities():{}}catch(e){return {}}};const t0=stream.getVideoTracks()[0];
+   if(needProbe(cap(t0))){try{const cur=t0.getSettings?t0.getSettings().deviceId:'';
+     const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId!==cur&&/back|arri|rear|environment/i.test(d.label));
+     if(ds.length){fb('Recherche de l\'objectif avec mise au point automatique…','');stream.getTracks().forEach(t=>t.stop());stream=null;
+       for(const d of ds){let s=null;try{s=await open({deviceId:{exact:d.deviceId}})}catch(e){}if(!s)continue;
+         if(pickCam([{deviceId:d.deviceId,focus:cap(s.getVideoTracks()[0]).focusMode||[]}])){stream=s;S.camId=d.deviceId;save();break}s.getTracks().forEach(t=>t.stop())}
+       if(!stream){stream=await open(cur?{deviceId:{exact:cur}}:{facingMode:'environment'});if(cur){S.camId=cur;save()}}}}catch(e){if(!stream)try{stream=await open({facingMode:'environment'})}catch(x){fb('Caméra indisponible.','ko');return}}}
+   const t1=stream.getVideoTracks()[0];if((cap(t1).focusMode||[]).includes('continuous'))t1.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}
   vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('ocrrow').classList.remove('hide');$('b-cam').textContent='⏹ Arrêter le scan';
   const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
   $('zm').innerHTML='';if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
@@ -567,7 +584,7 @@ async function autoOcr(ref,crop){
   aBusy=true;aLast=now;
   try{const g=pickGalia(await ocrRead(crop,'6'));if(g)accept(g,ref)}catch(e){}finally{aBusy=false}}
 async function fullOcr(){
-  if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<1200)return;
+  if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<(D.light?3000:1200))return;
   aBusy=true;aLast=now;const crop=frameCrop();
   try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'')}catch(e){}finally{aBusy=false}}
 function route(){$('v-rap').classList.add('hide');view();return;const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
