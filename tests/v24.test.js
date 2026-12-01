@@ -4,7 +4,7 @@ async function app(t,o){const a=await openApp(o);t.after(()=>a.browser.close());
 
 test('durée moyenne par Galia en X.XX s', async (t) => {
   const {page} = await app(t);
-  await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await typeScan(page,'S400111111'); await typeScan(page,'S400111112');
   await closeInventory(page,2);
   assert.match(await page.textContent('#rtab'), /Durée moyenne par Galia\s*\d+\.\d{2} s/);
@@ -14,14 +14,14 @@ test('durée moyenne par Galia en X.XX s', async (t) => {
 });
 test('0 Galia : durée moyenne = —', async (t) => {
   const {page,errors} = await app(t);
-  await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await closeInventory(page,0);
   assert.match(await page.textContent('#rtab'), /Durée moyenne par Galia\s*—/);
   assert.deepEqual(errors,[]);
 });
 
 test('bouton saisie manuelle visible et fonctionnel', async (t) => {
-  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   assert.ok(await page.isVisible('#b-man'));
   await page.click('#b-man'); await page.keyboard.type('400111111'); await page.keyboard.press('Enter');
   assert.match(await page.textContent('#fb'), /400111111/);
@@ -32,7 +32,7 @@ test('plus de choix Touche Entrée ni mention Zebra', async (t) => {
   assert.doesNotMatch(await page.textContent('details'), /Zebra/i);
 });
 test("saisie lente : un numéro partiel n'est pas envoyé", async (t) => {
-  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await page.click('summary'); await page.type('#scan','40011',{delay:400});
   await page.waitForTimeout(600);
   assert.equal(await page.inputValue('#scan'),'40011');
@@ -42,14 +42,14 @@ test("saisie lente : un numéro partiel n'est pas envoyé", async (t) => {
 });
 
 test('quitter : annuler ne perd rien', async (t) => {
-  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await typeScan(page,'S400111111');
   await page.click('#b-quit'); await page.click('#b-quit-no');
   assert.equal(await page.textContent('#c-g'),'1');
   assert.equal(await page.isVisible('#m-quit'),false);
 });
 test("quitter : confirmer revient à l'accueil et vide l'inventaire", async (t) => {
-  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await typeScan(page,'S400111111');
   await page.click('#b-quit');
   assert.match(await page.textContent('#m-quit'), /1 Galia/);
@@ -59,14 +59,14 @@ test("quitter : confirmer revient à l'accueil et vide l'inventaire", async (t) 
   assert.equal(S.sess,null); assert.equal(S.scans.length,0);
 });
 test("quitter : exporter d'abord donne un Excel", async (t) => {
-  const {page,errors} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page,errors} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await typeScan(page,'S400111111'); await page.click('#b-quit');
   const x = await downloadXlsx(page,'#b-quit-xls');
   assert.equal(x.Galia[1][0],'400111111'); assert.deepEqual(errors,[]);
 });
 
 test('caméra : temps de lecture mesuré', async (t) => {
-  const {page,errors} = await app(t,{camera:true}); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page,errors} = await app(t,{camera:true}); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await page.click('#b-cam'); await page.waitForFunction(()=>document.getElementById('c-g').textContent==='1',null,{timeout:15000});
   await page.click('#b-cam');
   await closeInventory(page,1);
@@ -77,7 +77,7 @@ test('caméra : temps de lecture mesuré', async (t) => {
   assert.deepEqual(errors,[]);
 });
 test('saisie manuelle : exclue du temps de lecture', async (t) => {
-  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
   await typeScan(page,'S400111111'); await closeInventory(page,1);
   assert.match(await page.textContent('#rtab'), /Temps de lecture moyen \/ max\s*non mesuré/);
   assert.match(await page.textContent('#rtab'), /VALIDÉ/);

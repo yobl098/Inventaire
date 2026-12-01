@@ -17,12 +17,15 @@ async function openApp({camera=false,storage=null}={}){await serve();
   await ctx.route('**/jsQR.min.js',r=>r.fulfill({path:path.join(NM,'jsqr/dist/jsQR.js'),contentType:'text/javascript'}));
   await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
   if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
-  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await ctx.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://localhost:${port}/index.html`);await page.waitForFunction(()=>!!window.XLSX);
   return {page,browser,errors}}
-async function startInventory(page,{rack,shop}){await page.fill('#rack',rack);await page.click(`#shops >> text=${shop}`);await page.click('#b-start')}
+async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.click(`#shops >> text=${shop}`);
+  if(await page.isVisible('#s-rk')){await page.selectOption('#s-rk',rack);await page.selectOption('#s-dr',demi);await page.selectOption('#s-md',mod)}
+  await page.click('#b-start')}
+async function validateModule(page,n){await page.click('#b-end');await page.fill('#nman',String(n));await page.click('#b-clo-ok')}
 async function typeScan(page,code){if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
-async function closeInventory(page,n){await page.click('#b-end');await page.fill('#nman',String(n));await page.click('#b-clo-ok')}
+async function closeInventory(page,n){await validateModule(page,n)}
 async function downloadXlsx(page,sel='#b-xls'){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=path.join(OUT,'dl.xlsx');fs.mkdirSync(OUT,{recursive:true});await d.saveAs(f);
   const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
-module.exports={openApp,startInventory,typeScan,closeInventory,downloadXlsx,makeCam};
+module.exports={openApp,startInventory,typeScan,closeInventory,validateModule,downloadXlsx,makeCam};

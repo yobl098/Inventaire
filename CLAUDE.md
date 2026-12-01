@@ -128,6 +128,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v2.5 | Sélection shopstock → rack → demi-rack → module (plans G, Z, A, C intégrés dans `SH` ; ABL = module unique ; on peut s'arrêter à n'importe quel niveau) ; scan **module par module** : « ✅ Valider le module » (comptage) → module suivant, écart → reprendre ou valider avec écart ; Annuler limité au module en cours ; rapport + Excel (feuille *Modules*, colonne *Module*) par module ; inventaires commencés avant v2.5 rattachés à un module unique |
 | v2.4 | Temps de lecture par Galia (de la 1re image d'une nouvelle étiquette à la lecture ; moyenne/max dans le rapport, colonne Excel) ; réglages : validation automatique seule (envoi auto seulement si le code est complet, Entrée toujours possible) ; bouton « ⌨️ Saisir le n° à la main » ; bouton « Quitter l'inventaire » avec confirmation ; durée moyenne par Galia en X.XX s ; tests automatiques dans `tests/` (`cd tests && npm install && npm test`) |
 | v2.3 | Diagnostic caméra enregistré à la clôture (`S.sess.diag`) et affiché dans le rapport + feuille Excel *Rapport* |
 | v2.2 | Diagnostic caméra (temps par image, zoom possible, caméra utilisée, lectures directes / zone agrandie) affiché sur la caméra et dans Réglages, pour comprendre l'écart iPhone (~4 s/Galia) / Android (7–10 s/Galia) |
