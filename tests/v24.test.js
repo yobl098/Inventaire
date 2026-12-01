@@ -64,3 +64,30 @@ test("quitter : exporter d'abord donne un Excel", async (t) => {
   const x = await downloadXlsx(page,'#b-quit-xls');
   assert.equal(x.Galia[1][0],'400111111'); assert.deepEqual(errors,[]);
 });
+
+test('caméra : temps de lecture mesuré', async (t) => {
+  const {page,errors} = await app(t,{camera:true}); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await page.click('#b-cam'); await page.waitForFunction(()=>document.getElementById('c-g').textContent==='1',null,{timeout:15000});
+  await page.click('#b-cam');
+  await closeInventory(page,1);
+  assert.match(await page.textContent('#rtab'), /Temps de lecture moyen \/ max\s*\d+\.\d{2} s \/ \d+\.\d{2} s \(1 Galia\)/);
+  const x = await downloadXlsx(page);
+  const col = x.Galia[0].indexOf('Temps lecture (s)');
+  assert.ok(col>=0,'colonne absente'); assert.equal(typeof x.Galia[1][col],'number');
+  assert.deepEqual(errors,[]);
+});
+test('saisie manuelle : exclue du temps de lecture', async (t) => {
+  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await typeScan(page,'S400111111'); await closeInventory(page,1);
+  assert.match(await page.textContent('#rtab'), /Temps de lecture moyen \/ max\s*non mesuré/);
+  assert.match(await page.textContent('#rtab'), /VALIDÉ/);
+});
+test("inventaire ouvert en v2.3 (sans rt) : pas d'erreur", async (t) => {
+  const old={scans:[{g:'400111111',r:'',e:'',t:Date.now()-5000,o:'',m:0}],dup:0,nok:0,loc:'',op:'',mode:'auto',
+    sess:{rack:'C01',shop:'Glaçage',op:'',start:Date.now()-9000,end:null,man:null}};
+  const {page,errors} = await app(t,{storage:old});
+  await closeInventory(page,1);
+  assert.match(await page.textContent('#rtab'), /VALIDÉ/);
+  const x = await downloadXlsx(page); assert.equal(x.Galia[1][0],'400111111');
+  assert.deepEqual(errors,[]);
+});

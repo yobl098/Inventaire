@@ -234,7 +234,8 @@ setInterval(()=>{if(S.sess&&!S.sess.end)$('chrono').textContent=chr(Date.now()-S
 function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n}}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
-function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
+function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],rtLine(),...diagLines(s.diag)]}
+function rtLine(){const v=S.scans.map(x=>x.rt).filter(x=>typeof x==='number');const f=ms=>(ms/1000).toFixed(2)+' s';return ['Temps de lecture moyen / max',v.length?`${f(v.reduce((a,b)=>a+b,0)/v.length)} / ${f(Math.max(...v))} (${v.length} Galia)`:'non mesuré']}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
@@ -252,7 +253,7 @@ function handle(raw,ref,manual){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref)setRef(ex,ref);S.dup++;save();render();signal('du',`Doublon : ${g} déjà scanné à ${hhmm(ex.t)}`);return}
     let r=ref?normR(ref):'';if(!r&&lastRef&&Date.now()-lastRef.t<6000)r=lastRef.v;lastRef=null;clearTimeout(refT);
-    S.scans.push({g,r,e:'',t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0});save();render();
+    const sc={g,r,e:'',t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};if(!manual&&seenAt)sc.rt=Math.round(performance.now()-seenAt);seenAt=0;S.scans.push(sc);save();render();
     signal('ok',`✓ ${g}${manual==2?'  (lu sur le texte)':manual?'  (saisi)':''}`);return;
   }
   if(!isRef(v))return;
@@ -316,8 +317,9 @@ $('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$
 
 /* ---- Export Excel ---- */
 function xlsBlob(){const s=S.sess;
-  const rows=[['N° Galia','Shopstock','Rack','Source','Date','Heure','Opérateur'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'']})];
+  const rows=[['N° Galia','Shopstock','Rack','Source','Date','Heure','Opérateur','Temps lecture (s)'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'',typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):'']})];
   const ws=XLSX.utils.aoa_to_sheet(rows);
+  for(let i=1;i<rows.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:7})];if(c&&c.t==='n')c.z='0.00'}
   ws['!cols']=rows[0].map((h,i)=>({wch:Math.max(h.length,...rows.slice(1,500).map(r=>String(r[i]).length))+2}));
   ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};
   const rr=rpt();const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines().map(l=>l[0]==='Durée moyenne par Galia'?['Durée moyenne par Galia (s)',rr.n&&rr.per>0?Number((rr.per/1000).toFixed(2)):'—']:l)]);
@@ -449,6 +451,7 @@ function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clie
   const sx=(vw-sw)>>1,sy=(vh-sh)>>1;cv.width=sw;cv.height=sh;cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return [sw,sh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 /* ---- Diagnostic (v2.2) : mesures affichees, aucun effet sur la lecture ---- */
+let seenAt=0,lastSeen=0;
 const D={n:0,ms:0,full:0,tile:0,qr:0,w:0,h:0,zoom:'?',label:'',focus:'',cams:'?',dev:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'autre'};
 function showDiag(){const t=`${D.dev} · ${D.w}×${D.h} · ${Math.round(D.ms)} ms/img · zoom ${D.zoom}`;$('camc').textContent=t;
   $('diag').textContent=`Diagnostic caméra (v2.2)\nAppareil : ${D.dev}\nCaméra : ${D.label||'?'}\nCaméras arrière : ${D.cams}\nImage analysée : ${D.w}×${D.h}\nTemps par image : ${Math.round(D.ms)} ms (${D.n} images)\nZoom possible : ${D.zoom}\nMise au point : ${D.focus||'?'}\nGalia lus direct / zone agrandie : ${D.full} / ${D.tile}\nTaille dernier QR Galia : ${Math.round(D.qr)} px`}
@@ -462,6 +465,7 @@ async function loop(){if(!stream)return;
         const more=(await decodeAll(g2.getImageData(0,0,cw*2,ch*2))).map(c=>({t:c.t,x:x0+c.x/2,y:y0+c.y/2,q:c.q/2}));
         for(const m of more)if(!codes.some(c=>c.t===m.t))codes.push(m);
         {const g=more.find(c=>normG(c.t));if(g){D.tile++;D.qr=g.q||0}}}
+      {const now=performance.now();if(codes.length){if(!seenAt&&codes.some(c=>{const g=normG(c.t);return g?!S.scans.some(s=>keyG(s.g)===keyG(g)):!recent.has(c.t)}))seenAt=t0;lastSeen=now}else if(seenAt&&now-lastSeen>1500)seenAt=0}
       process(codes);
       if(!codes.some(c=>normG(c.t))&&!codes.some(c=>isRef(c.t)))fullOcr()}catch(e){}
     const dt=performance.now()-t0;D.ms=D.n?D.ms*.9+dt*.1:dt;D.n++;if(D.n%5===1)showDiag();

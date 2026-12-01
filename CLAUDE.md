@@ -104,6 +104,11 @@ Onglet **Rapport d'écarts** :
 - Statuts : **OK**, **Manquant** (dans SAP, pas scanné), **Absent de SAP** (scanné, inconnu dans SAP), **Mauvais emplacement** (seulement si « Comparer aussi les emplacements »).
 - Fiabilité % = OK ÷ (OK + Mauvais empl. + Manquant). Export / copie du rapport en CSV.
 
+## Tests automatiques
+
+- `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
+- Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
+
 ## Points ouverts
 
 - Pas encore testé avec un **vrai export SAP** : à valider (nom exact de la colonne HU, zéros en tête).
@@ -123,6 +128,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v2.4 | Temps de lecture par Galia (de la 1re image d'une nouvelle étiquette à la lecture ; moyenne/max dans le rapport, colonne Excel) ; réglages : validation automatique seule (envoi auto seulement si le code est complet, Entrée toujours possible) ; bouton « ⌨️ Saisir le n° à la main » ; bouton « Quitter l'inventaire » avec confirmation ; durée moyenne par Galia en X.XX s ; tests automatiques dans `tests/` (`cd tests && npm install && npm test`) |
 | v2.3 | Diagnostic caméra enregistré à la clôture (`S.sess.diag`) et affiché dans le rapport + feuille Excel *Rapport* |
 | v2.2 | Diagnostic caméra (temps par image, zoom possible, caméra utilisée, lectures directes / zone agrandie) affiché sur la caméra et dans Réglages, pour comprendre l'écart iPhone (~4 s/Galia) / Android (7–10 s/Galia) |
 | v2.1 | Caméra : vidéo recadrée pour remplir la fenêtre (plus de bandes noires sur iPhone) et lecture limitée à la zone visible |
