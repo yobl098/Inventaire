@@ -128,6 +128,8 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
   <div class="act"><button class="pri" id="b-end">🏁 Clôturer</button><button id="b-undo">↩ Annuler</button></div>
+  <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
+  <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">⬇ Exporter Excel d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
   <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman">Nombre de boxes comptées sur le rack</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider et voir le rapport</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
     <ul class="lst" id="last"></ul>
@@ -232,7 +234,7 @@ setInterval(()=>{if(S.sess&&!S.sess.end)$('chrono').textContent=chr(Date.now()-S
 function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n}}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
-function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',dt(s.end)],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
+function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
@@ -281,7 +283,11 @@ $('b-clo-ok').onclick=()=>{const v=$('nman').value.trim();if(!/^\d+$/.test(v)){$
 $('b-resume').onclick=()=>{S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
-$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;S.rack='';$('rack').value='';save();$('m-new').classList.add('hide');render();scrollTo(0,0)};
+$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;S.rack='';$('rack').value='';save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
+$('b-quit').onclick=()=>{$('i-quit').textContent=`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`;$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
+$('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
+$('b-quit-xls').onclick=()=>exportXls();
+$('b-quit-ok').onclick=()=>{if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';

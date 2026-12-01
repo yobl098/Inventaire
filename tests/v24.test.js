@@ -40,3 +40,27 @@ test("saisie lente : un numéro partiel n'est pas envoyé", async (t) => {
   await page.waitForTimeout(600);
   assert.match(await page.textContent('#fb'), /400111111/);
 });
+
+test('quitter : annuler ne perd rien', async (t) => {
+  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await typeScan(page,'S400111111');
+  await page.click('#b-quit'); await page.click('#b-quit-no');
+  assert.equal(await page.textContent('#c-g'),'1');
+  assert.equal(await page.isVisible('#m-quit'),false);
+});
+test("quitter : confirmer revient à l'accueil et vide l'inventaire", async (t) => {
+  const {page} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await typeScan(page,'S400111111');
+  await page.click('#b-quit');
+  assert.match(await page.textContent('#m-quit'), /1 Galia/);
+  await page.click('#b-quit-ok');
+  assert.ok(await page.isVisible('#v-start'));
+  const S = await page.evaluate(()=>JSON.parse(localStorage.inv_galia_v1));
+  assert.equal(S.sess,null); assert.equal(S.scans.length,0);
+});
+test("quitter : exporter d'abord donne un Excel", async (t) => {
+  const {page,errors} = await app(t); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  await typeScan(page,'S400111111'); await page.click('#b-quit');
+  const x = await downloadXlsx(page,'#b-quit-xls');
+  assert.equal(x.Galia[1][0],'400111111'); assert.deepEqual(errors,[]);
+});
