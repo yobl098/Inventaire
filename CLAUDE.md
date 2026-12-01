@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v3.0)
+## Fonctionnement de l'app (état actuel : v3.3)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -137,6 +137,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v3.3 | Plans **fidèles aux schémas** (premier thème, adresses courtes) : contour sur chaque plan (`.box`) ; Glaçage : GA décalé d'une case vers le bas (`LAY.o`), ZZ affiché grisé non sélectionnable à droite de GF (`LAY.x`) ; Zund : Glaçage grisé à gauche de ZZ ; AMS en **L** (`.lgrid`, zones `z-tr/z-bl/z-br`), ordre des côtés du schéma, racks AL→AI (nom compris) décalés d'une case à droite (`.hk2.sh`, L01 au-dessus de H02) ; signature « Développé par B. Younes en collaboration avec Claude Code » sur l'accueil (`#credit`) ; icône de l'app (apple-touch-icon + favicon) |
 | v3.2 | Listes et plan **synchronisés dans les deux sens** (`canon`) : un module / un côté / un rack touché sur le plan remplit les listes ; une sélection partielle affiche « Sélection sur le plan (n) » (option `__plan`) au niveau commun le plus fin (module, côté ou rack) ; idem dans l'admin |
 | v3.1 | **Plan interactif** des shopstocks (accueil et admin) : toucher un module (coché / décoché), un côté (`data-d`) ou un rack (`data-r`) ; sélection libre non contiguë (`S.sel` / `AD.sel`), synchronisée avec les listes ; ordre de scan = ordre du plan ; zoom ➖ / ➕ (`S.pz`, 0.6–2.5) + pincement ; disposition `LAY` (Glaçage, Zund, Découpe en colonnes ; AMS en 3 zones horizontales) ; admin : modules déjà affectés à un autre en bleu, non cochables ; sélection compressée en périmètres rack / côté / module dans le lien |
 | v3.0 | **Consolidation** (mode admin) : import des Excel opérateurs (cumulatif, le plus récent remplace), contrôles (module manquant / non validé / écart / hors périmètre / doublon entre modules / fichier d'un autre inventaire refusé), verdict, Excel consolidé *Synthèse · Modules · Galia · Anomalies* partagé par le menu Partager ; fichier opérateur nommé `inventaire_<INV>_<opérateur>_<date>.xlsx` ; `CLAUDE.md` remis à jour |
