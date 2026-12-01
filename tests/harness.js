@@ -29,4 +29,6 @@ async function typeScan(page,code){if(!await page.isVisible('#scan'))await page.
 async function closeInventory(page,n){await validateModule(page,n)}
 async function downloadXlsx(page,sel='#b-xls'){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=path.join(OUT,'dl.xlsx');fs.mkdirSync(OUT,{recursive:true});await d.saveAs(f);
   const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
-module.exports={openApp,startInventory,typeScan,closeInventory,validateModule,downloadXlsx,makeCam};
+async function downloadTo(page,sel,name){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);fs.mkdirSync(OUT,{recursive:true});const f=path.join(OUT,name);await d.saveAs(f);return f}
+function readXlsx(f){const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
+module.exports={downloadTo,readXlsx,openApp,startInventory,typeScan,closeInventory,validateModule,downloadXlsx,makeCam};
