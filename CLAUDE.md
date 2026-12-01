@@ -27,7 +27,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
 - Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
 - Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
-- **Priorité actuelle (v2.0)** : inventaire **par rack** à l'iPhone (caméra), **N° Galia uniquement** (ID unique ; référence et autres infos retrouvées plus tard via le Galia), rapport de fin + export Excel. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
+- **Priorité actuelle (v3.0)** : inventaire **par module** au téléphone (caméra), **N° Galia uniquement**, à plusieurs opérateurs (répartition par l'admin, lien par opérateur) puis **Excel consolidé** envoyé par mail. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
 
 ## Étiquette Galia (format réel observé)
 
@@ -46,22 +46,31 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (v2.0)
+## Fonctionnement de l'app (état actuel : v3.0)
 
-Parcours en 3 écrans (`view()` choisit selon `S.sess`) :
+### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
 | Écran | Contenu |
 |---|---|
-| 1. Nouvel inventaire (`S.sess` vide) | Opérateur, **N° du rack** (obligatoire), **Shopstock** obligatoire : Découpe · AMS · ABL · ZUND · Glaçage → « Commencer » (efface les scans précédents, démarre le chrono) |
-| 2. Scan (`S.sess.end` vide) | Bandeau Rack · Shopstock · opérateur, caméra **rectangulaire 4:3** avec cadre de visée large (forme de l'étiquette), compteurs **Galia OK / NOK / Doublons / Durée**, boutons **🏁 Clôturer** + Annuler |
-| 3. Rapport (`S.sess.end` rempli) | Saisie manuelle du nombre de boxes à la clôture → **VALIDÉ** si boxes scannées = boxes comptées, sinon **NON VALIDÉ** (écart affiché). Tableau : shopstock, rack, opérateur, début, fin, durée, durée moyenne par Galia, boxes comptées / scannées, écart, OK, NOK, doublons. Boutons Exporter Excel, Reprendre (rouvre le scan), Nouvel inventaire |
+| **Accueil – mode libre** | Opérateur · Shopstock (Découpe · AMS · ABL · ZUND · Glaçage) · Rack / Demi-rack / Module (chaque niveau peut rester « Tous ») → « ▶ Commencer » |
+| **Accueil – inventaire assigné** | Ouvert par un lien admin (`#a=…`) : « 📋 Inventaire assigné : <opérateur> · <INV> · N modules » ; seuls ses modules ; « Quitter cette affectation » revient au mode libre |
+| **Mode admin** (bouton sur l'accueil, **code admin** demandé) | N° `INV-AAAAMMJJ-XXX` ; affectation de périmètres par opérateur (module déjà affecté à un autre = refusé) ; « 📤 Envoyer le lien » ; **Consolidation** : import des Excel opérateurs (cumulatif) → contrôles → « ⬇ Excel consolidé » |
+| **Scan** | Bandeau shopstock · périmètre · « Module x / N » ; bloc jaune « Module en cours » ; « 📷 Démarrer / ⏹ Arrêter le scan » + « ✅ Valider le module » ; caméra 4:3 ; « ⌨️ Saisir le n° à la main » + « ↩ Annuler » (module en cours seulement) ; compteurs Galia OK / NOK / Doublons / Durée ; « ✖ Quitter l'inventaire » |
+| **Validation d'un module** | Nombre de boxes comptées : égal → module suivant ; écart → « Reprendre le module » ou « Valider avec écart ». Dernier module validé → rapport |
+| **Rapport** | VALIDÉ si tous les modules sont validés sans écart ; n° d'inventaire, périmètre, modules validés, durées (moyenne par Galia en X.XX s), temps de lecture moyen / max, diagnostic caméra, détail par module ; Exporter Excel, Reprendre, Nouvel inventaire |
 
-- Statuts v2.0 : **OK** = Galia lu (QR, texte ou saisi), la référence n'est plus exigée ; **NOK** = étiquette vue (QR référence) mais aucun Galia lu pendant 4 s, compté dans `S.nok`, rien n'est enregistré ; **DOUBLON** = Galia déjà scanné.
-- Excel : feuille *Rapport* puis feuille *Galia* (`N° Galia` en texte, Shopstock, Rack, Source, Date, Heure, Opérateur). Nom : `inventaire_<shopstock>_<rack>_<date>.xlsx`.
-- Caméra (v2.1) : la vidéo iPhone arrive en portrait (1080×1920) ; elle est recadrée pour remplir la fenêtre 4:3 (`video` en `position:absolute` + `object-fit:cover`, sinon Safari laisse des bandes noires) et `grab()` ne copie dans le canevas d'analyse **que la partie visible** : ce qui est lu = ce qui est vu (pas d'étiquette voisine lue hors cadre).
-- Le sélecteur « Type d'inventaire » est masqué et `S.wl` est forcé à `false` (le rack remplace l'emplacement).
+### Données et règles
 
-### Détails v1.9 toujours valables
+- Plans d'adresses dans `SH` (rack → [modules côté 1, côté 2]) ; module = `<rack><côté>-<lettre rack><NN>` ; ZZ sans côté (`ZZ-Z01…07`) ; ABL = un seul module `ABL`.
+- Session : `S.sess = {shop, rack (libellé du périmètre), op, inv, start, end, man, mods:[{id, st: todo|ok|ecart, man}], cur, diag}` ; chaque scan porte `e` = module, `rt` = temps de lecture (ms, caméra seulement).
+- Statuts de scan : **OK** = Galia lu (QR, texte ou saisi) ; **NOK** = étiquette vue sans Galia lisible pendant 4 s (rien n'est enregistré) ; **DOUBLON** = Galia déjà scanné dans l'inventaire.
+- Excel opérateur : *Rapport* (dont « Inventaire n° », diagnostic, détail par module), *Galia* (N° Galia en texte, Shopstock, Module, Source, Date, Heure, Opérateur, Temps lecture), *Modules*. Nom : `inventaire_<INV>_<opérateur>_<date>.xlsx` (ou `<shopstock>_<périmètre>` en mode libre).
+- Excel consolidé : *Synthèse*, *Modules* (tous les modules attendus), *Galia* (avec opérateur), *Anomalies* (module manquant / non validé / écart / hors périmètre / doublon entre modules / fichier refusé). VALIDÉ seulement si tous les modules sont reçus et validés sans écart, sans doublon ni fichier refusé.
+- Saisie : validation automatique seule (envoi auto quand le code est complet, Entrée aussi) ; champ en clavier numérique.
+- Caméra : vidéo recadrée « cover » et analyse limitée à la zone visible (`grab()`) ; Android : objectif à mise au point automatique choisi si l'objectif par défaut est à mise au point fixe (`S.camId`) ; **mode léger** (> 400 ms/image : image 720 px, OCR toutes les 3 s), maintenu jusqu'à l'arrêt de la caméra.
+- Stockage : `localStorage` `inv_galia_v1` (S), `sessionStorage` `inv_admin` (admin déverrouillé). Partie SAP (onglet « Rapport d'écarts ») masquée, code conservé.
+
+### Détails techniques hérités (caméra, signaux, OCR)
 
 Écran principal (pensé pour l'iPhone, une main) : bouton **Démarrer le scan** → caméra → bandeau de statut en couleur → compteurs **OK / NOK / Doublons / Total bacs** → **Exporter Excel** + **Annuler** → derniers scans. Opérateur, type d'inventaire, saisie Zebra/manuelle, photo, CSV et « Tout effacer » sont dans le bloc repliable **Réglages et outils**.
 
@@ -128,6 +137,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v3.0 | **Consolidation** (mode admin) : import des Excel opérateurs (cumulatif, le plus récent remplace), contrôles (module manquant / non validé / écart / hors périmètre / doublon entre modules / fichier d'un autre inventaire refusé), verdict, Excel consolidé *Synthèse · Modules · Galia · Anomalies* partagé par le menu Partager ; fichier opérateur nommé `inventaire_<INV>_<opérateur>_<date>.xlsx` ; `CLAUDE.md` remis à jour |
 | v2.9 | **Code admin** : demandé à l'entrée du mode admin ; seule l'empreinte SHA-256 (`'galia-inv:'+code`) est dans le code (`PIN_H`), jamais le code en clair (ni dans les tests) ; 5 essais puis blocage 1 minute (`inv_pin_lock`) ; déverrouillé pour la session (`sessionStorage inv_admin`). Protection simple côté téléphone, pas une vraie sécurité (pas de serveur) |
 | v2.8 | **Mode admin** (bouton sur l'accueil) : n° d'inventaire `INV-AAAAMMJJ-XXX`, affectation de périmètres (shopstock › rack › demi-rack › module) par opérateur, refus d'un module déjà affecté à un autre, « 📤 Envoyer le lien » (menu Partager / copie) ; **lien opérateur** `#a=<base64url {i,dt,o,c:[{s,r,d,m}]}>` : l'opérateur ne voit que ses modules (`S.assign`), « Quitter cette affectation » ; n° d'inventaire dans le rapport et l'Excel. Consolidation des fichiers : version suivante |
 | v2.7 | Mise en page : « ✅ Valider le module » (vert) à côté de « Démarrer / Arrêter le scan » en haut, fenêtre de validation juste en dessous ; « ↩ Annuler » à côté de « ⌨️ Saisir le n° à la main » ; mode léger **maintenu** jusqu'à l'arrêt de la caméra une fois activé (`nextLight`), pour éviter les allers-retours des téléphones à ~400 ms/image (Android d'Achraf : 411 ms) |

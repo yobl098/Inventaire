@@ -99,7 +99,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.9 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.0 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -129,6 +129,10 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <p class="hint" id="a-err" style="font-weight:700"></p>
   </div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Répartition</h2><div id="a-list"></div><p class="hint" id="a-empty">Aucune affectation pour l'instant.</p></div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Consolidation</h2>
+    <label for="a-files">Importer les fichiers Excel reçus des opérateurs</label><input type="file" id="a-files" accept=".xlsx" multiple>
+    <div id="a-cons" style="margin-top:10px"></div>
+    <button class="pri hide" id="a-cxls" style="width:100%;margin-top:10px">⬇ Excel consolidé (envoyer par mail)</button></div>
   <div class="row"><button id="a-back">↩ Retour</button><button class="dan" id="a-new">Nouvelle répartition</button></div>
 </section>
 <section id="v-rep" class="hide">
@@ -348,7 +352,7 @@ $('pin-ok').onclick=async()=>{const I=$('i-pin'),lock=+(store.get('inv_pin_lock'
   pinTries++;$('pin').value='';if(pinTries>=5){pinTries=0;store.set('inv_pin_lock',Date.now()+60000);I.textContent="Code incorrect. Trop d'essais : réessayez dans 1 minute.";return}
   I.textContent=`Code incorrect (${5-pinTries} essai${5-pinTries>1?'s':''} restant${5-pinTries>1?'s':''}).`};
 $('a-back').onclick=()=>{adminOpen=false;render()};
-$('a-new').onclick=()=>{if(S.adm&&S.adm.rows.length&&!confirm('Effacer toute la répartition et créer un nouvel inventaire ?'))return;newAdm();$('a-err').textContent='';drawAdm()};
+$('a-new').onclick=()=>{if(S.adm&&S.adm.rows.length&&!confirm('Effacer toute la répartition et créer un nouvel inventaire ?'))return;newAdm();CF=[];CONS=null;$('a-cons').innerHTML='';$('a-cxls').classList.add('hide');$('a-err').textContent='';drawAdm()};
 $('a-shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.s=b.textContent;AD.r=AD.d=AD.m='';fillA()};
 $('a-rk').onchange=e=>{AD.r=e.target.value;AD.d=AD.m='';fillA()};
 $('a-dr').onchange=e=>{AD.d=e.target.value;AD.m='';fillA()};
@@ -364,6 +368,39 @@ $('a-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
   const url=linkOf(w),n=listMods(w.c).length,text=`${w.op} : ton inventaire ${S.adm.i} (${n} modules : ${w.c.map(scLabel).join(', ')}). Ouvre ce lien :`;
   try{if(navigator.share){await navigator.share({title:'Inventaire Galia',text,url});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);$('a-err').style.color='var(--ok)';$('a-err').textContent=`Lien de ${w.op} copié : collez-le dans WhatsApp.`}catch(x){prompt('Copiez ce lien :',url)}};
+/* ---- v3.0 : consolidation des fichiers operateurs (mode admin) ---- */
+let CONS=null,CF=[],CFI='';
+const rv=(rows,k)=>{const x=rows.find(r=>r[0]===k);return x?String(x[1]):''};
+function readOpFile(f){return new Promise((ok,ko)=>{const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),sh=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}):[];ok({name:f.name,rap:sh('Rapport'),mods:sh('Modules'),gal:sh('Galia')})}catch(e){ko(e)}};rd.onerror=ko;rd.readAsArrayBuffer(f)})}
+$('a-files').onchange=async e=>{if(!window.XLSX){$('a-cons').textContent='Excel indisponible (connexion ?).';return}const out=[];for(const f of e.target.files){try{out.push(await readOpFile(f))}catch(x){out.push({name:f.name,err:1})}}e.target.value='';if(CFI!==S.adm.i){CF=[];CFI=S.adm.i}CF=CF.filter(x=>!out.some(o=>o.name===x.name)).concat(out);consolidate(CF)};
+function consolidate(files){const adm=S.adm,refused=[],an=[],ops={};
+  const expected=new Map();for(const w of adm.rows)for(const m of listMods(w.c))expected.set(m.id,w.op);
+  for(const f of files){if(f.err){refused.push(`${f.name} : refusé (fichier illisible)`);continue}const inv=rv(f.rap,'Inventaire n°');
+    if(inv!==adm.i){refused.push(`${f.name} : refusé (inventaire ${inv||'inconnu'} ≠ ${adm.i})`);continue}const op=rv(f.rap,'Opérateur')||f.name;ops[op.toLowerCase()]={op,f}}
+  const mods=new Map(),gal=[];
+  for(const {op,f} of Object.values(ops)){const H=f.mods[0]||[],ix=k=>H.indexOf(k);
+    for(const r of f.mods.slice(1))if(r[0]!=='')mods.set(String(r[0]),{op,st:String(r[ix('Statut')]),sc:r[ix('Scannés')],co:r[ix('Comptés')],ec:r[ix('Écart')]});
+    const G=f.gal[0]||[],gx=k=>G.indexOf(k);
+    for(const r of f.gal.slice(1))if(r[0]!=='')gal.push({g:String(r[0]),m:String(r[gx('Module')]),op,src:r[gx('Source')],d:r[gx('Date')],h:r[gx('Heure')],rt:r[gx('Temps lecture (s)')]})}
+  let rec=0,okN=0,ecN=0;
+  for(const [id,op] of expected){const m=mods.get(id);if(!m){an.push(['Module manquant',`Module ${id} (${op}) : non reçu`]);continue}rec++;
+    if(m.st==='validé')okN++;else if(m.st==='validé avec écart'){ecN++;an.push(['Écart',`Module ${id} (${m.op}) : ${m.sc} scannés / ${m.co} comptés`])}else an.push(['Module non validé',`Module ${id} (${m.op}) : non validé`])}
+  for(const [id,m] of mods)if(!expected.has(id))an.push(['Hors périmètre',`Module ${id} scanné par ${m.op} mais non affecté`]);
+  const byG=new Map();for(const x of gal){const k=keyG(x.g);if(!byG.has(k))byG.set(k,[]);byG.get(k).push(x)}
+  let dupN=0;for(const [,l] of byG){const ms=[...new Set(l.map(x=>x.m))];if(ms.length>1){dupN++;an.push(['Doublon entre modules',`Galia ${l[0].g} : scanné dans ${ms.join(' et ')} (${[...new Set(l.map(x=>x.op))].join(', ')})`])}}
+  const N=expected.size,valid=N>0&&okN===N&&!an.length&&!refused.length;
+  CONS={adm,refused,an,mods,gal,expected,N,rec,okN,ecN,dupN,valid,ops:Object.values(ops).map(o=>o.op)};
+  const li=s=>`<li>${esc(s)}</li>`;
+  $('a-cons').innerHTML=`<div class="verdict ${valid?'ok':'ko'}" style="margin-bottom:8px"><b>${valid?'✓ INVENTAIRE VALIDÉ':'✗ NON VALIDÉ'}</b>${rec} / ${N} modules reçus · ${okN} validés · ${gal.length} Galia</div>`+
+    `<p><b>Fichiers acceptés :</b> ${CONS.ops.length?esc(CONS.ops.join(', ')):'aucun'}</p>`+(refused.length?`<p><b>Fichiers refusés :</b></p><ul>${refused.map(li).join('')}</ul>`:'')+
+    (an.length?`<p><b>Anomalies (${an.length}) :</b></p><ul>${an.map(a=>li(a[1])).join('')}</ul>`:'<p>Aucune anomalie.</p>');
+  $('a-cxls').classList.toggle('hide',!CONS.ops.length)}
+$('a-cxls').onclick=()=>{if(!CONS||!window.XLSX)return;const c=CONS,wb=XLSX.utils.book_new(),add=(n,rows,w)=>{const s=XLSX.utils.aoa_to_sheet(rows);s['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,s,n)};
+  add('Synthèse',[['Inventaire n°',c.adm.i],['Date',c.adm.dt],['Consolidé le',new Date().toLocaleString('fr-FR')],['Opérateurs (fichiers acceptés)',c.ops.join(', ')],['Modules attendus',c.N],['Modules reçus',c.rec],['Modules validés sans écart',c.okN],['Modules avec écart',c.ecN],['Modules manquants ou non validés',c.N-c.okN-c.ecN],['Galia scannés',c.gal.length],['Doublons entre modules',c.dupN],['Fichiers refusés',c.refused.length],['Résultat',c.valid?'VALIDÉ':'NON VALIDÉ']],[32,28]);
+  add('Modules',[['Module','Opérateur prévu','Statut','Scannés','Comptés','Écart'],...[...c.expected].map(([id,op])=>{const m=c.mods.get(id);return m?[id,op,m.st,m.sc,m.co,m.ec]:[id,op,'non reçu','','','']}),...[...c.mods].filter(([id])=>!c.expected.has(id)).map(([id,m])=>[id,'(hors périmètre) '+m.op,m.st,m.sc,m.co,m.ec])],[12,18,18,9,9,7]);
+  add('Galia',[['N° Galia','Module','Opérateur','Source','Date','Heure','Temps lecture (s)'],...c.gal.map(x=>[x.g,x.m,x.op,x.src,x.d,x.h,x.rt])],[12,12,14,8,12,10,16]);
+  add('Anomalies',[['Type','Détail'],...c.refused.map(x=>['Fichier refusé',x]),...c.an,...(!c.refused.length&&!c.an.length?[['—','Aucune anomalie']]:[])],[22,70]);
+  shareXlsx(`inventaire_consolide_${c.adm.i}.xlsx`,wbBlob(wb),m=>{$('a-err').style.color='var(--ok)';$('a-err').textContent=m})};
 function smods(){const s=S.sess;if(!s.mods){const id=s.rack||'—';s.mods=[{id,st:'todo',man:null}];s.cur=0;S.scans.forEach(x=>{if(!x.e)x.e=id})}return s.mods}
 const curId=()=>S.sess?smods()[S.sess.cur].id:'';
 const inMod=id=>S.scans.filter(x=>x.e===id).length;
@@ -432,10 +469,14 @@ function xlsBlob(){const s=S.sess;
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
   const mrows=[['Module','Statut','Scannés','Comptés','Écart'],...smods().map(m=>[m.id,STL[m.st],inMod(m.id),m.man==null?'':m.man,m.man==null?'':inMod(m.id)-m.man])];const wm=XLSX.utils.aoa_to_sheet(mrows);wm['!cols']=[{wch:12},{wch:18},{wch:9},{wch:9},{wch:7}];XLSX.utils.book_append_sheet(wb,wm,'Modules');
   return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function shareXlsx(name,blob,done){
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});done(`Fichier Excel envoyé : ${name}`);return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done(`Fichier Excel prêt : ${name}`)}
+const wbBlob=wb=>new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 async function exportXls(){
   if(!S.sess||!S.scans.length){fb('Aucun scan à exporter.','wa');return}
   if(!window.XLSX){fb('Excel indisponible (connexion ?). Utilisez l\'export CSV dans Réglages.','ko');return}
-  const cl=x=>String(x||'').normalize('NFD').replace(/[^\w]/g,'');const name=`inventaire_${cl(S.sess.shop)}_${cl(S.sess.rack)}_${stamp()}.xlsx`,blob=xlsBlob();
+  const cl=x=>String(x||'').normalize('NFD').replace(/[^\w]/g,'');const name=S.sess.inv?`inventaire_${S.sess.inv}_${cl(S.sess.op)}_${stamp()}.xlsx`:`inventaire_${cl(S.sess.shop)}_${cl(S.sess.rack)}_${stamp()}.xlsx`,blob=xlsBlob();
   try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});fb(`Fichier Excel envoyé : ${name}`,'ok');return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   fb(`Fichier Excel prêt : ${name}`,'ok')}
