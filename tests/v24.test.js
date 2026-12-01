@@ -91,3 +91,9 @@ test("inventaire ouvert en v2.3 (sans rt) : pas d'erreur", async (t) => {
   const x = await downloadXlsx(page); assert.equal(x.Galia[1][0],'400111111');
   assert.deepEqual(errors,[]);
 });
+
+test('libellé saisie manuelle : pas de touche Entrée exigée (clavier numérique iPhone)', async (t) => {
+  const {page} = await app(t);
+  const lbl = await page.textContent('label[for="scan"]');
+  assert.match(lbl, /automatique/i); assert.doesNotMatch(lbl, /Entrée pour valider/);
+});
