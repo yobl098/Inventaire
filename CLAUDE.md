@@ -123,6 +123,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v2.2 | Diagnostic caméra (temps par image, zoom possible, caméra utilisée, lectures directes / zone agrandie) affiché sur la caméra et dans Réglages, pour comprendre l'écart iPhone (~4 s/Galia) / Android (7–10 s/Galia) |
 | v2.1 | Caméra : vidéo recadrée pour remplir la fenêtre (plus de bandes noires sur iPhone) et lecture limitée à la zone visible |
 | v2.0 | Inventaire par rack + shopstock, Galia uniquement, caméra rectangulaire, clôture avec comptage manuel, rapport VALIDÉ / NON VALIDÉ, Excel Rapport + Galia |
 | v1.9 | Focus iPhone : export Excel, statuts OK / NOK / Doublon (son + vibreur + affichage), nouvel écran, lampe, écran allumé ; SAP masqué ; Galia QR strict (S + 9 chiffres) |
