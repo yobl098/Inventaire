@@ -1,0 +1,7 @@
+{
+  "name": "inventaire-tests",
+  "private": true,
+  "description": "Tests automatiques de index.html (Node + Playwright préinstallé)",
+  "scripts": { "test": "node --test --test-concurrency=1" },
+  "devDependencies": { "xlsx": "0.18.5", "jsqr": "1.4.0", "qrcode": "1.5.4" }
+}

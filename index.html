@@ -97,7 +97,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.3 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.4 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -231,7 +231,8 @@ function render(){
 setInterval(()=>{if(S.sess&&!S.sess.end)$('chrono').textContent=chr(Date.now()-S.sess.start)},1000);
 function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n}}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',dt(s.end)],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',r.n?fmtD(r.per):'—'],['Boxes comptées (manuel)',r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
+const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
+function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',dt(s.end)],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
@@ -311,7 +312,8 @@ function xlsBlob(){const s=S.sess;
   const ws=XLSX.utils.aoa_to_sheet(rows);
   ws['!cols']=rows[0].map((h,i)=>({wch:Math.max(h.length,...rows.slice(1,500).map(r=>String(r[i]).length))+2}));
   ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};
-  const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines()]);rp['!cols']=[{wch:28},{wch:26}];
+  const rr=rpt();const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines().map(l=>l[0]==='Durée moyenne par Galia'?['Durée moyenne par Galia (s)',rr.n&&rr.per>0?Number((rr.per/1000).toFixed(2)):'—']:l)]);
+  {const i=repLines().findIndex(l=>l[0]==='Durée moyenne par Galia')+1;const c=rp[XLSX.utils.encode_cell({r:i,c:1})];if(c&&c.t==='n')c.z='0.00'}rp['!cols']=[{wch:28},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
   return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function exportXls(){

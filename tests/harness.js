@@ -1,0 +1,28 @@
+// Banc de test : sert index.html en local, redirige les CDN vers tests/node_modules,
+// caméra factice optionnelle (vidéo portrait 1080x1920 avec un QR Galia au centre).
+const http=require('http'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+const {chromium,devices}=require('playwright');
+const ROOT=path.join(__dirname,'..'),OUT=path.join(__dirname,'out'),NM=path.join(__dirname,'node_modules');
+const XLSX=require('xlsx');
+let server=null,port=0;
+function serve(){if(server)return Promise.resolve();return new Promise(ok=>{server=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0].split('#')[0]).replace(/^\/$/,'/index.html'));
+  fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});r.end(d)})}).listen(0,()=>{port=server.address().port;server.unref();ok()})})}
+async function makeCam(text='S400123456'){const y4m=path.join(OUT,'cam.y4m');if(fs.existsSync(y4m))return y4m;fs.mkdirSync(OUT,{recursive:true});
+  const png=path.join(OUT,'qr.png');await require('qrcode').toFile(png,text,{width:300,margin:2,errorCorrectionLevel:'H'});
+  execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=gray:s=1080x1920:d=3:r=10','-i',png,'-filter_complex','overlay=(W-w)/2:(H-h)/2','-pix_fmt','yuv420p',y4m]);return y4m}
+async function openApp({camera=false,storage=null}={}){await serve();
+  const args=camera?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+await makeCam()]:[];
+  const browser=await chromium.launch({args});const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true,permissions:camera?['camera']:[]});
+  await ctx.route('**/xlsx.full.min.js',r=>r.fulfill({path:path.join(NM,'xlsx/dist/xlsx.full.min.js'),contentType:'text/javascript'}));
+  await ctx.route('**/jsQR.min.js',r=>r.fulfill({path:path.join(NM,'jsqr/dist/jsQR.js'),contentType:'text/javascript'}));
+  await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
+  if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
+  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(`http://localhost:${port}/index.html`);await page.waitForFunction(()=>!!window.XLSX);
+  return {page,browser,errors}}
+async function startInventory(page,{rack,shop}){await page.fill('#rack',rack);await page.click(`#shops >> text=${shop}`);await page.click('#b-start')}
+async function typeScan(page,code){if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
+async function closeInventory(page,n){await page.click('#b-end');await page.fill('#nman',String(n));await page.click('#b-clo-ok')}
+async function downloadXlsx(page,sel='#b-xls'){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=path.join(OUT,'dl.xlsx');fs.mkdirSync(OUT,{recursive:true});await d.saveAs(f);
+  const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
+module.exports={openApp,startInventory,typeScan,closeInventory,downloadXlsx,makeCam};
