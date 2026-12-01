@@ -26,3 +26,9 @@ test("pas de recherche d'objectif si le téléphone n'indique pas sa mise au poi
   const r = await page.evaluate(()=>[window.__inv.needProbe({}),window.__inv.needProbe({focusMode:['manual']}),window.__inv.needProbe({focusMode:['manual','continuous']})]);
   assert.deepEqual(r,[false,true,false]);
 });
+
+test('mode léger : une fois activé, il reste actif (pas d\'allers-retours autour de 400 ms)', async (t) => {
+  const {page} = await app(t);
+  const r = await page.evaluate(()=>{const f=window.__inv.nextLight;return [f(false,411),f(true,300),f(false,300)]});
+  assert.deepEqual(r,[true,true,false]);
+});
