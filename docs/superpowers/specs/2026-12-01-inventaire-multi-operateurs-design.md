@@ -40,10 +40,10 @@ Format : `Shopstock` (1re lettre) → `Rack` (2 lettres) → `Demi-rack` (rack +
 | Glaçage | `G` | GA : 1 côté × 4 (`GA1-A01…A04`) ; GB, GC, GD : 2 côtés × 5 ; GE, GF : 2 côtés × 6 | 58 |
 | Zund | `Z` | ZZ : 1 côté × 7, écrit **`ZZ-Z01…Z07`** (sans 1/2) | 7 |
 | AMS | `A` | AA→AH : 2 côtés × 5 ; AI→AL : 2 côtés × 4 | 112 |
-| Découpe | `D` | pas d'adresse : **un seul module** (`DECOUPE`) | 1 |
+| Découpe | `D` | **plan à fournir par Younes** | ? |
 | ABL | `B` | pas d'adresse : **un seul module** (`ABL`) | 1 |
 
-Ces plans sont **intégrés dans l'app** sous forme de liste (un tableau par shopstock). Découpe et ABL n'ont pas d'adresses : chacun est **un seul module** couvrant tout le shopstock (noms de module et lettres choisis par Claude, modifiables).
+Ces plans sont **intégrés dans l'app** sous forme de liste (un tableau par shopstock). ABL n'a pas d'adresses : c'est **un seul module** (`ABL`) couvrant tout le shopstock. Le plan de **Découpe** sera fourni plus tard par Younes.
 
 ## 5. Approches étudiées
 
@@ -114,6 +114,7 @@ Accueil
 
 - **Réglages** : ne garder que la validation **automatique** du scan ; supprimer le choix « Touche Entrée » et toute mention de Zebra dans l'écran.
 - **Quitter / annuler l'inventaire** : un bouton, avec confirmation, pour abandonner l'inventaire en cours et revenir à l'accueil (les scans de cet inventaire sont effacés ; proposer d'exporter avant).
+- **Saisie manuelle toujours possible** : bouton visible « ⌨️ Saisir le n° à la main » sous la caméra (plus seulement dans Réglages), pour les étiquettes que la caméra ne lit pas.
 - **KPI « Durée moyenne par Galia »** : conservé, affiché en **secondes avec 2 décimales** (`X.XX s`, ex. `3.85 s`) dans le rapport et l'Excel (nombre dans l'Excel).
 
 ## 8. Découpage en livraisons
@@ -121,7 +122,7 @@ Accueil
 | Version | Contenu |
 |---|---|
 | v2.4 | Étape 0 : temps de lecture + changements 7 bis (réglages automatique seul, quitter/annuler, durée par Galia en X.XX s) |
-| v2.5 | Plans d'adresses dans l'app (G, Z, A + Découpe et ABL en module unique) + inventaire libre par **module** avec validation module par module (un téléphone) |
+| v2.5 | Plans d'adresses dans l'app (G, Z, A + ABL en module unique ; Découpe dès réception du plan) + inventaire libre par **module** avec validation module par module (un téléphone) |
 | v2.6 | Admin : périmètre, opérateurs, répartition, liens / QR ; opérateur : ouvre son lien, ne voit que ses modules, envoie son fichier |
 | v2.7 | Admin : import des fichiers + Excel consolidé + anomalies + envoi par mail |
 | (plus tard) | Option B : base en ligne, prise de module en direct, avancement en direct |

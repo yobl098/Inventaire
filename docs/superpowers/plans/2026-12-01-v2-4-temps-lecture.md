@@ -21,7 +21,7 @@
 
 ## Review Focus
 
-1. **Saisie manuelle au clavier** après suppression du mode « Touche Entrée » : un opérateur qui tape un n° Galia lentement ne doit pas voir son numéro partiel envoyé puis effacé → le mode automatique n'envoie seul qu'un code **complet** ; Entrée envoie toujours. (Test : Task 2.)
+1. **Saisie manuelle au clavier** (doit **toujours** rester possible quand la caméra ne lit pas) après suppression du mode « Touche Entrée » : un opérateur qui tape un n° Galia lentement ne doit pas voir son numéro partiel envoyé puis effacé → le mode automatique n'envoie seul qu'un code **complet** ; Entrée envoie toujours. (Test : Task 2.)
 2. **Quitter par erreur** : appui accidentel sur « Quitter » → confirmation obligatoire, rien n'est effacé si on annule. (Test : Task 3.)
 3. **Inventaire en cours ouvert depuis la v2.3** (scans sans temps de lecture) : rapport et Excel s'affichent sans erreur, temps de lecture « non mesuré ». (Test : Task 4.)
 4. **Galia saisi à la main ou lu par OCR** : pas de temps de lecture caméra fiable → exclu de la moyenne, cellule vide dans l'Excel. (Test : Task 4.)
@@ -86,6 +86,12 @@ test('0 Galia : durée moyenne = —', async () => {
 - [ ] **Step 1: Tests**
 
 ```js
+test('bouton saisie manuelle visible et fonctionnel', async () => {
+  const {page} = await openApp(); await startInventory(page,{rack:'C01',shop:'Glaçage'});
+  assert.ok(await page.isVisible('#b-man'));
+  await page.click('#b-man'); await page.keyboard.type('400111111'); await page.keyboard.press('Enter');
+  assert.match(await page.textContent('#fb'), /400111111/);
+});
 test('plus de choix Touche Entrée ni mention Zebra', async () => {
   const {page} = await openApp();
   assert.equal(await page.$('#mode'), null);
@@ -103,7 +109,7 @@ test('saisie lente : un numéro partiel n\'est pas envoyé', async () => {
 ```
 
 - [ ] **Step 2: Lancer → FAIL**
-- [ ] **Step 3: Implémenter** : supprimer le bloc `select#mode` et son écouteur ; `S.mode='auto'` forcé au chargement ; dans l'écouteur `input`, n'appeler `handle()` après 250 ms que si `isComplete(inp.value.trim())` ; Entrée inchangée ; libellé du champ : « Saisie manuelle (Entrée pour valider) ».
+- [ ] **Step 3: Implémenter** : supprimer le bloc `select#mode` et son écouteur ; `S.mode='auto'` forcé au chargement ; dans l'écouteur `input`, n'appeler `handle()` après 250 ms que si `isComplete(inp.value.trim())` ; Entrée inchangée ; libellé du champ : « Saisie manuelle (Entrée pour valider) ». Ajouter sous la caméra (à côté de `#b-ocr`, visible dès que l'écran de scan est affiché, caméra allumée ou non) un bouton `#b-man` « ⌨️ Saisir le n° à la main » qui ouvre Réglages, fait défiler jusqu'à `#scan` et lui donne le focus (clavier numérique : `inputmode="numeric"`).
 - [ ] **Step 4: Lancer → PASS (tests Task 1 compris)**
 - [ ] **Step 5: Commit** `v2.4 (2/4) : réglages, validation automatique seule`
 
