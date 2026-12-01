@@ -97,7 +97,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.3 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.4 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -123,10 +123,13 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <button class="pri" id="b-cam">📷 Démarrer le scan</button>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="ovl" id="ovl"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
   <div class="fb" id="fb">Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.</div>
+  <div class="row" style="margin-top:10px"><button id="b-man">⌨️ Saisir le n° à la main</button></div>
   <div class="row hide" id="ocrrow" style="margin-top:10px"><button id="b-ocr">🔢 Lire le numéro imprimé</button></div>
   <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
   <div class="act"><button class="pri" id="b-end">🏁 Clôturer</button><button id="b-undo">↩ Annuler</button></div>
+  <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
+  <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">⬇ Exporter Excel d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
   <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman">Nombre de boxes comptées sur le rack</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider et voir le rapport</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
     <ul class="lst" id="last"></ul>
@@ -135,11 +138,10 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <details class="card"><summary>⚙️ Réglages et outils</summary>
     <div class="row">
       <select id="wl" class="hide" aria-hidden="true"><option value="0">Sans emplacement</option><option value="1">Avec emplacement</option></select>
-      <div><label for="mode">Validation du scan</label><select id="mode"><option value="auto">Automatique (Zebra sans Entrée)</option><option value="enter">Touche Entrée</option></select></div>
     </div>
     <label class="chk"><input type="checkbox" id="autoocr" checked> Lecture auto du numéro si le QR Galia ne passe pas</label>
-    <label for="scan">Saisie manuelle ou terminal Zebra</label>
-    <input type="text" id="scan" autocomplete="off" autocapitalize="characters" placeholder="Scannez ou tapez un n° Galia" aria-label="Zone de scan" style="margin-top:0">
+    <label for="scan">Saisie manuelle (envoi automatique dès que le n° est complet)</label>
+    <input type="text" id="scan" inputmode="numeric" autocomplete="off" autocapitalize="characters" placeholder="Scannez ou tapez un n° Galia" aria-label="Zone de scan" style="margin-top:0">
     <p class="hint" id="dbg">Dernier code lu : —</p>
     <p class="hint" id="diag" style="white-space:pre-line;font-family:ui-monospace,monospace;font-size:12px">Diagnostic caméra : démarrez le scan.</p>
     <label class="hint" style="margin:10px 0">Scanner une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label>
@@ -231,7 +233,9 @@ function render(){
 setInterval(()=>{if(S.sess&&!S.sess.end)$('chrono').textContent=chr(Date.now()-S.sess.start)},1000);
 function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n}}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',dt(s.end)],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',r.n?fmtD(r.per):'—'],['Boxes comptées (manuel)',r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.valid?'VALIDÉ':'NON VALIDÉ'],...diagLines(s.diag)]}
+const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
+function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],rtLine(),...diagLines(s.diag)]}
+function rtLine(){const v=S.scans.map(x=>x.rt).filter(x=>typeof x==='number');const f=ms=>(ms/1000).toFixed(2)+' s';return ['Temps de lecture moyen / max',v.length?`${f(v.reduce((a,b)=>a+b,0)/v.length)} / ${f(Math.max(...v))} (${v.length} Galia)`:'non mesuré']}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
@@ -249,7 +253,7 @@ function handle(raw,ref,manual){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref)setRef(ex,ref);S.dup++;save();render();signal('du',`Doublon : ${g} déjà scanné à ${hhmm(ex.t)}`);return}
     let r=ref?normR(ref):'';if(!r&&lastRef&&Date.now()-lastRef.t<6000)r=lastRef.v;lastRef=null;clearTimeout(refT);
-    S.scans.push({g,r,e:'',t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0});save();render();
+    const sc={g,r,e:'',t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};if(!manual&&seenAt)sc.rt=Math.round(performance.now()-seenAt);seenAt=0;S.scans.push(sc);save();render();
     signal('ok',`✓ ${g}${manual==2?'  (lu sur le texte)':manual?'  (saisi)':''}`);return;
   }
   if(!isRef(v))return;
@@ -260,7 +264,8 @@ function handle(raw,ref,manual){
 }
 const inp=$('scan');let tm=null;
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);handle(inp.value);inp.value=''}});
-inp.addEventListener('input',()=>{if(S.mode!=='auto')return;clearTimeout(tm);tm=setTimeout(()=>{if(inp.value.trim().length>=2){handle(inp.value);inp.value=''}},250)});
+const isComplete=v=>!!normG(v)||/^(400\d{6}|0\d{8})$/.test(v)||isRef(v);
+inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(isComplete(inp.value.trim())){handle(inp.value);inp.value=''}},250)});
 document.addEventListener('click',e=>{if(location.hash!=='#rapport'&&!stream&&!matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,select,button,textarea,a'))inp.focus()});
 $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim();save()});
 $('rack').value=S.rack||'';$('rack').addEventListener('input',e=>{S.rack=e.target.value.trim().toUpperCase();save()});
@@ -279,10 +284,15 @@ $('b-clo-ok').onclick=()=>{const v=$('nman').value.trim();if(!/^\d+$/.test(v)){$
 $('b-resume').onclick=()=>{S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
-$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;S.rack='';$('rack').value='';save();$('m-new').classList.add('hide');render();scrollTo(0,0)};
+$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;S.rack='';$('rack').value='';save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
+$('b-quit').onclick=()=>{$('i-quit').textContent=`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`;$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
+$('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
+$('b-quit-xls').onclick=()=>exportXls();
+$('b-quit-ok').onclick=()=>{if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
-$('mode').value=S.mode;$('mode').addEventListener('change',e=>{S.mode=e.target.value;save();inp.focus()});
+S.mode='auto';
+$('b-man').onclick=()=>{const d=document.querySelector('#v-scan details');if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
 const src=s=>s.m==1?'Saisi':s.m==2?'Texte':'QR';
@@ -307,11 +317,13 @@ $('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$
 
 /* ---- Export Excel ---- */
 function xlsBlob(){const s=S.sess;
-  const rows=[['N° Galia','Shopstock','Rack','Source','Date','Heure','Opérateur'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'']})];
+  const rows=[['N° Galia','Shopstock','Rack','Source','Date','Heure','Opérateur','Temps lecture (s)'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'',typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):'']})];
   const ws=XLSX.utils.aoa_to_sheet(rows);
+  for(let i=1;i<rows.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:7})];if(c&&c.t==='n')c.z='0.00'}
   ws['!cols']=rows[0].map((h,i)=>({wch:Math.max(h.length,...rows.slice(1,500).map(r=>String(r[i]).length))+2}));
   ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};
-  const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines()]);rp['!cols']=[{wch:28},{wch:26}];
+  const rr=rpt();const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines().map(l=>l[0]==='Durée moyenne par Galia'?['Durée moyenne par Galia (s)',rr.n&&rr.per>0?Number((rr.per/1000).toFixed(2)):'—']:l)]);
+  {const i=repLines().findIndex(l=>l[0]==='Durée moyenne par Galia')+1;const c=rp[XLSX.utils.encode_cell({r:i,c:1})];if(c&&c.t==='n')c.z='0.00'}rp['!cols']=[{wch:28},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
   return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function exportXls(){
@@ -439,6 +451,7 @@ function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clie
   const sx=(vw-sw)>>1,sy=(vh-sh)>>1;cv.width=sw;cv.height=sh;cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return [sw,sh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
 /* ---- Diagnostic (v2.2) : mesures affichees, aucun effet sur la lecture ---- */
+let seenAt=0,lastSeen=0;
 const D={n:0,ms:0,full:0,tile:0,qr:0,w:0,h:0,zoom:'?',label:'',focus:'',cams:'?',dev:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'autre'};
 function showDiag(){const t=`${D.dev} · ${D.w}×${D.h} · ${Math.round(D.ms)} ms/img · zoom ${D.zoom}`;$('camc').textContent=t;
   $('diag').textContent=`Diagnostic caméra (v2.2)\nAppareil : ${D.dev}\nCaméra : ${D.label||'?'}\nCaméras arrière : ${D.cams}\nImage analysée : ${D.w}×${D.h}\nTemps par image : ${Math.round(D.ms)} ms (${D.n} images)\nZoom possible : ${D.zoom}\nMise au point : ${D.focus||'?'}\nGalia lus direct / zone agrandie : ${D.full} / ${D.tile}\nTaille dernier QR Galia : ${Math.round(D.qr)} px`}
@@ -452,6 +465,7 @@ async function loop(){if(!stream)return;
         const more=(await decodeAll(g2.getImageData(0,0,cw*2,ch*2))).map(c=>({t:c.t,x:x0+c.x/2,y:y0+c.y/2,q:c.q/2}));
         for(const m of more)if(!codes.some(c=>c.t===m.t))codes.push(m);
         {const g=more.find(c=>normG(c.t));if(g){D.tile++;D.qr=g.q||0}}}
+      {const now=performance.now();if(codes.length){if(!seenAt&&codes.some(c=>{const g=normG(c.t);return g?!S.scans.some(s=>keyG(s.g)===keyG(g)):!recent.has(c.t)}))seenAt=t0;lastSeen=now}else if(seenAt&&now-lastSeen>1500)seenAt=0}
       process(codes);
       if(!codes.some(c=>normG(c.t))&&!codes.some(c=>isRef(c.t)))fullOcr()}catch(e){}
     const dt=performance.now()-t0;D.ms=D.n?D.ms*.9+dt*.1:dt;D.n++;if(D.n%5===1)showDiag();
