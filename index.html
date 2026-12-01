@@ -97,15 +97,16 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.4 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.5 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
     <h2 style="font-size:28px;margin-bottom:12px">Nouvel inventaire</h2>
     <label for="op">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule" style="margin-bottom:12px">
-    <label for="rack">N° du rack</label><input type="text" id="rack" autocomplete="off" autocapitalize="characters" placeholder="Ex. R12" style="margin-bottom:12px">
     <label>Shopstock</label>
     <div class="shops" id="shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
+    <div class="row" id="scope" style="margin-bottom:8px"><div><label for="s-rk">Rack</label><select id="s-rk"></select></div><div><label for="s-dr">Demi-rack</label><select id="s-dr"></select></div><div><label for="s-md">Module</label><select id="s-md"></select></div></div>
+    <p class="hint" id="i-scope" style="font-weight:700;color:var(--ink)"></p>
     <p class="hint" id="i-start"></p>
     <button class="pri" id="b-start" style="width:100%;min-height:60px;font-size:22px">▶ Commencer l'inventaire</button>
   </div>
@@ -118,7 +119,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="modal hide" id="m-new"><b>Démarrer un nouvel inventaire ?</b><p class="hint">Les scans de cet inventaire seront effacés de l'iPhone. Exportez d'abord le fichier Excel.</p><div class="row"><button class="dan" id="b-new-ok">Oui, nouvel inventaire</button><button id="b-new-no">Annuler</button></div></div>
 </section>
 <section id="v-scan">
-  <div class="sess"><span>Rack <b id="s-rack">—</b> · <b id="s-shop">—</b></span><span id="s-op"></span></div>
+  <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span></span></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
   <button class="pri" id="b-cam">📷 Démarrer le scan</button>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="ovl" id="ovl"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
@@ -127,10 +128,10 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="row hide" id="ocrrow" style="margin-top:10px"><button id="b-ocr">🔢 Lire le numéro imprimé</button></div>
   <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
-  <div class="act"><button class="pri" id="b-end">🏁 Clôturer</button><button id="b-undo">↩ Annuler</button></div>
+  <div class="act"><button class="pri" id="b-end">✅ Valider le module</button><button id="b-undo">↩ Annuler</button></div>
   <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
   <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">⬇ Exporter Excel d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
-  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman">Nombre de boxes comptées sur le rack</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider et voir le rapport</button><button id="b-clo-no">Annuler</button></div></div>
+  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman" id="l-nman">Nombre de boxes comptées dans le module</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider le module</button><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
     <ul class="lst" id="last"></ul>
     <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
@@ -221,7 +222,8 @@ const chr=ms=>{const t=Math.max(0,ms/1000|0),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,
 function view(){const v=!S.sess?'start':S.sess.end?'rep':'scan';$('v-start').classList.toggle('hide',v!=='start');$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();return v}
 function render(){
   const v=view();
-  $('locw').classList.add('hide');$('st-e').classList.add('hide');
+  $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
+  if(S.sess){const ms=smods(),id=curId();$('locv').textContent=id;$('locl').textContent='Galia dans ce module';$('locn').textContent=inMod(id);$('s-prog').textContent=`${S.sess.cur+1} / ${ms.length}`;$('locbox').querySelector('small').textContent='Module en cours'}
   $('c-g').textContent=S.scans.length;$('c-nok').textContent=S.nok;$('c-d').textContent=S.dup;
   if(S.sess){$('s-rack').textContent=S.sess.rack;$('s-shop').textContent=S.sess.shop;$('s-op').textContent=S.sess.op||'';$('chrono').textContent=chr((S.sess.end||Date.now())-S.sess.start)}
   const last=S.scans.slice(-15).reverse();
@@ -231,10 +233,10 @@ function render(){
   if(v==='rep')drawRep();
 }
 setInterval(()=>{if(S.sess&&!S.sess.end)$('chrono').textContent=chr(Date.now()-S.sess.start)},1000);
-function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n}}
+function rpt(){const s=S.sess,end=s.end||Date.now(),dur=end-s.start,n=S.scans.length;return {dur,per:n?dur/n:0,n,man:s.man,ecart:n-s.man,ok:n,nok:S.nok,dup:S.dup,valid:s.man===n&&smods().every(m=>m.st==='ok')}}
 const dt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const fmtPer=ms=>typeof ms==='number'&&ms>0?(ms/1000).toFixed(2)+' s':'—';
-function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['N° du rack',s.rack],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],rtLine(),...diagLines(s.diag)]}
+function repLines(){const s=S.sess,r=rpt();return [['Shopstock',s.shop],['Périmètre',s.rack],['Modules validés',`${smods().filter(m=>m.st!=='todo').length} / ${smods().length}${smods().some(m=>m.st==='ecart')?' (dont '+smods().filter(m=>m.st==='ecart').length+' avec écart)':''}`],['Opérateur',s.op||''],['Début',dt(s.start)],['Fin',s.end?dt(s.end):'en cours'],['Durée de l\'inventaire',fmtD(r.dur)],['Durée moyenne par Galia',fmtPer(r.n?r.per:0)],['Boxes comptées (manuel)',r.man==null?'—':r.man],['Boxes scannées (app)',r.n],['Écart (app − manuel)',r.man==null?'—':(r.ecart>0?'+':'')+r.ecart],['Galia OK',r.ok],['NOK (Galia illisible)',r.nok],['Doublons évités',r.dup],['Résultat',r.man==null?'EN COURS':r.valid?'VALIDÉ':'NON VALIDÉ'],rtLine(),...diagLines(s.diag),['— Détail par module —',''],...smods().map(m=>[m.id,`${inMod(m.id)} scannés / ${m.man==null?'—':m.man} comptés · ${STL[m.st]}`])]}
 function rtLine(){const v=S.scans.map(x=>x.rt).filter(x=>typeof x==='number');const f=ms=>(ms/1000).toFixed(2)+' s';return ['Temps de lecture moyen / max',v.length?`${f(v.reduce((a,b)=>a+b,0)/v.length)} / ${f(Math.max(...v))} (${v.length} Galia)`:'non mesuré']}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
@@ -253,7 +255,7 @@ function handle(raw,ref,manual){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref)setRef(ex,ref);S.dup++;save();render();signal('du',`Doublon : ${g} déjà scanné à ${hhmm(ex.t)}`);return}
     let r=ref?normR(ref):'';if(!r&&lastRef&&Date.now()-lastRef.t<6000)r=lastRef.v;lastRef=null;clearTimeout(refT);
-    const sc={g,r,e:'',t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};if(!manual&&seenAt)sc.rt=Math.round(performance.now()-seenAt);seenAt=0;S.scans.push(sc);save();render();
+    const sc={g,r,e:curId(),t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};if(!manual&&seenAt)sc.rt=Math.round(performance.now()-seenAt);seenAt=0;S.scans.push(sc);save();render();
     signal('ok',`✓ ${g}${manual==2?'  (lu sur le texte)':manual?'  (saisi)':''}`);return;
   }
   if(!isRef(v))return;
@@ -268,23 +270,52 @@ const isComplete=v=>!!normG(v)||/^(400\d{6}|0\d{8})$/.test(v)||isRef(v);
 inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(isComplete(inp.value.trim())){handle(inp.value);inp.value=''}},250)});
 document.addEventListener('click',e=>{if(location.hash!=='#rapport'&&!stream&&!matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,select,button,textarea,a'))inp.focus()});
 $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim();save()});
-$('rack').value=S.rack||'';$('rack').addEventListener('input',e=>{S.rack=e.target.value.trim().toUpperCase();save()});
-$('shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shop=b.textContent;save();render()};
+/* ---- Plans d'adresses (v2.5) : rack -> [modules cote 1, modules cote 2] ---- */
+const SH={'Glaçage':{GA:[4,0],GB:[5,5],GC:[5,5],GD:[5,5],GE:[6,6],GF:[6,6]},'ZUND':{ZZ:[7]},
+  'AMS':{AA:[5,5],AB:[5,5],AC:[5,5],AD:[5,5],AE:[5,5],AF:[5,5],AG:[5,5],AH:[5,5],AI:[4,4],AJ:[4,4],AK:[4,4],AL:[4,4]},
+  'Découpe':{CA:[15,15],CB:[15,15],CC:[15,15],CD:[13,13],CE:[15,15],CF:[15,15],CG:[15,15],CH:[15,13],CI:[15,15],CJ:[15,15],CK:[15,15],CL:[14,13],CM:[13,15],CN:[15,15]}};
+const pad2=n=>String(n).padStart(2,'0');
+function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];const R=SH[shop]||{},out=[];
+  for(const rk in R){if(rk==='ZZ'){for(let n=1;n<=R[rk][0];n++)out.push({rk,dr:'ZZ',id:'ZZ-Z'+pad2(n)});continue}
+    R[rk].forEach((c,i)=>{const dr=rk+(i+1);for(let n=1;n<=c;n++)out.push({rk,dr,id:`${dr}-${rk[1]}${pad2(n)}`})})}return out}
+function scopeMods(){return allMods(S.shop).filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)&&(!S.smd||m.id===S.smd))}
+function fillScope(){const all=allMods(S.shop),uniq=a=>[...new Set(a)];const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+  $('scope').classList.toggle('hide',!S.shop||S.shop==='ABL');
+  $('s-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('');$('s-rk').value=S.srk||'';
+  $('s-dr').innerHTML=opt('','Tous')+(S.srk?uniq(all.filter(m=>m.rk===S.srk).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'');$('s-dr').value=S.sdr||'';
+  $('s-md').innerHTML=opt('','Tous')+all.filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)).map(m=>opt(m.id,m.id)).join('');$('s-md').value=S.smd||'';
+  const n=S.shop?scopeMods().length:0;$('i-scope').textContent=S.shop?`→ ${n} module${n>1?'s':''} à inventorier${n?' : '+scopeMods()[0].id+(n>1?' … '+scopeMods()[n-1].id:''):''}`:''}
+$('shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shop=b.textContent;S.srk=S.sdr=S.smd='';save();render();fillScope()};
+$('s-rk').onchange=e=>{S.srk=e.target.value;S.sdr=S.smd='';save();fillScope()};
+$('s-dr').onchange=e=>{S.sdr=e.target.value;S.smd='';save();fillScope()};
+$('s-md').onchange=e=>{S.smd=e.target.value;save();fillScope()};
+fillScope();
+function smods(){const s=S.sess;if(!s.mods){const id=s.rack||'—';s.mods=[{id,st:'todo',man:null}];s.cur=0;S.scans.forEach(x=>{if(!x.e)x.e=id})}return s.mods}
+const curId=()=>S.sess?smods()[S.sess.cur].id:'';
+const inMod=id=>S.scans.filter(x=>x.e===id).length;
+const STL={todo:'à faire',ok:'validé',ecart:'validé avec écart'};
 $('b-start').onclick=()=>{
-  if(!S.rack){$('i-start').textContent='Indiquez le n° du rack.';$('rack').focus();return}
   if(!S.shop){$('i-start').textContent='Choisissez le shopstock.';return}
+  const ms=scopeMods();if(!ms.length){$('i-start').textContent='Aucun module dans cette sélection.';return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
-  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:S.rack,shop:S.shop,op:S.op,start:Date.now(),end:null,man:null};save();render();scrollTo(0,0);
+  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:S.smd||S.sdr||S.srk||('Tout '+S.shop),shop:S.shop,op:S.op,start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};save();render();scrollTo(0,0);
   fb('Inventaire démarré. Appuyez sur « Démarrer le scan ».','')};
-$('b-end').onclick=()=>{$('clo').classList.remove('hide');$('i-clo').textContent=`L'app a scanné ${S.scans.length} Galia.`;$('nman').value='';$('nman').focus()};
+let pendMan=null;
+$('b-end').onclick=()=>{const id=curId();pendMan=null;$('l-nman').textContent=`Nombre de boxes comptées dans le module ${id}`;$('i-clo').textContent=`L'app a scanné ${inMod(id)} Galia dans ce module.`;$('b-clo-redo').classList.add('hide');$('b-clo-force').classList.add('hide');$('clo').classList.remove('hide');$('nman').value='';$('nman').focus()};
+$('b-clo-redo').onclick=()=>{$('clo').classList.add('hide');fb(`Reprise du module ${curId()} : complétez puis validez à nouveau.`,'wa')};
+$('b-clo-force').onclick=()=>{if(pendMan!=null)finishMod('ecart',pendMan)};
 $('b-clo-no').onclick=()=>$('clo').classList.add('hide');
 $('b-clo-ok').onclick=()=>{const v=$('nman').value.trim();if(!/^\d+$/.test(v)){$('i-clo').textContent='Tapez le nombre de boxes comptées (chiffres seulement).';return}
-  S.sess.man=+v;S.sess.end=Date.now();if(D.n)S.sess.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h};save();$('clo').classList.add('hide');render();scrollTo(0,0);
-  const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')};
-$('b-resume').onclick=()=>{S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
+  const id=curId(),n=inMod(id);if(+v===n){finishMod('ok',+v);return}
+  pendMan=+v;$('i-clo').textContent=`⚠️ Écart dans ${id} : ${n} scannés ≠ ${v} comptés. Reprenez le module ou validez avec écart.`;$('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
+function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;
+  if(s.cur<ms.length-1){s.cur++;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}
+  s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h};save();render();scrollTo(0,0);
+  const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')}
+$('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
-$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;S.rack='';$('rack').value='';save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
+$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
 $('b-quit').onclick=()=>{$('i-quit').textContent=`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`;$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
 $('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
 $('b-quit-xls').onclick=()=>exportXls();
@@ -310,14 +341,14 @@ const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 $('b-xls').onclick=()=>exportXls();
 $('b-exp').onclick=()=>download(`scans_${(S.op||'zebra').replace(/\W/g,'')}_${stamp()}.csv`,scanCSV(),$('out'));
 $('b-cpy').dataset.t='Copier le CSV';$('b-cpy').onclick=e=>copy(scanCSV(),$('out'),e.target);
-$('b-undo').onclick=()=>{const s=S.scans.pop();save();render();fb(s?`Annulé : ${s.g}`:'Rien à annuler.','wa');inp.focus()};
+$('b-undo').onclick=()=>{const l=S.scans[S.scans.length-1];if(!l||!S.sess||l.e!==curId()){fb('Rien à annuler dans ce module.','wa');return}S.scans.pop();save();render();fb(`Annulé : ${l.g}`,'wa');inp.focus()};
 $('b-clr').onclick=()=>$('m-clr').classList.remove('hide');
 $('b-clr-no').onclick=()=>{$('m-clr').classList.add('hide');inp.focus()};
 $('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$('m-clr').classList.add('hide');fb('Tous les scans ont été effacés.','wa')};
 
 /* ---- Export Excel ---- */
 function xlsBlob(){const s=S.sess;
-  const rows=[['N° Galia','Shopstock','Rack','Source','Date','Heure','Opérateur','Temps lecture (s)'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'',typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):'']})];
+  const rows=[['N° Galia','Shopstock','Module','Source','Date','Heure','Opérateur','Temps lecture (s)'],...S.scans.map(x=>{const d=new Date(x.t);return [String(x.g),s.shop,x.e||s.rack,src(x),d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),x.o||'',typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):'']})];
   const ws=XLSX.utils.aoa_to_sheet(rows);
   for(let i=1;i<rows.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:7})];if(c&&c.t==='n')c.z='0.00'}
   ws['!cols']=rows[0].map((h,i)=>({wch:Math.max(h.length,...rows.slice(1,500).map(r=>String(r[i]).length))+2}));
@@ -325,6 +356,7 @@ function xlsBlob(){const s=S.sess;
   const rr=rpt();const rp=XLSX.utils.aoa_to_sheet([['Rapport d\'inventaire Galia',''],...repLines().map(l=>l[0]==='Durée moyenne par Galia'?['Durée moyenne par Galia (s)',rr.n&&rr.per>0?Number((rr.per/1000).toFixed(2)):'—']:l)]);
   {const i=repLines().findIndex(l=>l[0]==='Durée moyenne par Galia')+1;const c=rp[XLSX.utils.encode_cell({r:i,c:1})];if(c&&c.t==='n')c.z='0.00'}rp['!cols']=[{wch:28},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
+  const mrows=[['Module','Statut','Scannés','Comptés','Écart'],...smods().map(m=>[m.id,STL[m.st],inMod(m.id),m.man==null?'':m.man,m.man==null?'':inMod(m.id)-m.man])];const wm=XLSX.utils.aoa_to_sheet(mrows);wm['!cols']=[{wch:12},{wch:18},{wch:9},{wch:9},{wch:7}];XLSX.utils.book_append_sheet(wb,wm,'Modules');
   return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function exportXls(){
   if(!S.sess||!S.scans.length){fb('Aucun scan à exporter.','wa');return}
