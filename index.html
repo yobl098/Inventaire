@@ -96,10 +96,20 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .verdict{border-radius:12px;padding:18px;color:#fff;text-align:center;margin-bottom:12px}.verdict b{display:block;font:700 44px/1.05 "Barlow Condensed",sans-serif}.verdict.ok{background:#1f7a3a}.verdict.ko{background:#b3261e}
 .rtab td,.rtab th{white-space:normal;font-size:16px;padding:10px 6px}.rtab th{color:var(--mute);font-weight:600;width:55%}.rtab td{font-weight:700;text-align:right}
 #nman{font-size:30px;text-align:center}
+.pbar{display:flex;align-items:center;gap:8px;margin:6px 0}.pbar b{flex:1}.pbar button{min-height:40px;min-width:48px;padding:4px 10px}
+.plan{--z:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:70vh;touch-action:pan-x pan-y pinch-zoom}
+.plan .pz{display:flex;gap:calc(12px*var(--z));align-items:flex-start;width:max-content}.plan .pv{display:flex;flex-direction:column;align-items:center}
+.plan h4{margin:0 0 4px;font-size:calc(13px*var(--z));background:#141414;color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer}
+.plan .cols{display:flex;gap:3px}.plan .col{display:flex;flex-direction:column;gap:3px;align-items:center}
+.plan small{font-weight:700;color:var(--mute);font-size:calc(11px*var(--z));cursor:pointer;padding:2px}
+.plan .m{width:calc(34px*var(--z));height:calc(24px*var(--z));border-radius:4px;background:light-dark(#e9e7df,#333);font-size:calc(10px*var(--z));font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.plan .m.s{background:#f6c400;color:#141414}.plan .m.a{background:#9fc5e8;color:#141414}.plan .m.ok{background:#1f7a3a;color:#fff}.plan .m.big{width:calc(120px*var(--z));height:calc(56px*var(--z));font-size:calc(18px*var(--z))}
+.plan .hr{display:flex;gap:3px;align-items:center}.plan .hr small{width:calc(34px*var(--z));text-align:right}.plan .hk{margin-bottom:8px}
+.plg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:6px;color:var(--mute)}.plg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:3px}
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v3.0 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.1 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -109,6 +119,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div id="free"><label>Shopstock</label>
     <div class="shops" id="shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
     <div class="row" id="scope" style="margin-bottom:8px"><div><label for="s-rk">Rack</label><select id="s-rk"></select></div><div><label for="s-dr">Demi-rack</label><select id="s-dr"></select></div><div><label for="s-md">Module</label><select id="s-md"></select></div></div>
+    <div id="planw" class="hide"><div class="pbar"><b>Plan : touchez un rack, un côté ou des modules</b><button id="pz-out" aria-label="Dézoomer">➖</button><button id="pz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#e9e7df"></i>non sélectionné</span></div></div>
     <p class="hint" id="i-scope" style="font-weight:700;color:var(--ink)"></p></div>
     <p class="hint" id="i-start"></p>
     <button class="pri" id="b-start" style="width:100%;min-height:60px;font-size:22px">▶ Commencer l'inventaire</button>
@@ -124,6 +135,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <label>Shopstock</label>
     <div class="shops" id="a-shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
     <div class="row" id="a-scope"><div><label for="a-rk">Rack</label><select id="a-rk"></select></div><div><label for="a-dr">Demi-rack</label><select id="a-dr"></select></div><div><label for="a-md">Module</label><select id="a-md"></select></div></div>
+    <div id="a-planw" class="hide"><div class="pbar"><b>Plan</b><button id="apz-out" aria-label="Dézoomer">➖</button><button id="apz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="a-plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#9fc5e8"></i>déjà affecté</span><span><i style="background:#e9e7df"></i>libre</span></div></div>
     <p class="hint" id="a-n" style="font-weight:700;color:var(--ink)"></p>
     <button class="pri" id="a-add" style="width:100%">➕ Affecter à cet opérateur</button>
     <p class="hint" id="a-err" style="font-weight:700"></p>
@@ -301,17 +313,34 @@ const pad2=n=>String(n).padStart(2,'0');
 function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];const R=SH[shop]||{},out=[];
   for(const rk in R){if(rk==='ZZ'){for(let n=1;n<=R[rk][0];n++)out.push({rk,dr:'ZZ',id:'ZZ-Z'+pad2(n)});continue}
     R[rk].forEach((c,i)=>{const dr=rk+(i+1);for(let n=1;n<=c;n++)out.push({rk,dr,id:`${dr}-${rk[1]}${pad2(n)}`})})}return out}
-function scopeMods(){return allMods(S.shop).filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)&&(!S.smd||m.id===S.smd))}
+/* ---- v3.1 : plan interactif des shopstocks (selection au toucher, zoom) ---- */
+const LAY={'Glaçage':{v:['GA','GB','GC','GD','GE','GF']},'ZUND':{v:['ZZ']},'Découpe':{v:Object.keys(SH['Découpe'])},'AMS':{h:[[null,['AL','AK','AJ','AI']],[['AD','AC','AB','AA'],['AH','AG','AF','AE']]]}};
+function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
+function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div class="pz"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
+  const L=LAY[shop],cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${m.rk[1]}${m.id.slice(-2)}</div>`,
+    sides=r=>{const ms=rackMods(r);return [...new Set(ms.map(m=>m.dr))].map(d=>({d,ms:ms.filter(m=>m.dr===d)}))};
+  if(L.v)return `<div class="pz">${L.v.map(r=>`<div class="pv"><h4 data-r="${r}">${r}</h4><div class="cols">${sides(r).map(s=>`<div class="col"><small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>${s.ms.map(cell).join('')}</div>`).join('')}</div></div>`).join('')}</div>`;
+  return L.h.map(row=>`<div class="pz">${row.map(z=>`<div style="min-width:calc(230px*var(--z))">${(z||[]).map(r=>`<div class="hk"><h4 data-r="${r}" style="display:inline-block">${r}</h4>${sides(r).reverse().map(s=>`<div class="hr"><small data-d="${s.d}">${s.d}</small>${s.ms.map(cell).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('')}
+function tapIds(e,shop){const t=e.target.closest('[data-m],[data-d],[data-r]');if(!t)return null;const all=allMods(shop);
+  return t.dataset.m?[t.dataset.m]:t.dataset.d?all.filter(m=>m.dr===t.dataset.d).map(m=>m.id):all.filter(m=>m.rk===t.dataset.r).map(m=>m.id)}
+function toggleIds(base,ids){const cur=new Set(base),allIn=ids.every(i=>cur.has(i));ids.forEach(i=>allIn?cur.delete(i):cur.add(i));return [...cur]}
+const applyZoom=()=>document.querySelectorAll('.plan').forEach(p=>p.style.setProperty('--z',S.pz||1));
+const zoomBy=f=>{S.pz=Math.min(2.5,Math.max(0.6,(S.pz||1)*f));save();applyZoom()};
+$('pz-in').onclick=$('apz-in').onclick=()=>zoomBy(1.25);$('pz-out').onclick=$('apz-out').onclick=()=>zoomBy(0.8);
+function drawPlan(){$('planw').classList.toggle('hide',!S.shop);const set=new Set(S.shop?scopeMods().map(m=>m.id):[]);$('plan').innerHTML=planHTML(S.shop,id=>set.has(id)?'s':'');applyZoom()}
+$('plan').onclick=e=>{const ids=tapIds(e,S.shop);if(!ids)return;const base=S.sel?S.sel:(S.srk||S.sdr||S.smd)?scopeMods().map(m=>m.id):[];
+  S.sel=toggleIds(base,ids);S.srk=S.sdr=S.smd='';save();fillScope()};
+function scopeMods(){if(S.sel){const s=new Set(S.sel);return allMods(S.shop).filter(m=>s.has(m.id))}return allMods(S.shop).filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)&&(!S.smd||m.id===S.smd))}
 function fillScope(){const all=allMods(S.shop),uniq=a=>[...new Set(a)];const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   $('scope').classList.toggle('hide',!S.shop||S.shop==='ABL');
   $('s-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('');$('s-rk').value=S.srk||'';
   $('s-dr').innerHTML=opt('','Tous')+(S.srk?uniq(all.filter(m=>m.rk===S.srk).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'');$('s-dr').value=S.sdr||'';
   $('s-md').innerHTML=opt('','Tous')+all.filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)).map(m=>opt(m.id,m.id)).join('');$('s-md').value=S.smd||'';
-  const n=S.shop?scopeMods().length:0;$('i-scope').textContent=S.shop?`→ ${n} module${n>1?'s':''} à inventorier${n?' : '+scopeMods()[0].id+(n>1?' … '+scopeMods()[n-1].id:''):''}`:''}
-$('shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shop=b.textContent;S.srk=S.sdr=S.smd='';save();render();fillScope()};
-$('s-rk').onchange=e=>{S.srk=e.target.value;S.sdr=S.smd='';save();fillScope()};
-$('s-dr').onchange=e=>{S.sdr=e.target.value;S.smd='';save();fillScope()};
-$('s-md').onchange=e=>{S.smd=e.target.value;save();fillScope()};
+  const n=S.shop?scopeMods().length:0;$('i-scope').textContent=S.shop?`→ ${n} module${n>1?'s':''} à inventorier${S.sel?' (choisis sur le plan)':''}${n?' : '+scopeMods()[0].id+(n>1?' … '+scopeMods()[n-1].id:''):''}`:'';drawPlan()}
+$('shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shop=b.textContent;S.srk=S.sdr=S.smd='';S.sel=null;save();render();fillScope()};
+$('s-rk').onchange=e=>{S.srk=e.target.value;S.sdr=S.smd='';S.sel=null;save();fillScope()};
+$('s-dr').onchange=e=>{S.sdr=e.target.value;S.smd='';S.sel=null;save();fillScope()};
+$('s-md').onchange=e=>{S.smd=e.target.value;S.sel=null;save();fillScope()};
 fillScope();
 /* ---- v2.8 : mode admin (repartition) et inventaire assigne par lien ---- */
 const scMods=sc=>allMods(sc.s).filter(m=>(!sc.r||m.rk===sc.r)&&(!sc.d||m.dr===sc.d)&&(!sc.m||m.id===sc.m));
@@ -326,14 +355,25 @@ function drawAssign(){const a=S.assign;$('asg').classList.toggle('hide',!a);$('f
   if(!a)return;const n=listMods(a.c).length;
   $('asg').innerHTML=`📋 Inventaire assigné : <b>${esc(a.o)}</b> · ${esc(a.i)}<br>${n} module${n>1?'s':''} : ${esc(a.c.map(scLabel).join(', '))}<br><button id="asg-x" style="margin-top:8px;min-height:40px">Quitter cette affectation</button>`;
   $('asg-x').onclick=()=>{S.assign=null;save();render()}}
-let adminOpen=false;const AD={s:'',r:'',d:'',m:''};
+let adminOpen=false;const AD={s:'',r:'',d:'',m:'',sel:null};
+const adMods=()=>AD.sel?allMods(AD.s).filter(m=>AD.sel.includes(m.id)):scMods(AD);
+function assignedMap(){const o=new Map();if(S.adm)for(const w of S.adm.rows)for(const m of listMods(w.c))o.set(m.id,w.op);return o}
+function compress(shop,ids){const set=new Set(ids),all=allMods(shop),out=[],done=new Set();for(const m of all){if(!set.has(m.id)||done.has(m.id))continue;const rk=all.filter(x=>x.rk===m.rk),dr=all.filter(x=>x.dr===m.dr);
+  if(shop==='ABL'){out.push({s:shop,r:'',d:'',m:''});done.add(m.id);continue}
+  if(rk.every(x=>set.has(x.id))){out.push({s:shop,r:m.rk,d:'',m:''});rk.forEach(x=>done.add(x.id))}else if(dr.every(x=>set.has(x.id))){out.push({s:shop,r:'',d:m.dr,m:''});dr.forEach(x=>done.add(x.id))}else{out.push({s:shop,r:'',d:'',m:m.id});done.add(m.id)}}return out}
+function drawAPlan(){$('a-planw').classList.toggle('hide',!AD.s);if(!AD.s)return;const sel=new Set(adMods().map(m=>m.id)),as=assignedMap(),op=$('a-op').value.trim().toLowerCase();
+  $('a-plan').innerHTML=planHTML(AD.s,id=>(as.has(id)&&as.get(id).toLowerCase()!==op)?'a':sel.has(id)?'s':'');applyZoom()}
+$('a-plan').onclick=e=>{const ids=tapIds(e,AD.s);if(!ids)return;const as=assignedMap(),op=$('a-op').value.trim().toLowerCase(),taken=ids.find(i=>as.has(i)&&as.get(i).toLowerCase()!==op);
+  if(taken){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ Le module ${taken} est déjà affecté à ${as.get(taken)}.`;return}
+  const base=AD.sel?AD.sel:(AD.r||AD.d||AD.m)?scMods(AD).map(m=>m.id):[];AD.sel=toggleIds(base,ids);AD.r=AD.d=AD.m='';$('a-err').textContent='';fillA()};
+$('a-op').addEventListener('input',()=>drawAPlan());
 function newAdm(){const d=new Date(),p=n=>String(n).padStart(2,'0');S.adm={i:`INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`,dt:d.toLocaleDateString('fr-FR'),rows:[]};save()}
 function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   [...$('a-shops').children].forEach(b=>b.classList.toggle('on',b.textContent===AD.s));$('a-scope').classList.toggle('hide',!AD.s||AD.s==='ABL');
   $('a-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('');$('a-rk').value=AD.r;
   $('a-dr').innerHTML=opt('','Tous')+(AD.r?uniq(all.filter(m=>m.rk===AD.r).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'');$('a-dr').value=AD.d;
   $('a-md').innerHTML=opt('','Tous')+all.filter(m=>(!AD.r||m.rk===AD.r)&&(!AD.d||m.dr===AD.d)).map(m=>opt(m.id,m.id)).join('');$('a-md').value=AD.m;
-  const n=AD.s?scMods(AD).length:0;$('a-n').textContent=AD.s?`→ ${n} module${n>1?'s':''}`:''}
+  const n=AD.s?adMods().length:0;$('a-n').textContent=AD.s?`→ ${n} module${n>1?'s':''}${AD.sel?' (choisis sur le plan)':''}`:'';drawAPlan()}
 const linkOf=row=>location.origin+location.pathname+'#a='+b64e({i:S.adm.i,dt:S.adm.dt,o:row.op,c:row.c});
 function drawAdm(){if(!S.adm)newAdm();$('a-inv').textContent=`Inventaire n° ${S.adm.i} · ${S.adm.dt}`;
   $('a-list').innerHTML=S.adm.rows.map((w,i)=>{const n=listMods(w.c).length;return `<div data-op="${esc(w.op)}" data-link="${esc(linkOf(w))}" style="border-bottom:1px solid var(--line);padding:10px 0"><b style="font-size:19px">${esc(w.op)}</b> · ${n} module${n>1?'s':''}<br><span class="hint">${esc(w.c.map(scLabel).join(', '))}</span><div class="row" style="margin-top:6px"><button class="pri" data-act="send" data-i="${i}">📤 Envoyer le lien</button><button class="dan" data-act="del" data-i="${i}">Supprimer</button></div></div>`}).join('');
@@ -353,15 +393,15 @@ $('pin-ok').onclick=async()=>{const I=$('i-pin'),lock=+(store.get('inv_pin_lock'
   I.textContent=`Code incorrect (${5-pinTries} essai${5-pinTries>1?'s':''} restant${5-pinTries>1?'s':''}).`};
 $('a-back').onclick=()=>{adminOpen=false;render()};
 $('a-new').onclick=()=>{if(S.adm&&S.adm.rows.length&&!confirm('Effacer toute la répartition et créer un nouvel inventaire ?'))return;newAdm();CF=[];CONS=null;$('a-cons').innerHTML='';$('a-cxls').classList.add('hide');$('a-err').textContent='';drawAdm()};
-$('a-shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.s=b.textContent;AD.r=AD.d=AD.m='';fillA()};
-$('a-rk').onchange=e=>{AD.r=e.target.value;AD.d=AD.m='';fillA()};
-$('a-dr').onchange=e=>{AD.d=e.target.value;AD.m='';fillA()};
-$('a-md').onchange=e=>{AD.m=e.target.value;fillA()};
+$('a-shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.s=b.textContent;AD.r=AD.d=AD.m='';AD.sel=null;fillA()};
+$('a-rk').onchange=e=>{AD.r=e.target.value;AD.d=AD.m='';AD.sel=null;fillA()};
+$('a-dr').onchange=e=>{AD.d=e.target.value;AD.m='';AD.sel=null;fillA()};
+$('a-md').onchange=e=>{AD.m=e.target.value;AD.sel=null;fillA()};
 $('a-add').onclick=()=>{const op=$('a-op').value.trim(),E=$('a-err');E.style.color='var(--ko)';
   if(!op){E.textContent="Indiquez le nom de l'opérateur.";return}if(!AD.s){E.textContent='Choisissez le shopstock.';return}
-  const sc={s:AD.s,r:AD.r,d:AD.d,m:AD.m},ids=new Set(scMods(sc).map(m=>m.id));
+  const ms=adMods();if(!ms.length){E.textContent='Aucun module sélectionné.';return}const ids=new Set(ms.map(m=>m.id)),scs=AD.sel?compress(AD.s,[...ids]):[{s:AD.s,r:AD.r,d:AD.d,m:AD.m}];
   for(const w of S.adm.rows){if(w.op.toLowerCase()===op.toLowerCase())continue;const c=listMods(w.c).find(m=>ids.has(m.id));if(c){E.textContent=`⚠️ Le module ${c.id} est déjà affecté à ${w.op}.`;return}}
-  let w=S.adm.rows.find(x=>x.op.toLowerCase()===op.toLowerCase());if(!w){w={op,c:[]};S.adm.rows.push(w)}w.c.push(sc);save();
+  let w=S.adm.rows.find(x=>x.op.toLowerCase()===op.toLowerCase());if(!w){w={op,c:[]};S.adm.rows.push(w)}w.c.push(...scs);AD.sel=null;save();
   E.style.color='var(--ok)';E.textContent=`✓ ${ids.size} module${ids.size>1?'s':''} affecté${ids.size>1?'s':''} à ${op}.`;drawAdm()};
 $('a-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const w=S.adm.rows[+b.dataset.i];if(!w)return;
   if(b.dataset.act==='del'){S.adm.rows.splice(+b.dataset.i,1);save();drawAdm();return}
@@ -409,7 +449,7 @@ $('b-start').onclick=()=>{
   const A=S.assign;if(!A&&!S.shop){$('i-start').textContent='Choisissez le shopstock.';return}
   const ms=A?listMods(A.c):scopeMods();if(!ms.length){$('i-start').textContent='Aucun module dans cette sélection.';return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
-  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:A?A.c.map(scLabel).join(', '):(S.smd||S.sdr||S.srk||('Tout '+S.shop)),shop:A?[...new Set(A.c.map(c=>c.s))].join(', '):S.shop,op:A?A.o:S.op,inv:A?A.i:'',start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};save();render();scrollTo(0,0);
+  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:A?A.c.map(scLabel).join(', '):S.sel?(ms.length>3?ms[0].id+' … '+ms[ms.length-1].id+` (${ms.length})`:ms.map(m=>m.id).join(', ')):(S.smd||S.sdr||S.srk||('Tout '+S.shop)),shop:A?[...new Set(A.c.map(c=>c.s))].join(', '):S.shop,op:A?A.o:S.op,inv:A?A.i:'',start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};save();render();scrollTo(0,0);
   fb('Inventaire démarré. Appuyez sur « Démarrer le scan ».','')};
 let pendMan=null;
 $('b-end').onclick=()=>{const id=curId();pendMan=null;$('l-nman').textContent=`Nombre de boxes comptées dans le module ${id}`;$('i-clo').textContent=`L'app a scanné ${inMod(id)} Galia dans ce module.`;$('b-clo-redo').classList.add('hide');$('b-clo-force').classList.add('hide');$('clo').classList.remove('hide');$('nman').value='';$('nman').focus()};
