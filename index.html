@@ -99,7 +99,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.8 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.9 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -114,6 +114,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <button class="pri" id="b-start" style="width:100%;min-height:60px;font-size:22px">▶ Commencer l'inventaire</button>
   </div>
   <button id="b-admin" style="width:100%">👤 Mode admin : préparer un inventaire à plusieurs</button>
+  <div class="card hide" id="pinbox" style="margin-top:12px;border:2px solid var(--y)"><label for="pin">Code admin</label><input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="••••"><p class="hint" id="i-pin" style="font-weight:700"></p><div class="row"><button class="pri" id="pin-ok">🔓 Entrer</button><button id="pin-no">Annuler</button></div></div>
 </section>
 <section id="v-admin" class="hide">
   <div class="card">
@@ -333,7 +334,19 @@ const linkOf=row=>location.origin+location.pathname+'#a='+b64e({i:S.adm.i,dt:S.a
 function drawAdm(){if(!S.adm)newAdm();$('a-inv').textContent=`Inventaire n° ${S.adm.i} · ${S.adm.dt}`;
   $('a-list').innerHTML=S.adm.rows.map((w,i)=>{const n=listMods(w.c).length;return `<div data-op="${esc(w.op)}" data-link="${esc(linkOf(w))}" style="border-bottom:1px solid var(--line);padding:10px 0"><b style="font-size:19px">${esc(w.op)}</b> · ${n} module${n>1?'s':''}<br><span class="hint">${esc(w.c.map(scLabel).join(', '))}</span><div class="row" style="margin-top:6px"><button class="pri" data-act="send" data-i="${i}">📤 Envoyer le lien</button><button class="dan" data-act="del" data-i="${i}">Supprimer</button></div></div>`}).join('');
   $('a-empty').classList.toggle('hide',S.adm.rows.length>0);fillA()}
-$('b-admin').onclick=()=>{adminOpen=true;$('a-err').textContent='';render();scrollTo(0,0)};
+/* v2.9 : code admin. Seule l'empreinte SHA-256 (sel + code) est stockee ; deverrouillage valable pour la session (sessionStorage) */
+const PIN_H='5f2aba216548b452ff5f5fe37f60a0da71f16f848e40d66adc4ec048120dbbfb';let pinTries=0;
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function openAdmin(){adminOpen=true;$('pinbox').classList.add('hide');$('a-err').textContent='';render();scrollTo(0,0)}
+$('b-admin').onclick=()=>{if(ss.get('inv_admin')==='1'){openAdmin();return}$('pinbox').classList.remove('hide');$('i-pin').textContent='';$('pin').value='';$('pin').focus()};
+$('pin-no').onclick=()=>$('pinbox').classList.add('hide');
+$('pin-ok').onclick=async()=>{const I=$('i-pin'),lock=+(store.get('inv_pin_lock',0)||0);I.style.color='var(--ko)';
+  if(Date.now()<lock){I.textContent=`Trop d'essais : attendez ${Math.ceil((lock-Date.now())/1000)} s.`;return}
+  let ok=false;try{ok=(await sha256('galia-inv:'+$('pin').value.trim()))===PIN_H}catch(e){I.textContent='Vérification impossible sur ce navigateur.';return}
+  if(ok){pinTries=0;ss.set('inv_admin','1');openAdmin();return}
+  pinTries++;$('pin').value='';if(pinTries>=5){pinTries=0;store.set('inv_pin_lock',Date.now()+60000);I.textContent="Code incorrect. Trop d'essais : réessayez dans 1 minute.";return}
+  I.textContent=`Code incorrect (${5-pinTries} essai${5-pinTries>1?'s':''} restant${5-pinTries>1?'s':''}).`};
 $('a-back').onclick=()=>{adminOpen=false;render()};
 $('a-new').onclick=()=>{if(S.adm&&S.adm.rows.length&&!confirm('Effacer toute la répartition et créer un nouvel inventaire ?'))return;newAdm();$('a-err').textContent='';drawAdm()};
 $('a-shops').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.s=b.textContent;AD.r=AD.d=AD.m='';fillA()};

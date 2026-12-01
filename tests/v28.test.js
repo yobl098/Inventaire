@@ -9,7 +9,7 @@ async function assign(page,op,{shop,rack='',demi='',mod=''}){
 const linkOf=(page,op)=>page.getAttribute(`#a-list [data-op="${op}"]`,'data-link');
 
 test('admin : affecter des périmètres à deux opérateurs, un lien chacun', async (t) => {
-  const {page} = await app(t); await page.click('#b-admin');
+  const {page} = await app(t,{admin:true}); await page.click('#b-admin');
   await assign(page,'Tarik',{shop:'Découpe',rack:'CH',demi:'CH2'});
   await assign(page,'Achraf',{shop:'Glaçage',rack:'GB'});
   const txt = await page.textContent('#a-list');
@@ -17,14 +17,14 @@ test('admin : affecter des périmètres à deux opérateurs, un lien chacun', as
   assert.match(await linkOf(page,'Tarik'),/#a=/);
 });
 test('admin : un module déjà affecté à un autre opérateur est refusé', async (t) => {
-  const {page} = await app(t); await page.click('#b-admin');
+  const {page} = await app(t,{admin:true}); await page.click('#b-admin');
   await assign(page,'Tarik',{shop:'Glaçage',rack:'GB',demi:'GB1'});
   await assign(page,'Achraf',{shop:'Glaçage',rack:'GB'});
   assert.match(await page.textContent('#a-err'),/déjà affecté.*Tarik/);
   assert.doesNotMatch(await page.textContent('#a-list'),/Achraf/);
 });
 test("opérateur : le lien n'ouvre que ses modules", async (t) => {
-  const {page:adm} = await app(t); await adm.click('#b-admin');
+  const {page:adm} = await app(t,{admin:true}); await adm.click('#b-admin');
   await assign(adm,'Tarik',{shop:'Découpe',rack:'CH',demi:'CH2'});
   const link = await linkOf(adm,'Tarik');
   const {page} = await app(t,{hash:link.slice(link.indexOf('#'))});
@@ -35,7 +35,7 @@ test("opérateur : le lien n'ouvre que ses modules", async (t) => {
   assert.equal(await page.evaluate(()=>location.hash),'');
 });
 test("opérateur : le n° d'inventaire figure dans le rapport et l'Excel", async (t) => {
-  const {page:adm} = await app(t); await adm.click('#b-admin');
+  const {page:adm} = await app(t,{admin:true}); await adm.click('#b-admin');
   await assign(adm,'Tarik',{shop:'ABL'});
   const inv = await adm.textContent('#a-inv'); const link = await linkOf(adm,'Tarik');
   const {page,errors} = await app(t,{hash:link.slice(link.indexOf('#'))});
