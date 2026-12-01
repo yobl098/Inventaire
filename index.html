@@ -97,7 +97,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v2.1 · 30/11/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v2.2 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -141,6 +141,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <label for="scan">Saisie manuelle ou terminal Zebra</label>
     <input type="text" id="scan" autocomplete="off" autocapitalize="characters" placeholder="Scannez ou tapez un n° Galia" aria-label="Zone de scan" style="margin-top:0">
     <p class="hint" id="dbg">Dernier code lu : —</p>
+    <p class="hint" id="diag" style="white-space:pre-line;font-family:ui-monospace,monospace;font-size:12px">Diagnostic caméra : démarrez le scan.</p>
     <label class="hint" style="margin:10px 0">Scanner une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label>
     <p class="hint" id="st-e">Emplacements : <b id="c-e">0</b></p>
     <div class="row"><button id="b-exp">Exporter le CSV</button><button id="b-cpy">Copier le CSV</button><button class="dan" id="b-clr">Tout effacer</button></div>
@@ -436,16 +437,23 @@ function grab(){const vw=vid.videoWidth,vh=vid.videoHeight,b=$('camw'),A=(b.clie
   let sw=vw,sh=vh;if(vw/vh>A)sw=Math.round(vh*A);else sh=Math.round(vw/A);
   const sx=(vw-sw)>>1,sy=(vh-sh)>>1;cv.width=sw;cv.height=sh;cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return [sw,sh]}
 const TILES=[[.2,.2],[0,0],[.4,0],[0,.4],[.4,.4]];
+/* ---- Diagnostic (v2.2) : mesures affichees, aucun effet sur la lecture ---- */
+const D={n:0,ms:0,full:0,tile:0,qr:0,w:0,h:0,zoom:'?',label:'',focus:'',cams:'?',dev:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'autre'};
+function showDiag(){const t=`${D.dev} · ${D.w}×${D.h} · ${Math.round(D.ms)} ms/img · zoom ${D.zoom}`;$('camc').textContent=t;
+  $('diag').textContent=`Diagnostic caméra (v2.2)\nAppareil : ${D.dev}\nCaméra : ${D.label||'?'}\nCaméras arrière : ${D.cams}\nImage analysée : ${D.w}×${D.h}\nTemps par image : ${Math.round(D.ms)} ms (${D.n} images)\nZoom possible : ${D.zoom}\nMise au point : ${D.focus||'?'}\nGalia lus direct / zone agrandie : ${D.full} / ${D.tile}\nTaille dernier QR Galia : ${Math.round(D.qr)} px`}
 async function loop(){if(!stream)return;
-  if(vid.readyState>=2&&!busy){busy=true;
-    try{const [w,h]=grab();
+  if(vid.readyState>=2&&!busy){busy=true;const t0=performance.now();
+    try{const [w,h]=grab();D.w=w;D.h=h;
       let codes=await decodeAll(cx.getImageData(0,0,w,h));
+      {const g=codes.find(c=>normG(c.t));if(g){D.full++;D.qr=g.q||0}}
       if(!codes.some(c=>normG(c.t))){const [fx,fy]=TILES[tileI++%TILES.length];const cw=w*.6|0,ch=h*.6|0,x0=w*fx|0,y0=h*fy|0;
         const c2=document.createElement('canvas');c2.width=cw*2;c2.height=ch*2;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingQuality='high';g2.drawImage(cv,x0,y0,cw,ch,0,0,cw*2,ch*2);
         const more=(await decodeAll(g2.getImageData(0,0,cw*2,ch*2))).map(c=>({t:c.t,x:x0+c.x/2,y:y0+c.y/2,q:c.q/2}));
-        for(const m of more)if(!codes.some(c=>c.t===m.t))codes.push(m)}
+        for(const m of more)if(!codes.some(c=>c.t===m.t))codes.push(m);
+        {const g=more.find(c=>normG(c.t));if(g){D.tile++;D.qr=g.q||0}}}
       process(codes);
       if(!codes.some(c=>normG(c.t))&&!codes.some(c=>isRef(c.t)))fullOcr()}catch(e){}
+    const dt=performance.now()-t0;D.ms=D.n?D.ms*.9+dt*.1:dt;D.n++;if(D.n%5===1)showDiag();
     busy=false}
   raf=setTimeout(loop,ZX?60:120)}
 async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:z}]});[...$('zm').children].forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}catch(e){}}
@@ -459,6 +467,8 @@ async function startCam(){
   $('zm').innerHTML='';if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
   if(caps.torch){let on=false;const b=document.createElement('button');b.textContent='💡';b.setAttribute('aria-label','Lampe');b.onclick=async e=>{e.stopPropagation();on=!on;try{await tr.applyConstraints({advanced:[{torch:on}]});b.classList.toggle('on',on)}catch(x){}};$('zm').appendChild(b)}
   try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
+  D.n=0;D.ms=0;D.full=0;D.tile=0;D.qr=0;D.zoom=caps.zoom?`${caps.zoom.min}–${caps.zoom.max}`:'non';D.label=tr.label||'';D.focus=(caps.focusMode||[]).join('/')||'non indiqué';
+  try{const ds=await navigator.mediaDevices.enumerateDevices();const v=ds.filter(d=>d.kind==='videoinput');D.cams=`${v.filter(d=>/back|arri|rear|environment/i.test(d.label)).length} (sur ${v.length} caméras)`}catch(e){}
   const st=tr.getSettings?tr.getSettings():{};$('camc').textContent=`Caméra ${st.width||''}×${st.height||''} · ${ZX?'lecteur avancé':'lecteur simple'}`;
   fb('Visez les étiquettes à 15–30 cm.','');loop();if($('autoocr').checked)ocrWorker().catch(()=>{});
 }
