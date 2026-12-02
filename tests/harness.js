@@ -10,12 +10,14 @@ function serve(){if(server)return Promise.resolve();return new Promise(ok=>{serv
 async function makeCam(text='S400123456'){const y4m=path.join(OUT,'cam.y4m');if(fs.existsSync(y4m))return y4m;fs.mkdirSync(OUT,{recursive:true});
   const png=path.join(OUT,'qr.png');await require('qrcode').toFile(png,text,{width:300,margin:2,errorCorrectionLevel:'H'});
   execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=gray:s=1080x1920:d=3:r=10','-i',png,'-filter_complex','overlay=(W-w)/2:(H-h)/2','-pix_fmt','yuv420p',y4m]);return y4m}
-async function openApp({camera=false,storage=null,hash="",admin=false}={}){await serve();
+async function openApp({camera=false,storage=null,hash="",admin=false,emu=false}={}){await serve();
   const args=camera?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+await makeCam()]:[];
   const browser=await chromium.launch({args});const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true,permissions:camera?['camera']:[]});
   await ctx.route('**/xlsx.full.min.js',r=>r.fulfill({path:path.join(NM,'xlsx/dist/xlsx.full.min.js'),contentType:'text/javascript'}));
   await ctx.route('**/jsQR.min.js',r=>r.fulfill({path:path.join(NM,'jsqr/dist/jsQR.js'),contentType:'text/javascript'}));
   await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
+  await ctx.route(/www\.gstatic\.com\/firebasejs\/[^/]+\/firebase-(app|auth|firestore)\.js/,r=>{const n=r.request().url().match(/firebase-(app|auth|firestore)\.js/)[0];r.fulfill({path:path.join(NM,'firebase',n),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}})});
+  if(emu)await ctx.addInitScript(()=>{window.__EMU__={auth:'http://127.0.0.1:9099',host:'127.0.0.1',port:8080}});
   if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
   if(admin)await ctx.addInitScript(()=>sessionStorage.setItem('inv_admin','1'));
   const page=await ctx.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +27,7 @@ async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.cli
   if(await page.isVisible('#s-rk')){await page.selectOption('#s-rk',rack);await page.selectOption('#s-dr',demi);await page.selectOption('#s-md',mod)}
   await page.click('#b-start')}
 /* v3.4 : nombre de boxes saisi avant le scan du module */
-async function count(page,n){await page.fill('#precnt',String(n));await page.click('#pre-ok')}
+async function count(page,n){await page.fill('#precnt',String(n));await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden'})}
 async function validateModule(page,n){if(await page.isVisible('#pre'))await count(page,n);await page.click('#b-end')}
 async function typeScan(page,code){if(await page.isVisible('#pre'))await count(page,1);if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
 async function closeInventory(page,n){await validateModule(page,n)}
