@@ -114,6 +114,32 @@ Onglet **Rapport d'écarts** :
 - Statuts : **OK**, **Manquant** (dans SAP, pas scanné), **Absent de SAP** (scanné, inconnu dans SAP), **Mauvais emplacement** (seulement si « Comparer aussi les emplacements »).
 - Fiabilité % = OK ÷ (OK + Mauvais empl. + Manquant). Export / copie du rapport en CSV.
 
+## Option B : centralisation Firebase (conception validée le 02/12/2026, pas encore codée)
+
+| Élément | Valeur |
+|---|---|
+| Compte Google propriétaire | `inventaire.galia.sale@gmail.com` (dédié à l'app) |
+| Projet | `inventaire-galia`, offre **Spark gratuite** (ne pas passer en Blaze) |
+| Firestore | base `(default)`, édition Standard, **europe-west1**, mode production, pas de sauvegardes |
+| Authentication | **Anonymous** (opérateurs) + **Email/Password** (admin) |
+| UID admin | `lbQJ1uPwDudOvtSn7WO5BsUlWbe2` (utilisé dans les règles Firestore) |
+
+Configuration web (publique, la protection vient des règles Firestore) :
+
+```js
+const firebaseConfig = {
+  apiKey: "AIzaSyBJtCmXnjmuVos8cj8ywonFKXSz_P3G7WA",
+  authDomain: "inventaire-galia.firebaseapp.com",
+  projectId: "inventaire-galia",
+  storageBucket: "inventaire-galia.firebasestorage.app",
+  messagingSenderId: "899807304517",
+  appId: "1:899807304517:web:0aa5b5411a79b073bb7c2c"
+};
+```
+
+Décisions : 4G disponible dans le magasin ; données = n° Galia uniquement ; deux modes choisis par l'admin à chaque inventaire : **Libre** (un lien commun, premier arrivé, verrou en direct, l'admin peut libérer un module) et **Réparti** (un lien par opérateur) ; doublon détecté entre téléphones ; scans gardés hors ligne puis envoyés ; mode actuel « sans réseau » conservé en secours ; code 1212 gardé pour le mode hors ligne, admin en ligne = compte Email/Password vérifié par les règles ; lien opérateur avec clé secrète de 12 caractères, pas de liste des inventaires sans le lien.
+Livraison : v4.0 (compte admin, inventaire en ligne Libre/Réparti, scans synchronisés, verrou, doublons) → v4.1 (tableau de bord en direct + Excel consolidé en 1 clic) → v4.2 (historique, fiabilité). **Attendre le feu vert de Younes avant de coder.**
+
 ## Tests automatiques
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
