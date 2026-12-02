@@ -117,7 +117,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v4.1 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v4.2 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -161,7 +161,11 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   </div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px" id="a-listh">Répartition</h2><div id="a-list"></div><p class="hint" id="a-empty">Aucune affectation pour l'instant.</p>
     <div id="a-pubc" class="hide"><button class="pri" id="a-pub" style="width:100%;margin-top:10px">☁️ Publier l'inventaire en ligne</button><p class="hint" id="a-pubi" style="font-weight:700"></p></div></div>
-  <div class="card hide" id="a-suivi"><h2 style="font-size:22px;margin-bottom:6px">Suivi en ligne</h2><div id="a-stat" style="font-weight:700;margin-bottom:8px"></div><div id="a-mlist"></div>
+  <div class="card hide" id="a-suivi"><h2 style="font-size:22px;margin-bottom:6px">Suivi en ligne</h2><div id="a-stat" style="font-weight:700;margin-bottom:8px"></div>
+    <button class="pri" id="a-oxls" style="width:100%;margin-bottom:10px">⬇ Excel consolidé (depuis la base)</button>
+    <div class="pbar"><b>Plan en direct</b><button id="spz-out" aria-label="Dézoomer">➖</button><button id="spz-in" aria-label="Zoomer">➕</button></div><div id="a-splan"></div>
+    <div class="plg"><span><i style="background:#e9e7df"></i>à faire</span><span><i style="background:#f6c400"></i>en cours</span><span><i style="background:#1f7a3a"></i>validé</span><span><i style="background:#b3261e"></i>écart</span></div>
+    <div id="a-mlist" style="margin-top:10px"></div>
     <button class="dan" id="a-close" style="width:100%;margin-top:10px">🔒 Clôturer l'inventaire en ligne</button></div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Consolidation</h2>
     <label for="a-files">Importer les fichiers Excel reçus des opérateurs</label><input type="file" id="a-files" accept=".xlsx" multiple>
@@ -171,6 +175,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </section>
 <section id="v-rep" class="hide">
   <div class="verdict" id="verd"></div>
+  <p class="hint hide" id="r-on" style="font-weight:700;color:var(--ok);margin:8px 0 0">☁️ Vos scans sont déjà dans la base de l'admin : l'envoi du rapport est facultatif.</p>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Rapport d'inventaire</h2><table class="rtab"><tbody id="rtab"></tbody></table></div>
   <div class="act"><button class="pri" id="b-xls">📤 Envoyer le rapport</button><button id="b-resume">↩ Reprendre</button></div>
   <div id="sent-rep"></div>
@@ -306,6 +311,7 @@ function repLines(){const s=S.sess,r=rpt();return [...(s.inv?[['Inventaire n°',
 function rtLine(){const v=S.scans.map(x=>x.rt).filter(x=>typeof x==='number');const f=ms=>(ms/1000).toFixed(2)+' s';return ['Temps de lecture moyen / max',v.length?`${f(v.reduce((a,b)=>a+b,0)/v.length)} / ${f(Math.max(...v))} (${v.length} Galia)`:'non mesuré']}
 function diagLines(d){if(!d)return [['Diagnostic caméra','non mesuré (caméra non utilisée)']];return [['— Diagnostic caméra —',''],['Appareil',d.dev],['Temps par image',d.ms+' ms ('+d.n+' images)'],['Zoom possible',d.zoom],['Image analysée',d.w+'×'+d.h],['Taille dernier QR Galia',d.qr+' px'],['Images avec Galia lu : direct / zone agrandie',d.full+' / '+d.tile],['Caméras arrière',d.cams],['Caméra utilisée',d.label||'?'],['Mise au point',d.focus||'?'],['Mode léger (téléphone lent)',d.light?'oui':'non']]}
 function drawRep(){const r=rpt();$('verd').className='verdict '+(r.valid?'ok':'ko');
+  $('r-on').classList.toggle('hide',!S.sess.on);$('b-xls').textContent=S.sess.on?'📤 Envoyer le rapport (facultatif)':'📤 Envoyer le rapport';
   $('verd').innerHTML=r.valid?`<b>✓ INVENTAIRE VALIDÉ</b>${r.n} boxes scannées = ${r.man} comptées`:`<b>✗ NON VALIDÉ</b>${r.n} boxes scannées ≠ ${r.man} comptées (${r.ecart>0?r.ecart+' en trop':(-r.ecart)+' manquante'+(-r.ecart>1?'s':'')})`;
   $('rtab').innerHTML=repLines().map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}
 const normR=v=>String(v??'').trim().replace(/\s+/g,'_');
@@ -458,6 +464,8 @@ $('a-add').onclick=()=>{const op=libre()?LIB:$('a-op').value.trim(),E=$('a-err')
   E.style.color='var(--ok)';E.textContent=`✓ ${ids.size} module${ids.size>1?'s':''} affecté${ids.size>1?'s':''} à ${op}.`;drawAdm()};
 $('a-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const w=S.adm.rows[+b.dataset.i];if(!w)return;
   if(b.dataset.act==='del'){S.adm.rows.splice(+b.dataset.i,1);save();drawAdm();return}
+  $('a-err').textContent='';
+  if(isAdm()&&(!S.adm.on||S.adm.on.sig!==admSig())){$('a-err').style.color='var(--ko)';$('a-err').textContent=S.adm.on?'⚠️ Touchez d\'abord « ☁️ Mettre à jour l\'inventaire en ligne », puis envoyez les liens.':'⚠️ Touchez d\'abord « ☁️ Publier l\'inventaire en ligne », puis envoyez les liens.';$('a-pub').scrollIntoView({block:'center'});return}
   const url=linkOf(w),n=listMods(w.c).length,text=w.op===LIB?`Inventaire ${S.adm.i} en ligne (mode libre, ${n} modules) : ouvre ce lien, tape ton nom et choisis un module libre :`:`${w.op} : ton inventaire ${S.adm.i} (${n} modules : ${w.c.map(scLabel).join(', ')}). Ouvre ce lien :`;
   try{if(navigator.share){await navigator.share({title:'Inventaire Galia',text,url});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);$('a-err').style.color='var(--ok)';$('a-err').textContent=`Lien de ${w.op} copié : collez-le dans WhatsApp.`}catch(x){prompt('Copiez ce lien :',url)}};
@@ -586,7 +594,7 @@ function drawOn(){if(!S.adm)return;const a=isAdm(),mode=S.adm.mode||'reparti';$(
   if(a){$('a-who').innerHTML=`✅ Connecté : <b>${esc(FX.auth.currentUser.email)}</b>`;[...$('a-mode').children].forEach(b=>b.classList.toggle('on',b.dataset.v===mode));
     $('a-modei').textContent=mode==='libre'?'🔓 Libre : un seul lien pour toute l\'équipe. Chacun tape son nom et prend un module libre, verrouillé à son nom.':'📋 Réparti : un lien par opérateur, chacun ne voit que ses modules.'}
   const lib=libre();$('a-opw').classList.toggle('hide',lib);if(a&&!lib&&!$('a-op').value.trim())$('a-op').value=nextUser();$('a-add').textContent=lib?'➕ Ajouter au périmètre':'➕ Affecter à cet opérateur';$('a-listh').textContent=lib?'Périmètre (mode libre)':'Répartition';
-  const sig=JSON.stringify([mode,S.adm.rows]),on=S.adm.on;
+  const sig=admSig(),on=S.adm.on;
   $('a-pub').textContent=on?'☁️ Mettre à jour l\'inventaire en ligne':'☁️ Publier l\'inventaire en ligne';
   if(on&&a&&!$('a-pubi').dataset.msg){$('a-pubi').style.color=on.sig===sig?'var(--ok)':'var(--ko)';$('a-pubi').textContent=on.sig===sig?`✓ En ligne (${on.mode==='libre'?'mode Libre':'mode Réparti'}). Les liens ci-dessus ouvrent l'inventaire en ligne.`:'⚠️ Modifications non publiées : touchez « Mettre à jour ».'}
   $('a-pubi').dataset.msg=''}
@@ -601,12 +609,37 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
   const mode=S.adm.mode||'reparti',ops={},all=[];for(const w of S.adm.rows){const ids=listMods(w.c).map(m=>m.id);if(mode==='reparti')ops[w.op]=ids;all.push(...ids)}
   const mods=[...new Set(all)],shops=[...new Set(S.adm.rows.flatMap(w=>w.c.map(c=>c.s)))],id=S.adm.on?S.adm.on.id:S.adm.i+'-'+key12();I.textContent='Publication…';
   try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,t:f.F.serverTimestamp()}),15000);
-    S.adm.on={id,mode,sig:JSON.stringify([mode,S.adm.rows])};save();I.style.color='var(--ok)';I.textContent=`✓ Inventaire publié en ligne. Envoyez ${mode==='libre'?'le lien':'les liens'} avec « 📤 Envoyer le lien ».`;drawAdm();watchAdm()}
+    S.adm.on={id,mode,sig:admSig()};save();I.style.color='var(--ok)';I.textContent=`✓ Inventaire publié en ligne. Envoyez ${mode==='libre'?'le lien':'les liens'} avec « 📤 Envoyer le lien ».`;drawAdm();watchAdm()}
   catch(e){I.textContent=netErr(e)?'Pas de réseau : publication impossible, réessayez.':'Publication refusée ('+(e.code||e.message)+'). Êtes-vous connecté avec le compte admin ?'}};
 function watchAdm(){if(admUnsub){admUnsub();admUnsub=null}if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
   presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>d.data());drawPres()},()=>{});
-  admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
-function drawSuivi(L){const tot=new Set(S.adm.rows.flatMap(w=>listMods(w.c).map(m=>m.id))).size,c={encours:0,ok:0,ecart:0};let n=0;L.forEach(x=>{c[x.st]=(c[x.st]||0)+1;n+=x.n||0});
+  ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
+let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
+const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of listMods(w.c))e.set(m.id,w.op);return e};
+function drawSPlan(){const E=expMods(),st=new Map(ML.map(x=>[x.id,x.st])),shops=[...new Set(S.adm.rows.flatMap(w=>w.c.map(c=>c.s)))];
+  $('a-splan').innerHTML=shops.map(sh=>`${shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[st.get(id)]||'')}</div>`).join('');applyZoom()}
+$('spz-in').onclick=()=>zoomBy(1.25);$('spz-out').onclick=()=>zoomBy(0.8);
+const opName=op=>{const n=[...new Set(PRES.filter(p=>p.op===op).map(p=>p.nm))];return n.length&&!(n.length===1&&n[0]===op)?`${op} (${n.join(', ')})`:op};
+/* v4.2 : Excel consolide directement depuis la base (meme format que la consolidation par fichiers) */
+$('a-oxls').onclick=async()=>{const E0=$('a-err');E0.style.color='var(--ko)';if(!window.XLSX){E0.textContent='Excel indisponible (connexion ?).';return}if(!S.adm.on||!isAdm())return;
+  const b=$('a-oxls');b.disabled=true;E0.style.color='var(--ink)';E0.textContent='Lecture de la base…';
+  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.collection(db,'inv',id,'g')),30000),E=expMods(),M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';
+    const nm=x=>x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op,ts=t=>t&&t.toDate?t.toDate():null;
+    const gal=q.docs.map(d=>{const x=d.data(),t=ts(x.t);return {g:String(x.g),m:x.e,op:nm(x),src:x.src||'',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):''}}).sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g));
+    const cnt=new Map();gal.forEach(x=>cnt.set(x.m,(cnt.get(x.m)||0)+1));let okN=0,ecN=0,enc=0,todo=0;
+    for(const [mid,op] of E){const m=M.get(mid),who=lib?'':` (${opName(op)})`;if(!m){todo++;an.push(['Module non commencé',`Module ${mid}${who}`]);continue}
+      if(m.st==='ok')okN++;else if(m.st==='ecart'){ecN++;an.push(['Écart',`Module ${mid} (${nm(m)}) : ${m.n} scannés / ${m.pre} comptés`])}else{enc++;an.push(['Module non validé',`Module ${mid} (${nm(m)}) : en cours`])}}
+    for(const [mid,m] of M)if(!E.has(mid))an.push(['Hors périmètre',`Module ${mid} (${nm(m)}) : hors du périmètre publié`]);
+    const N=E.size,valid=N>0&&okN===N&&!an.length,opsL=[...new Set(PRES.map(p=>p.op===p.nm?p.nm:`${p.op} (${p.nm})`))];
+    const wb=XLSX.utils.book_new(),add=(n,rows,w)=>{const sh=XLSX.utils.aoa_to_sheet(rows);sh['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,sh,n)};
+    add('Synthèse',[['Inventaire n°',S.adm.i],['Date',S.adm.dt],['Mode',lib?'Libre':'Réparti'],['Source','Base en ligne (temps réel)'],['Consolidé le',new Date().toLocaleString('fr-FR')],['Opérateurs',opsL.join(', ')],['Modules attendus',N],['Modules validés sans écart',okN],['Modules avec écart',ecN],['Modules en cours',enc],['Modules non commencés',todo],['Galia scannés',gal.length],['Résultat',valid?'VALIDÉ':'NON VALIDÉ']],[32,40]);
+    const STF={ok:'validé',ecart:'validé avec écart',encours:'en cours'};
+    add('Modules',[['Module','Opérateur prévu','Scanné par','Statut','Scannés','Comptés','Écart'],...[...E].map(([mid,op])=>{const m=M.get(mid),sc=cnt.get(mid)||0;return m?[mid,lib?'':opName(op),nm(m),STF[m.st]||m.st,sc,m.pre??'',m.pre==null?'':sc-m.pre]:[mid,lib?'':opName(op),'','à faire','','','']})],[12,22,22,18,9,9,7]);
+    add('Galia',[['N° Galia','Module','Opérateur','Source','Date','Heure','Temps lecture (s)'],...gal.map(x=>[x.g,x.m,x.op,x.src,x.d,x.h,x.rt])],[12,12,22,8,12,10,16]);
+    add('Anomalies',[['Type','Détail'],...an,...(!an.length?[['—','Aucune anomalie']]:[])],[22,70]);
+    E0.textContent='';shareXlsx(`inventaire_consolide_${S.adm.i}.xlsx`,wbBlob(wb),m=>{E0.style.color='var(--ok)';E0.textContent=m+(valid?' · VALIDÉ':' · NON VALIDÉ')})}
+  catch(x){E0.style.color='var(--ko)';E0.textContent='Lecture de la base impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
+function drawSuivi(L){ML=L;drawSPlan();const tot=new Set(S.adm.rows.flatMap(w=>listMods(w.c).map(m=>m.id))).size,c={encours:0,ok:0,ecart:0};let n=0;L.forEach(x=>{c[x.st]=(c[x.st]||0)+1;n+=x.n||0});
   $('a-stat').innerHTML=`⬜ ${Math.max(0,tot-L.length)} à faire · 🟡 ${c.encours} en cours · 🟢 ${c.ok} validé${c.ok>1?'s':''} · 🔴 ${c.ecart} écart${c.ecart>1?'s':''}<br><span class="hint">${n} Galia dans les modules validés</span>`;
   const ico={encours:'🟡',ok:'🟢',ecart:'🔴'},lab={encours:'en cours',ok:'validé',ecart:'écart'};
   $('a-mlist').innerHTML=L.sort((a,b)=>(a.st==='encours'?0:1)-(b.st==='encours'?0:1)||a.id.localeCompare(b.id)).map(x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1">${ico[x.st]||'⬜'} <b>${esc(x.id)}</b> · ${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · ${x.n||0}/${x.pre??'?'}`:''}</span>${x.st!=='ok'?`<button data-rel="${esc(x.id)}" style="min-height:40px">🔓 Libérer</button>`:''}</div>`).join('')||'<p class="hint">Aucun module commencé pour l\'instant.</p>'}
