@@ -70,6 +70,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .cam .aim{position:absolute;inset:18% 12%;border:3px solid var(--y);border-radius:12px;pointer-events:none}
 .cam .zm{position:absolute;right:10px;top:10px;display:flex;gap:6px}.cam .zm button{min-height:40px;padding:4px 12px;background:#141414;color:#fff;border-color:#141414}.cam .zm button.on{background:var(--y);color:#141414;border-color:var(--y)}
 .cam .cnt{position:absolute;left:10px;bottom:10px;background:#141414;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600}
+a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:700;min-height:48px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);padding:8px 10px;flex:1}
 .modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
 @media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{opacity:.3}to{opacity:1}}}
@@ -116,7 +117,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v3.4 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.5 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -159,9 +160,11 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="verdict" id="verd"></div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Rapport d'inventaire</h2><table class="rtab"><tbody id="rtab"></tbody></table></div>
   <div class="act"><button class="pri" id="b-xls">📤 Envoyer le rapport</button><button id="b-resume">↩ Reprendre</button></div>
+  <div id="sent-rep"></div>
   <button class="dan" id="b-new" style="width:100%;margin-top:12px">Nouvel inventaire</button>
   <div class="modal hide" id="m-new"><b>Démarrer un nouvel inventaire ?</b><p class="hint">Les scans de cet inventaire seront effacés de l'iPhone. Envoyez d'abord le rapport.</p><div class="row"><button class="dan" id="b-new-ok">Oui, nouvel inventaire</button><button id="b-new-no">Annuler</button></div></div>
 </section>
+<div class="card hide sent" id="m-sent" style="margin-top:12px;border:2px solid var(--ok)"><b>✅ Rapport enregistré dans <u>Téléchargements</u></b><p class="hint" id="i-sent"></p><ol class="hint" style="margin:6px 0 10px 18px;padding:0"><li>Touchez Gmail ou WhatsApp : le message est déjà écrit.</li><li>📎 Joindre → Fichiers → <b>Téléchargements</b> → choisissez le fichier.</li><li>Envoyez à l'admin.</li></ol><div class="row"><a class="btn" id="b-mail" href="#">📧 Ouvrir Gmail / Mail</a><a class="btn" id="b-wa" href="#" target="_blank" rel="noopener">💬 Ouvrir WhatsApp</a></div><div class="row" style="margin-top:8px"><button id="b-redl">⬇ Enregistrer à nouveau</button><button id="b-sent-ok">Fermer</button></div></div>
 <section id="v-scan">
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span></span></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
@@ -497,11 +500,11 @@ function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];m.st=st;m.man=v;m
 $('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
-$('b-new-ok').onclick=()=>{S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
+$('b-new-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
 $('b-quit').onclick=()=>{$('i-quit').textContent=`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`;$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
 $('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
 $('b-quit-xls').onclick=()=>exportXls();
-$('b-quit-ok').onclick=()=>{if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
+$('b-quit-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';
@@ -544,14 +547,25 @@ async function shareXlsx(name,blob,done){
   try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});done(`Fichier Excel envoyé : ${name}`);return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done(`Fichier Excel prêt : ${name}`)}
 const wbBlob=wb=>new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+/* v3.5 : Chrome Android ne partage pas les .xlsx -> enregistrement une seule fois + carte Gmail / WhatsApp */
+let lastDl=null;
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function sentCard(name,txt,again){const c=$('m-sent');if(view()==='rep')$('sent-rep').appendChild(c);else $('m-quit').after(c);
+  $('i-sent').innerHTML=`Fichier : <b>${name}</b>${again?'<br>(déjà enregistré, pas de nouveau téléchargement)':''}`;
+  $('b-mail').href=`mailto:?subject=${encodeURIComponent(txt.split(' : ')[0])}&body=${encodeURIComponent(txt+'\n\nFichier joint : '+name)}`;
+  $('b-wa').href=`https://wa.me/?text=${encodeURIComponent(txt+' · fichier : '+name)}`;
+  c.classList.remove('hide');c.scrollIntoView({block:'center'})}
+$('b-sent-ok').onclick=()=>$('m-sent').classList.add('hide');
+$('b-redl').onclick=()=>{if(lastDl){dlBlob(xlsBlob(),lastDl.name);fb(`Fichier enregistré à nouveau : ${lastDl.name}`,'ok')}};
 async function exportXls(){
   if(!S.sess||!S.scans.length){fb('Aucun scan à envoyer.','wa');return}
   if(!window.XLSX){fb('Excel indisponible (connexion ?). Utilisez l\'export CSV dans Réglages.','ko');return}
-  const cl=x=>String(x||'').normalize('NFD').replace(/[^\w]/g,'');const name=S.sess.inv?`inventaire_${S.sess.inv}_${cl(S.sess.op)}_${stamp()}.xlsx`:`inventaire_${cl(S.sess.shop)}_${cl(S.sess.rack)}_${stamp()}.xlsx`,blob=xlsBlob();
   const s=S.sess,r=rpt(),txt=`Rapport d'inventaire${s.inv?' '+s.inv:''}${s.op?' – '+s.op:''} : ${s.end?(r.valid?'VALIDÉ':'NON VALIDÉ'):'en cours'} · ${s.shop} · ${smods().filter(m=>m.st!=='todo').length}/${smods().length} modules · ${S.scans.length} Galia`;
+  const key=JSON.stringify([s.start,S.scans.length,smods().map(m=>m.st+m.pre),s.end]);
+  const cl=x=>String(x||'').normalize('NFD').replace(/[^\w]/g,'');const name=s.inv?`inventaire_${s.inv}_${cl(s.op)}_${stamp()}.xlsx`:`inventaire_${cl(s.shop)}_${cl(s.rack)}_${stamp()}.xlsx`,blob=xlsBlob();
   try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name,text:txt});fb(`Rapport envoyé : ${name}`,'ok');return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  fb(`Fichier Excel prêt : ${name}`,'ok')}
+  if(lastDl&&lastDl.key===key){sentCard(lastDl.name,txt,true);return}
+  dlBlob(blob,name);lastDl={key,name};sentCard(name,txt,false);fb(`Rapport enregistré : ${name}`,'ok')}
 
 /* ---- Rapport ---- */
 let SC=[],SAP={head:[],rows:[]},R=[],filt='Tous';
