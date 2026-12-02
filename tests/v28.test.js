@@ -16,12 +16,13 @@ test('admin : affecter des périmètres à deux opérateurs, un lien chacun', as
   assert.match(txt,/Tarik[\s\S]*13 modules/); assert.match(txt,/Achraf[\s\S]*10 modules/);
   assert.match(await linkOf(page,'Tarik'),/#a=/);
 });
-test('admin : un module déjà affecté à un autre opérateur est refusé', async (t) => {
+test('admin : les modules déjà affectés à un autre sont exclus (v3.6), refus si tout est pris', async (t) => {
   const {page} = await app(t,{admin:true}); await page.click('#b-admin');
   await assign(page,'Tarik',{shop:'Glaçage',rack:'GB',demi:'GB1'});
   await assign(page,'Achraf',{shop:'Glaçage',rack:'GB'});
-  assert.match(await page.textContent('#a-err'),/déjà affecté.*Tarik/);
-  assert.doesNotMatch(await page.textContent('#a-list'),/Achraf/);
+  assert.match(await page.textContent('#a-list'),/Achraf · 5 modules[\s\S]*GB2/);
+  await assign(page,'Samir',{shop:'Glaçage',rack:'GB'});
+  assert.match(await page.textContent('#a-err'),/déjà affectés/); assert.doesNotMatch(await page.textContent('#a-list'),/Samir/);
 });
 test("opérateur : le lien n'ouvre que ses modules", async (t) => {
   const {page:adm} = await app(t,{admin:true}); await adm.click('#b-admin');

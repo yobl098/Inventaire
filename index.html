@@ -117,7 +117,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v3.5 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.6 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -386,16 +386,18 @@ function drawAssign(){const a=S.assign;$('asg').classList.toggle('hide',!a);$('f
   $('asg').innerHTML=`📋 Inventaire assigné : <b>${esc(a.o)}</b> · ${esc(a.i)}<br>${n} module${n>1?'s':''} : ${esc(a.c.map(scLabel).join(', '))}<br><button id="asg-x" style="margin-top:8px;min-height:40px">Quitter cette affectation</button>`;
   $('asg-x').onclick=()=>{S.assign=null;save();render()}}
 let adminOpen=false;const AD={s:'',r:'',d:'',m:'',sel:null};
-const adMods=()=>AD.sel?allMods(AD.s).filter(m=>AD.sel.includes(m.id)):scMods(AD);
+/* v3.6 : la selection admin ne compte que les modules encore libres (pas encore affectes) */
+const adAll=()=>AD.sel?allMods(AD.s).filter(m=>AD.sel.includes(m.id)):scMods(AD);
+const adMods=()=>{const as=assignedMap();return adAll().filter(m=>!as.has(m.id))};
 function assignedMap(){const o=new Map();if(S.adm)for(const w of S.adm.rows)for(const m of listMods(w.c))o.set(m.id,w.op);return o}
 function compress(shop,ids){const set=new Set(ids),all=allMods(shop),out=[],done=new Set();for(const m of all){if(!set.has(m.id)||done.has(m.id))continue;const rk=all.filter(x=>x.rk===m.rk),dr=all.filter(x=>x.dr===m.dr);
   if(shop==='ABL'){out.push({s:shop,r:'',d:'',m:''});done.add(m.id);continue}
   if(rk.every(x=>set.has(x.id))){out.push({s:shop,r:m.rk,d:'',m:''});rk.forEach(x=>done.add(x.id))}else if(dr.every(x=>set.has(x.id))){out.push({s:shop,r:'',d:m.dr,m:''});dr.forEach(x=>done.add(x.id))}else{out.push({s:shop,r:'',d:'',m:m.id});done.add(m.id)}}return out}
 function drawAPlan(){$('a-planw').classList.toggle('hide',!AD.s);if(!AD.s)return;const sel=new Set(adMods().map(m=>m.id)),as=assignedMap(),op=$('a-op').value.trim().toLowerCase();
-  $('a-plan').innerHTML=planHTML(AD.s,id=>(as.has(id)&&as.get(id).toLowerCase()!==op)?'a':sel.has(id)?'s':'');applyZoom()}
-$('a-plan').onclick=e=>{const ids=tapIds(e,AD.s);if(!ids)return;const as=assignedMap(),op=$('a-op').value.trim().toLowerCase(),taken=ids.find(i=>as.has(i)&&as.get(i).toLowerCase()!==op);
-  if(taken){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ Le module ${taken} est déjà affecté à ${as.get(taken)}.`;return}
-  const base=AD.sel?AD.sel:(AD.r||AD.d||AD.m)?scMods(AD).map(m=>m.id):[];const c=canon(AD.s,toggleIds(base,ids));AD.r=c.r;AD.d=c.d;AD.m=c.m;AD.sel=c.sel;$('a-err').textContent='';fillA()};
+  $('a-plan').innerHTML=planHTML(AD.s,id=>as.has(id)?'a':sel.has(id)?'s':'');applyZoom()}
+$('a-plan').onclick=e=>{let ids=tapIds(e,AD.s);if(!ids)return;const as=assignedMap(),free=ids.filter(i=>!as.has(i));
+  if(!free.length){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ ${ids.length>1?'Ces modules sont déjà affectés':`Le module ${ids[0]} est déjà affecté à ${as.get(ids[0])}`}.`;return}ids=free;
+  const base=AD.sel?AD.sel.filter(i=>!as.has(i)):(AD.r||AD.d||AD.m)?adMods().map(m=>m.id):[];const c=canon(AD.s,toggleIds(base,ids));AD.r=c.r;AD.d=c.d;AD.m=c.m;AD.sel=c.sel;$('a-err').textContent='';fillA()};
 $('a-op').addEventListener('input',()=>drawAPlan());
 function newAdm(){const d=new Date(),p=n=>String(n).padStart(2,'0');S.adm={i:`INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`,dt:d.toLocaleDateString('fr-FR'),rows:[]};save()}
 function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
@@ -404,7 +406,7 @@ function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<op
   $('a-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('')+(pv==='rk'?PLO(pn):'');$('a-rk').value=pv==='rk'?'__plan':AD.r;
   $('a-dr').innerHTML=opt('','Tous')+(AD.r?uniq(all.filter(m=>m.rk===AD.r).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'')+(pv==='dr'?PLO(pn):'');$('a-dr').value=pv==='dr'?'__plan':AD.d;
   $('a-md').innerHTML=opt('','Tous')+all.filter(m=>(!AD.r||m.rk===AD.r)&&(!AD.d||m.dr===AD.d)).map(m=>opt(m.id,m.id)).join('')+(pv==='md'?PLO(pn):'');$('a-md').value=pv==='md'?'__plan':AD.m;
-  const n=AD.s?adMods().length:0;$('a-n').textContent=AD.s?`→ ${n} module${n>1?'s':''}${AD.sel?' (choisis sur le plan)':''}`:'';drawAPlan()}
+  const n=AD.s?adMods().length:0,t=AD.s?adAll().length-n:0;$('a-n').textContent=AD.s?(n?`→ ${n} module${n>1?'s':''} libre${n>1?'s':''}${AD.sel?' (choisis sur le plan)':''}`:'→ aucun module libre ici')+(t?` · ${t} déjà affecté${t>1?'s':''}`:''):'';drawAPlan()}
 const linkOf=row=>location.origin+location.pathname+'#a='+b64e({i:S.adm.i,dt:S.adm.dt,o:row.op,c:row.c});
 function drawAdm(){if(!S.adm)newAdm();$('a-inv').textContent=`Inventaire n° ${S.adm.i} · ${S.adm.dt}`;
   $('a-list').innerHTML=S.adm.rows.map((w,i)=>{const n=listMods(w.c).length;return `<div data-op="${esc(w.op)}" data-link="${esc(linkOf(w))}" style="border-bottom:1px solid var(--line);padding:10px 0"><b style="font-size:19px">${esc(w.op)}</b> · ${n} module${n>1?'s':''}<br><span class="hint">${esc(w.c.map(scLabel).join(', '))}</span><div class="row" style="margin-top:6px"><button class="pri" data-act="send" data-i="${i}">📤 Envoyer le lien</button><button class="dan" data-act="del" data-i="${i}">Supprimer</button></div></div>`}).join('');
@@ -430,9 +432,9 @@ $('a-dr').onchange=e=>{if(e.target.value==='__plan')return;AD.d=e.target.value;A
 $('a-md').onchange=e=>{if(e.target.value==='__plan')return;AD.m=e.target.value;AD.sel=null;fillA()};
 $('a-add').onclick=()=>{const op=$('a-op').value.trim(),E=$('a-err');E.style.color='var(--ko)';
   if(!op){E.textContent="Indiquez le nom de l'opérateur.";return}if(!AD.s){E.textContent='Choisissez le shopstock.';return}
-  const ms=adMods();if(!ms.length){E.textContent='Aucun module sélectionné.';return}const ids=new Set(ms.map(m=>m.id)),scs=AD.sel?compress(AD.s,[...ids]):[{s:AD.s,r:AD.r,d:AD.d,m:AD.m}];
+  const ms=adMods();if(!ms.length){E.textContent=adAll().length?'Tous ces modules sont déjà affectés : choisissez des modules libres (gris) sur le plan.':'Aucun module sélectionné.';return}const ids=new Set(ms.map(m=>m.id)),scs=compress(AD.s,[...ids]);
   for(const w of S.adm.rows){if(w.op.toLowerCase()===op.toLowerCase())continue;const c=listMods(w.c).find(m=>ids.has(m.id));if(c){E.textContent=`⚠️ Le module ${c.id} est déjà affecté à ${w.op}.`;return}}
-  let w=S.adm.rows.find(x=>x.op.toLowerCase()===op.toLowerCase());if(!w){w={op,c:[]};S.adm.rows.push(w)}w.c.push(...scs);AD.sel=null;save();
+  let w=S.adm.rows.find(x=>x.op.toLowerCase()===op.toLowerCase());if(!w){w={op,c:[]};S.adm.rows.push(w)}w.c.push(...scs);AD.r=AD.d=AD.m='';AD.sel=null;$('a-op').value='';save();
   E.style.color='var(--ok)';E.textContent=`✓ ${ids.size} module${ids.size>1?'s':''} affecté${ids.size>1?'s':''} à ${op}.`;drawAdm()};
 $('a-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const w=S.adm.rows[+b.dataset.i];if(!w)return;
   if(b.dataset.act==='del'){S.adm.rows.splice(+b.dataset.i,1);save();drawAdm();return}
