@@ -22,7 +22,9 @@ test('cycle complet : brouillon, publié, en cours, pause, terminé, clôturé V
   await waitB(adm,/Terminé · prêt à clôturer/);assert.match(await adm.textContent('#a-smsg'),/Tous les modules sont faits/);
   assert.match(await adm.getAttribute('#a-close','class'),/pulse/);
   adm.once('dialog',d=>{assert.match(d.message(),/Plus aucun scan/);d.accept()});await adm.click('#a-close');
-  await waitB(adm,/Clôturé le/);assert.match(await adm.textContent('#a-smsg'),/VALIDÉ/);assert.ok(await adm.isVisible('#a-reopen'));assert.equal(await adm.isVisible('#a-close'),false);
+  await waitB(adm,/Clôturé le/);assert.match(await adm.textContent('#a-smsg'),/VALIDÉ/);
+  assert.match(await badge(adm),/durée .*\(\d\d:\d\d → \d\d:\d\d\)/,'durée = début → dernier module (pas jusqu\'à la clôture)');
+  assert.match(await adm.textContent('#a-ops'),/suivi figé/);assert.doesNotMatch(await adm.textContent('#a-ops'),/inactif/);assert.ok(await adm.isVisible('#a-reopen'));assert.equal(await adm.isVisible('#a-close'),false);
   // opérateur qui ouvre le lien après clôture
   const {page:late}=await app(t,{hash});await late.waitForFunction(()=>/Inventaire clôturé/.test(document.getElementById('asg').textContent));
   assert.equal(await late.isVisible('#b-start'),false);

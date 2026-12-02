@@ -124,7 +124,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v4.9 · 03/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v4.10 · 03/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -703,8 +703,10 @@ function drawOps(){const L=ML||[],by=new Map();
   for(const x of L){const k=key(x);const o=by.get(k)||{op:k,nms:new Set(),la:0,ok:0,ec:0,enc:0,n:0,d:0};if(x.nm)o.nms.add(x.nm);o.la=Math.max(o.la,tms(x.t0),tms(x.t1));
     if(x.st==='encours')o.enc++;else{if(x.st==='ok')o.ok++;else o.ec++;o.n+=x.n||0;const d=tms(x.t1)-tms(x.t0);if(d>0&&d<3*3600e3)o.d+=d}by.set(k,o)}
   const O=[...by.values()],now=Date.now(),act=O.filter(o=>o.la&&now-o.la<5*60e3).length;
-  const st=o=>!o.la?'⚪':now-o.la<5*60e3?'🟢':`🟠<br><span class="hint">${Math.round((now-o.la)/60e3)} min</span>`;
-  $('a-ops').innerHTML=O.length?`<p style="margin:0 0 4px">👥 <b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(🟢 actif · 🟠 inactif depuis…)</span></p><table class="otab"><thead><tr><th>Opérateur</th><th>Modules</th><th>Galia</th><th>Durée moy.</th><th></th></tr></thead><tbody>${
+  /* v4.10 : inventaire clos ou termine → plus de compteur d'inactivite (fige) */
+  const fin=(()=>{const k=(invState()||{}).k;return k==='closed'||k==='closedInc'||k==='done'})();
+  const st=o=>fin?(o.ok+o.ec?'✅':'—'):!o.la?'⚪':now-o.la<5*60e3?'🟢':`🟠<br><span class="hint">${Math.round((now-o.la)/60e3)} min</span>`;
+  $('a-ops').innerHTML=O.length?`${fin?`<p style="margin:0 0 4px">👥 <b>${O.length}</b> opérateur${O.length>1?'s':''} · <span class="hint">inventaire terminé, suivi figé</span></p>`:`<p style="margin:0 0 4px">👥 <b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(🟢 actif · 🟠 inactif depuis…)</span></p>`}<table class="otab"><thead><tr><th>Opérateur</th><th>Modules</th><th>Galia</th><th>Durée moy.</th><th></th></tr></thead><tbody>${
     O.sort((a,b)=>String(a.op).localeCompare(String(b.op),'fr',{numeric:true})).map(o=>{const done=o.ok+o.ec;const nm=[...o.nms].filter(n=>n&&n!==o.op).join(', ');
       return `<tr data-opr="${esc(o.op)}"><td><b>${esc(o.op)}</b>${nm?`<br><span class="hint">${esc(nm)}</span>`:''}</td><td>${o.ok}${o.ec?` <span style="color:var(--ko)">+${o.ec}⚠️</span>`:''}${o.enc?` · 🟡${o.enc}`:''}</td><td>${o.n}</td><td>${done?dur(o.d/done)+' /mod':'—'}<br><span class="hint">${o.n?(o.d/o.n/1000).toFixed(1)+' s /Galia':''}</span></td><td>${st(o)}</td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aucun opérateur connecté pour l\'instant.</p>'}
 setInterval(()=>{if(adminOpen&&S.adm&&S.adm.on&&!$('a-suivi').classList.contains('hide')){drawOps();drawStatut()}},30000);
@@ -723,13 +725,13 @@ function invState(){if(!S.adm)return null;if(!S.adm.on)return {k:'draft'};const 
 const hm=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
 const dm=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'';
 function drawStatut(){const card=$('a-statut');if(!card)return;const vis=!!(S.adm&&isAdm());card.classList.toggle('hide',!vis);if(!vis)return;
-  const st=invState(),C={draft:'#8a877f',pub:'#2f6fb5',run:'#b88a00',pause:'#d0701c',done:'#1f7a3a',closed:'#141414',closedInc:'#141414'};
+  const st=invState(),C={draft:'#8a877f',pub:'#2f6fb5',run:'#b88a00',pause:'#d0701c',done:'#1f7a3a',closed:'#3a3a3a',closedInc:'#3a3a3a'};
   const L={draft:['📝 Brouillon','Répartition en préparation · pas encore publiée'],
     pub:['📤 Publié · en attente des opérateurs',`Publié${st.at?' à '+hm(st.at):''} · aucun module commencé · 👥 ${st.ops} connecté${st.ops>1?'s':''}`],
     run:[`🟡 En cours · ${st.done} / ${st.N} modules`,`Commencé à ${hm(st.start)} · depuis ${dur(Date.now()-st.start)}`],
     pause:[`⏸ En pause depuis ${Math.round((st.since||0)/60e3)} min`,`En cours · ${st.done} / ${st.N} modules · aucune activité`],
     done:['✅ Terminé · prêt à clôturer',`${st.N} / ${st.N} modules${st.ec?` · ${st.ec} écart${st.ec>1?'s':''}`:''} · ${dur(st.end-st.start)}`],
-    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`${st.N} / ${st.N} modules · ${dur((st.at||st.end)-st.start)}`],
+    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`${st.N} / ${st.N} modules · durée ${dur(st.end-st.start)} (${hm(st.start)} → ${hm(st.end)})`],
     closedInc:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)} · incomplet`,`${st.done} / ${st.N} modules · ${st.N-st.done} non fait${st.N-st.done>1?'s':''}`]}[st.k];
   $('a-badge').style.background=C[st.k];$('a-badge').innerHTML=`<b>${L[0]}</b>${L[1]}`;card.dataset.state=st.k;
   const showBar=st.k!=='draft';$('a-sbarw').classList.toggle('hide',!showBar);$('a-sbari').classList.toggle('hide',!showBar);

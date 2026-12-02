@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v4.9)
+## Fonctionnement de l'app (état actuel : v4.10)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v4.10 | Inventaire **clôturé** : durée affichée = début → **dernier module validé** (plus jusqu'à l'heure de clôture), avec les heures ; **Suivi live figé** (plus de compteur « inactif depuis X min », ✅ par opérateur, « suivi figé ») dès que l'inventaire est Terminé ou Clôturé ; badge Clôturé gris foncé (lisible en mode sombre) |
 | v4.9 | **Glaçage + Zund** : mêmes positions que la v4.8, **numéros de modules décroissants de haut en bas** (`LAY.desc` : F06 en haut, F01 en bas ; Z07 au niveau de F06) ; AMS inchangé · **🏆 Classement de l'équipe** (Statut inventaire, quand Terminé ou Clôturé) : `rankData()` (par opérateur : Galia, durée = somme `t1 − t0` de ses modules, **Galia / min** sans pénalité, écarts, lecture moyenne depuis `g.rt`) → image PNG 800 px dessinée sur canvas (`rankPNG` : podium 🥇🥈🥉, tableau de **tous** les opérateurs avec durée, trophées ⚡ lecture la plus rapide · 📦 le plus de boxes · 🎯 zéro écart · 📈 rythme de l'équipe) → « 📤 Partager l'image » |
 | v4.8 | **Plan Glaçage + Zund** comme sur le terrain (validé le 03/12) : de gauche à droite **ZZ, GF, GE, GD, GC, GB, GA** ; côté 1 puis 2 ; **demi-racks et nom du rack en dessous** (`LAY.bot`, `.pv.bot`) ; Z01 = F01 = E01, D/C/B/A décalés d'une case (`GZ_O`) donc **A01 au niveau de B01** et bas alignés (F06 = B05) ; ZZ grisé sur Glaçage, Glaçage grisé sur Zund |
 | v4.7 | **Statut inventaire** (Brouillon, Publié, En cours, En pause > 5 min, Terminé, Clôturé / Clôturé incomplet avec verdict) avec barre de progression, clôture avec avertissement, **Rouvrir** ; **Suivi live** séparé ; écran opérateur « inventaire clôturé » ; statut dans l'Excel |
