@@ -383,15 +383,16 @@ function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];con
 /* v3.3 : plans fideles aux schemas (contour, ordre, decalages) ; o = cases vides en tete (GA), x = rack d'un autre shopstock affiche grise */
 /* v4.8 : Glacage + Zund comme sur le terrain : ZZ a gauche puis GF → GA, demi-racks et nom du rack en dessous, Z01 = F01 = E01, D/C/B/A decales d'une case (A01 = B01) */
 const GZ_O={GD:1,GC:1,GB:1,GA:1};
-const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1},'Découpe':{v:Object.keys(SH['Découpe'])},'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[1,2]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[1,2]],['AF',[1,2]],['AE',[1,2]]]},sh:['AL','AK','AJ','AI']}};
+const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1,desc:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1,desc:1},'Découpe':{v:Object.keys(SH['Découpe'])},'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[1,2]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[1,2]],['AF',[1,2]],['AE',[1,2]]]},sh:['AL','AK','AJ','AI']}};
 function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
 function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
   const L=LAY[shop],lab=m=>m.rk==='ZZ'?'Z'+m.id.slice(-2):m.rk[1]+m.id.slice(-2),cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${lab(m)}</div>`,
     sides=r=>{const ms=rackMods(r);return [...new Set(ms.map(m=>m.dr))].map(d=>({d,ms:ms.filter(m=>m.dr===d)}))};
   if(L.v){const gap=r=>'<div class="gap"></div>'.repeat((L.o||{})[r]||0),
       B=!!L.bot,pv=(h,c)=>`<div class="pv${B?' bot':''}">${B?c+h:h+c}</div>`,cl=(sm,body)=>`<div class="col">${B?body+sm:sm+body}</div>`,
-      vr=r=>pv(`<h4 data-r="${r}">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>`,gap(r)+s.ms.map(cell).join(''))).join('')}</div>`),
-      xr=r=>pv(`<h4 class="x">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small>${r==='ZZ'?'':s.d}</small>`,gap(r)+s.ms.map(m=>`<div class="m x">${lab(m)}</div>`).join(''))).join('')}</div>`),
+      od=ms=>L.desc?[...ms].reverse():ms,/* v4.9 : Glacage + Zund, numeros decroissants de haut en bas (positions inchangees) */
+      vr=r=>pv(`<h4 data-r="${r}">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>`,gap(r)+od(s.ms).map(cell).join(''))).join('')}</div>`),
+      xr=r=>pv(`<h4 class="x">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small>${r==='ZZ'?'':s.d}</small>`,gap(r)+od(s.ms).map(m=>`<div class="m x">${lab(m)}</div>`).join(''))).join('')}</div>`),
       xs=(L.x||[]).map(xr).join(''),vs=L.v.map(vr).join('');
     return `<div class="pz box${B?' bot':''}">${L.pre?xs+vs:vs+xs}</div>`}
   const zone=(k,list)=>`<div class="zone-l z-${k}">${list.map(([r,ord])=>{const sd=sides(r);return `<div class="hk2${L.sh.includes(r)?' sh':''}"><h4 data-r="${r}">${r}</h4><div>${ord.map(o=>sd.find(s=>s.d===r+o)).filter(Boolean).map(s=>`<div class="hr"><small data-d="${s.d}">${s.d}</small>${(L.rev?[...s.ms].reverse():s.ms).map(cell).join('')}</div>`).join('')}</div></div>`}).join('')}</div>`;

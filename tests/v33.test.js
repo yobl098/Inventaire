@@ -28,15 +28,17 @@ test('Glaçage : contour, GA décalé d\'une case, ZZ grisé non sélectionnable
   assert.equal(await page.locator('#plan [data-m]').count(),58);
   assert.equal(await page.locator('#plan .m.x').count(),7);
   // v4.8 : A01 au niveau de B01, B01 une case sous F01, Z01 au niveau de F01 ; ordre ZZ, GF … GA ; noms en dessous
-  assert.ok(Math.abs(await y(page,'#plan [data-m="GA1-A01"]') - await y(page,'#plan [data-m="GB1-B01"]'))<3,'A01 au niveau de B01');
-  assert.ok(await y(page,'#plan [data-m="GB1-B01"]') > await y(page,'#plan [data-m="GF1-F01"]')+10,'B01 sous F01');
-  assert.ok(Math.abs(await y(page,'#plan [data-m="GF1-F06"]') - await y(page,'#plan [data-m="GB1-B05"]'))<3,'bas alignés (F06 = B05)');
-  assert.ok(Math.abs(await y(page,'#plan .m.x >> text=Z01') - await y(page,'#plan [data-m="GF1-F01"]'))<3,'Z01 au niveau de F01');
+  // v4.9 : mêmes positions, numéros décroissants de haut en bas
+  assert.ok(Math.abs(await y(page,'#plan [data-m="GA1-A04"]') - await y(page,'#plan [data-m="GB1-B05"]'))<3,'GA en haut au niveau de B (A04 = B05)');
+  assert.ok(await y(page,'#plan [data-m="GB1-B05"]') > await y(page,'#plan [data-m="GF1-F06"]')+10,'GB une case sous GF');
+  assert.ok(Math.abs(await y(page,'#plan [data-m="GF1-F01"]') - await y(page,'#plan [data-m="GB1-B01"]'))<3,'bas alignés (F01 = B01)');
+  assert.ok(Math.abs(await y(page,'#plan .m.x >> text=Z07') - await y(page,'#plan [data-m="GF1-F06"]'))<3,'Z07 au niveau de F06');
+  assert.ok(await y(page,'#plan [data-m="GF1-F06"]') < await y(page,'#plan [data-m="GF1-F01"]'),'F06 en haut, F01 en bas');
   const xx=async s=>(await page.locator(s).first().boundingBox()).x;
-  assert.ok(await xx('#plan .m.x >> text=Z01') < await xx('#plan [data-m="GF1-F01"]'),'ZZ à gauche');
+  assert.ok(await xx('#plan .m.x >> text=Z07') < await xx('#plan [data-m="GF1-F01"]'),'ZZ à gauche');
   assert.ok(await xx('#plan [data-m="GF1-F01"]') < await xx('#plan [data-m="GA1-A01"]'),'GF avant GA');
-  assert.ok(await y(page,'#plan [data-r="GB"]') > await y(page,'#plan [data-m="GB1-B05"]'),'nom du rack en dessous');
-  assert.ok(await y(page,'#plan [data-d="GB1"]') > await y(page,'#plan [data-m="GB1-B05"]'),'demi-rack en dessous');
+  assert.ok(await y(page,'#plan [data-r="GB"]') > await y(page,'#plan [data-m="GB1-B01"]'),'nom du rack en dessous');
+  assert.ok(await y(page,'#plan [data-d="GB1"]') > await y(page,'#plan [data-m="GB1-B01"]'),'demi-rack en dessous');
   const avant=await page.locator('#plan .m.s').count(); await page.locator('#plan .m.x').first().click();
   assert.equal(await page.locator('#plan .m.s').count(),avant); assert.equal(await page.locator('#plan .m.x.s').count(),0);
 });
