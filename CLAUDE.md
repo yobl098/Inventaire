@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v4.8)
+## Fonctionnement de l'app (état actuel : v4.9)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -158,7 +158,7 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v4.9 | **🏆 Classement de l'équipe** (Statut inventaire, quand Terminé ou Clôturé) : `rankData()` (par opérateur : Galia, durée = somme `t1 − t0` de ses modules, **Galia / min** sans pénalité, écarts, lecture moyenne depuis `g.rt`) → image PNG 800 px dessinée sur canvas (`rankPNG` : podium 🥇🥈🥉, tableau de **tous** les opérateurs avec durée, trophées ⚡ lecture la plus rapide · 📦 le plus de boxes · 🎯 zéro écart · 📈 rythme de l'équipe) → « 📤 Partager l'image » |
 | v4.8 | **Plan Glaçage + Zund** comme sur le terrain (validé le 03/12) : de gauche à droite **ZZ, GF, GE, GD, GC, GB, GA** ; côté 1 puis 2 ; **demi-racks et nom du rack en dessous** (`LAY.bot`, `.pv.bot`) ; Z01 = F01 = E01, D/C/B/A décalés d'une case (`GZ_O`) donc **A01 au niveau de B01** et bas alignés (F06 = B05) ; ZZ grisé sur Glaçage, Glaçage grisé sur Zund |
 | v4.7 | **Statut inventaire** (Brouillon, Publié, En cours, En pause > 5 min, Terminé, Clôturé / Clôturé incomplet avec verdict) avec barre de progression, clôture avec avertissement, **Rouvrir** ; **Suivi live** séparé ; écran opérateur « inventaire clôturé » ; statut dans l'Excel |
 | v4.6 | **Suivi compact** (préparation repliée après publication, liens d'envoi dans la barre, tableau des opérateurs avec durée moyenne et activité, en cours + 3 derniers validés, reste replié) ; **zoom auto ×2** si QR petit ; confirmation si validation à 0 scan (suite à l'analyse AMS du 02/12) |
