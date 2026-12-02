@@ -629,8 +629,8 @@ async function startOnline(){const I=$('i-start');I.style.color='var(--ko)';I.te
 async function watchOp(){if(opUnsub||!S.sess||!S.sess.on)return;try{const f=await fbase();await fbUid();if(!ONINV)await loadInv().catch(()=>{});const id=S.sess.on.id;
   opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache)released();if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
-function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me)return;
-  if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
+function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
+  if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
 function drawPick(){const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<p class="hint">Chargement du plan…</p>';watchOp();return}
   const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,set=new Set(inv.mods),k=id=>{const x=OPM[id];return !x?'':x.st==='ok'?'ok':x.st==='ecart'?'ko':x.uid===me?'s':'a'};
   const c={l:0,p:0,v:0};inv.mods.forEach(id=>{const x=OPM[id];if(!x)c.l++;else if(x.st==='encours')c.p++;else c.v++});
