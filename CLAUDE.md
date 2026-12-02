@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v3.6)
+## Fonctionnement de l'app (état actuel : v4.0)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -114,36 +114,42 @@ Onglet **Rapport d'écarts** :
 - Statuts : **OK**, **Manquant** (dans SAP, pas scanné), **Absent de SAP** (scanné, inconnu dans SAP), **Mauvais emplacement** (seulement si « Comparer aussi les emplacements »).
 - Fiabilité % = OK ÷ (OK + Mauvais empl. + Manquant). Export / copie du rapport en CSV.
 
-## Option B : centralisation Firebase (conception validée le 02/12/2026, pas encore codée)
+## Inventaire en ligne : Firebase (v4.0)
 
 | Élément | Valeur |
 |---|---|
 | Compte Google propriétaire | `inventaire.galia.sale@gmail.com` (dédié à l'app) |
 | Projet | `inventaire-galia`, offre **Spark gratuite** (ne pas passer en Blaze) |
 | Firestore | base `(default)`, édition Standard, **europe-west1**, mode production, pas de sauvegardes |
-| Authentication | **Anonymous** (opérateurs) + **Email/Password** (admin) |
-| UID admin | `lbQJ1uPwDudOvtSn7WO5BsUlWbe2` (utilisé dans les règles Firestore) |
+| Authentication | **Anonymous** (opérateurs) + **Email/Password** (admin `inventaire.galia.sale@gmail.com`, mot de passe connu de Younes seulement) |
+| UID admin | `lbQJ1uPwDudOvtSn7WO5BsUlWbe2` (dans `firestore.rules`) |
+| SDK | `https://www.gstatic.com/firebasejs/13.4.0/firebase-{app,auth,firestore}.js`, import dynamique seulement quand on utilise le mode en ligne (`fbase()`) ; cache persistant (hors ligne) |
+| Règles d'accès | `firestore.rules` à la racine : **à recoller dans Firebase (Firestore › Rules › Publish) à chaque modification** |
 
-Configuration web (publique, la protection vient des règles Firestore) :
+Configuration web (publique, la protection vient des règles) : constante `FBC` dans `index.html`.
 
-```js
-const firebaseConfig = {
-  apiKey: "AIzaSyBJtCmXnjmuVos8cj8ywonFKXSz_P3G7WA",
-  authDomain: "inventaire-galia.firebaseapp.com",
-  projectId: "inventaire-galia",
-  storageBucket: "inventaire-galia.firebasestorage.app",
-  messagingSenderId: "899807304517",
-  appId: "1:899807304517:web:0aa5b5411a79b073bb7c2c"
-};
-```
+Données :
 
-Décisions : 4G disponible dans le magasin ; données = n° Galia uniquement ; deux modes choisis par l'admin à chaque inventaire : **Libre** (un lien commun, premier arrivé, verrou en direct, l'admin peut libérer un module) et **Réparti** (un lien par opérateur) ; doublon détecté entre téléphones ; scans gardés hors ligne puis envoyés ; mode actuel « sans réseau » conservé en secours ; code 1212 gardé pour le mode hors ligne, admin en ligne = compte Email/Password vérifié par les règles ; lien opérateur avec clé secrète de 12 caractères, pas de liste des inventaires sans le lien.
-Livraison : v4.0 (compte admin, inventaire en ligne Libre/Réparti, scans synchronisés, verrou, doublons) → v4.1 (tableau de bord en direct + Excel consolidé en 1 clic) → v4.2 (historique, fiabilité). **Attendre le feu vert de Younes avant de coder.**
+| Chemin | Contenu | Qui écrit |
+|---|---|---|
+| `inv/{id}` (id = `INV-AAAAMMJJ-XXX-` + clé secrète de 12 caractères) | `no, dt, mode: libre/reparti, mods[], ops{nom: [modules]}, shops[], open, by` | admin seulement (lister aussi) |
+| `inv/{id}/m/{module}` | verrou : `op, uid, st: encours/ok/ecart, pre, n, t0, t1` | création par l'opérateur (module du périmètre ; en réparti, module de son nom), mise à jour par son propriétaire, suppression (libérer) par l'admin |
+| `inv/{id}/g/{galia sans zéros}` | `g, e (module), op, uid, src, rt, t` | création seulement (un 2e scan du même Galia = refusé → DOUBLON), suppression par son auteur (Annuler) ou l'admin |
+
+Fonctionnement :
+- **Admin** (mode admin, code 1212 puis carte « ☁️ Inventaire en ligne ») : connexion e-mail / mot de passe ; mode **🔓 Libre** (périmètre sans opérateur, ligne `Libre (tous)`, un seul lien) ou **📋 Réparti** (un lien par opérateur) ; « ☁️ Publier » / « Mettre à jour » (`S.adm.on = {id, mode, sig}`, avertissement si la répartition a changé) ; liens `#o=<id>` (libre) ou `#o=<id>~<nom base64url>` (réparti) ; **Suivi en ligne** en direct (à faire / en cours / validés / écarts, Galia des modules validés), « 🔓 Libérer » (efface le verrou et les Galia du module), « 🔒 Clôturer » (`open: false`).
+- **Opérateur** (`S.online`) : carte « ☁️ Inventaire en ligne » ; libre : nom puis **plan de choix** (`#pick`, couleurs : gris libre, jaune à moi, bleu pris, vert validé, rouge écart, mis à jour en direct) → réservation par transaction (`lockMod`) → comptage → scan → validation → retour au plan ; « 🏁 Terminer mon inventaire » → rapport local + Excel (secours). Réparti : modules dans l'ordre, réservés au moment de « Commencer le module ».
+- Chaque scan : vérification en ligne du doublon (1,5 s max, `remoteDup`) puis envoi (`onPut`) ; sans réseau, le scan est accepté et part au retour de la 4G (refus tardif → retiré et signalé DOUBLON) ; indicateur `☁️ synchronisé / n en attente / 📴 hors ligne`. La réservation d'un module exige le réseau.
+- Module libéré par l'admin pendant le scan : le téléphone efface les scans du module et revient au choix (`released`).
+- Limite connue : pas de compte par opérateur, un opérateur qui a un lien peut écrire au nom d'un autre opérateur du même inventaire.
+- Le mode sans réseau (liens `#a=`, Excel par mail, consolidation par fichiers) reste disponible quand on ne publie pas.
+- Prochaines versions : v4.1 tableau de bord sur le plan + Excel consolidé en 1 clic depuis la base ; v4.2 historique et fiabilité.
 
 ## Tests automatiques
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
+- v4.0 : `v40.test.js` démarre l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -164,6 +170,7 @@ Livraison : v4.0 (compte admin, inventaire en ligne Libre/Réparti, scans synchr
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v4.0 | **Inventaire en ligne (Firebase)** : connexion admin (e-mail / mot de passe), mode Libre (un lien, plan de choix en direct, verrou par transaction) ou Réparti (lien par opérateur, verrou au démarrage du module), scans envoyés en direct avec doublon entre téléphones, mode hors ligne (envoi au retour du réseau), suivi admin en direct, libérer un module, clôturer ; règles d'accès `firestore.rules` ; tests sur l'émulateur Firebase |
 | v3.6 | **Répartition admin** : la sélection ne compte que les modules **encore libres** (`adMods` filtre `assignedMap`, `adAll` = sélection brute) ; compteur « → n modules libres · t déjà affectés » ; après « Affecter », listes remises à « Tous » (= modules libres restants), sélection vidée et nom de l'opérateur effacé ; toucher un rack / côté en partie affecté ne prend que ses modules libres (refus seulement si tout est pris) ; tous les modules affectés en bleu ; périmètre du lien toujours compressé depuis les modules libres (`compress`) |
 | v3.5 | **Envoi sur Android** : Chrome Android refuse de partager un .xlsx (`navigator.canShare` faux) → le fichier est enregistré **une seule fois** (`lastDl`, clé = inventaire + scans + modules ; 2e appui = pas de nouveau téléchargement, bouton « ⬇ Enregistrer à nouveau ») et une carte `#m-sent` s'affiche : « Rapport enregistré dans Téléchargements », étapes pour joindre le fichier, boutons **📧 Gmail / Mail** (`mailto:` objet + résumé) et **💬 WhatsApp** (`wa.me/?text=`) ; iPhone inchangé (menu Partager avec le fichier) |
 | v3.4 | **Comptage avant le scan** : à chaque module, l'opérateur tape le nombre de boxes **avant** de scanner (carte `#pre`, `m.pre`, non modifiable ensuite ; scan refusé tant qu'il n'est pas saisi ; boutons de scan masqués) ; « ✅ Valider le module » compare sans nouvelle saisie (égal → suivant, écart → reprendre / valider avec écart) ; caméra arrêtée au passage au module suivant ; « 📤 **Envoyer le rapport** » remplace « Exporter Excel » (menu Partager avec un texte résumé : n° d'inventaire, opérateur, verdict, modules, Galia) |
