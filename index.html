@@ -80,7 +80,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .cam .ovl.show{opacity:.95}.cam .ovl.ok{background:#1f7a3a}.cam .ovl.ko{background:#b3261e}.cam .ovl.du{background:#5b3cc4}
 .cam.r-ok .aim{border:8px solid #4fd17a}.cam.r-ko .aim{border:8px solid #ff5a4f}.cam.r-du .aim{border:8px solid #b9a4ff}
 #b-cam{width:100%;font-size:19px;min-height:60px}
-#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
+#topact.hide{display:none}#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
 #b-end{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
 .cnt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .cnt4>div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
@@ -96,7 +96,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 #chrono{font-size:26px;line-height:36px}
 .verdict{border-radius:12px;padding:18px;color:#fff;text-align:center;margin-bottom:12px}.verdict b{display:block;font:700 44px/1.05 "Barlow Condensed",sans-serif}.verdict.ok{background:#1f7a3a}.verdict.ko{background:#b3261e}
 .rtab td,.rtab th{white-space:normal;font-size:16px;padding:10px 6px}.rtab th{color:var(--mute);font-weight:600;width:55%}.rtab td{font-weight:700;text-align:right}
-#nman{font-size:30px;text-align:center}
+#precnt{font-size:30px;text-align:center}
 .pbar{display:flex;align-items:center;gap:8px;margin:6px 0}.pbar b{flex:1}.pbar button{min-height:40px;min-width:48px;padding:4px 10px}
 .plan{--z:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:70vh;touch-action:pan-x pan-y pinch-zoom}
 .plan .pz{display:flex;gap:calc(12px*var(--z));align-items:flex-start;width:max-content}.plan .pv{display:flex;flex-direction:column;align-items:center}
@@ -116,7 +116,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v3.3 · 01/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v3.4 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -158,15 +158,16 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 <section id="v-rep" class="hide">
   <div class="verdict" id="verd"></div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Rapport d'inventaire</h2><table class="rtab"><tbody id="rtab"></tbody></table></div>
-  <div class="act"><button class="pri" id="b-xls">⬇ Exporter Excel</button><button id="b-resume">↩ Reprendre</button></div>
+  <div class="act"><button class="pri" id="b-xls">📤 Envoyer le rapport</button><button id="b-resume">↩ Reprendre</button></div>
   <button class="dan" id="b-new" style="width:100%;margin-top:12px">Nouvel inventaire</button>
-  <div class="modal hide" id="m-new"><b>Démarrer un nouvel inventaire ?</b><p class="hint">Les scans de cet inventaire seront effacés de l'iPhone. Exportez d'abord le fichier Excel.</p><div class="row"><button class="dan" id="b-new-ok">Oui, nouvel inventaire</button><button id="b-new-no">Annuler</button></div></div>
+  <div class="modal hide" id="m-new"><b>Démarrer un nouvel inventaire ?</b><p class="hint">Les scans de cet inventaire seront effacés de l'iPhone. Envoyez d'abord le rapport.</p><div class="row"><button class="dan" id="b-new-ok">Oui, nouvel inventaire</button><button id="b-new-no">Annuler</button></div></div>
 </section>
 <section id="v-scan">
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span></span></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
+  <div class="card hide" id="pre" style="margin-bottom:12px;border:2px solid var(--y)"><label for="precnt" id="l-pre">Avant de scanner : comptez les boxes du module</label><input type="text" id="precnt" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-pre">Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.</p><button class="pri" id="pre-ok" style="width:100%">▶ Commencer le module</button></div>
   <div class="act" id="topact"><button class="pri" id="b-cam">📷 Démarrer le scan</button><button class="pri" id="b-end">✅ Valider le module</button></div>
-  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><label for="nman" id="l-nman">Nombre de boxes comptées dans le module</label><input type="text" id="nman" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-clo"></p><div class="row"><button class="pri" id="b-clo-ok">Valider le module</button><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
+  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><b id="l-nman">Validation du module</b><p class="hint" id="i-clo"></p><div class="row"><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="ovl" id="ovl"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
   <div class="fb" id="fb">Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.</div>
   <div class="row" style="margin-top:10px"><button id="b-man">⌨️ Saisir le n° à la main</button><button id="b-undo">↩ Annuler</button></div>
@@ -174,7 +175,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="ocrp" style="margin-top:10px;border:2px solid var(--y)"><label for="ocrv">Numéro Galia lu sur l'étiquette (vérifiez avant de valider)</label><input type="text" id="ocrv" inputmode="numeric" placeholder="Ex. 400146815"><p class="hint" id="ocri"></p><div class="row"><button class="pri" id="ocr-ok">Valider</button><button id="ocr-re">Relire</button><button id="ocr-no">Annuler</button></div></div>
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
     <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
-  <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">⬇ Exporter Excel d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
+  <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">📤 Envoyer le rapport d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
   <div class="card" style="margin-top:14px"><h2 style="font-size:22px">Derniers scans</h2>
     <ul class="lst" id="last"></ul>
     <p class="hint" id="empty1">Aucun scan pour l'instant.</p>
@@ -267,6 +268,7 @@ function render(){
   const v=view();
   $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
   if(S.sess){const ms=smods(),id=curId();$('locv').textContent=id;$('locl').textContent='Galia dans ce module';$('locn').textContent=inMod(id);$('s-prog').textContent=`${S.sess.cur+1} / ${ms.length}`;$('locbox').querySelector('small').textContent='Module en cours'}
+  {const m=S.sess&&!S.sess.end?smods()[S.sess.cur]:null,need=!!m&&m.pre==null;$('pre').classList.toggle('hide',!need);$('topact').classList.toggle('hide',need);if(need)$('l-pre').textContent=`Avant de scanner : comptez les boxes du module ${m.id}`}
   $('c-g').textContent=S.scans.length;$('c-nok').textContent=S.nok;$('c-d').textContent=S.dup;
   if(S.sess){$('s-rack').textContent=S.sess.rack;$('s-shop').textContent=S.sess.shop;$('s-op').textContent=S.sess.op||'';$('chrono').textContent=chr((S.sess.end||Date.now())-S.sess.start)}
   const last=S.scans.slice(-15).reverse();
@@ -293,6 +295,7 @@ function attachRef(r){const s=S.scans[S.scans.length-1];if(s&&!s.r&&Date.now()-s
 function handle(raw,ref,manual){
   const v=String(raw).trim(); if(!v) return;
   if(!S.sess||S.sess.end){fb('Commencez un inventaire (rack + shopstock) avant de scanner.','wa');return}
+  if(smods()[S.sess.cur].pre==null){fb(`Tapez d'abord le nombre de boxes du module ${curId()}.`,'wa');$('precnt').focus();return}
   const g=normG(v)||(/^(400\d{6}|0\d{8})$/.test(v)?v:'');
   if(g){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
@@ -475,17 +478,20 @@ $('b-start').onclick=()=>{
   const ms=A?listMods(A.c):scopeMods();if(!ms.length){$('i-start').textContent='Aucun module dans cette sélection.';return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   S.scans=[];S.dup=0;S.nok=0;S.sess={rack:A?A.c.map(scLabel).join(', '):S.sel?(ms.length>3?ms[0].id+' … '+ms[ms.length-1].id+` (${ms.length})`:ms.map(m=>m.id).join(', ')):(S.smd||S.sdr||S.srk||('Tout '+S.shop)),shop:A?[...new Set(A.c.map(c=>c.s))].join(', '):S.shop,op:A?A.o:S.op,inv:A?A.i:'',start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};save();render();scrollTo(0,0);
-  fb('Inventaire démarré. Appuyez sur « Démarrer le scan ».','')};
+  fb('Inventaire démarré. Comptez les boxes du premier module et tapez le nombre.','')};
 let pendMan=null;
-$('b-end').onclick=()=>{const id=curId();pendMan=null;$('l-nman').textContent=`Nombre de boxes comptées dans le module ${id}`;$('i-clo').textContent=`L'app a scanné ${inMod(id)} Galia dans ce module.`;$('b-clo-redo').classList.add('hide');$('b-clo-force').classList.add('hide');$('clo').classList.remove('hide');$('nman').value='';$('nman').focus()};
+/* v3.4 : le nombre de boxes est saisi AVANT de scanner le module (m.pre), la validation compare sans nouvelle saisie */
+$('pre-ok').onclick=()=>{const v=$('precnt').value.trim();if(!/^\d+$/.test(v)){$('i-pre').textContent='Tapez le nombre de boxes comptées (chiffres seulement).';return}
+  smods()[S.sess.cur].pre=+v;$('precnt').value='';$('i-pre').textContent='Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.';save();render();fb(`Module ${curId()} : ${v} boxes à scanner. Appuyez sur « Démarrer le scan ».`,'')};
+$('b-end').onclick=()=>{const id=curId(),m=smods()[S.sess.cur],n=inMod(id);pendMan=null;$('l-nman').textContent=`Validation du module ${id}`;
+  if(n===m.pre){finishMod('ok',m.pre);return}
+  pendMan=m.pre;$('i-clo').textContent=`⚠️ Écart dans ${id} : ${n} scannés ≠ ${m.pre} comptés avant le scan (${n>m.pre?(n-m.pre)+' en trop':(m.pre-n)+' manquant'+(m.pre-n>1?'s':'')}). Reprenez le module ou validez avec écart.`;
+  $('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');$('clo').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
 $('b-clo-redo').onclick=()=>{$('clo').classList.add('hide');fb(`Reprise du module ${curId()} : complétez puis validez à nouveau.`,'wa')};
 $('b-clo-force').onclick=()=>{if(pendMan!=null)finishMod('ecart',pendMan)};
 $('b-clo-no').onclick=()=>$('clo').classList.add('hide');
-$('b-clo-ok').onclick=()=>{const v=$('nman').value.trim();if(!/^\d+$/.test(v)){$('i-clo').textContent='Tapez le nombre de boxes comptées (chiffres seulement).';return}
-  const id=curId(),n=inMod(id);if(+v===n){finishMod('ok',+v);return}
-  pendMan=+v;$('i-clo').textContent=`⚠️ Écart dans ${id} : ${n} scannés ≠ ${v} comptés. Reprenez le module ou validez avec écart.`;$('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
 function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;
-  if(s.cur<ms.length-1){s.cur++;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}
+  if(s.cur<ms.length-1){if(stream)stopCam();s.cur++;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0);
   const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')}
 $('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
@@ -539,10 +545,11 @@ async function shareXlsx(name,blob,done){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done(`Fichier Excel prêt : ${name}`)}
 const wbBlob=wb=>new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 async function exportXls(){
-  if(!S.sess||!S.scans.length){fb('Aucun scan à exporter.','wa');return}
+  if(!S.sess||!S.scans.length){fb('Aucun scan à envoyer.','wa');return}
   if(!window.XLSX){fb('Excel indisponible (connexion ?). Utilisez l\'export CSV dans Réglages.','ko');return}
   const cl=x=>String(x||'').normalize('NFD').replace(/[^\w]/g,'');const name=S.sess.inv?`inventaire_${S.sess.inv}_${cl(S.sess.op)}_${stamp()}.xlsx`:`inventaire_${cl(S.sess.shop)}_${cl(S.sess.rack)}_${stamp()}.xlsx`,blob=xlsBlob();
-  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});fb(`Fichier Excel envoyé : ${name}`,'ok');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const s=S.sess,r=rpt(),txt=`Rapport d'inventaire${s.inv?' '+s.inv:''}${s.op?' – '+s.op:''} : ${s.end?(r.valid?'VALIDÉ':'NON VALIDÉ'):'en cours'} · ${s.shop} · ${smods().filter(m=>m.st!=='todo').length}/${smods().length} modules · ${S.scans.length} Galia`;
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name,text:txt});fb(`Rapport envoyé : ${name}`,'ok');return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   fb(`Fichier Excel prêt : ${name}`,'ok')}
 

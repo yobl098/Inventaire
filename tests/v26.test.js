@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {openApp,startInventory}=require('./harness');
+const {openApp,startInventory,count}=require('./harness');
 async function app(t,o){const a=await openApp(o);t.after(()=>a.browser.close());return a}
 
 test('mode léger : image réduite à 720 px seulement si plus de 400 ms par image', async (t) => {
@@ -15,9 +15,9 @@ test("choix de l'objectif : celui qui a la mise au point automatique", async (t)
   assert.deepEqual(r,['c0',null]);
 });
 test('mode léger visible dans le diagnostic du rapport', async (t) => {
-  const {page} = await app(t,{camera:true}); await startInventory(page,{shop:'ABL'});
+  const {page} = await app(t,{camera:true}); await startInventory(page,{shop:'ABL'}); await count(page,1);
   await page.click('#b-cam'); await page.waitForFunction(()=>document.getElementById('c-g').textContent==='1',null,{timeout:15000});
-  await page.click('#b-cam'); await page.click('#b-end'); await page.fill('#nman','1'); await page.click('#b-clo-ok');
+  await page.click('#b-cam'); await page.click('#b-end');
   assert.match(await page.textContent('#rtab'), /Mode léger \(téléphone lent\)\s*non/);
 });
 

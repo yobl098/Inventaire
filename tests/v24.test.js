@@ -1,10 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {openApp,startInventory,typeScan,closeInventory,downloadXlsx}=require('./harness');
+const {openApp,startInventory,typeScan,closeInventory,downloadXlsx,count}=require('./harness');
 async function app(t,o){const a=await openApp(o);t.after(()=>a.browser.close());return a}
 
 test('durée moyenne par Galia en X.XX s', async (t) => {
   const {page} = await app(t);
-  await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
+  await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'}); await count(page,2);
   await typeScan(page,'S400111111'); await typeScan(page,'S400111112');
   await closeInventory(page,2);
   assert.match(await page.textContent('#rtab'), /Durée moyenne par Galia\s*\d+\.\d{2} s/);
@@ -21,7 +21,7 @@ test('0 Galia : durée moyenne = —', async (t) => {
 });
 
 test('bouton saisie manuelle visible et fonctionnel', async (t) => {
-  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'}); await count(page,1);
   assert.ok(await page.isVisible('#b-man'));
   await page.click('#b-man'); await page.keyboard.type('400111111'); await page.keyboard.press('Enter');
   assert.match(await page.textContent('#fb'), /400111111/);
@@ -32,7 +32,7 @@ test('plus de choix Touche Entrée ni mention Zebra', async (t) => {
   assert.doesNotMatch(await page.textContent('details'), /Zebra/i);
 });
 test("saisie lente : un numéro partiel n'est pas envoyé", async (t) => {
-  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
+  const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'}); await count(page,1);
   await page.click('summary'); await page.type('#scan','40011',{delay:400});
   await page.waitForTimeout(600);
   assert.equal(await page.inputValue('#scan'),'40011');
@@ -66,7 +66,7 @@ test("quitter : exporter d'abord donne un Excel", async (t) => {
 });
 
 test('caméra : temps de lecture mesuré', async (t) => {
-  const {page,errors} = await app(t,{camera:true}); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'});
+  const {page,errors} = await app(t,{camera:true}); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'}); await count(page,1);
   await page.click('#b-cam'); await page.waitForFunction(()=>document.getElementById('c-g').textContent==='1',null,{timeout:15000});
   await page.click('#b-cam');
   await closeInventory(page,1);

@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {openApp,startInventory}=require('./harness');
+const {openApp,startInventory,count}=require('./harness');
 async function app(t,o){const a=await openApp(o);t.after(()=>a.browser.close());return a}
 test('« Valider le module » à côté de « Démarrer/Arrêter le scan », validation juste en dessous', async (t) => {
-  const {page} = await app(t); await startInventory(page,{shop:'ABL'});
+  const {page} = await app(t); await startInventory(page,{shop:'ABL'}); await count(page,1);
   const [c,v] = await Promise.all([page.locator('#b-cam').boundingBox(),page.locator('#b-end').boundingBox()]);
   assert.ok(Math.abs(c.y-v.y)<5,'pas sur la même ligne'); assert.ok(v.x>c.x);
   await page.click('#b-end');

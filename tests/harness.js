@@ -24,11 +24,13 @@ async function openApp({camera=false,storage=null,hash="",admin=false}={}){await
 async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.click(`#shops >> text=${shop}`);
   if(await page.isVisible('#s-rk')){await page.selectOption('#s-rk',rack);await page.selectOption('#s-dr',demi);await page.selectOption('#s-md',mod)}
   await page.click('#b-start')}
-async function validateModule(page,n){await page.click('#b-end');await page.fill('#nman',String(n));await page.click('#b-clo-ok')}
-async function typeScan(page,code){if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
+/* v3.4 : nombre de boxes saisi avant le scan du module */
+async function count(page,n){await page.fill('#precnt',String(n));await page.click('#pre-ok')}
+async function validateModule(page,n){if(await page.isVisible('#pre'))await count(page,n);await page.click('#b-end')}
+async function typeScan(page,code){if(await page.isVisible('#pre'))await count(page,1);if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
 async function closeInventory(page,n){await validateModule(page,n)}
 async function downloadXlsx(page,sel='#b-xls'){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=path.join(OUT,'dl.xlsx');fs.mkdirSync(OUT,{recursive:true});await d.saveAs(f);
   const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
 async function downloadTo(page,sel,name){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);fs.mkdirSync(OUT,{recursive:true});const f=path.join(OUT,name);await d.saveAs(f);return f}
 function readXlsx(f){const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
-module.exports={downloadTo,readXlsx,openApp,startInventory,typeScan,closeInventory,validateModule,downloadXlsx,makeCam};
+module.exports={count,downloadTo,readXlsx,openApp,startInventory,typeScan,closeInventory,validateModule,downloadXlsx,makeCam};
