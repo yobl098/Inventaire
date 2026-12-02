@@ -29,7 +29,7 @@ async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.cli
 /* v3.4 : nombre de boxes saisi avant le scan du module */
 async function count(page,n){await page.fill('#precnt',String(n));await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden'})}
 async function validateModule(page,n){if(await page.isVisible('#pre'))await count(page,n);await page.click('#b-end')}
-async function typeScan(page,code){if(await page.isVisible('#pre'))await count(page,1);if(!await page.isVisible('#scan'))await page.click('summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
+async function typeScan(page,code){if(await page.isVisible('#pre'))await count(page,1);if(!await page.isVisible('#scan'))await page.click('#v-scan details > summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
 async function closeInventory(page,n){await validateModule(page,n)}
 async function downloadXlsx(page,sel='#b-xls'){const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=path.join(OUT,'dl.xlsx');fs.mkdirSync(OUT,{recursive:true});await d.saveAs(f);
   const wb=XLSX.readFile(f);const o={};for(const n of wb.SheetNames)o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true});return o}
