@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v4.0)
+## Fonctionnement de l'app (état actuel : v4.1)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -134,16 +134,18 @@ Données :
 |---|---|---|
 | `inv/{id}` (id = `INV-AAAAMMJJ-XXX-` + clé secrète de 12 caractères) | `no, dt, mode: libre/reparti, mods[], ops{nom: [modules]}, shops[], open, by` | admin seulement (lister aussi) |
 | `inv/{id}/m/{module}` | verrou : `op, uid, st: encours/ok/ecart, pre, n, t0, t1` | création par l'opérateur (module du périmètre ; en réparti, module de son nom), mise à jour par son propriétaire, suppression (libérer) par l'admin |
+| `inv/{id}/u/{uid}` | présence : `op` (lien : User 1…), `nm` (nom tapé) | l'opérateur lui-même (son uid) ; lu en direct par l'admin |
 | `inv/{id}/g/{galia sans zéros}` | `g, e (module), op, uid, src, rt, t` | création seulement (un 2e scan du même Galia = refusé → DOUBLON), suppression par son auteur (Annuler) ou l'admin |
 
 Fonctionnement :
 - **Admin** (mode admin, code 1212 puis carte « ☁️ Inventaire en ligne ») : connexion e-mail / mot de passe ; mode **🔓 Libre** (périmètre sans opérateur, ligne `Libre (tous)`, un seul lien) ou **📋 Réparti** (un lien par opérateur) ; « ☁️ Publier » / « Mettre à jour » (`S.adm.on = {id, mode, sig}`, avertissement si la répartition a changé) ; liens `#o=<id>` (libre) ou `#o=<id>~<nom base64url>` (réparti) ; **Suivi en ligne** en direct (à faire / en cours / validés / écarts, Galia des modules validés), « 🔓 Libérer » (efface le verrou et les Galia du module), « 🔒 Clôturer » (`open: false`).
+- **v4.1 – User 1, User 2…** : en Réparti en ligne, le champ opérateur de l'admin se remplit tout seul avec le prochain `User N` (`nextUser`, modifiable). L'opérateur qui ouvre son lien (« Vous êtes User 1 ») **doit taper son nom** ; session : `slot` = User 1 (utilisé dans la base et les règles), `nm` = nom, `op` affiché = « Tarik (User 1) ». Le nom est écrit dans `u/{uid}` (`presence()`) et apparaît chez l'admin dans la répartition (« User 1 · 👤 Tarik », sinon « en attente du nom ») et dans le suivi (« GB1-B01 · User 1 (Tarik) »). En Libre, la ligne « Libre (tous) » liste les noms connectés. Messages de doublon / module pris avec le nom (`nm`).
 - **Opérateur** (`S.online`) : carte « ☁️ Inventaire en ligne » ; libre : nom puis **plan de choix** (`#pick`, couleurs : gris libre, jaune à moi, bleu pris, vert validé, rouge écart, mis à jour en direct) → réservation par transaction (`lockMod`) → comptage → scan → validation → retour au plan ; « 🏁 Terminer mon inventaire » → rapport local + Excel (secours). Réparti : modules dans l'ordre, réservés au moment de « Commencer le module ».
 - Chaque scan : vérification en ligne du doublon (1,5 s max, `remoteDup`) puis envoi (`onPut`) ; sans réseau, le scan est accepté et part au retour de la 4G (refus tardif → retiré et signalé DOUBLON) ; indicateur `☁️ synchronisé / n en attente / 📴 hors ligne`. La réservation d'un module exige le réseau.
 - Module libéré par l'admin pendant le scan : le téléphone efface les scans du module et revient au choix (`released`).
 - Limite connue : pas de compte par opérateur, un opérateur qui a un lien peut écrire au nom d'un autre opérateur du même inventaire.
 - Le mode sans réseau (liens `#a=`, Excel par mail, consolidation par fichiers) reste disponible quand on ne publie pas.
-- Prochaines versions : v4.1 tableau de bord sur le plan + Excel consolidé en 1 clic depuis la base ; v4.2 historique et fiabilité.
+- Prochaines versions : v4.2 tableau de bord sur le plan + Excel consolidé en 1 clic depuis la base ; v4.3 historique et fiabilité.
 
 ## Tests automatiques
 
@@ -170,6 +172,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v4.1 | **User 1, User 2…** : en Réparti en ligne, l'admin affecte à des `User N` (numérotation automatique) ; l'opérateur tape son nom à l'ouverture du lien ; le nom s'affiche chez l'admin en direct (présence `u/{uid}`, nouvelle règle d'accès à republier) et dans le suivi / les doublons |
 | v4.0 | **Inventaire en ligne (Firebase)** : connexion admin (e-mail / mot de passe), mode Libre (un lien, plan de choix en direct, verrou par transaction) ou Réparti (lien par opérateur, verrou au démarrage du module), scans envoyés en direct avec doublon entre téléphones, mode hors ligne (envoi au retour du réseau), suivi admin en direct, libérer un module, clôturer ; règles d'accès `firestore.rules` ; tests sur l'émulateur Firebase |
 | v3.6 | **Répartition admin** : la sélection ne compte que les modules **encore libres** (`adMods` filtre `assignedMap`, `adAll` = sélection brute) ; compteur « → n modules libres · t déjà affectés » ; après « Affecter », listes remises à « Tous » (= modules libres restants), sélection vidée et nom de l'opérateur effacé ; toucher un rack / côté en partie affecté ne prend que ses modules libres (refus seulement si tout est pris) ; tous les modules affectés en bleu ; périmètre du lien toujours compressé depuis les modules libres (`compress`) |
 | v3.5 | **Envoi sur Android** : Chrome Android refuse de partager un .xlsx (`navigator.canShare` faux) → le fichier est enregistré **une seule fois** (`lastDl`, clé = inventaire + scans + modules ; 2e appui = pas de nouveau téléchargement, bouton « ⬇ Enregistrer à nouveau ») et une carte `#m-sent` s'affiche : « Rapport enregistré dans Téléchargements », étapes pour joindre le fichier, boutons **📧 Gmail / Mail** (`mailto:` objet + résumé) et **💬 WhatsApp** (`wa.me/?text=`) ; iPhone inchangé (menu Partager avec le fichier) |

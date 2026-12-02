@@ -74,31 +74,44 @@ test('mode Libre : verrou en direct, doublon entre téléphones, suivi admin, li
   await tarik.waitForSelector('#v-rep:not(.hide)');assert.match(await tarik.textContent('#rtab'),/ZZ-Z01[\s\S]*ZZ-Z03/);
 });
 
-test('mode Réparti : chacun ses modules, verrou au démarrage du module, règles d\'accès', async (t) => {
+test('mode Réparti : User 1 / User 2, nom tapé par l\'opérateur visible chez l\'admin, verrou au démarrage du module, règles d\'accès', async (t) => {
   const adm=await adminLogin(t);
   await adm.click('#a-mode [data-v="reparti"]');
-  await adm.fill('#a-op','Tarik');await adm.click('#a-shops >> text=Glaçage');await adm.selectOption('#a-rk','GB');await adm.selectOption('#a-dr','GB1');await adm.click('#a-add');
-  await adm.fill('#a-op','Achraf');await adm.selectOption('#a-rk','GC');await adm.click('#a-add');
+  assert.equal(await adm.inputValue('#a-op'),'User 1');
+  await adm.click('#a-shops >> text=Glaçage');await adm.selectOption('#a-rk','GB');await adm.selectOption('#a-dr','GB1');await adm.click('#a-add');
+  assert.equal(await adm.inputValue('#a-op'),'User 2');
+  await adm.selectOption('#a-rk','GC');await adm.click('#a-add');
   await publish(adm);
-  const ht=await linkOf(adm,'Tarik'),ha=await linkOf(adm,'Achraf');assert.match(ht,/~/);
-  const tarik=await operator(t,ht),achraf=await operator(t,ha);
+  const ht=await linkOf(adm,'User 1'),ha=await linkOf(adm,'User 2');assert.match(ht,/~/);
+  assert.match(await adm.textContent('#a-list'),/User 1 · en attente du nom/);
+  const tarik=await operator(t,ht,'Tarik'),achraf=await operator(t,ha,'Achraf');
   assert.equal(await tarik.textContent('#locv'),'GB1-B01');assert.match(await tarik.textContent('#s-prog'),/1\s*\/\s*5/);
+  assert.match(await tarik.textContent('#s-op'),/Tarik \(User 1\)/);
   assert.equal(await achraf.textContent('#locv'),'GC1-C01');
+  await adm.waitForFunction(()=>/User 1 · 👤 Tarik[\s\S]*User 2 · 👤 Achraf/.test(document.getElementById('a-list').textContent));
   await count(tarik,1);await typeScan(tarik,'S400555555');await nG(tarik,1);await tarik.click('#b-end');
   assert.equal(await tarik.textContent('#locv'),'GB1-B02');
   await adm.waitForFunction(()=>/1 validé/.test(document.getElementById('a-stat').textContent));
+  assert.match(await adm.textContent('#a-mlist'),/GB1-B01 · User 1 \(Tarik\) · validé/);
+  // Achraf : doublon d'un Galia de Tarik, affiché avec son nom
+  await count(achraf,1);await typeScan(achraf,'S400555555');
+  await achraf.waitForFunction(()=>/déjà scanné par Tarik \(GB1-B01\)/.test(document.getElementById('fb').textContent));
+  // le nom est obligatoire
+  const {page:p3}=await app(t,{hash:ht});await p3.waitForFunction(()=>/Vous êtes User 1/.test(document.getElementById('asg').textContent));
+  await p3.click('#b-start');await p3.waitForFunction(()=>/Tapez votre nom/.test(document.getElementById('i-start').textContent));
   // règles : Achraf ne peut pas réserver un module de Tarik, ni lister / créer des inventaires, ni modifier le Galia de Tarik
   const r=await achraf.evaluate(async()=>{const FX=__on.fx(),S=__on.S(),{F,db}=FX,id=S.sess.on.id,uid=FX.auth.currentUser.uid,out={};
     const tryit=async(k,p)=>{try{await p;out[k]='ok'}catch(e){out[k]=e.code}};
-    await tryit('lockOther',F.setDoc(F.doc(db,'inv',id,'m','GB1-B03'),{op:'Achraf',uid,st:'encours'}));
-    await tryit('lockOtherAsTarik',F.setDoc(F.doc(db,'inv',id,'m','GB1-B03'),{op:'Tarik',uid,st:'encours'}).then(()=>F.getDoc(F.doc(db,'inv',id,'m','GB1-B03'))));
+    await tryit('lockOther',F.setDoc(F.doc(db,'inv',id,'m','GB1-B03'),{op:'User 2',uid,st:'encours'}));
+    await tryit('presOther',F.setDoc(F.doc(db,'inv',id,'u','autre-uid'),{op:'User 1',nm:'X'}));
+    await tryit('lockOtherAsTarik',F.setDoc(F.doc(db,'inv',id,'m','GB1-B03'),{op:'User 1',uid,st:'encours'}).then(()=>F.getDoc(F.doc(db,'inv',id,'m','GB1-B03'))));
     await tryit('list',F.getDocs(F.collection(db,'inv')));
     await tryit('create',F.setDoc(F.doc(db,'inv','pirate'),{open:true}));
     await tryit('overwrite',F.setDoc(F.doc(db,'inv',id,'g','400555555'),{g:'400555555',e:'GC1-C01',op:'Achraf',uid}));
     await tryit('close',F.updateDoc(F.doc(db,'inv',id),{open:false}));
     return out});
   assert.equal(r.lockOther,'permission-denied');assert.equal(r.list,'permission-denied');assert.equal(r.create,'permission-denied');
-  assert.equal(r.overwrite,'permission-denied');assert.equal(r.close,'permission-denied');
+  assert.equal(r.overwrite,'permission-denied');assert.equal(r.close,'permission-denied');assert.equal(r.presOther,'permission-denied');
   // limite connue : un opérateur peut se faire passer pour un autre nom (pas de compte par opérateur)
   assert.equal(r.lockOtherAsTarik,'ok');
 });
