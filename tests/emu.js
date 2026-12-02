@@ -15,6 +15,7 @@ async function adminLogin(t){const {page}=await app(t,{admin:true});await page.c
 async function publish(page){await page.click('#a-pub');await page.waitForFunction(()=>/publié/.test(document.getElementById('a-pubi').textContent))}
 const linkOf=async(page,op)=>{const l=await page.getAttribute(`#a-list [data-op="${op}"]`,'data-link');return l.slice(l.indexOf('#'))};
 async function operator(t,hash,name){const {page}=await app(t,{hash});await page.waitForFunction(()=>/Inventaire en ligne INV/.test(document.getElementById('asg').textContent));
-  if(name)await page.fill('#op',name);await page.click('#b-start');return page}
+  if(name)await page.fill('#op',name);await page.click('#b-start');
+  await page.waitForFunction(()=>['pre','pick','v-rep'].some(i=>!document.getElementById(i).classList.contains('hide'))&&!document.getElementById('v-scan').closest('section').classList.contains('hide')||!document.getElementById('v-rep').classList.contains('hide'));return page}
 const nG=(page,n)=>page.waitForFunction(n=>document.getElementById('c-g').textContent===String(n),n);
 module.exports={ADMIN_UID,ADMIN_MAIL,TEST_PASS,emuUp,emuDown,app,adminLogin,publish,linkOf,operator,nG};
