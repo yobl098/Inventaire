@@ -117,7 +117,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v4.2 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v4.3 · 02/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -515,8 +515,10 @@ $('b-start').onclick=()=>{if(S.online){startOnline();return}
 let pendMan=null;
 /* v3.4 : le nombre de boxes est saisi AVANT de scanner le module (m.pre), la validation compare sans nouvelle saisie */
 $('pre-ok').onclick=async()=>{const v=$('precnt').value.trim();if(!/^\d+$/.test(v)){$('i-pre').textContent='Tapez le nombre de boxes comptées (chiffres seulement).';return}
-  if(S.sess.on&&S.sess.on.mode!=='libre'){const b=$('pre-ok');b.disabled=true;try{await lockMod(curId());smods()[S.sess.cur].lk=true}catch(e){signal('ko',e.message);return}finally{b.disabled=false}}
-  smods()[S.sess.cur].pre=+v;$('precnt').value='';$('i-pre').textContent='Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.';save();render();fb(`Module ${curId()} : ${v} boxes à scanner. Appuyez sur « Démarrer le scan ».`,'')};
+  if(S.sess.on&&S.sess.on.mode!=='libre'){const b=$('pre-ok');b.disabled=true;let late=false;
+    try{await lockMod(curId());smods()[S.sess.cur].lk=true}catch(e){if(!e.net){signal('ko',e.message);return}late=true}finally{b.disabled=false}
+    if(late)queueLock(curId());S.sess.late=late}
+  smods()[S.sess.cur].pre=+v;$('precnt').value='';$('i-pre').textContent='Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.';save();render();if(S.sess.late){S.sess.late=false;fb(`⚠️ ${e0()} : réservation de ${curId()} envoyée dès le retour du réseau. ${v} boxes : vous pouvez scanner.`,'wa')}else fb(`Module ${curId()} : ${v} boxes à scanner. Appuyez sur « Démarrer le scan ».`,'')};
 $('b-end').onclick=()=>{const id=curId(),m=smods()[S.sess.cur],n=inMod(id);pendMan=null;$('l-nman').textContent=`Validation du module ${id}`;
   if(n===m.pre){finishMod('ok',m.pre);return}
   pendMan=m.pre;$('i-clo').textContent=`⚠️ Écart dans ${id} : ${n} scannés ≠ ${m.pre} comptés avant le scan (${n>m.pre?(n-m.pre)+' en trop':(m.pre-n)+' manquant'+(m.pre-n>1?'s':'')}). Reprenez le module ou validez avec écart.`;
@@ -587,6 +589,7 @@ const isAdm=()=>!!(FX&&FX.auth.currentUser&&FX.auth.currentUser.email);
 const D_=(...p)=>FX.F.doc(FX.db,'inv',...p);
 const libre=()=>!!S.adm&&S.adm.mode==='libre'&&isAdm();
 const key12=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+const netMsg=()=>navigator.onLine?'Base en ligne inaccessible : si le Wi-Fi est activé, coupez-le et utilisez la 4G, puis réessayez.':'Pas de réseau : vérifiez la 4G puis réessayez.';
 const netErr=e=>/timeout|unavailable|network|failed to fetch|import|offline/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''));
 /* --- admin --- */
 function drawOn(){if(!S.adm)return;const a=isAdm(),mode=S.adm.mode||'reparti';$('a-login').classList.toggle('hide',a);$('a-logged').classList.toggle('hide',!a);$('a-pubc').classList.toggle('hide',!a);
@@ -664,8 +667,19 @@ async function startOnline(){const I=$('i-start');I.style.color='var(--ko)';I.te
     const ids=inv.mode==='libre'?[]:(inv.ops[op]||[]);if(inv.mode!=='libre'&&!ids.length){I.textContent='Aucun module pour cet opérateur.';return}
     try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
     S.op=nm;S.scans=[];S.dup=0;S.nok=0;S.sess={rack:inv.mode==='libre'?'mode libre':`${ids.length} modules`,shop:inv.shops.join(', '),op:op===nm?nm:`${nm} (${op})`,slot:op,nm,inv:inv.no,start:Date.now(),end:null,man:null,mods:ids.map(id=>({id,st:'todo',man:null})),cur:inv.mode==='libre'?-1:0,on:{id:S.online.id,mode:inv.mode}};
-    I.textContent='';save();render();scrollTo(0,0);watchOp();presence();fb(inv.mode==='libre'?'Choisissez un module libre sur le plan.':'Comptez les boxes du premier module et tapez le nombre.','')}
-  catch(e){I.textContent=netErr(e)?'Pas de réseau : vérifiez la 4G puis réessayez.':'Accès impossible à cet inventaire.'}}
+    I.textContent='Lecture de vos modules déjà faits…';let k=0;try{k=await restoreMine()}catch(e){}
+    I.textContent='';save();render();scrollTo(0,0);watchOp();presence();
+    fb(k?`☁️ ${k} module${k>1?'s':''} déjà validé${k>1?'s':''} retrouvé${k>1?'s':''} dans la base : on reprend où vous en étiez.`:inv.mode==='libre'?'Choisissez un module libre sur le plan.':'Comptez les boxes du premier module et tapez le nombre.',k?'ok':'')}
+  catch(e){I.textContent=netErr(e)?netMsg():'Accès impossible à cet inventaire.'}}
+/* v4.3 : au (re)demarrage, on relit dans la base les modules et Galia deja faits avec ce lien (meme User / meme nom) : modules valides sautes, scans restaures */
+async function restoreMine(){const s=S.sess,{F,db}=await fbase(),id=s.on.id,sl=slot();
+  const [qm,qg]=await Promise.all([within(F.getDocs(F.query(F.collection(db,'inv',id,'m'),F.where('op','==',sl))),8000),within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('op','==',sl))),8000)]);
+  let k=0;qm.forEach(d=>{const x=d.data();let m=s.mods.find(z=>z.id===d.id);if(!m){if(s.on.mode!=='libre')return;m={id:d.id,st:'todo',man:null};s.mods.push(m)}
+    if(m.st==='todo'&&(x.st==='ok'||x.st==='ecart')){Object.assign(m,{st:x.st,pre:x.pre??null,man:x.pre??null,lk:true,seen:true});k++}});
+  const have=new Set(S.scans.map(z=>keyG(z.g))),ids=new Set(s.mods.map(z=>z.id));
+  qg.forEach(d=>{const x=d.data();if(have.has(keyG(x.g))||!ids.has(x.e))return;S.scans.push({g:x.g,r:'',e:x.e,t:x.t&&x.t.toDate?x.t.toDate().getTime():Date.now(),o:s.op,m:x.src==='Saisi'?1:x.src==='Texte'?2:0,...(typeof x.rt==='number'?{rt:x.rt}:{})})});
+  if(s.on.mode!=='libre'){const i=s.mods.findIndex(z=>z.st==='todo');if(i<0){s.cur=s.mods.length-1;s.man=s.mods.reduce((a,z)=>a+(z.man||0),0);s.end=Date.now()}else s.cur=i}
+  return k}
 async function watchOp(){if(opUnsub||!S.sess||!S.sess.on)return;try{const f=await fbase();await fbUid();if(!ONINV)await loadInv().catch(()=>{});const id=S.sess.on.id;
   opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache)released();if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
@@ -684,8 +698,10 @@ async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(
   fb(`Réservation de ${id}…`,'');try{await lockMod(id)}catch(e){signal('ko',e.message);return}
   if(i>=0)s.cur=i;else{ms.push({id,st:'todo',man:null});s.cur=ms.length-1}ms[s.cur].lk=true;save();render();scrollTo(0,0);fb(`Module ${id} réservé à votre nom. Comptez les boxes puis tapez le nombre.`,'ok')}
 async function lockMod(id){const f=await fbase(),uid=await within(fbUid(),10000),r=D_(S.sess.on.id,'m',id);
-  try{await within(f.F.runTransaction(f.db,async tx=>{const d=await tx.get(r);if(d.exists()){const x=d.data();if(x.uid!==uid)throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`);return}tx.set(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()})}),10000)}
-  catch(e){if(/déjà pris/.test(e.message))throw e;if(e.code==='permission-denied')throw new Error(`Module ${id} refusé (inventaire clôturé ou non affecté).`);throw new Error('Pas de réseau : impossible de réserver le module. Réessayez.')}}
+  try{await within(f.F.runTransaction(f.db,async tx=>{const d=await tx.get(r);if(d.exists()){const x=d.data();if(x.uid===uid)return;
+      if(S.sess.on.mode!=='libre'&&x.op===slot()&&x.st==='encours'){tx.update(r,{uid,nm:S.sess.nm||slot()});return}
+      throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`)}tx.set(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()})}),10000)}
+  catch(e){if(/déjà pris/.test(e.message))throw e;if(e.code==='permission-denied')throw new Error(`Module ${id} refusé (inventaire clôturé ou non affecté).`);throw Object.assign(new Error(netMsg()),{net:1})}}
 $('pick-end').onclick=()=>{const s=S.sess,ms=smods().filter(m=>m.st!=='todo');if(!ms.length){fb('Aucun module validé pour l\'instant.','wa');return}
   if(!confirm(`Terminer votre inventaire (${ms.length} module${ms.length>1?'s':''} validé${ms.length>1?'s':''}) ?`))return;s.mods=ms;s.cur=ms.length-1;
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0)};
@@ -697,6 +713,9 @@ async function onPut(sc){const id=S.sess.on.id;try{const f=await fbase(),uid=awa
   catch(e){if(e.code!=='permission-denied')return;let x=null;try{const d=await FX.F.getDoc(D_(id,'g',keyG(sc.g)));x=d.exists()?d.data():null}catch(_){}
     if(x&&x.uid===FX.auth.currentUser.uid)return;const i=S.scans.indexOf(sc);if(i<0)return;
     if(x){S.scans.splice(i,1);S.dup++;save();render();signal('du',`Doublon : ${sc.g} déjà scanné par ${x.nm||x.op} (${x.e}). Retiré de votre liste.`)}else fb(`Envoi de ${sc.g} refusé : inventaire clôturé ?`,'ko')}}
+const e0=()=>navigator.onLine?'Base inaccessible (Wi-Fi ?)':'Pas de réseau';
+/* reparti sans reseau : le module est deja affecte a ce lien, on note la reservation en attente (envoyee au retour du reseau) */
+async function queueLock(mid){try{const f=await fbase(),uid=await fbUid();smods()[S.sess.cur].lk=true;track(f.F.setDoc(D_(S.sess.on.id,'m',mid),{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()},{merge:true})).catch(()=>{})}catch(e){}}
 async function onDel(g){try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
 async function onMod(m,st){const id=S.sess.on.id;try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,t1:f.F.serverTimestamp()}))}catch(e){}}
 if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
