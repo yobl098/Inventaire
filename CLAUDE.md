@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v3.4)
+## Fonctionnement de l'app (état actuel : v3.6)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -114,6 +114,32 @@ Onglet **Rapport d'écarts** :
 - Statuts : **OK**, **Manquant** (dans SAP, pas scanné), **Absent de SAP** (scanné, inconnu dans SAP), **Mauvais emplacement** (seulement si « Comparer aussi les emplacements »).
 - Fiabilité % = OK ÷ (OK + Mauvais empl. + Manquant). Export / copie du rapport en CSV.
 
+## Option B : centralisation Firebase (conception validée le 02/12/2026, pas encore codée)
+
+| Élément | Valeur |
+|---|---|
+| Compte Google propriétaire | `inventaire.galia.sale@gmail.com` (dédié à l'app) |
+| Projet | `inventaire-galia`, offre **Spark gratuite** (ne pas passer en Blaze) |
+| Firestore | base `(default)`, édition Standard, **europe-west1**, mode production, pas de sauvegardes |
+| Authentication | **Anonymous** (opérateurs) + **Email/Password** (admin) |
+| UID admin | `lbQJ1uPwDudOvtSn7WO5BsUlWbe2` (utilisé dans les règles Firestore) |
+
+Configuration web (publique, la protection vient des règles Firestore) :
+
+```js
+const firebaseConfig = {
+  apiKey: "AIzaSyBJtCmXnjmuVos8cj8ywonFKXSz_P3G7WA",
+  authDomain: "inventaire-galia.firebaseapp.com",
+  projectId: "inventaire-galia",
+  storageBucket: "inventaire-galia.firebasestorage.app",
+  messagingSenderId: "899807304517",
+  appId: "1:899807304517:web:0aa5b5411a79b073bb7c2c"
+};
+```
+
+Décisions : 4G disponible dans le magasin ; données = n° Galia uniquement ; deux modes choisis par l'admin à chaque inventaire : **Libre** (un lien commun, premier arrivé, verrou en direct, l'admin peut libérer un module) et **Réparti** (un lien par opérateur) ; doublon détecté entre téléphones ; scans gardés hors ligne puis envoyés ; mode actuel « sans réseau » conservé en secours ; code 1212 gardé pour le mode hors ligne, admin en ligne = compte Email/Password vérifié par les règles ; lien opérateur avec clé secrète de 12 caractères, pas de liste des inventaires sans le lien.
+Livraison : v4.0 (compte admin, inventaire en ligne Libre/Réparti, scans synchronisés, verrou, doublons) → v4.1 (tableau de bord en direct + Excel consolidé en 1 clic) → v4.2 (historique, fiabilité). **Attendre le feu vert de Younes avant de coder.**
+
 ## Tests automatiques
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
@@ -138,6 +164,8 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v3.6 | **Répartition admin** : la sélection ne compte que les modules **encore libres** (`adMods` filtre `assignedMap`, `adAll` = sélection brute) ; compteur « → n modules libres · t déjà affectés » ; après « Affecter », listes remises à « Tous » (= modules libres restants), sélection vidée et nom de l'opérateur effacé ; toucher un rack / côté en partie affecté ne prend que ses modules libres (refus seulement si tout est pris) ; tous les modules affectés en bleu ; périmètre du lien toujours compressé depuis les modules libres (`compress`) |
+| v3.5 | **Envoi sur Android** : Chrome Android refuse de partager un .xlsx (`navigator.canShare` faux) → le fichier est enregistré **une seule fois** (`lastDl`, clé = inventaire + scans + modules ; 2e appui = pas de nouveau téléchargement, bouton « ⬇ Enregistrer à nouveau ») et une carte `#m-sent` s'affiche : « Rapport enregistré dans Téléchargements », étapes pour joindre le fichier, boutons **📧 Gmail / Mail** (`mailto:` objet + résumé) et **💬 WhatsApp** (`wa.me/?text=`) ; iPhone inchangé (menu Partager avec le fichier) |
 | v3.4 | **Comptage avant le scan** : à chaque module, l'opérateur tape le nombre de boxes **avant** de scanner (carte `#pre`, `m.pre`, non modifiable ensuite ; scan refusé tant qu'il n'est pas saisi ; boutons de scan masqués) ; « ✅ Valider le module » compare sans nouvelle saisie (égal → suivant, écart → reprendre / valider avec écart) ; caméra arrêtée au passage au module suivant ; « 📤 **Envoyer le rapport** » remplace « Exporter Excel » (menu Partager avec un texte résumé : n° d'inventaire, opérateur, verdict, modules, Galia) |
 | v3.3 | Plans **fidèles aux schémas** (premier thème, adresses courtes) : contour sur chaque plan (`.box`) ; Glaçage : GA décalé d'une case vers le bas (`LAY.o`), ZZ affiché grisé non sélectionnable à droite de GF (`LAY.x`) ; Zund : Glaçage grisé à gauche de ZZ ; AMS en **L** (`.lgrid`, zones `z-tr/z-bl/z-br`), ordre des côtés du schéma, racks AL→AI (nom compris) décalés d'une case à droite (`.hk2.sh`, L01 au-dessus de H02) ; signature « Développé par B. Younes en collaboration avec Claude Code » sur l'accueil (`#credit`) ; icône de l'app (apple-touch-icon + favicon) |
 | v3.2 | Listes et plan **synchronisés dans les deux sens** (`canon`) : un module / un côté / un rack touché sur le plan remplit les listes ; une sélection partielle affiche « Sélection sur le plan (n) » (option `__plan`) au niveau commun le plus fin (module, côté ou rack) ; idem dans l'admin |
