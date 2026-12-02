@@ -27,7 +27,16 @@ test('Glaçage : contour, GA décalé d\'une case, ZZ grisé non sélectionnable
   assert.equal(await page.locator('#plan .box').count(),1);
   assert.equal(await page.locator('#plan [data-m]').count(),58);
   assert.equal(await page.locator('#plan .m.x').count(),7);
-  assert.ok(await y(page,'#plan [data-m="GA1-A01"]') > await y(page,'#plan [data-m="GB1-B01"]')+10,'GA décalé vers le bas');
+  // v4.8 : A01 au niveau de B01, B01 une case sous F01, Z01 au niveau de F01 ; ordre ZZ, GF … GA ; noms en dessous
+  assert.ok(Math.abs(await y(page,'#plan [data-m="GA1-A01"]') - await y(page,'#plan [data-m="GB1-B01"]'))<3,'A01 au niveau de B01');
+  assert.ok(await y(page,'#plan [data-m="GB1-B01"]') > await y(page,'#plan [data-m="GF1-F01"]')+10,'B01 sous F01');
+  assert.ok(Math.abs(await y(page,'#plan [data-m="GF1-F06"]') - await y(page,'#plan [data-m="GB1-B05"]'))<3,'bas alignés (F06 = B05)');
+  assert.ok(Math.abs(await y(page,'#plan .m.x >> text=Z01') - await y(page,'#plan [data-m="GF1-F01"]'))<3,'Z01 au niveau de F01');
+  const xx=async s=>(await page.locator(s).first().boundingBox()).x;
+  assert.ok(await xx('#plan .m.x >> text=Z01') < await xx('#plan [data-m="GF1-F01"]'),'ZZ à gauche');
+  assert.ok(await xx('#plan [data-m="GF1-F01"]') < await xx('#plan [data-m="GA1-A01"]'),'GF avant GA');
+  assert.ok(await y(page,'#plan [data-r="GB"]') > await y(page,'#plan [data-m="GB1-B05"]'),'nom du rack en dessous');
+  assert.ok(await y(page,'#plan [data-d="GB1"]') > await y(page,'#plan [data-m="GB1-B05"]'),'demi-rack en dessous');
   const avant=await page.locator('#plan .m.s').count(); await page.locator('#plan .m.x').first().click();
   assert.equal(await page.locator('#plan .m.s').count(),avant); assert.equal(await page.locator('#plan .m.x.s').count(),0);
 });
@@ -36,7 +45,7 @@ test('Zund : ZZ sélectionnable, Glaçage grisé à gauche', async (t) => {
   assert.equal(await page.locator('#plan [data-m]').count(),7);
   assert.equal(await page.locator('#plan .m.x').count(),58);
   const x=async s=>(await page.locator(s).first().boundingBox()).x;
-  assert.ok(await x('#plan [data-m="ZZ-Z01"]') > await x('#plan .m.x'),'ZZ à droite');
+  assert.ok(await x('#plan [data-m="ZZ-Z01"]') < await x('#plan .m.x'),'ZZ à gauche (v4.8)');
 });
 test('Découpe et ABL : contour', async (t) => {
   const {page} = await app(t);

@@ -114,6 +114,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .plan .m.s{background:#f6c400;color:#141414}.plan .m.a{background:#9fc5e8;color:#141414}.plan .m.ok{background:#1f7a3a;color:#fff}.plan .m.ko{background:#b3261e;color:#fff}.plan .m.big{width:calc(120px*var(--z));height:calc(56px*var(--z));font-size:calc(18px*var(--z))}
 .plan .hr{display:flex;gap:3px;align-items:center}.plan .hr small{width:calc(34px*var(--z));text-align:right}.plan .hk{margin-bottom:8px}
 .plan .m.x{background:light-dark(#f1f0ec,#262626);color:light-dark(#b5b3ab,#666);cursor:default}.plan h4.x{background:#c9c7bf;cursor:default}.plan .gap{height:calc(24px*var(--z))}
+.plan .pz.bot{align-items:stretch}.plan .pv.bot .cols{flex:1}.plan .pv.bot .col small{margin-top:auto}.plan .pv.bot h4{margin:4px 0 0}
 .plan .box{border:3px solid var(--ink);border-radius:6px;padding:calc(12px*var(--z)) calc(14px*var(--z))}
 .plan .lgrid{display:grid;grid-template-columns:max-content max-content;width:max-content}
 .plan .zone-l{padding:calc(12px*var(--z)) calc(14px*var(--z));border-color:var(--ink);border-style:solid;border-width:0}
@@ -123,7 +124,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v4.7 · 03/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v4.8 · 03/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -378,16 +379,19 @@ function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];con
     R[rk].forEach((c,i)=>{const dr=rk+(i+1);for(let n=1;n<=c;n++)out.push({rk,dr,id:`${dr}-${rk[1]}${pad2(n)}`})})}return out}
 /* ---- v3.1 : plan interactif des shopstocks (selection au toucher, zoom) ---- */
 /* v3.3 : plans fideles aux schemas (contour, ordre, decalages) ; o = cases vides en tete (GA), x = rack d'un autre shopstock affiche grise */
-const LAY={'Glaçage':{v:['GA','GB','GC','GD','GE','GF'],o:{GA:1},x:['ZZ']},'ZUND':{v:['ZZ'],o:{GA:1},x:['GA','GB','GC','GD','GE','GF'],pre:1},'Découpe':{v:Object.keys(SH['Découpe'])},'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[1,2]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[1,2]],['AF',[1,2]],['AE',[1,2]]]},sh:['AL','AK','AJ','AI']}};
+/* v4.8 : Glacage + Zund comme sur le terrain : ZZ a gauche puis GF → GA, demi-racks et nom du rack en dessous, Z01 = F01 = E01, D/C/B/A decales d'une case (A01 = B01) */
+const GZ_O={GD:1,GC:1,GB:1,GA:1};
+const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1},'Découpe':{v:Object.keys(SH['Découpe'])},'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[1,2]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[1,2]],['AF',[1,2]],['AE',[1,2]]]},sh:['AL','AK','AJ','AI']}};
 function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
 function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
   const L=LAY[shop],lab=m=>m.rk==='ZZ'?'Z'+m.id.slice(-2):m.rk[1]+m.id.slice(-2),cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${lab(m)}</div>`,
     sides=r=>{const ms=rackMods(r);return [...new Set(ms.map(m=>m.dr))].map(d=>({d,ms:ms.filter(m=>m.dr===d)}))};
   if(L.v){const gap=r=>'<div class="gap"></div>'.repeat((L.o||{})[r]||0),
-      vr=r=>`<div class="pv"><h4 data-r="${r}">${r}</h4><div class="cols">${sides(r).map(s=>`<div class="col"><small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>${gap(r)}${s.ms.map(cell).join('')}</div>`).join('')}</div></div>`,
-      xr=r=>`<div class="pv"><h4 class="x">${r}</h4><div class="cols">${sides(r).map(s=>`<div class="col"><small>${r==='ZZ'?'':s.d}</small>${gap(r)}${s.ms.map(m=>`<div class="m x">${lab(m)}</div>`).join('')}</div>`).join('')}</div></div>`,
+      B=!!L.bot,pv=(h,c)=>`<div class="pv${B?' bot':''}">${B?c+h:h+c}</div>`,cl=(sm,body)=>`<div class="col">${B?body+sm:sm+body}</div>`,
+      vr=r=>pv(`<h4 data-r="${r}">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>`,gap(r)+s.ms.map(cell).join(''))).join('')}</div>`),
+      xr=r=>pv(`<h4 class="x">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sides(r).map(s=>cl(`<small>${r==='ZZ'?'':s.d}</small>`,gap(r)+s.ms.map(m=>`<div class="m x">${lab(m)}</div>`).join(''))).join('')}</div>`),
       xs=(L.x||[]).map(xr).join(''),vs=L.v.map(vr).join('');
-    return `<div class="pz box">${L.pre?xs+vs:vs+xs}</div>`}
+    return `<div class="pz box${B?' bot':''}">${L.pre?xs+vs:vs+xs}</div>`}
   const zone=(k,list)=>`<div class="zone-l z-${k}">${list.map(([r,ord])=>{const sd=sides(r);return `<div class="hk2${L.sh.includes(r)?' sh':''}"><h4 data-r="${r}">${r}</h4><div>${ord.map(o=>sd.find(s=>s.d===r+o)).filter(Boolean).map(s=>`<div class="hr"><small data-d="${s.d}">${s.d}</small>${s.ms.map(cell).join('')}</div>`).join('')}</div></div>`}).join('')}</div>`;
   return `<div class="lgrid"><div></div>${zone('tr',L.L.tr)}${zone('bl',L.L.bl)}${zone('br',L.L.br)}</div>`}
 function tapIds(e,shop){const t=e.target.closest('[data-m],[data-d],[data-r]');if(!t)return null;const all=allMods(shop);
