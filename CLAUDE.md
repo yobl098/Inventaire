@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v3.3)
+## Fonctionnement de l'app (état actuel : v3.4)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -56,8 +56,9 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 | **Accueil – inventaire assigné** | Ouvert par un lien admin (`#a=…`) : « 📋 Inventaire assigné : <opérateur> · <INV> · N modules » ; seuls ses modules ; « Quitter cette affectation » revient au mode libre |
 | **Mode admin** (bouton sur l'accueil, **code admin** demandé) | N° `INV-AAAAMMJJ-XXX` ; affectation de périmètres par opérateur (module déjà affecté à un autre = refusé) ; « 📤 Envoyer le lien » ; **Consolidation** : import des Excel opérateurs (cumulatif) → contrôles → « ⬇ Excel consolidé » |
 | **Scan** | Bandeau shopstock · périmètre · « Module x / N » ; bloc jaune « Module en cours » ; « 📷 Démarrer / ⏹ Arrêter le scan » + « ✅ Valider le module » ; caméra 4:3 ; « ⌨️ Saisir le n° à la main » + « ↩ Annuler » (module en cours seulement) ; compteurs Galia OK / NOK / Doublons / Durée ; « ✖ Quitter l'inventaire » |
-| **Validation d'un module** | Nombre de boxes comptées : égal → module suivant ; écart → « Reprendre le module » ou « Valider avec écart ». Dernier module validé → rapport |
-| **Rapport** | VALIDÉ si tous les modules sont validés sans écart ; n° d'inventaire, périmètre, modules validés, durées (moyenne par Galia en X.XX s), temps de lecture moyen / max, diagnostic caméra, détail par module ; Exporter Excel, Reprendre, Nouvel inventaire |
+| **Comptage d'un module** | Avant de scanner : nombre de boxes comptées (non modifiable) → « ▶ Commencer le module » |
+| **Validation d'un module** | Compare scannés / comptés avant le scan : égal → module suivant ; écart → « Reprendre le module » ou « Valider avec écart ». Dernier module validé → rapport |
+| **Rapport** | VALIDÉ si tous les modules sont validés sans écart ; n° d'inventaire, périmètre, modules validés, durées (moyenne par Galia en X.XX s), temps de lecture moyen / max, diagnostic caméra, détail par module ; 📤 Envoyer le rapport, Reprendre, Nouvel inventaire |
 
 ### Données et règles
 
@@ -137,6 +138,7 @@ Onglet **Rapport d'écarts** :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v3.4 | **Comptage avant le scan** : à chaque module, l'opérateur tape le nombre de boxes **avant** de scanner (carte `#pre`, `m.pre`, non modifiable ensuite ; scan refusé tant qu'il n'est pas saisi ; boutons de scan masqués) ; « ✅ Valider le module » compare sans nouvelle saisie (égal → suivant, écart → reprendre / valider avec écart) ; caméra arrêtée au passage au module suivant ; « 📤 **Envoyer le rapport** » remplace « Exporter Excel » (menu Partager avec un texte résumé : n° d'inventaire, opérateur, verdict, modules, Galia) |
 | v3.3 | Plans **fidèles aux schémas** (premier thème, adresses courtes) : contour sur chaque plan (`.box`) ; Glaçage : GA décalé d'une case vers le bas (`LAY.o`), ZZ affiché grisé non sélectionnable à droite de GF (`LAY.x`) ; Zund : Glaçage grisé à gauche de ZZ ; AMS en **L** (`.lgrid`, zones `z-tr/z-bl/z-br`), ordre des côtés du schéma, racks AL→AI (nom compris) décalés d'une case à droite (`.hk2.sh`, L01 au-dessus de H02) ; signature « Développé par B. Younes en collaboration avec Claude Code » sur l'accueil (`#credit`) ; icône de l'app (apple-touch-icon + favicon) |
 | v3.2 | Listes et plan **synchronisés dans les deux sens** (`canon`) : un module / un côté / un rack touché sur le plan remplit les listes ; une sélection partielle affiche « Sélection sur le plan (n) » (option `__plan`) au niveau commun le plus fin (module, côté ou rack) ; idem dans l'admin |
 | v3.1 | **Plan interactif** des shopstocks (accueil et admin) : toucher un module (coché / décoché), un côté (`data-d`) ou un rack (`data-r`) ; sélection libre non contiguë (`S.sel` / `AD.sel`), synchronisée avec les listes ; ordre de scan = ordre du plan ; zoom ➖ / ➕ (`S.pz`, 0.6–2.5) + pincement ; disposition `LAY` (Glaçage, Zund, Découpe en colonnes ; AMS en 3 zones horizontales) ; admin : modules déjà affectés à un autre en bleu, non cochables ; sélection compressée en périmètres rack / côté / module dans le lien |
