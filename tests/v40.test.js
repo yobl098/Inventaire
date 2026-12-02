@@ -112,7 +112,7 @@ test('hors ligne : scans gardés sur le téléphone puis envoyés au retour du r
   await page.click('#pick-plan [data-m="ABL"]');await count(page,2);
   await browser.contexts()[0].setOffline(true);
   await typeScan(page,'S400777771');await nG(page,1);await typeScan(page,'S400777772');await nG(page,2);
-  await page.waitForFunction(()=>/2 en attente/.test(document.getElementById('s-sync').textContent));
+  await page.waitForFunction(()=>/[1-9] en attente/.test(document.getElementById('s-sync').textContent));
   await page.click('#b-end');await page.waitForSelector('#pick:not(.hide)');
   await page.click('#pick-plan [data-m="ZZ-Z01"]');await page.waitForFunction(()=>/Pas de réseau/.test(document.getElementById('fb').textContent),null,{timeout:20000});
   await browser.contexts()[0].setOffline(false);

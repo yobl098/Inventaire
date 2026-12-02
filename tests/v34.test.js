@@ -5,7 +5,7 @@ test('comptage avant le scan : scan refusé tant que le nombre n\'est pas saisi'
   const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1'});
   assert.ok(await page.isVisible('#pre')); assert.equal(await page.isVisible('#b-cam'),false);
   assert.match(await page.textContent('#l-pre'),/GB1-B01/);
-  await page.click('summary'); await page.fill('#scan','S400111111'); await page.press('#scan','Enter');
+  await page.click('#v-scan details > summary'); await page.fill('#scan','S400111111'); await page.press('#scan','Enter');
   assert.equal(await page.textContent('#c-g'),'0'); assert.match(await page.textContent('#fb'),/nombre de boxes/);
   await page.fill('#precnt','abc'); await page.click('#pre-ok'); assert.ok(await page.isVisible('#pre'));
   await count(page,2); assert.equal(await page.isVisible('#pre'),false); assert.ok(await page.isVisible('#b-cam'));

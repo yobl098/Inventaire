@@ -33,7 +33,7 @@ test('plus de choix Touche Entrée ni mention Zebra', async (t) => {
 });
 test("saisie lente : un numéro partiel n'est pas envoyé", async (t) => {
   const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1',mod:'GB1-B01'}); await count(page,1);
-  await page.click('summary'); await page.type('#scan','40011',{delay:400});
+  await page.click('#v-scan details > summary'); await page.type('#scan','40011',{delay:400});
   await page.waitForTimeout(600);
   assert.equal(await page.inputValue('#scan'),'40011');
   await page.type('#scan','1111',{delay:400});
