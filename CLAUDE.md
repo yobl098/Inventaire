@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v6.5)
+## Fonctionnement de l'app (état actuel : v6.6)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -158,7 +158,7 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` ; v6.0 : `v60.test.js` (local) ; v6.5 : `v65.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` ; v6.0 : `v60.test.js` (local) ; v6.5 : `v65.test.js` ; v6.6 : `v66.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -182,6 +182,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v6.6 | **Plans en direct : le défilement est gardé** (signalé par Younes : en glissant vers la droite d'un shopstock, le plan revenait à gauche à chaque mise à jour) : `keepScroll()` mémorise `scrollLeft` / `scrollTop` de chaque `.plan` avant le redessin et les remet après, pour le plan en direct de l'admin (`drawSPlan`) et le plan de choix de l'opérateur (`drawPick`) |
 | v6.5 | **Suivi live : toucher un opérateur** (ligne du tableau `data-opr`, chevron ›, ligne surlignée) → panneau **« Modules de X · n »** (`#a-opan`, `OPSEL`) en haut de la liste avec tous ses modules (en cours, validés, écart) et leur bouton **🔓 Libérer** ; ✖ ou nouveau toucher = fermer ; test `v65.test.js` |
 | v6.4 | **Classement : temps moyen par Galia** (demande de Younes, même chiffre que « s /Galia » du Suivi live = durée dans ses modules ÷ Galia, `sg` dans `rankData`) : ligne « ⏱ 0,6 s / Galia » sous chaque marche du podium, colonne **s/Galia** (bleue) dans le tableau, et « · x s/Galia » dans 📈 Rythme de l'équipe (durée totale ÷ Galia) |
 | v6.3 | **Icônes du Suivi live** : en-tête 👥 (icône groupe), colonnes avec icônes (opérateur, modules, Galia, durée) ; chaque opérateur a un **avatar rond coloré avec ses initiales** (`ava`) et une **pastille d'état sous son nom** (`opst` : ● actif / ⏱ n min / ✓ fini / absent, la 5e colonne est supprimée : plus de débordement à droite) ; modules : **carré de couleur avec icône** (`mch` : sablier en cours, coche validé, triangle écart), nom du module en gras puis « opérateur · statut · 📦 n/compté » en dessous (`mrs`, texte inchangé pour les tests), bouton « Libérer » compact avec cadenas ouvert ; titres de sections avec icônes (sablier, horloge, liste) |

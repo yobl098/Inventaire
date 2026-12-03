@@ -138,7 +138,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.5 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.6 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -688,8 +688,10 @@ function watchAdm(){if(admUnsub){admUnsub();admUnsub=null}if(invUnsub){invUnsub(
   ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
 let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
 const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of listMods(w.c))e.set(m.id,w.op);return e};
+/* v6.6 : redessin en direct sans perdre le defilement (on gardait la vue de gauche) */
+function keepScroll(id,fn){const old=[...$(id).querySelectorAll('.plan')].map(e=>[e.scrollLeft,e.scrollTop]);fn();applyZoom();$(id).querySelectorAll('.plan').forEach((e,i)=>{if(old[i]){e.scrollLeft=old[i][0];e.scrollTop=old[i][1]}})}
 function drawSPlan(){const E=expMods(),st=new Map(ML.map(x=>[x.id,x.st])),shops=[...new Set(S.adm.rows.flatMap(w=>w.c.map(c=>c.s)))];
-  $('a-splan').innerHTML=shops.map(sh=>`${shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[st.get(id)]||'')}</div>`).join('');applyZoom()}
+  keepScroll('a-splan',()=>$('a-splan').innerHTML=shops.map(sh=>`${shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[st.get(id)]||'')}</div>`).join(''))}
 $('spz-in').onclick=()=>zoomBy(1.25);$('spz-out').onclick=()=>zoomBy(0.8);
 const opName=op=>{const n=[...new Set(PRES.filter(p=>p.op===op).map(p=>p.nm))];return n.length&&!(n.length===1&&n[0]===op)?`${op} (${n.join(', ')})`:op};
 /* v4.2 : Excel consolide directement depuis la base (meme format que la consolidation par fichiers) */
@@ -953,7 +955,7 @@ function drawPick(){qrBtn();const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<
   const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,set=new Set(inv.mods),k=id=>{const x=OPM[id];return !x?'':x.st==='ok'?'ok':x.st==='ecart'?'ko':x.uid===me?'s':'a'};
   const c={l:0,p:0,v:0};inv.mods.forEach(id=>{const x=OPM[id];if(!x)c.l++;else if(x.st==='encours')c.p++;else c.v++});
   $('pick-i').innerHTML=!c.l&&!c.p?`<b style="color:var(--ok)">✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».</b>`:`${c.l} libre${c.l>1?'s':''} · ${c.p} en cours · ${c.v} terminé${c.v>1?'s':''} (toute l'équipe)`;
-  $('pick-plan').innerHTML=inv.shops.map(sh=>`${inv.shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!set.has(id)?'x':k(id))}</div>`).join('');applyZoom()}
+  keepScroll('pick-plan',()=>$('pick-plan').innerHTML=inv.shops.map(sh=>`${inv.shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!set.has(id)?'x':k(id))}</div>`).join(''))}
 $('pick-plan').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;const id=t.dataset.m,x=OPM[id],me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;
   if(x&&x.st==='encours'&&x.uid!==me){fb(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`,'wa');return}pickMod(id)};
 $('kpz-in').onclick=()=>zoomBy(1.25);$('kpz-out').onclick=()=>zoomBy(0.8);
