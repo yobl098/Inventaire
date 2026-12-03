@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v5.5)
+## Fonctionnement de l'app (état actuel : v5.6)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v5.6 | **Glaçage + Zund** : dans chaque rack, **demi-rack 2 à gauche, 1 à droite** (option `sr` ajoutée à `LAY['Glaçage']` et `LAY['ZUND']`) ; positions, décalages et numéros (décroissants) inchangés |
 | v5.5 | **Plan Découpe** comme sur le terrain : racks de **CN à gauche à CA à droite**, dans chaque rack **demi-rack 2 à gauche, 1 à droite** (`LAY['Découpe'] = {v: CN…CA, sr: 1}`, option `sr` = côtés inversés dans `planHTML`) ; numéros de modules inchangés (01 en haut) |
 | v5.4 | **Bandeau LIVE / hors ligne** (`#live`, `drawLive`, sous l'en-tête, sur tous les écrans opérateur, pas dans l'admin) : vert « 🟢 LIVE · INV-… · Créé par <nom> · JJ/MM/AAAA à HH:MM · mode · shopstock · ☁️ sync », gris « 📴 Mode hors ligne » ; admin : champ **« Créé par »** obligatoire avant publication (`#a-by`, mémorisé `inv_by`, écrit `cb` + `ct` = date de 1re publication dans `inv/{id}`, gardés dans `S.sess.on`) · **Choix du module par QR de la barre de rack** (mode Libre en ligne) : bouton « 📷 Scanner le QR du rack » sur le plan de choix (`#pick-qr`) ; `rackMod()` lit `CH2-H04-N03` → `CH2-H04` (niveau ignoré, tirets / espaces tolérés, module vérifié dans les plans `SH`), aussi par Zebra ; carte « 📍 Module détecté … ✅ Prendre ce module » (`#pick-qrr`), refus si hors inventaire / pris / terminé ; pendant un module, QR d'un autre module → alerte « êtes-vous devant le bon module ? » ; événement journal `rack` ; textes arabes |
 | v5.3 | **Module 100 % doublons** : la règle « validation à 0 scan interdite » ne bloque plus un module où des boxes ont été lues en **doublon** (Galia déjà scanné dans un autre module) ; doublons du module notés (`m.dl`, `addDup`), listés dans la fenêtre d'écart (« 🟣 n doublons… par X dans Y ») → « Valider avec écart » ; base : `nd` dans `m/` ; admin : un tel module est un **écart** (pas « à refaire ») ; Excel consolidé : colonne *Doublons* + détail dans l'anomalie Écart ; textes arabes |
