@@ -25,7 +25,7 @@ test('cycle complet : brouillon, publié, en cours, pause, terminé, clôturé V
   await waitB(adm,/Clôturé le/);assert.match(await badge(adm),/✓ VALIDÉ/);
   assert.match(await badge(adm),/durée .*\(\d\d:\d\d → \d\d:\d\d\)/,'durée = début → dernier module (pas jusqu\'à la clôture)');
   assert.match(await adm.textContent('#a-ops'),/suivi figé/);assert.doesNotMatch(await adm.textContent('#a-ops'),/inactif/);assert.ok(await adm.isVisible('#a-reopen'));assert.equal(await adm.isVisible('#a-close'),false);
-  if(process.env.SHOT){await adm.emulateMedia({colorScheme:'dark'});await adm.locator('#a-statut').screenshot({path:process.env.SHOT+'/st_closed.png'})}
+  if(process.env.SHOT){await adm.emulateMedia({colorScheme:'dark'});await adm.locator('#a-suivi').screenshot({path:process.env.SHOT+'/suivi_closed.png'});await adm.locator('#a-statut').screenshot({path:process.env.SHOT+'/st_closed.png'})}
   // opérateur qui ouvre le lien après clôture
   const {page:late}=await app(t,{hash});await late.waitForFunction(()=>/Inventaire clôturé/.test(document.getElementById('asg').textContent));
   assert.equal(await late.isVisible('#b-start'),false);

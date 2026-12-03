@@ -28,7 +28,7 @@ test('Réparti : module en cours repris depuis un autre navigateur (même lien) 
   const b=await operator(t,hash,'Omar');await b.waitForFunction(()=>document.getElementById('locv').textContent==='ZZ-Z04'&&!document.getElementById('pre').classList.contains('hide'));assert.equal(await b.textContent('#c-g'),'1');
   await count(b,2);assert.doesNotMatch(await b.textContent('#fb'),/déjà pris/);
   await typeScan(b,'S400320002');await nG(b,2);await b.click('#b-end');assert.equal(await b.textContent('#locv'),'ZZ-Z05');
-  await adm.waitForFunction(()=>/ZZ-Z04 · User 1 \(Omar\) · validé · 2\/2/.test(document.getElementById('a-mlist').textContent));
+  await adm.waitForFunction(()=>/ZZ-Z04 · User 1 \(Omar\) · validé · 📦 2\/2/.test(document.getElementById('a-mlist').textContent));
 });
 
 test('Réparti sans réseau : on peut commencer le module, la réservation part au retour du réseau', async (t) => {
@@ -40,5 +40,5 @@ test('Réparti sans réseau : on peut commencer le module, la réservation part 
   assert.match(await page.textContent('#fb'),/réservation de ZZ-Z06 envoyée dès le retour du réseau/);
   await typeScan(page,'S400330001');await nG(page,1);await page.click('#b-end');assert.equal(await page.textContent('#locv'),'ZZ-Z07');
   await browser.contexts()[0].setOffline(false);
-  await adm.waitForFunction(()=>/ZZ-Z06 · User 1 \(Samir\) · validé · 1\/1/.test(document.getElementById('a-mlist').textContent),null,{timeout:30000});
+  await adm.waitForFunction(()=>/ZZ-Z06 · User 1 \(Samir\) · validé · 📦 1\/1/.test(document.getElementById('a-mlist').textContent),null,{timeout:30000});
 });
