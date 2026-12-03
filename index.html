@@ -895,7 +895,8 @@ function ocrRack(txt){if(!ALLM)rackMod('');const t=String(txt).toUpperCase().rep
   const L={'0':'O','1':'I','2':'Z','5':'S','8':'B','6':'G','4':'A'},Dg={O:'0',Q:'0',D:'0',U:'0',I:'1',L:'1',T:'1',J:'1',Z:'2',S:'5',B:'8',G:'6',A:'4'};
   const re=/([A-Z0-9]{2})([0-9A-Z]) ?-? ?([A-Z0-9])([0-9A-Z]{2})/y,rz=/Z[Z2] ?-? ?[Z2]([0-9A-Z]{2})/y;
   for(let i=0;i<t.length;i++){re.lastIndex=i;const m=re.exec(t);
-    if(m){const rk=[...m[1]].map(c=>L[c]||c).join(''),sd=Dg[m[2]]||m[2],md=[...m[4]].map(c=>Dg[c]||c).join('');
+    /* v6.0 : le niveau (N02) doit suivre le module, sinon « GB1 NO2 » donnait GB1-B02 */
+    if(m&&/^[ -]{0,3}[NMH]/.test(t.slice(i+m[0].length))){const rk=[...m[1]].map(c=>L[c]||c).join(''),sd=Dg[m[2]]||m[2],md=[...m[4]].map(c=>Dg[c]||c).join('');
       if(/^[A-Z]{2}$/.test(rk)&&/^[12]$/.test(sd)&&/^\d{2}$/.test(md))for(const ml of [L[m[3]]||m[3],rk[1]]){const id=`${rk}${sd}-${ml}${md}`;if(ALLM.has(id))return id}}
     rz.lastIndex=i;const z=rz.exec(t);if(z){const md=[...z[1]].map(c=>Dg[c]||c).join(''),id=`ZZ-Z${md}`;if(ALLM.has(id))return id}}
   return ''}
