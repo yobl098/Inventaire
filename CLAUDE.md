@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v5.3)
+## Fonctionnement de l'app (état actuel : v5.4)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -158,14 +158,14 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
 - **V5 arabe** : textes choisis par les opérateurs = maquette ③ « mix » (arabe simple + mots de l'usine : موديل، بوكسات، سكان، OK / NOK) avec **الجرد remplacé par لانفونتير** ; image du classement en arabe : plus tard.
 
 - Pas encore testé avec un **vrai export SAP** : à valider (nom exact de la colonne HU, zéros en tête).
-- Contenu du QR des **barres de rack** inconnu (utile seulement pour le mode avec emplacement).
+- QR des **barres de rack** (v5.4) : texte imprimé `CH2-H04-N03` = rack + côté, module, niveau ; contenu exact du QR non vérifié (photos illisibles par le décodeur de test) : lecture tolérante (`rackMod`), à confirmer sur le terrain.
 - Vérifier sur le terrain la lecture auto du numéro (étiquettes DR50 abîmées, étiquettes vertes).
 
 ## Historique des versions
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v5.4 | **Bandeau LIVE / hors ligne** (`#live`, `drawLive`, sous l'en-tête, sur tous les écrans opérateur, pas dans l'admin) : vert « 🟢 LIVE · INV-… · Créé par <nom> · JJ/MM/AAAA à HH:MM · mode · shopstock · ☁️ sync », gris « 📴 Mode hors ligne » ; admin : champ **« Créé par »** obligatoire avant publication (`#a-by`, mémorisé `inv_by`, écrit `cb` + `ct` = date de 1re publication dans `inv/{id}`, gardés dans `S.sess.on`) · **Choix du module par QR de la barre de rack** (mode Libre en ligne) : bouton « 📷 Scanner le QR du rack » sur le plan de choix (`#pick-qr`) ; `rackMod()` lit `CH2-H04-N03` → `CH2-H04` (niveau ignoré, tirets / espaces tolérés, module vérifié dans les plans `SH`), aussi par Zebra ; carte « 📍 Module détecté … ✅ Prendre ce module » (`#pick-qrr`), refus si hors inventaire / pris / terminé ; pendant un module, QR d'un autre module → alerte « êtes-vous devant le bon module ? » ; événement journal `rack` ; textes arabes |
 | v5.3 | **Module 100 % doublons** : la règle « validation à 0 scan interdite » ne bloque plus un module où des boxes ont été lues en **doublon** (Galia déjà scanné dans un autre module) ; doublons du module notés (`m.dl`, `addDup`), listés dans la fenêtre d'écart (« 🟣 n doublons… par X dans Y ») → « Valider avec écart » ; base : `nd` dans `m/` ; admin : un tel module est un **écart** (pas « à refaire ») ; Excel consolidé : colonne *Doublons* + détail dans l'anomalie Écart ; textes arabes |
 | v5.2 | Leçons de l'inventaire AMS complet du 03/12 + demandes de Younes : **un seul module réservé à la fois** en mode Libre (`pickMod` refuse si l'opérateur a déjà un module `encours`) ; bouton **« ↩ Changer de module (retour au plan) »** (`#b-chg`) qui **rend** le module (ses Galia et son verrou supprimés, nouvelle règle : l'opérateur peut supprimer son propre verrou `encours`) ; **lien rouvert sur le même téléphone = reprise du module en cours** avec son comptage (`pre` écrit dans `m/` par `prePut`, relu par `restoreMine`) ; **validation à 0 scan interdite** (plus de « valider avec écart » sans scan) ; **comptage > 30 → confirmation** ; **alerte « mauvais module ? »** après 3 doublons venant d'un même autre module (`wrongMod`) ; appui sur un module pris = message local (plus de réservation inutile) ; **Libérer** : alerte si l'opérateur est actif depuis moins de 2 min ; Statut : modules validés à 0 scan comptés « à refaire » (+ anomalie Excel « Module non scanné ») ; textes arabes ajoutés |
 | v5.1 | **AMS** : dans **tous** les racks, demi-rack **2 en haut**, demi-rack **1 en bas** (AD, AG, AF, AE inversés pour s'aligner sur les autres) |
