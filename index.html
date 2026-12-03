@@ -88,7 +88,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .cam{aspect-ratio:4/3;max-height:none}.cam .aim{inset:14% 5%}
 .cam .ovl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 24px;border-radius:14px;font:700 44px/1 "Barlow Condensed",sans-serif;color:#fff;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
 .cam .ovl.show{opacity:.95}.cam .ovl.ok{background:#1f7a3a}.cam .ovl.ko{background:#b3261e}.cam .ovl.du{background:#5b3cc4}
-.cam.r-ok .aim{border:8px solid #4fd17a}.cam.r-ko .aim{border:8px solid #ff5a4f}.cam.r-du .aim{border:8px solid #b9a4ff}
+.cam.rk .aim{inset:36% 4%}.cam.rk .aim::after{content:var(--rkt,'Texte du rack ici');position:absolute;top:-26px;left:0;font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px}.cam.r-ok .aim{border:8px solid #4fd17a}.cam.r-ko .aim{border:8px solid #ff5a4f}.cam.r-du .aim{border:8px solid #b9a4ff}
 #b-cam{width:100%;font-size:19px;min-height:60px}
 #topact.hide{display:none}#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
 #b-end{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
@@ -127,7 +127,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v5.8 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v5.9 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -899,9 +899,15 @@ function ocrRack(txt){if(!ALLM)rackMod('');const t=String(txt).toUpperCase().rep
       if(/^[A-Z]{2}$/.test(rk)&&/^[12]$/.test(sd)&&/^\d{2}$/.test(md))for(const ml of [L[m[3]]||m[3],rk[1]]){const id=`${rk}${sd}-${ml}${md}`;if(ALLM.has(id))return id}}
     rz.lastIndex=i;const z=rz.exec(t);if(z){const md=[...z[1]].map(c=>Dg[c]||c).join(''),id=`ZZ-Z${md}`;if(ALLM.has(id))return id}}
   return ''}
-let rkLast={id:'',t:0},rkBusy=false,rkAt=0;
+let rkLast={id:'',t:0},rkBusy=false,rkAt=0,rkN=0,rkLogN=0,rkPrev='';
 async function rackOcr(){if(rkBusy||!stream)return;const now=Date.now();if(now-rkAt<(D.light?3000:1500))return;rkBusy=true;rkAt=now;
-  try{const crop=frameCrop();const txt=await ocrRead(crop,'11',RKWL);const id=ocrRack(txt);if(id&&S.sess&&S.sess.cur<0)rackSeen(id,txt.replace(/\s+/g,' ').trim(),1)}catch(e){}finally{rkBusy=false}}
+  try{const crop=rackCrop();if(!crop)return;rkN++;const txt=await ocrRead(crop,rkN%2?'11':'6',RKWL),raw=txt.replace(/\s+/g,' ').trim(),id=ocrRack(txt);
+    if(stream&&S.sess&&S.sess.cur<0)$('camc').textContent=raw?`Lu : ${raw.slice(0,28)}`:'Lu : rien — rapprochez / redressez';
+    if(raw&&rkLogN<30&&raw!==rkPrev){rkLogN++;rkPrev=raw;ev('rkocr',{raw:raw.slice(0,40),id:id||''})}
+    if(id&&S.sess&&S.sess.cur<0)rackSeen(id,raw,1)}catch(e){}finally{rkBusy=false}}
+/* v5.9 : bande centrale du cadre, prise dans la vidéo en pleine résolution (même en mode léger) */
+function rackCrop(){const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return null;const b=$('camw'),A=(b.clientWidth||4)/(b.clientHeight||3);let sw=vw,sh=vh;if(vw/vh>A)sw=Math.round(vh*A);else sh=Math.round(vw/A);
+  const sx=(vw-sw)>>1,sy=(vh-sh)>>1;return prep2(vid,sx+sw*.04|0,sy+sh*.34|0,sw*.92|0,sh*.32|0)}
 function rackSeen(id,raw,oc){const s=S.sess;if(oc&&rkLast.id===id&&Date.now()-rkLast.t<10000)return;rkLast={id,t:Date.now()};ev('rack',{e:id,raw:String(raw).slice(0,40),...(oc?{ocr:1}:{})});
   if(s.cur>=0){const c=curId();if(c&&c!==id)signal('ko',`📍 QR du rack : ${id}. Vous scannez ${c} : êtes-vous devant le bon module ?`);else fb(`📍 QR du rack : ${id} ✓`,'ok');return}
   if(!s.on||s.on.mode!=='libre'){fb(`📍 QR du rack : ${id}`,'');return}
@@ -914,7 +920,7 @@ function rackSeen(id,raw,oc){const s=S.sess;if(oc&&rkLast.id===id&&Date.now()-rk
   $('pick-qrok').onclick=()=>{q.classList.add('hide');if(stream)stopCam();pickMod(id)};signal('ok',`📍 Module détecté : ${id}`);q.scrollIntoView({block:'center'})}
 try{$('a-by').value=localStorage.getItem('inv_by')||''}catch(e){}
 const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner l\'étiquette du rack'};
-$('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb('Visez le texte du rack (ex. GC2-C04-N02) à 20–30 cm, bien droit.','')}};
+$('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb('Mettez le texte du rack (ex. GC2-C04-N02) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
 function drawPick(){qrBtn();const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<p class="hint">Chargement du plan…</p>';watchOp();return}
   const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,set=new Set(inv.mods),k=id=>{const x=OPM[id];return !x?'':x.st==='ok'?'ok':x.st==='ecart'?'ko':x.uid===me?'s':'a'};
   const c={l:0,p:0,v:0};inv.mods.forEach(id=>{const x=OPM[id];if(!x)c.l++;else if(x.st==='encours')c.p++;else c.v++});
@@ -1232,7 +1238,7 @@ async function autoOcr(ref,crop){
   aBusy=true;aLast=now;
   try{const g=pickGalia(await ocrRead(crop,'6'));if(g)accept(g,ref)}catch(e){}finally{aBusy=false}}
 async function fullOcr(){
-  if(S.sess&&!S.sess.end&&S.sess.cur<0){rackOcr();return}
+  {const rk=!!(S.sess&&!S.sess.end&&S.sess.cur<0);$('camw').classList.toggle('rk',rk);if(rk){rackOcr();return}}
   if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<(D.light?3000:1200))return;
   aBusy=true;aLast=now;const crop=frameCrop();
   try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'')}catch(e){}finally{aBusy=false}}
@@ -1240,6 +1246,7 @@ function route(){$('v-rap').classList.add('hide');view();return;const r=location
 addEventListener('hashchange',route);route();render();importAssign();$('useloc').checked=!!S.wl;
 /* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
    Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
+const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}})();if(LG0==='ar')document.documentElement.style.setProperty('--rkt',"'الكتابة ديال الراك هنا'");
 const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
 let LANG=LG.get();
 const AR_X={
@@ -1282,7 +1289,7 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
-[/^Visez le texte du rack \(ex\. (\S+)\) à 20–30 cm, bien droit\.$/,'وجّه الكاميرا للكتابة ديال الراك (مثلا $1) ف 20–30 سم، نيشان.'],
+[/^Mettez le texte du rack \(ex\. (\S+)\) dans le cadre jaune, à 20–30 cm, bien droit\.$/,'دير الكتابة ديال الراك (مثلا $1) وسط الكادر الصفر، ف 20–30 سم، نيشان.'],[/^Lu : rien — rapprochez \/ redressez$/,'ما تقرا والو — قرّب / عدّل'],[/^Lu : (.+)$/,'تقرا: $1'],
 [/^QR lu : « (.+) » : module non reconnu\. Envoyez une capture à l'admin\.$/,'QR تقرا: « $1 »: الموديل ما تعرفش. صيفط كابتير للأدمين.'],
 [/^🟢 LIVE · (.+)$/,'🟢 لانفونتير LIVE · $1'],
 [/^(\d{2}\/\d{2}\/\d{4}) à (\d{2}:\d{2})$/,'$1 مع $2'],
