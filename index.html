@@ -25,7 +25,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 header{background:#141414;color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:6px solid var(--y)}
-header h1{font-size:28px;flex:1}.ver{display:inline-block;font-family:Barlow,sans-serif;font-size:13px;font-weight:600;background:var(--y);color:#141414;border-radius:99px;padding:2px 10px;vertical-align:middle;white-space:nowrap}
+header h1{font-size:28px;flex:1}.lng{background:transparent;color:#fff;border:2px solid #fff;border-radius:10px;min-height:40px;min-width:48px;padding:2px 10px;font-weight:700;font-size:18px}
+[dir=rtl] .plan,[dir=rtl] #pick-plan,[dir=rtl] .sess .ltr{direction:ltr}[dir=rtl]{text-align:right}[dir=rtl] input,[dir=rtl] .cnt4,[dir=rtl] #ovl{text-align:center}.ver{display:inline-block;font-family:Barlow,sans-serif;font-size:13px;font-weight:600;background:var(--y);color:#141414;border-radius:99px;padding:2px 10px;vertical-align:middle;white-space:nowrap}
 nav{display:flex;gap:6px}
 nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;border:1px solid #444;min-height:44px;display:flex;align-items:center}
 nav a.on{background:var(--y);color:#141414;border-color:var(--y)}
@@ -124,7 +125,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v4.10 · 03/12/2026</span></h1><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v5.0 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -1147,6 +1148,101 @@ async function fullOcr(){
   try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'')}catch(e){}finally{aBusy=false}}
 function route(){$('v-rap').classList.add('hide');view();return;const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
 addEventListener('hashchange',route);route();render();importAssign();$('useloc').checked=!!S.wl;
+/* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
+   Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
+const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
+let LANG=LG.get();
+const AR_X={
+'Opérateur':'الاسم','Nom ou matricule':'اكتب سميتك','Shopstock':'Shopstock','Rack':'Rack','Demi-rack':'Demi-rack','Module':'الموديل','Tous les racks':'الكل','Tous':'الكل',
+"▶ Commencer l'inventaire":'▶ ابدأ لانفونتير','Plan : touchez un rack, un côté ou des modules':'البلان: اضغط على rack ولا جهة ولا موديلات','sélectionné':'مختار','non sélectionné':'ماشي مختار',
+'Choisissez le shopstock.':'اختار الشوبستوك.','Aucun module dans cette sélection.':'حتى موديل ما كاين.','Tapez votre nom.':'اكتب سميتك.','Connexion…':'كيتصل…',
+'Lecture de vos modules déjà faits…':'كنقراو الموديلات اللي ساليتي…','Cet inventaire est clôturé.':'لانفونتير تسد.','Aucun module pour cet opérateur.':'حتى موديل ماشي ديالك.',
+'Accès impossible à cet inventaire.':'ما يمكنش تدخل لهاد لانفونتير.','☁️ Inventaire en ligne':'☁️ لانفونتير أونلاين','· 🔓 mode Libre':'· 🔓 مود ليبر','· 📋 mode Réparti':'· 📋 مود موزّع',
+'Vous êtes':'نتا','Tapez votre nom ci-dessus puis « Commencer ».':'اكتب سميتك لفوق، ومن بعد « ابدأ ».','Quitter cet inventaire en ligne':'خرج من هاد لانفونتير','🔒 Inventaire clôturé':'🔒 لانفونتير تسد',
+'↻ Réessayer':'↻ عاود','☁️ Inventaire en ligne : chargement…':'☁️ لانفونتير أونلاين: كيتشارجا…',
+'Module en cours':'الموديل الحالي','Galia dans ce module':'Galia فهاد الموديل','Ex. 48':'مثلا 48',
+'Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.':'احسب البوكسات باليد، اكتب العدد، ومن بعد سكاني. ما يمكنش تبدلو من بعد.',
+'Tapez le nombre de boxes comptées (chiffres seulement).':'اكتب عدد البوكسات (غير الأرقام).','▶ Commencer le module':'▶ ابدأ الموديل',
+'📷 Démarrer le scan':'📷 شغّل السكان','⏹ Arrêter le scan':'⏹ وقّف السكان','✅ Valider le module':'✅ أكّد الموديل','Validation du module':'تأكيد الموديل',
+'↩ Reprendre le module':'↩ عاود الموديل','Valider avec écart':'أكّد مع الفرق','Annuler':'إلغاء','↩ Annuler':'↩ إلغاء','⌨️ Saisir le n° à la main':'⌨️ اكتب الرقم بيدك',
+"Touchez un Galia qui n'est pas dans ce module pour le retirer.":'اضغط على Galia اللي ماشي ديال هاد الموديل باش تحيدو.',
+'Doublons':'مكرر','Durée':'المدة','✖ Quitter l\'inventaire':'✖ خروج من لانفونتير',"Quitter l'inventaire ?":'تخرج من لانفونتير؟',"📤 Envoyer le rapport d'abord":'📤 صيفط الرابور قبل',
+'Oui, quitter':'نعم، خرج',"Continuer l'inventaire":'كمّل لانفونتير','Derniers scans':'آخر السكانات',"Aucun scan pour l'instant.":'حتى سكان مازال.',
+"Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.":'واجد. اضغط على « شغّل السكان » ووجّه على QR ديال Galia (لتحت فالإتيكيت) من 15 حتى 30 سم.',
+'🔢 Lire le numéro imprimé':'🔢 اقرا الرقم المطبوع','Caméra active':'الكاميرا خدامة','Choisissez un module libre':'اختار موديل خاوي','Touchez un module gris':'اضغط على موديل رمادي',
+'libre':'خاوي','à vous':'ديالك','pris':'محجوز','validé':'مأكّد','écart':'فرق','🏁 Terminer mon inventaire':'🏁 سالي لانفونتير ديالي',
+'✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».':'✅ لانفونتير سالا: كاع الموديلات تدارو، شكرا! اضغط على « 🏁 سالي لانفونتير ديالي ».',
+'☁️ synchronisé':'☁️ تصيفط','Visez les étiquettes à 15–30 cm.':'وجّه على الإتيكيتات من 15 حتى 30 سم.','Chargement du lecteur…':'كيتشارجا السكانير…',
+'Étiquette vue, lecture du Galia…':'الإتيكيت بانت، كنقراو Galia…','Rien à annuler dans ce module.':'ما كاين ما يتلغى فهاد الموديل.','Scannez les Galia du module puis validez.':'سكاني Galia ديال الموديل ومن بعد أكّد.',
+"Choisissez d'abord un module sur le plan.":'اختار قبل موديل فالبلان.','Choisissez un module libre sur le plan.':'اختار موديل خاوي فالبلان.',
+'Inventaire démarré. Comptez les boxes du premier module et tapez le nombre.':'لانفونتير بدا. احسب البوكسات ديال أول موديل واكتب العدد.','Inventaire quitté.':'خرجتي من لانفونتير.',
+'Inventaire validé':'لانفونتير مأكّد ✓','Inventaire non validé':'لانفونتير ماشي مأكّد','Scan repris : complétez puis clôturez à nouveau.':'رجعنا للسكان: كمّل ومن بعد أكّد عاود.',
+"Aucun module validé pour l'instant.":'حتى موديل ما تأكّد مازال.',
+'NOK : Galia illisible. Rapprochez-vous, ou « Lire le numéro imprimé », ou saisissez-le.':'NOK: Galia ما تقراش. قرّب، ولا « اقرا الرقم المطبوع »، ولا اكتبو بيدك.',
+'Base en ligne inaccessible : si le Wi-Fi est activé, coupez-le et utilisez la 4G, puis réessayez.':'الباز ما كتجاوبش: إلا الويفي شاعل طفيه وخدم بالـ4G، ومن بعد عاود.',
+'Pas de réseau : vérifiez la 4G puis réessayez.':'ما كاينش الريزو: شوف الـ4G وعاود.',
+'✓ OK':'✓ OK','✗ NOK':'✗ NOK','⟲ DOUBLON':'⟲ مكرر',
+"Rapport d'inventaire":'رابور لانفونتير',"☁️ Vos scans sont déjà dans la base de l'admin : l'envoi du rapport est facultatif.":'☁️ السكانات ديالك راه عند الأدمين: صيفط الرابور إلا بغيتي.',
+'📤 Envoyer le rapport (facultatif)':'📤 صيفط الرابور (اختياري)','📤 Envoyer le rapport':'📤 صيفط الرابور','↩ Reprendre':'↩ رجع','Nouvel inventaire':'لانفونتير جديد',
+'Démarrer un nouvel inventaire ?':'تبدا لانفونتير جديد؟',"Les scans de cet inventaire seront effacés de l'iPhone. Envoyez d'abord le rapport.":'السكانات ديال هاد لانفونتير غادي يتمسحو. صيفط الرابور قبل.',
+'Oui, nouvel inventaire':'نعم، لانفونتير جديد','✓ INVENTAIRE VALIDÉ':'✓ لانفونتير مأكّد','✗ NON VALIDÉ':'✗ ماشي مأكّد',
+'Inventaire n°':'رقم لانفونتير','Périmètre':'المجال','Modules validés':'الموديلات المأكّدة','Début':'البداية','Fin':'النهاية',"Durée de l'inventaire":'مدة لانفونتير',
+'Durée moyenne par Galia':'المعدل لكل Galia','Boxes comptées (manuel)':'البوكسات المحسوبة','Boxes scannées (app)':'البوكسات اللي تسكانو','Écart (app − manuel)':'الفرق',
+'NOK (Galia illisible)':'NOK (ما تقراش)','Doublons évités':'المكرر','Résultat':'النتيجة','VALIDÉ':'مأكّد ✓','NON VALIDÉ':'ماشي مأكّد','EN COURS':'خدام','en cours':'خدام',
+'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب'};
+const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
+const AR_R=[
+[/^Avant de scanner : comptez les boxes du module ?(.*)$/,'📦 قبل السكان: احسب البوكسات ديال الموديل $1'],
+[/^Validation du module (.+)$/,'تأكيد الموديل $1'],
+[/^⚠️ Écart dans (\S+) : (\d+) scannés ≠ (\d+) comptés avant le scan \((\d+) (en trop|manquants?)\)\. Reprenez le module ou validez avec écart\.$/,(m,a,b,c,d,e)=>`⚠️ فرق فالموديل ${a}: ${b} تسكانو ≠ ${c} تحسبو (${d} ${e==='en trop'?'زايدين':'ناقصين'}). عاود الموديل ولا أكّد مع الفرق.`],
+[/^📋 Les (\d+) Galia scannés dans (\S+) \(comparez avec les boxes\)$/,'📋 $1 Galia اللي تسكانو ف $2 (قارن مع البوكسات)'],
+[/^Module (\S+) : (\d+) boxes à scanner\. Appuyez sur « Démarrer le scan »\.$/,'الموديل $1: $2 بوكسات للسكان. اضغط على « شغّل السكان ».'],
+[/^Module (\S+) réservé à votre nom\. Comptez les boxes puis tapez le nombre\.$/,'الموديل $1 تحجز باسمك. احسب البوكسات واكتب العدد.'],
+[/^Réservation de (\S+)…$/,'كنحجزو $1…'],
+[/^Tapez d'abord le nombre de boxes du module (\S+)\.$/,'اكتب قبل عدد البوكسات ديال الموديل $1.'],
+[/^⚠️ .+ : réservation de (\S+) envoyée dès le retour du réseau\. (\d+) boxes : vous pouvez scanner\.$/,'⚠️ ما كاينش الريزو: الحجز ديال $1 غادي يتصيفط ملي يرجع. $2 بوكسات: تقدر تسكاني.'],
+[/^✓ (\d{9})(.*)$/,(m,g,r)=>'✓ مزيان '+g+r.replace('  (lu sur le texte)',' (تقرا من الكتابة)').replace('  (saisi)',' (مكتوب باليد)').replace(' · 📏 Rapprochez-vous (QR petit)',' · 📏 قرّب شوية').replace(' · 🔍 Zoom ×2 activé',' · 🔍 زوم ×2').replace(' · 🔍 Zoom ×1',' · 🔍 زوم ×1')],
+[/^Doublon : (\d+) déjà scanné par (.+) \((\S+)\)(\. Retiré de votre liste\.)?$/,(m,g,n,e,r)=>`🟣 مكرر: ${g} تسكانا من قبل عند ${n} (${e})${r?' · تحيد من اللائحة ديالك':''}`],
+[/^Doublon : (\d+) déjà scanné à (\S+)$/,'🟣 مكرر: $1 تسكانا من قبل ($2)'],
+[/^Écart dans (\S+)$/,'⚠️ فرق فالموديل $1'],
+[/^Module (\S+) (validé avec écart|validé) → suivant : (\S+)$/,(m,a,s,n)=>`الموديل ${a} ${ST_AR[s]} → الموديل الجاي: ${n}`],
+[/^Module (\S+) (validé avec écart|validé) → choisissez le module suivant$/,(m,a,s)=>`الموديل ${a} ${ST_AR[s]} → اختار الموديل الجاي`],
+[/^🔒 (\S+) est déjà pris par (.+)\.$/,'🔒 $1 محجوز عند $2.'],
+[/^Module (\S+) refusé \(inventaire clôturé ou non affecté\)\.$/,'الموديل $1 ترفض (لانفونتير تسد ولا ماشي ديالك).'],
+[/^⚠️ (\S+) a été libéré par l'admin : ses scans sont effacés sur ce téléphone\.$/,'⚠️ الأدمين حرّر $1: السكانات ديالو تمسحو من هاد التيليفون.'],
+[/^(\S+) est déjà terminé \((.+)\)\.$/,'$1 سالا من قبل ($2).'],[/^Vous avez déjà validé (\S+)\.$/,'راك أكّدتي $1 من قبل.'],
+[/^Annulé : (\d+)$/,'تلغى: $1'],[/^Retiré : (\d+)$/,'تحيد: $1'],
+[/^Reprise du module (\S+) : complétez puis validez à nouveau\.$/,'عاود الموديل $1: كمّل ومن بعد أكّد عاود.'],
+[/^Les (\d+) Galia scannés seront effacés de ce téléphone\.$/,'$1 Galia اللي تسكانو غادي يتمسحو من هاد التيليفون.'],
+[/^(\d+) libres? · (\d+) en cours · (\d+) terminés? \(toute l'équipe\)$/,'$1 خاويين · $2 خدامين · $3 ساليين (الفرقة كاملة)'],
+[/^☁️ (\d+) en attente$/,'☁️ $1 فالانتظار'],[/^📴 hors ligne(?: · (\d+) en attente)?$/,(m,n)=>'📴 بلا ريزو'+(n?` · ${n} فالانتظار`:'')],
+[/^(\d+) validé\(s\)$/,'$1 تأكّدو'],
+[/^(\d+) boxes scannées = (\d+) comptées$/,'$1 بوكسات تسكانو = $2 تحسبو'],
+[/^(\d+) boxes scannées ≠ (\d+) comptées \((\d+) (en trop|manquantes?)\)$/,(m,a,b,c,e)=>`${a} بوكسات تسكانو ≠ ${b} تحسبو (${c} ${e==='en trop'?'زايدين':'ناقصين'})`],
+[/^(\d+|—) scannés \/ (\S+) comptés · (validé avec écart|validé|à faire)$/,(m,a,b,s)=>`${a} تسكانو / ${b} تحسبو · ${ST_AR[s]}`],
+[/^(\d+) \/ (\d+) \(dont (\d+) avec écart\)$/,'$1 / $2 ($3 مع فرق)'],
+[/^→ (\d+) modules? à inventorier( \(choisis sur le plan\))?(.*)$/,(m,n,p,r)=>`→ ${n} موديل للانفونتير${p?' (من البلان)':''}${r}`],
+[/^· (\d+) modules? · (.+)$/,'· $1 موديل · $2'],[/^Sélection sur le plan \((\d+)\)$/,'من البلان ($1)'],
+[/^L'admin a clôturé cet inventaire(?: le (\S+) à (\S+))?\. Plus aucun scan n'est possible\.$/,(m,d,h)=>`الأدمين سدّ هاد لانفونتير${d?` نهار ${d} مع ${h}`:''}. ما بقاش السكان.`],
+[/^Aucun Galia scanné dans (\S+) \((\d+) boxes comptées\)\. Valider quand même \?$/,'حتى Galia ما تسكانا ف $1 ($2 بوكسات محسوبة). تأكّد واخا هاكا؟'],
+[/^Retirer (\d+) du module (\S+) \?$/,'نحيد $1 من الموديل $2؟'],
+[/^Terminer votre inventaire \((\d+) modules? validés?\) \?$/,'تسالي لانفونتير ديالك ($1 موديل مأكّد)؟']];
+function arT(s){const t=String(s).trim();if(!t)return s;if(Object.prototype.hasOwnProperty.call(AR_X,t))return String(s).replace(t,AR_X[t]);
+  for(const [re,f] of AR_R){if(re.test(t))return String(s).replace(t,t.replace(re,f))}return s}
+const AR_ROOTS=['v-start','v-scan','v-rep','m-sent'],AR_SKIP='#pinbox,#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
+function arNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(AR_SKIP))return;const t=arT(n.data);if(t!==n.data)n.data=t;return}
+  if(n.nodeType!==1||n.matches(AR_SKIP))return;if((n.tagName==='INPUT'||n.tagName==='TEXTAREA')&&n.placeholder){const t=arT(n.placeholder);if(t!==n.placeholder)n.placeholder=t}
+  for(const c of n.childNodes)arNode(c)}
+let arObs=null;
+function applyLang(){$('lang').textContent=LANG==='ar'?'FR':'ع';$('lang').title=LANG==='ar'?'Français':'العربية';
+  for(const id of AR_ROOTS){const r=$(id);if(!r)continue;if(LANG==='ar'){r.dir='rtl';r.lang='ar'}else{r.removeAttribute('dir');r.removeAttribute('lang')}}
+  if(LANG!=='ar')return;for(const id of AR_ROOTS){const r=$(id);if(r)arNode(r)}
+  if(!arObs){arObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arNode(m.target);else m.addedNodes.forEach(arNode)}});
+    for(const id of AR_ROOTS){const r=$(id);if(r)arObs.observe(r,{subtree:true,childList:true,characterData:true})}}}
+$('lang').onclick=()=>{LG.set(LANG==='ar'?'fr':'ar');location.reload()};
+{const _cf=window.confirm.bind(window);window.confirm=m=>_cf(LANG==='ar'&&!adminOpen?arT(String(m)):m)}
+applyLang();
+
 }
 </script>
 </body>
