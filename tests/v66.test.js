@@ -9,7 +9,7 @@ test('plan en direct (admin) et plan de choix (opérateur) : défilement gardé 
   await adm.evaluate(()=>document.querySelectorAll('#a-suivi details').forEach(d=>d.open=true));for(let i=0;i<5;i++)await adm.click('#spz-in');
   await adm.waitForFunction(()=>{const p=document.querySelector('#a-splan .plan');return p&&p.scrollWidth>p.clientWidth+50});
   await a.waitForSelector('#pick-plan .plan');
-  const go=p=>p.evaluate(s=>{const e=document.querySelector(s);e.scrollLeft=e.scrollWidth;return e.scrollLeft},p===adm?'#a-splan .plan':'#pick-plan .plan');
+  const go=p=>p.evaluate(s=>{document.querySelector(s).dispatchEvent(new Event('pointerdown',{bubbles:true}));const e=document.querySelector(s);e.scrollLeft=e.scrollWidth;return e.scrollLeft},p===adm?'#a-splan .plan':'#pick-plan .plan');
   const x0=await go(adm);assert.ok(x0>50);const y0=await go(a);
   const id=await a.evaluate(()=>{const e=[...document.querySelectorAll('#pick-plan [data-m]')].find(e=>!/\bx\b/.test(e.className));return e.dataset.m});
   await a.evaluate(id=>{const e=document.querySelector(`#pick-plan [data-m="${id}"]`);e.click()},id);await a.waitForSelector('#pre:not(.hide)');

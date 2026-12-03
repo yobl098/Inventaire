@@ -138,7 +138,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.8 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.9 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -198,7 +198,8 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div id="a-ops" style="margin-bottom:10px;overflow-x:auto"></div>
     <div id="a-mlist" style="margin-top:4px"></div>
     <details id="a-splanw" style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:40px">🗺️ Plan en direct</summary>
-    <div class="pbar"><b>Plan en direct</b><button id="spz-out" aria-label="Dézoomer">➖</button><button id="spz-in" aria-label="Zoomer">➕</button></div><div id="a-splan"></div>
+    <p class="hint" id="spz-i" style="margin:2px 0">🎯 Le plan se centre sur la zone qui a le plus de modules en cours.</p>
+    <div class="pbar"><b>Plan en direct</b><button id="spz-c" aria-label="Centrer sur les modules en cours" title="Centrer sur les modules en cours">🎯</button><button id="spz-out" aria-label="Dézoomer">➖</button><button id="spz-in" aria-label="Zoomer">➕</button></div><div id="a-splan"></div>
     <div class="plg"><span><i style="background:#e9e7df"></i>à faire</span><span><i style="background:#f6c400"></i>en cours</span><span><i style="background:#1f7a3a"></i>validé</span><span><i style="background:#b3261e"></i>écart</span></div></details></div>
   <div class="card" id="a-consc"><h2 style="font-size:22px;margin-bottom:6px">Consolidation</h2>
     <label for="a-files">Importer les fichiers Excel reçus des opérateurs</label><input type="file" id="a-files" accept=".xlsx" multiple>
@@ -701,8 +702,18 @@ const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of li
 /* v6.6 : redessin en direct sans perdre le defilement (on gardait la vue de gauche) */
 function keepScroll(id,fn){const old=[...$(id).querySelectorAll('.plan')].map(e=>[e.scrollLeft,e.scrollTop]);fn();applyZoom();$(id).querySelectorAll('.plan').forEach((e,i)=>{if(old[i]){e.scrollLeft=old[i][0];e.scrollTop=old[i][1]}})}
 function drawSPlan(){const E=expMods(),st=new Map(ML.map(x=>[x.id,x.st])),shops=[...new Set(S.adm.rows.flatMap(w=>w.c.map(c=>c.s)))];
-  keepScroll('a-splan',()=>$('a-splan').innerHTML=shops.map(sh=>`${shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[st.get(id)]||'')}</div>`).join(''))}
-$('spz-in').onclick=()=>zoomBy(1.25);$('spz-out').onclick=()=>zoomBy(0.8);
+  keepScroll('a-splan',()=>$('a-splan').innerHTML=shops.map(sh=>`${shops.length>1?`<b>${esc(sh)}</b>`:''}<div class="plan">${planHTML(sh,id=>!E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[st.get(id)]||'')}</div>`).join(''));if(SPAUTO)centerBusy()}
+/* v6.9 : centrer le plan en direct sur la zone qui a le plus de modules en cours (suivi auto tant que l'admin ne fait pas glisser le plan) */
+let SPAUTO=true;
+function centerBusy(){let tot=0;$('a-splan').querySelectorAll('.plan').forEach(p=>{const cs=[...p.querySelectorAll('[data-m].s')];if(!cs.length)return;const pr=p.getBoundingClientRect(),W=p.clientWidth,H=p.clientHeight;if(!W||!H)return;
+  const pts=cs.map(c=>{const q=c.getBoundingClientRect();return [q.left-pr.left+p.scrollLeft+q.width/2,q.top-pr.top+p.scrollTop+q.height/2]});let best=[],bn=-1;
+  for(const [x,y] of pts){const g=pts.filter(([a,b])=>Math.abs(a-x)<=W*0.45&&Math.abs(b-y)<=H*0.45);if(g.length>bn){bn=g.length;best=g}}
+  const cx=best.reduce((v,q)=>v+q[0],0)/best.length,cy=best.reduce((v,q)=>v+q[1],0)/best.length;p.scrollLeft=Math.max(0,cx-W/2);p.scrollTop=Math.max(0,cy-H/2);tot+=bn});
+  const i=$('spz-i');if(i)i.textContent=tot?(SPAUTO?`🎯 Centré sur la zone la plus active (${tot} module${tot>1?'s':''} en cours) · suit l'activité`:`🎯 Centré sur la zone la plus active (${tot} module${tot>1?'s':''} en cours)`):'🎯 Aucun module en cours pour l\'instant.';return tot}
+['pointerdown','touchstart','wheel'].forEach(k=>$('a-splan').addEventListener(k,()=>{if(SPAUTO){SPAUTO=false;const i=$('spz-i');if(i)i.textContent='✋ Plan déplacé à la main · touchez 🎯 pour recentrer sur l\'activité'}},{passive:true}));
+$('spz-c').onclick=()=>{SPAUTO=true;centerBusy()};
+$('a-splanw').addEventListener('toggle',()=>{if($('a-splanw').open){SPAUTO=true;requestAnimationFrame(centerBusy)}});
+$('spz-in').onclick=()=>{zoomBy(1.25);if(SPAUTO)requestAnimationFrame(centerBusy)};$('spz-out').onclick=()=>{zoomBy(0.8);if(SPAUTO)requestAnimationFrame(centerBusy)};
 const opName=op=>{const n=[...new Set(PRES.filter(p=>p.op===op).map(p=>p.nm))];return n.length&&!(n.length===1&&n[0]===op)?`${op} (${n.join(', ')})`:op};
 /* v4.2 : Excel consolide directement depuis la base (meme format que la consolidation par fichiers) */
 $('a-oxls').onclick=async()=>{const E0=$('a-err');E0.style.color='var(--ko)';if(!window.XLSX){E0.textContent='Excel indisponible (connexion ?).';return}if(!S.adm.on||!isAdm())return;
