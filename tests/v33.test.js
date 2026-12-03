@@ -6,9 +6,8 @@ test('AMS : contour en L et côtés dans l\'ordre du schéma', async (t) => {
   const {page} = await app(t); await page.click('#shops >> text=AMS');
   assert.equal(await page.locator('#plan .m').count(),112);
   assert.equal(await page.locator('#plan .zone-l').count(),3);
-  assert.ok(await y(page,'#plan [data-m="AD1-D01"]') < await y(page,'#plan [data-m="AD2-D01"]'),'AD1 au-dessus de AD2');
+  for(const r of ['AA','AB','AC','AD','AE','AF','AG','AH','AI','AJ','AK','AL'])assert.ok(await y(page,`#plan [data-d="${r}2"]`) < await y(page,`#plan [data-d="${r}1"]`),r+'2 au-dessus de '+r+'1 (v5.1)');
   assert.ok(await y(page,'#plan [data-m="AC2-C01"]') < await y(page,'#plan [data-m="AC1-C01"]'),'AC2 au-dessus de AC1');
-  assert.ok(await y(page,'#plan [data-m="AG1-G01"]') < await y(page,'#plan [data-m="AG2-G01"]'),'AG1 au-dessus de AG2');
   assert.equal((await page.textContent('#plan [data-m="AL2-L01"]')).trim(),'L01','adresse courte');
   const x=async s=>(await page.locator(s).first().boundingBox()).x;
   assert.ok(Math.abs(await x('#plan [data-m="AL2-L01"]') - await x('#plan [data-m="AH2-H02"]'))<4,'L01 au-dessus de H02');

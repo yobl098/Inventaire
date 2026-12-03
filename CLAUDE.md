@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v5.0)
+## Fonctionnement de l'app (état actuel : v5.1)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v5.1 | **AMS** : dans **tous** les racks, demi-rack **2 en haut**, demi-rack **1 en bas** (AD, AG, AF, AE inversés pour s'aligner sur les autres) |
 | v5.0 | **Écrans opérateur en arabe** (version « mix » choisie par les opérateurs, « لانفونتير ») : bouton **FR / ع** dans l'en-tête (`inv_lang` en localStorage, **arabe par défaut**, changement = rechargement) ; traduction à l'affichage par un `MutationObserver` sur `#v-start`, `#v-scan`, `#v-rep`, `#m-sent` (`AR_X` textes exacts, `AR_R` motifs avec valeurs, `arT`) + `confirm()` traduit ; sections en `dir=rtl`, plans gardés en LTR ; **admin, Excel, rapports exportés et classement restent en français** ; tests : `openApp({lang})` (français par défaut dans les tests), `v50.test.js` |
 | v4.10 | Inventaire **clôturé** : durée affichée = début → **dernier module validé** (plus jusqu'à l'heure de clôture), avec les heures ; **Suivi live figé** (plus de compteur « inactif depuis X min », ✅ par opérateur, « suivi figé ») dès que l'inventaire est Terminé ou Clôturé ; badge Clôturé gris foncé (lisible en mode sombre) |
 | v4.9 | **Glaçage + Zund** : mêmes positions que la v4.8, **numéros de modules décroissants de haut en bas** (`LAY.desc` : F06 en haut, F01 en bas ; Z07 au niveau de F06) ; AMS inchangé · **🏆 Classement de l'équipe** (Statut inventaire, quand Terminé ou Clôturé) : `rankData()` (par opérateur : Galia, durée = somme `t1 − t0` de ses modules, **Galia / min** sans pénalité, écarts, lecture moyenne depuis `g.rt`) → image PNG 800 px dessinée sur canvas (`rankPNG` : podium 🥇🥈🥉, tableau de **tous** les opérateurs avec durée, trophées ⚡ lecture la plus rapide · 📦 le plus de boxes · 🎯 zéro écart · 📈 rythme de l'équipe) → « 📤 Partager l'image » |
