@@ -78,6 +78,8 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .badge{border-radius:14px;padding:12px;color:#fff;margin:4px 0 8px}.badge b{font-size:20px;display:block}
 .sbar{height:12px;border-radius:6px;background:light-dark(#e9e7df,#333);overflow:hidden;margin:4px 0}.sbar i{display:block;height:100%;width:0}
 .sact{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sact button{width:100%;margin:0;min-height:52px;padding:8px 6px}.sact button.sec{min-height:44px;font-size:15px}
+.sact button{display:flex;align-items:center;justify-content:center;gap:8px}.sact .hide{display:none}.sact button span{white-space:nowrap;font-size:16px}.ic{width:24px;height:24px;flex:none}.sact button.sec .ic{width:21px;height:21px}
+.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px}.stt div{border-radius:10px;padding:6px 4px;text-align:center;background:var(--line);font-size:13px;line-height:1.15}.stt b{display:block;font:700 24px "Barlow Condensed",sans-serif}.stt i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle}.stt span{white-space:nowrap}
 .vpill{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;color:#fff;font-size:.9em;vertical-align:middle}
 .vd{border-radius:12px;padding:10px;text-align:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;margin:6px 0 10px}
 .pulse{box-shadow:0 0 0 4px rgba(246,196,0,.55)}
@@ -129,7 +131,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.1 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.2 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -743,14 +745,15 @@ function invState(){if(!S.adm)return null;if(!S.adm.on)return {k:'draft'};const 
   return {...b,k:'run'}}
 const hm=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
 const dm=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'';
+const IC={xls:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="#1f7a3a" stroke="none"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="#fff" stroke-width="1.4"/><path d="M12 11v8m-3-3 3 3 3-3" stroke="#fff" stroke-width="2.2" fill="none"/></svg>',cup:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14v4M8 21h8M9.5 18h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',ana:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V5M14 20v-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.5" cy="10.5" r="3.6" fill="none" stroke="#2f6fb5" stroke-width="2.2"/><path d="m20.2 13.2 2.3 2.3" stroke="#2f6fb5" stroke-width="2.4" stroke-linecap="round"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',open:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',cloud:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.7 3.7 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16v-5m-2.5 2.3L12 10.8l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},icb=(id,ic,t)=>{const e=$(id);if(e)e.innerHTML=`${IC[ic]}<span>${t}</span>`};
 function drawStatut(){const card=$('a-statut');if(!card)return;const vis=!!(S.adm&&isAdm());card.classList.toggle('hide',!vis);if(!vis)return;
   const st=invState(),C={draft:'#8a877f',pub:'#2f6fb5',run:'#b88a00',pause:'#d0701c',done:'#1f7a3a',closed:'#3a3a3a',closedInc:'#3a3a3a'};
   const L={draft:['📝 Brouillon','Répartition en préparation · pas encore publiée'],
     pub:['📤 Publié · en attente des opérateurs',`Publié${st.at?' à '+hm(st.at):''} · aucun module commencé · 👥 ${st.ops} connecté${st.ops>1?'s':''}`],
     run:[`🟡 En cours · ${st.done} / ${st.N} modules`,`Commencé à ${hm(st.start)} · depuis ${dur(Date.now()-st.start)}`],
     pause:[`⏸ En pause depuis ${Math.round((st.since||0)/60e3)} min`,`En cours · ${st.done} / ${st.N} modules · aucune activité`],
-    done:['✅ Terminé · prêt à clôturer',`${st.N} / ${st.N} modules${st.ec?` · ${st.ec} écart${st.ec>1?'s':''}`:''} · ${dur(st.end-st.start)}`],
-    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`${st.N} / ${st.N} modules · durée ${dur(st.end-st.start)} (${hm(st.start)} → ${hm(st.end)})`],
+    done:['✅ Terminé · prêt à clôturer',`🧩 ${st.N} / ${st.N} modules${st.ec?` · ${st.ec} écart${st.ec>1?'s':''}`:''} · ⏱ ${dur(st.end-st.start)}`],
+    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`🧩 ${st.N} / ${st.N} modules · ⏱ durée ${dur(st.end-st.start)} (${hm(st.start)} → ${hm(st.end)})`],
     closedInc:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)} · incomplet`,`${st.done} / ${st.N} modules · ${st.N-st.done} non fait${st.N-st.done>1?'s':''}`]}[st.k];
   const cl=st.k==='closed'||st.k==='closedInc',vp=cl?`<span class="vpill" style="background:${st.valid?'var(--ok)':'var(--ko)'}">${st.valid?'✓ VALIDÉ':'✗ NON VALIDÉ'}</span>`:'';
   $('a-badge').style.background=C[st.k];$('a-badge').innerHTML=`<b>${L[0]}${vp}</b>${L[1]}`;card.dataset.state=st.k;
@@ -761,7 +764,7 @@ function drawStatut(){const card=$('a-statut');if(!card)return;const vis=!!(S.ad
   $('a-smsg').innerHTML=z0w+(st.k==='done'?`<div class="pop" style="border:2px solid var(--ok);border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700">🎉 Tous les modules sont faits.${st.ec?` Vérifiez ${st.ec>1?'les '+st.ec+' écarts':'l\'écart'} puis clôturez.`:' Vous pouvez clôturer.'}</div>`
     :st.k==='draft'?'<p class="hint">Les liens ne marchent pas tant que l\'inventaire n\'est pas publié.</p>':'');
   $('a-spub').classList.toggle('hide',st.k!=='draft');$('a-spub').classList.toggle('pulse',st.k==='draft');
-  ['a-oxls','a-ojson'].forEach(i=>$(i).classList.toggle('hide',st.k==='draft'));$('a-oxls').textContent=cl?'⬇ Excel final':'⬇ Excel consolidé';
+  ['a-oxls','a-ojson'].forEach(i=>$(i).classList.toggle('hide',st.k==='draft'));icb('a-oxls','xls',cl?'Excel final':'Excel');$('a-oxls').title='Excel consolidé depuis la base';icb('a-rank','cup','Classement');icb('a-ojson','ana','Analyse');icb('a-close','lock','Clôturer');icb('a-reopen','open','Rouvrir');icb('a-spub','cloud','Publier l\'inventaire en ligne');
   $('a-rank').classList.toggle('hide',!(st.k==='done'||cl));if(!(st.k==='done'||cl))$('a-rankw').classList.add('hide');
   $('a-close').classList.toggle('hide',st.k==='draft'||cl);$('a-close').classList.toggle('pulse',st.k==='done');$('a-reopen').classList.toggle('hide',!cl);{const rk=st.k==='done'||cl;$('a-close').style.gridColumn=rk?'':'1/-1';$('a-ojson').classList.toggle('sec',rk);}
   $('a-suivi').classList.toggle('hide',st.k==='draft')}
@@ -798,7 +801,7 @@ $('a-rank').onclick=async()=>{const E0=$('a-err'),b=$('a-rank');b.disabled=true;
   catch(x){E0.style.color='var(--ko)';E0.textContent='Classement impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
 $('a-rshare').onclick=()=>{if(RANKB)shareXlsx(`classement_${S.adm.i}.png`,RANKB,m=>{$('a-err').style.color='var(--ok)';$('a-err').textContent=m})};
 function drawSuivi(L){ML=L;drawSPlan();const tot=new Set(S.adm.rows.flatMap(w=>listMods(w.c).map(m=>m.id))).size,c={encours:0,ok:0,ecart:0};let n=0;L.forEach(x=>{c[x.st]=(c[x.st]||0)+1;n+=x.n||0});
-  $('a-stat').innerHTML=`⬜ ${Math.max(0,tot-L.length)} à faire · 🟡 ${c.encours} en cours · 🟢 ${c.ok} validé${c.ok>1?'s':''} · 🔴 ${c.ecart} écart${c.ecart>1?'s':''}<br><span class="hint">${n} Galia dans les modules validés</span>`;
+  $('a-stat').innerHTML=`<div class="stt"><div><b><i style="background:#8a877f"></i>${Math.max(0,tot-L.length)}</b> <span>à faire</span></div><div><b><i style="background:#e0b400"></i>${c.encours}</b> <span>en cours</span></div><div><b><i style="background:var(--ok)"></i>${c.ok}</b> <span>validé${c.ok>1?'s':''}</span></div><div><b><i style="background:var(--ko)"></i>${c.ecart}</b> <span>écart${c.ecart>1?'s':''}</span></div></div><span class="hint">📦 ${n} Galia dans les modules validés</span>`;
   drawOps();drawStatut();
   const ico={encours:'🟡',ok:'🟢',ecart:'🔴'},lab={encours:'en cours',ok:'validé',ecart:'écart'};
   const row=x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1">${ico[x.st]||'⬜'} <b>${esc(x.id)}</b> · ${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · ${x.n||0}/${x.pre??'?'}`:''}</span>${1?`<button data-rel="${esc(x.id)}" style="min-height:40px">🔓 Libérer</button>`:''}</div>`;
