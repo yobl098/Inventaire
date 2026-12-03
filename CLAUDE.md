@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v5.9)
+## Fonctionnement de l'app (état actuel : v6.0)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -158,7 +158,7 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` ; v6.0 : `v60.test.js` (local) (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -166,6 +166,7 @@ Fonctionnement :
 
 - Pas encore testé avec un **vrai export SAP** : à valider (nom exact de la colonne HU, zéros en tête).
 - QR des **barres de rack** : texte imprimé `CH2-H04-N03` = rack + côté, module, niveau. **Les QR sont coupés à l'impression** (carré du bas à gauche tronqué, ~3 lignes sur 21) : illisibles par zxing / jsQR même recadrés (vérifié le 03/12 sur 7 photos). La v5.7 lit donc le **texte imprimé par OCR** (`ocrRack`) ; à réimprimer un jour avec le QR entier (marge en bas).
+- Étiquette de **niveau de module** (exemple du 03/12, pas encore collée) : texte `AD2-D04-N01` (A = AMS, D2 = rack AD côté 2, D04 = module, N01 = niveau), **QR entier** qui contient `PTOAD2-D04-N01` (préfixe `PTO`) : lu par zxing, `rackMod` et `ocrRack` donnent bien `AD2-D04` (vérifié).
 - Vérifier sur le terrain la lecture auto du numéro (étiquettes DR50 abîmées, étiquettes vertes).
 
 ## Historique des versions
@@ -181,6 +182,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v6.0 | **Hors ligne : choisir le module suivant en scannant son étiquette** (demande de Younes, choix « entre deux modules ») : sur la carte de comptage (module pas encore commencé, `rkWait()`), bouton **« 📷 Scanner l'étiquette du module »** (`#pre-qr`, seulement hors ligne et s'il y a plusieurs modules) ; QR (`PTOAD2-D04-N01`), texte OCR (bande jaune) ou Zebra → `rackSeen` **saute à ce module** (`s.cur`, événement journal `saut` de / vers) s'il est dans la liste et à faire ; refus « ne fait pas partie de votre inventaire » / « déjà validé » ; module déjà commencé (comptage saisi ou scans) → alerte « bon module ? » comme avant ; bande « Étiquette ici » ; **OCR plus strict** : le niveau (`N02`) doit suivre le module dans le texte lu (sinon « GB1 NO2 » donnait GB1-B02, test du 03/12 sur 6 photos de barres : bande seule = 5/6 justes, 0 fausse ; QR des barres toujours illisibles car coupés) ; textes arabes |
 | v5.9 | **Lecture de l'étiquette du rack** (aucune lecture réussie le 03/12, inventaire 83L) : en mode choix du module, le cadre jaune devient une **bande horizontale** « Texte du rack ici » (`.cam.rk`), l'OCR ne lit que cette bande, prise dans la **vidéo en pleine résolution** même en mode léger (`rackCrop`), en alternant psm 11 / 6 ; **texte lu affiché en direct** sur la caméra (« Lu : … » / « Lu : rien — rapprochez / redressez », `#camc`) ; chaque texte lu différent noté dans le journal (`rkocr`, `raw`, `id`, 30 max) pour l'analyse ; consigne « Mettez le texte du rack dans le cadre jaune » ; textes arabes |
 | v5.8 | **Libérer un module validé** : le bouton « 🔓 Libérer » du Suivi live existe aussi pour les modules ✅ validés (confirmation « VALIDÉ par X (n Galia) ») ; côté opérateur, `freedDone()` (écoute des verrous `m`, hors cache) : un module que ce téléphone a validé (ok **ou écart**) et qui n'est plus validé dans la base (lue depuis le serveur, `OPMS`) → ses scans sont effacés du téléphone (plus de faux DOUBLON « par vous », plus de « Vous avez déjà validé » : cas CM2-M12 du 03/12, aussi vérifié au toucher du plan), Libre : il redevient libre sur le plan ; Réparti : remis « à faire » et repris (même si le rapport était affiché) ; `finishMod` passe au prochain module **à faire** (plus seulement le suivant) ; texte arabe ; pas de rack complet (choix de Younes) |
 | v5.7 | **Étiquettes de rack** : QR coupés à l'impression → pendant le choix du module (caméra ouverte par « 📷 Scanner l'étiquette du rack »), **lecture OCR du texte** `GC2-C04-N02` toutes les 1,5 s (`rackOcr` dans `fullOcr`, Tesseract avec lettres + chiffres `RKWL`, `ocrRead(img, psm, wl)`), correction des confusions O/0, I/1, Z/2, T/1, A/4… et contrôle « lettre du module = 2e lettre du rack » + module existant (`ocrRack`) ; même détection non répétée pendant 10 s ; `rackMod` plus tolérant (séparateurs `/ .`, préfixe, numéro sur 1 chiffre) ; code lu non reconnu affiché (« QR lu : … module non reconnu », événement `qrinc`) |
