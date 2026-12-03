@@ -44,3 +44,10 @@ test('arabe : bandeau LIVE traduit', async (t) => {
   await page.waitForFunction(()=>/دارو[\s\S]*Younes/.test(document.getElementById('live').textContent));
   assert.match(await page.textContent('#live'),/لانفونتير LIVE/);
 });
+test('v5.7 : texte du rack lu par OCR (QR coupés à l\'impression) : confusions corrigées, pas de faux module', async (t) => {
+  const {page}=await app(t,{});
+  const r=await page.evaluate(()=>["CKZ-KOZ-NO3 | 1 | BE","- | AF1-F05-NO2 | 18","GBT B03-N02 | 2251","CH2-H0A- N | OL10","4 | GGC1-C01NOZ | 1","I | YR | GD1-NG2 | I","ZZ-Z03-N01","400159448","F67DR50FA01 KZ"].map(v=>window.__rocr(v)));
+  assert.deepEqual(r,['CK2-K02','AF1-F05','GB1-B03','CH2-H04','GC1-C01','','ZZ-Z03','','']);
+  const q=await page.evaluate(()=>['SALE-GC2-C04-N02','GC2/C04/N02','GC2-C4-N2','LGC2C04N02'].map(v=>window.__rack(v)));
+  assert.deepEqual(q,['GC2-C04','GC2-C04','GC2-C04','GC2-C04']);
+});
