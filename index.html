@@ -88,6 +88,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .mch.encours{background:#e0b400}.mch.ok{background:var(--ok)}.mch.ecart{background:var(--ko)}.mrow button{min-height:38px;padding:4px 9px;display:flex;align-items:center;gap:4px;font-size:13px;border-width:1.5px}.mrow button .ic{width:18px;height:18px}
 .ava{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 13px system-ui,sans-serif;margin-right:6px;vertical-align:middle;flex:none}
 .otab th .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}.opst{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.opst .ic{width:13px;height:13px}
+.otab tr[data-opr]{cursor:pointer}.otab tr.osel td{background:rgba(47,111,181,.14)}.ochv{margin-left:auto;align-self:center;font-size:22px;color:var(--mute);padding-left:6px}.opan{border:2px solid #2f6fb5;border-radius:12px;padding:6px 10px;margin:4px 0 10px}.opan .ophd{display:flex;align-items:center;gap:8px;font-weight:700}.opan .ophd button{margin-left:auto;min-height:36px;padding:0 12px;white-space:nowrap;width:auto;flex:none}
 .ocell{display:flex;align-items:flex-start;gap:0}.ocell .opst{margin-top:3px}.mrs{display:block;font-size:14px;color:var(--mute)}
 .ohd{display:flex;align-items:center;gap:6px;margin:0 0 6px}.ohd .ic{width:22px;height:22px}
 .modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
@@ -137,7 +138,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.4 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.5 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -724,6 +725,8 @@ $('a-ojson').onclick=async()=>{const E0=$('a-err');if(!S.adm.on||!isAdm())return
 /* v4.6 : suivi compact (operateurs, modules en cours + 3 derniers valides, reste replie) ; preparation repliee apres publication */
 const tms=t=>t&&t.toMillis?t.toMillis():typeof t==='number'?t:0;
 const dur=ms=>{if(!(ms>0))return '—';const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
+/* v6.5 : operateur touche dans le tableau → panneau de ses modules (a liberer si besoin) */
+let OPSEL=null;
 function drawOps(){const L=ML||[],by=new Map();
   const key=x=>x.op||x.nm||'?',lab=(op,nm)=>nm&&nm!==op?`${op} (${nm})`:op;
   for(const p of PRES){const k=p.op;const o=by.get(k)||{op:k,nms:new Set(),la:0,ok:0,ec:0,enc:0,n:0,d:0};o.nms.add(p.nm);o.la=Math.max(o.la,tms(p.la),tms(p.t));by.set(k,o)}
@@ -735,9 +738,9 @@ function drawOps(){const L=ML||[],by=new Map();
   const pill=(bg,ic,t)=>`<span class="opst" style="background:${bg}">${ic?IC[ic]:''}${t}</span>`;
   const st=o=>fin?(o.ok+o.ec?pill('var(--ok)','chk','fini'):'<span class="hint">—</span>'):!o.la?pill('#8a877f','','absent'):now-o.la<5*60e3?pill('var(--ok)','','● actif'):pill('#d0701c','clk',`${Math.round((now-o.la)/60e3)} min`);
   const AVC=['#2f6fb5','#7a4bb5','#1f7a3a','#b5502f','#0f7f86','#a3307a','#6b6b2a'],ava=t=>{const w=String(t||'?').replace(/\(.*\)/,'').trim(),i=(w.split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'?').toUpperCase();let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="ava" style="background:${AVC[h%AVC.length]}">${esc(i)}</span>`};
-  $('a-ops').innerHTML=O.length?`${fin?`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <span class="hint">inventaire terminé, suivi figé</span></span></p>`:`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(actif &lt; 5 min · sinon inactif depuis…)</span></span></p>`}<table class="otab"><thead><tr><th>${IC.usr}Opérateur</th><th>${IC.mod}Modules</th><th>${IC.box}Galia</th><th>${IC.clk}Durée moy.</th></tr></thead><tbody>${
+  $('a-ops').innerHTML=O.length?`${fin?`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <span class="hint">inventaire terminé, suivi figé</span><br><span class="hint">👉 touchez un opérateur pour voir ses modules</span></span></p>`:`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(actif &lt; 5 min · sinon inactif depuis…)</span><br><span class="hint">👉 touchez un opérateur pour voir ses modules</span></span></p>`}<table class="otab"><thead><tr><th>${IC.usr}Opérateur</th><th>${IC.mod}Modules</th><th>${IC.box}Galia</th><th>${IC.clk}Durée moy.</th></tr></thead><tbody>${
     O.sort((a,b)=>String(a.op).localeCompare(String(b.op),'fr',{numeric:true})).map(o=>{const done=o.ok+o.ec;const nm=[...o.nms].filter(n=>n&&n!==o.op).join(', ');
-      return `<tr data-opr="${esc(o.op)}"><td><div class="ocell">${ava(nm||o.op)}<span><b>${esc(o.op)}</b>${nm?`<br><span class="hint">${esc(nm)}</span>`:''}<br>${st(o)}</span></div></td><td>${o.ok}${o.ec?` <span style="color:var(--ko)">+${o.ec}⚠️</span>`:''}${o.enc?` · 🟡${o.enc}`:''}</td><td>${o.n}</td><td>${done?dur(o.d/done)+' /mod':'—'}<br><span class="hint">${o.n?(o.d/o.n/1000).toFixed(1)+' s /Galia':''}</span></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aucun opérateur connecté pour l\'instant.</p>'}
+      return `<tr data-opr="${esc(o.op)}"${OPSEL===o.op?' class="osel"':''}><td><div class="ocell">${ava(nm||o.op)}<span><b>${esc(o.op)}</b>${nm?`<br><span class="hint">${esc(nm)}</span>`:''}<br>${st(o)}</span><span class="ochv">›</span></div></td><td>${o.ok}${o.ec?` <span style="color:var(--ko)">+${o.ec}⚠️</span>`:''}${o.enc?` · 🟡${o.enc}`:''}</td><td>${o.n}</td><td>${done?dur(o.d/done)+' /mod':'—'}<br><span class="hint">${o.n?(o.d/o.n/1000).toFixed(1)+' s /Galia':''}</span></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aucun opérateur connecté pour l\'instant.</p>'}
 setInterval(()=>{if(adminOpen&&S.adm&&S.adm.on&&!$('a-suivi').classList.contains('hide')){drawOps();drawStatut()}},30000);
 /* v4.7 : statut de l'inventaire (brouillon, publie, en cours, en pause > 5 min, termine, cloture complet / incomplet) */
 const PAUSE_MS=5*60e3;
@@ -815,10 +818,13 @@ function drawSuivi(L){ML=L;drawSPlan();const tot=new Set(S.adm.rows.flatMap(w=>l
   const row=x=>`<div class="mrow"><span class="mch ${esc(x.st)}">${IC[ico[x.st]]||''}</span><span style="flex:1;min-width:0"><b>${esc(x.id)}</b><span class="mrs"><span style="display:none"> · </span>${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · 📦 ${x.n||0}/${x.pre??'?'}`:''}</span></span>${1?`<button data-rel="${esc(x.id)}">${IC.open}<span>Libérer</span></button>`:''}</div>`;
   const enc=L.filter(x=>x.st==='encours').sort((a,b)=>a.id.localeCompare(b.id)),done=L.filter(x=>x.st!=='encours').sort((a,b)=>tms(b.t1)-tms(a.t1)),last=done.slice(0,3),rest=done.slice(3);
   const open=$('a-mall')&&$('a-mall').open;
-  $('a-mlist').innerHTML=!L.length?'<p class="hint">Aucun module commencé pour l\'instant.</p>':
+  const mine=OPSEL==null?[]:L.filter(x=>(x.op||x.nm||'?')===OPSEL).sort((a,b)=>a.id.localeCompare(b.id,'fr',{numeric:true})),pnm=mine.map(x=>x.nm).find(n=>n&&n!==OPSEL);
+  const pan=OPSEL==null?'':`<div class="opan" id="a-opan"><div class="ophd">${IC.usr}<span>Modules de ${esc(OPSEL)}${pnm?` (${esc(pnm)})`:''} · ${mine.length}</span><button data-opx="1">✖</button></div>${mine.map(row).join('')||'<p class="hint" style="margin:4px 0">Aucun module commencé par cet opérateur.</p>'}</div>`;
+  $('a-mlist').innerHTML=pan+(!L.length?'<p class="hint">Aucun module commencé pour l\'instant.</p>':
     `<div class="mgrp" style="color:#b88a00">${IC.run}<span>En cours (${enc.length})</span></div>${enc.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
     `<div class="mgrp">${IC.clk}<span>Derniers validés</span></div>${last.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
-    (rest.length?`<details id="a-mall"${open?' open':''} style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;min-height:40px">${IC.lst.replace('class="ic"','class="ic" style="width:18px;height:18px;vertical-align:-3px;margin-right:4px"')}Tous les autres modules validés (${rest.length})</summary>${rest.map(row).join('')}</details>`:'')}
+    (rest.length?`<details id="a-mall"${open?' open':''} style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;min-height:40px">${IC.lst.replace('class="ic"','class="ic" style="width:18px;height:18px;vertical-align:-3px;margin-right:4px"')}Tous les autres modules validés (${rest.length})</summary>${rest.map(row).join('')}</details>`:''))}
+$('a-ops').onclick=e=>{const t=e.target.closest('[data-opr]');if(!t)return;const op=t.dataset.opr;OPSEL=OPSEL===op?null:op;drawSuivi(ML||[]);if(OPSEL!=null){const p=$('a-opan');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}};
 function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prepOpen;['a-prepc','a-repc','a-consc'].forEach(i=>$(i).classList.toggle('hide',!open));
   $('a-prepbar').classList.toggle('hide',!on);
   $('a-qlinks').innerHTML=on&&!open?S.adm.rows.map((w,i)=>`<button class="pri" data-act="send" data-i="${i}" style="flex:1 1 45%;min-height:44px">📤 ${esc(w.op===LIB?'Lien (mode libre)':w.op)}</button>`).join(''):'';
@@ -826,7 +832,7 @@ function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prep
     $('a-sinv').textContent='· '+S.adm.i;const sv=$('a-suivi'),stc=$('a-statut'),bar=$('a-prepbar');if(bar.previousElementSibling!==sv){bar.before(stc);bar.before(sv)}}
   drawStatut()}
 $('a-prept').onclick=()=>{S.adm.prepOpen=!S.adm.prepOpen;save();prepFold();if(S.adm.prepOpen)$('a-prepc').scrollIntoView({block:'start'})};
-$('a-mlist').onclick=async e=>{const b=e.target.closest('[data-rel]');if(!b)return;const mod=b.dataset.rel,x=(ML||[]).find(z=>z.id===mod)||{},p=PRES.find(z=>z.uid===x.uid),la=p?Math.max(tms(p.la),tms(p.t)):0,ago=la?Date.now()-la:Infinity;
+$('a-mlist').onclick=async e=>{if(e.target.closest('[data-opx]')){OPSEL=null;drawSuivi(ML||[]);$('a-ops').scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-rel]');if(!b)return;const mod=b.dataset.rel,x=(ML||[]).find(z=>z.id===mod)||{},p=PRES.find(z=>z.uid===x.uid),la=p?Math.max(tms(p.la),tms(p.t)):0,ago=la?Date.now()-la:Infinity;
   const warn=x.st==='encours'&&ago<2*60e3?`⚠️ ATTENTION : ${x.nm||x.op} est en train de scanner ce module (dernière activité il y a ${Math.max(1,Math.round(ago/1000))} s).\n\n`:'';
   const vok=x.st==='ok'?`✅ ${mod} est VALIDÉ par ${x.nm||x.op||'?'} (${x.n||0} Galia).\n\n`:'';
   if(!confirm(`${warn}${vok}Libérer ${mod} ? Ses Galia scannés seront effacés et le module redeviendra libre.`))return;
