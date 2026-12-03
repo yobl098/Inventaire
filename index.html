@@ -127,7 +127,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v5.7 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v5.8 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -580,7 +580,7 @@ $('b-clo-force').onclick=()=>{if(pendMan!=null)finishMod('ecart',pendMan)};
 $('b-clo-no').onclick=()=>$('clo').classList.add('hide');
 function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(stream)stopCam(1);clearTimeout(refT);lastRef=null;m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;ev('end',{st,n:inMod(m.id),pre:m.pre??null});flushLog();if(s.on)alive(1);
   if(s.on){onMod(m,st);if(s.on.mode==='libre'){if(stream)stopCam();s.cur=-1;save();render();scrollTo(0,0);signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → choisissez le module suivant`);return}}
-  if(s.cur<ms.length-1){if(stream)stopCam();s.cur++;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}
+  {let nx=ms.findIndex((x,i)=>i>s.cur&&x.st==='todo');if(nx<0)nx=ms.findIndex(x=>x.st==='todo');if(nx>=0){if(stream)stopCam();s.cur=nx;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}}
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0);
   const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')}
 $('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();if(S.sess.on)onMod(ms[i],'encours');fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
@@ -799,7 +799,7 @@ function drawSuivi(L){ML=L;drawSPlan();const tot=new Set(S.adm.rows.flatMap(w=>l
   $('a-stat').innerHTML=`⬜ ${Math.max(0,tot-L.length)} à faire · 🟡 ${c.encours} en cours · 🟢 ${c.ok} validé${c.ok>1?'s':''} · 🔴 ${c.ecart} écart${c.ecart>1?'s':''}<br><span class="hint">${n} Galia dans les modules validés</span>`;
   drawOps();drawStatut();
   const ico={encours:'🟡',ok:'🟢',ecart:'🔴'},lab={encours:'en cours',ok:'validé',ecart:'écart'};
-  const row=x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1">${ico[x.st]||'⬜'} <b>${esc(x.id)}</b> · ${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · ${x.n||0}/${x.pre??'?'}`:''}</span>${x.st!=='ok'?`<button data-rel="${esc(x.id)}" style="min-height:40px">🔓 Libérer</button>`:''}</div>`;
+  const row=x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1">${ico[x.st]||'⬜'} <b>${esc(x.id)}</b> · ${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · ${x.n||0}/${x.pre??'?'}`:''}</span>${1?`<button data-rel="${esc(x.id)}" style="min-height:40px">🔓 Libérer</button>`:''}</div>`;
   const enc=L.filter(x=>x.st==='encours').sort((a,b)=>a.id.localeCompare(b.id)),done=L.filter(x=>x.st!=='encours').sort((a,b)=>tms(b.t1)-tms(a.t1)),last=done.slice(0,3),rest=done.slice(3);
   const open=$('a-mall')&&$('a-mall').open;
   $('a-mlist').innerHTML=!L.length?'<p class="hint">Aucun module commencé pour l\'instant.</p>':
@@ -815,7 +815,8 @@ function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prep
 $('a-prept').onclick=()=>{S.adm.prepOpen=!S.adm.prepOpen;save();prepFold();if(S.adm.prepOpen)$('a-prepc').scrollIntoView({block:'start'})};
 $('a-mlist').onclick=async e=>{const b=e.target.closest('[data-rel]');if(!b)return;const mod=b.dataset.rel,x=(ML||[]).find(z=>z.id===mod)||{},p=PRES.find(z=>z.uid===x.uid),la=p?Math.max(tms(p.la),tms(p.t)):0,ago=la?Date.now()-la:Infinity;
   const warn=x.st==='encours'&&ago<2*60e3?`⚠️ ATTENTION : ${x.nm||x.op} est en train de scanner ce module (dernière activité il y a ${Math.max(1,Math.round(ago/1000))} s).\n\n`:'';
-  if(!confirm(`${warn}Libérer ${mod} ? Ses Galia scannés seront effacés et le module redeviendra libre.`))return;
+  const vok=x.st==='ok'?`✅ ${mod} est VALIDÉ par ${x.nm||x.op||'?'} (${x.n||0} Galia).\n\n`:'';
+  if(!confirm(`${warn}${vok}Libérer ${mod} ? Ses Galia scannés seront effacés et le module redeviendra libre.`))return;
   try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod))),15000),bt=F.writeBatch(db);q.forEach(d=>bt.delete(d.ref));bt.delete(D_(id,'m',mod));await within(bt.commit(),15000);
     $('a-err').style.color='var(--ok)';$('a-err').textContent=`✓ ${mod} libéré.`}catch(x){$('a-err').style.color='var(--ko)';$('a-err').textContent=`Libération impossible (${netErr(x)?'réseau':x.code||x.message}).`}};
 $('a-close').onclick=async()=>{const st=invState()||{};const rest=(st.enc||0)+(st.todo||0);
@@ -856,10 +857,21 @@ async function restoreMine(){const s=S.sess,{F,db}=await fbase(),id=s.on.id,sl=s
   if(s.on.mode!=='libre'){const i=s.mods.findIndex(z=>z.st==='todo');if(i<0){s.cur=s.mods.length-1;s.man=s.mods.reduce((a,z)=>a+(z.man||0),0);s.end=Date.now()}else s.cur=i}
   return k}
 async function watchOp(){if(opUnsub||!S.sess||!S.sess.on)return;try{const f=await fbase();await fbUid();if(!ONINV)await loadInv().catch(()=>{});const id=S.sess.on.id;
-  opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache)released();if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
+  OPMS=0;opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache){OPMS=1;released();freedDone()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
   ev('libere',{n:inMod(m.id)});if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
+/* v5.8 : module déjà validé (ok / écart) par ce téléphone puis libéré par l'admin → scans effacés ici, module à refaire */
+let OPMS=0;/* 1 = verrous lus depuis le serveur */
+function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
+  for(const m of [...s.mods]){if(m.st!=='ok'&&m.st!=='ecart')continue;const x=OPM[m.id];
+    if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart')))continue;
+    ev('libere',{n:inMod(m.id),v:m.st});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
+    if(s.on.mode==='libre'){s.mods.splice(s.mods.indexOf(m),1)}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
+  if(!hit.length)return;
+  if(s.on.mode!=='libre'&&s.end){s.end=null;s.man=null;s.cur=s.mods.findIndex(m=>m.st==='todo')}
+  if(s.on.mode==='libre'&&s.end){s.end=null;s.man=null;s.cur=-1}
+  save();render();signal('ko',`⚠️ ${hit.join(', ')} libéré par l'admin : ses scans sont effacés sur ce téléphone, le module est à refaire.`)}
 /* v5.4 : bandeau LIVE (inventaire en ligne : n°, créé par, date) ou hors ligne, sur tous les écrans opérateur */
 function drawLive(){const e=$('live');if(!e)return;const s=S.sess;if(!s&&adminOpen){e.className='hide';return}let on=null;
   if(s&&s.on)on={no:s.inv,cb:s.on.cb,ct:s.on.ct,mode:s.on.mode,shop:s.shop,sy:$('s-sync').textContent};
@@ -912,7 +924,7 @@ $('pick-plan').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;con
   if(x&&x.st==='encours'&&x.uid!==me){fb(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`,'wa');return}pickMod(id)};
 $('kpz-in').onclick=()=>zoomBy(1.25);$('kpz-out').onclick=()=>zoomBy(0.8);
 async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(id)){fb(`${id} ne fait pas partie de cet inventaire.`,'wa');return}
-  const ms=smods(),i=ms.findIndex(m=>m.id===id);if(i>=0&&ms[i].st!=='todo'){fb(`Vous avez déjà validé ${id}.`,'wa');return}
+  freedDone();const ms=smods(),i=ms.findIndex(m=>m.id===id);if(i>=0&&ms[i].st!=='todo'){fb(`Vous avez déjà validé ${id}.`,'wa');return}
   const x=OPM[id];if(x&&x.st!=='encours'){fb(`${id} est déjà terminé (${x.nm||x.op}).`,'wa');return}
   {const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,mine=Object.entries(OPM).find(([k,v])=>k!==id&&v.uid===me&&v.st==='encours');
    if(mine){signal('ko',`Vous avez déjà ${mine[0]} en cours : terminez-le ou rendez-le avant d'en prendre un autre.`);return}}
@@ -1302,6 +1314,7 @@ const AR_R=[
 [/^Module (\S+) (validé avec écart|validé) → choisissez le module suivant$/,(m,a,s)=>`الموديل ${a} ${ST_AR[s]} → اختار الموديل الجاي`],
 [/^🔒 (\S+) est déjà pris par (.+)\.$/,'🔒 $1 محجوز عند $2.'],
 [/^Module (\S+) refusé \(inventaire clôturé ou non affecté\)\.$/,'الموديل $1 ترفض (لانفونتير تسد ولا ماشي ديالك).'],
+[/^⚠️ (.+) libéré par l'admin : ses scans sont effacés sur ce téléphone, le module est à refaire\.$/,'⚠️ الأدمين حرّر $1: السكانات ديالو تمسحو من هاد التيليفون، خاص تعاود الموديل.'],
 [/^⚠️ (\S+) a été libéré par l'admin : ses scans sont effacés sur ce téléphone\.$/,'⚠️ الأدمين حرّر $1: السكانات ديالو تمسحو من هاد التيليفون.'],
 [/^(\S+) est déjà terminé \((.+)\)\.$/,'$1 سالا من قبل ($2).'],[/^Vous avez déjà validé (\S+)\.$/,'راك أكّدتي $1 من قبل.'],
 [/^Annulé : (\d+)$/,'تلغى: $1'],[/^Retiré : (\d+)$/,'تحيد: $1'],
