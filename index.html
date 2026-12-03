@@ -77,9 +77,19 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .otab{width:100%;border-collapse:collapse;font-size:14px}.otab th,.otab td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.otab td:nth-child(n+2){white-space:nowrap}.otab th{color:var(--mute);font-weight:600;font-size:12px}
 .badge{border-radius:14px;padding:12px;color:#fff;margin:4px 0 8px}.badge b{font-size:20px;display:block}
 .sbar{height:12px;border-radius:6px;background:light-dark(#e9e7df,#333);overflow:hidden;margin:4px 0}.sbar i{display:block;height:100%;width:0}
+.sact{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sact button{width:100%;margin:0;min-height:52px;padding:8px 6px}.sact button.sec{min-height:44px;font-size:15px}
+.sact button{display:flex;align-items:center;justify-content:center;gap:8px}.sact .hide{display:none}.sact button span{white-space:nowrap;font-size:16px}.ic{width:24px;height:24px;flex:none}.sact button.sec .ic{width:21px;height:21px}
+.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px}.stt div{border-radius:10px;padding:6px 4px;text-align:center;background:var(--line);font-size:13px;line-height:1.15}.stt b{display:block;font:700 24px "Barlow Condensed",sans-serif}.stt i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle}.stt span{white-space:nowrap}
+.vpill{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;color:#fff;font-size:.9em;vertical-align:middle}
 .vd{border-radius:12px;padding:10px;text-align:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;margin:6px 0 10px}
 .pulse{box-shadow:0 0 0 4px rgba(246,196,0,.55)}
-.mgrp{font-weight:700;margin:10px 0 2px}
+.mgrp{font-weight:700;margin:12px 0 4px;display:flex;align-items:center;gap:6px}.mgrp .ic{width:20px;height:20px}
+.mrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.mch{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff}.mch .ic{width:18px;height:18px}
+.mch.encours{background:#e0b400}.mch.ok{background:var(--ok)}.mch.ecart{background:var(--ko)}.mrow button{min-height:38px;padding:4px 9px;display:flex;align-items:center;gap:4px;font-size:13px;border-width:1.5px}.mrow button .ic{width:18px;height:18px}
+.ava{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 13px system-ui,sans-serif;margin-right:6px;vertical-align:middle;flex:none}
+.otab th .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}.opst{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.opst .ic{width:13px;height:13px}
+.ocell{display:flex;align-items:flex-start;gap:0}.ocell .opst{margin-top:3px}.mrs{display:block;font-size:14px;color:var(--mute)}
+.ohd{display:flex;align-items:center;gap:6px;margin:0 0 6px}.ohd .ic{width:22px;height:22px}
 .modal{border:2px solid var(--ko);border-radius:12px;padding:14px;margin-top:10px;background:var(--card)}
 @media(max-width:600px){header h1{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{opacity:.3}to{opacity:1}}}
@@ -127,7 +137,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.0 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.4 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -176,13 +186,13 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="a-statut"><h2 style="font-size:22px;margin-bottom:6px">📊 Statut inventaire <span id="a-sinv" class="hint"></span></h2>
     <div class="badge" id="a-badge"></div><div class="sbar" id="a-sbarw"><i id="a-sbar"></i></div><p class="hint" id="a-sbari" style="margin:0 0 6px"></p>
     <div id="a-stat" style="font-weight:700;margin-bottom:8px"></div><div id="a-smsg"></div>
-    <button class="pri hide" id="a-spub" style="width:100%;margin-bottom:10px">☁️ Publier l'inventaire en ligne</button>
-    <button class="pri" id="a-oxls" style="width:100%;margin-bottom:10px">⬇ Excel consolidé (depuis la base)</button>
-    <button id="a-ojson" style="width:100%;margin-bottom:10px">🧪 Fichier d'analyse (à envoyer à Claude)</button>
-    <button class="pri hide" id="a-rank" style="width:100%;margin-bottom:10px">🏆 Classement de l'équipe</button>
-    <div id="a-rankw" class="hide" style="margin-bottom:10px"><img id="a-rimg" alt="Classement" style="width:100%;border-radius:12px;border:1px solid var(--line)"><button class="pri" id="a-rshare" style="width:100%;margin-top:8px">📤 Partager l'image (WhatsApp…)</button></div>
-    <button class="dan" id="a-close" style="width:100%">🔒 Clôturer l'inventaire</button>
-    <button class="hide" id="a-reopen" style="width:100%;margin-top:8px">🔓 Rouvrir l'inventaire</button></div>
+    <div class="sact"><button class="pri hide" id="a-spub" style="grid-column:1/-1">☁️ Publier l'inventaire en ligne</button>
+    <button class="pri" id="a-oxls">⬇ Excel consolidé</button>
+    <button class="pri hide" id="a-rank">🏆 Classement</button>
+    <button class="sec" id="a-ojson" title="Fichier d'analyse à envoyer à Claude">🧪 Analyse</button>
+    <button class="dan" id="a-close">🔒 Clôturer</button>
+    <button class="sec hide" id="a-reopen">🔓 Rouvrir</button></div>
+    <div id="a-rankw" class="hide" style="margin-top:10px"><img id="a-rimg" alt="Classement" style="width:100%;border-radius:12px;border:1px solid var(--line)"><button class="pri" id="a-rshare" style="width:100%;margin-top:8px">📤 Partager l'image (WhatsApp…)</button></div></div>
   <div class="card hide" id="a-suivi"><h2 style="font-size:22px;margin-bottom:6px">📡 Suivi live</h2>
     <div id="a-ops" style="margin-bottom:10px;overflow-x:auto"></div>
     <div id="a-mlist" style="margin-top:4px"></div>
@@ -722,10 +732,12 @@ function drawOps(){const L=ML||[],by=new Map();
   const O=[...by.values()],now=Date.now(),act=O.filter(o=>o.la&&now-o.la<5*60e3).length;
   /* v4.10 : inventaire clos ou termine → plus de compteur d'inactivite (fige) */
   const fin=(()=>{const k=(invState()||{}).k;return k==='closed'||k==='closedInc'||k==='done'})();
-  const st=o=>fin?(o.ok+o.ec?'✅':'—'):!o.la?'⚪':now-o.la<5*60e3?'🟢':`🟠<br><span class="hint">${Math.round((now-o.la)/60e3)} min</span>`;
-  $('a-ops').innerHTML=O.length?`${fin?`<p style="margin:0 0 4px">👥 <b>${O.length}</b> opérateur${O.length>1?'s':''} · <span class="hint">inventaire terminé, suivi figé</span></p>`:`<p style="margin:0 0 4px">👥 <b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(🟢 actif · 🟠 inactif depuis…)</span></p>`}<table class="otab"><thead><tr><th>Opérateur</th><th>Modules</th><th>Galia</th><th>Durée moy.</th><th></th></tr></thead><tbody>${
+  const pill=(bg,ic,t)=>`<span class="opst" style="background:${bg}">${ic?IC[ic]:''}${t}</span>`;
+  const st=o=>fin?(o.ok+o.ec?pill('var(--ok)','chk','fini'):'<span class="hint">—</span>'):!o.la?pill('#8a877f','','absent'):now-o.la<5*60e3?pill('var(--ok)','','● actif'):pill('#d0701c','clk',`${Math.round((now-o.la)/60e3)} min`);
+  const AVC=['#2f6fb5','#7a4bb5','#1f7a3a','#b5502f','#0f7f86','#a3307a','#6b6b2a'],ava=t=>{const w=String(t||'?').replace(/\(.*\)/,'').trim(),i=(w.split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'?').toUpperCase();let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="ava" style="background:${AVC[h%AVC.length]}">${esc(i)}</span>`};
+  $('a-ops').innerHTML=O.length?`${fin?`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <span class="hint">inventaire terminé, suivi figé</span></span></p>`:`<p class="ohd">${IC.grp}<span><b>${O.length}</b> opérateur${O.length>1?'s':''} · <b>${act}</b> actif${act>1?'s':''} <span class="hint">(actif &lt; 5 min · sinon inactif depuis…)</span></span></p>`}<table class="otab"><thead><tr><th>${IC.usr}Opérateur</th><th>${IC.mod}Modules</th><th>${IC.box}Galia</th><th>${IC.clk}Durée moy.</th></tr></thead><tbody>${
     O.sort((a,b)=>String(a.op).localeCompare(String(b.op),'fr',{numeric:true})).map(o=>{const done=o.ok+o.ec;const nm=[...o.nms].filter(n=>n&&n!==o.op).join(', ');
-      return `<tr data-opr="${esc(o.op)}"><td><b>${esc(o.op)}</b>${nm?`<br><span class="hint">${esc(nm)}</span>`:''}</td><td>${o.ok}${o.ec?` <span style="color:var(--ko)">+${o.ec}⚠️</span>`:''}${o.enc?` · 🟡${o.enc}`:''}</td><td>${o.n}</td><td>${done?dur(o.d/done)+' /mod':'—'}<br><span class="hint">${o.n?(o.d/o.n/1000).toFixed(1)+' s /Galia':''}</span></td><td>${st(o)}</td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aucun opérateur connecté pour l\'instant.</p>'}
+      return `<tr data-opr="${esc(o.op)}"><td><div class="ocell">${ava(nm||o.op)}<span><b>${esc(o.op)}</b>${nm?`<br><span class="hint">${esc(nm)}</span>`:''}<br>${st(o)}</span></div></td><td>${o.ok}${o.ec?` <span style="color:var(--ko)">+${o.ec}⚠️</span>`:''}${o.enc?` · 🟡${o.enc}`:''}</td><td>${o.n}</td><td>${done?dur(o.d/done)+' /mod':'—'}<br><span class="hint">${o.n?(o.d/o.n/1000).toFixed(1)+' s /Galia':''}</span></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aucun opérateur connecté pour l\'instant.</p>'}
 setInterval(()=>{if(adminOpen&&S.adm&&S.adm.on&&!$('a-suivi').classList.contains('hide')){drawOps();drawStatut()}},30000);
 /* v4.7 : statut de l'inventaire (brouillon, publie, en cours, en pause > 5 min, termine, cloture complet / incomplet) */
 const PAUSE_MS=5*60e3;
@@ -741,27 +753,28 @@ function invState(){if(!S.adm)return null;if(!S.adm.on)return {k:'draft'};const 
   return {...b,k:'run'}}
 const hm=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
 const dm=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'';
+const IC={usr:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/></svg>',mod:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',box:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',clk:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',chk:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',wrn:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z" fill="currentColor"/><path d="M12 9.5v5M12 17.3v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',run:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',lst:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="6" r="1.7" fill="currentColor"/><circle cx="4" cy="12" r="1.7" fill="currentColor"/><circle cx="4" cy="18" r="1.7" fill="currentColor"/></svg>',grp:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2 20a7 7 0 0 1 14 0z" fill="currentColor"/><circle cx="17" cy="9" r="2.8" fill="currentColor" opacity=".55"/><path d="M15.5 13.5A6 6 0 0 1 22 20h-4.5" fill="currentColor" opacity=".55"/></svg>',xls:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="#1f7a3a" stroke="none"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="#fff" stroke-width="1.4"/><path d="M12 11v8m-3-3 3 3 3-3" stroke="#fff" stroke-width="2.2" fill="none"/></svg>',cup:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14v4M8 21h8M9.5 18h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',ana:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V5M14 20v-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.5" cy="10.5" r="3.6" fill="none" stroke="#2f6fb5" stroke-width="2.2"/><path d="m20.2 13.2 2.3 2.3" stroke="#2f6fb5" stroke-width="2.4" stroke-linecap="round"/></svg>',lock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',open:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',cloud:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.7 3.7 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16v-5m-2.5 2.3L12 10.8l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},icb=(id,ic,t)=>{const e=$(id);if(e)e.innerHTML=`${IC[ic]}<span>${t}</span>`};
 function drawStatut(){const card=$('a-statut');if(!card)return;const vis=!!(S.adm&&isAdm());card.classList.toggle('hide',!vis);if(!vis)return;
   const st=invState(),C={draft:'#8a877f',pub:'#2f6fb5',run:'#b88a00',pause:'#d0701c',done:'#1f7a3a',closed:'#3a3a3a',closedInc:'#3a3a3a'};
   const L={draft:['📝 Brouillon','Répartition en préparation · pas encore publiée'],
     pub:['📤 Publié · en attente des opérateurs',`Publié${st.at?' à '+hm(st.at):''} · aucun module commencé · 👥 ${st.ops} connecté${st.ops>1?'s':''}`],
     run:[`🟡 En cours · ${st.done} / ${st.N} modules`,`Commencé à ${hm(st.start)} · depuis ${dur(Date.now()-st.start)}`],
     pause:[`⏸ En pause depuis ${Math.round((st.since||0)/60e3)} min`,`En cours · ${st.done} / ${st.N} modules · aucune activité`],
-    done:['✅ Terminé · prêt à clôturer',`${st.N} / ${st.N} modules${st.ec?` · ${st.ec} écart${st.ec>1?'s':''}`:''} · ${dur(st.end-st.start)}`],
-    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`${st.N} / ${st.N} modules · durée ${dur(st.end-st.start)} (${hm(st.start)} → ${hm(st.end)})`],
+    done:['✅ Terminé · prêt à clôturer',`🧩 ${st.N} / ${st.N} modules${st.ec?` · ${st.ec} écart${st.ec>1?'s':''}`:''} · ⏱ ${dur(st.end-st.start)}`],
+    closed:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)}`,`🧩 ${st.N} / ${st.N} modules · ⏱ durée ${dur(st.end-st.start)} (${hm(st.start)} → ${hm(st.end)})`],
     closedInc:[`🔒 Clôturé le ${dm(st.at)} à ${hm(st.at)} · incomplet`,`${st.done} / ${st.N} modules · ${st.N-st.done} non fait${st.N-st.done>1?'s':''}`]}[st.k];
-  $('a-badge').style.background=C[st.k];$('a-badge').innerHTML=`<b>${L[0]}</b>${L[1]}`;card.dataset.state=st.k;
+  const cl=st.k==='closed'||st.k==='closedInc',vp=cl?`<span class="vpill" style="background:${st.valid?'var(--ok)':'var(--ko)'}">${st.valid?'✓ VALIDÉ':'✗ NON VALIDÉ'}</span>`:'';
+  $('a-badge').style.background=C[st.k];$('a-badge').innerHTML=`<b>${L[0]}${vp}</b>${L[1]}`;card.dataset.state=st.k;
   const showBar=st.k!=='draft';$('a-sbarw').classList.toggle('hide',!showBar);$('a-sbari').classList.toggle('hide',!showBar);
-  if(showBar){$('a-sbar').style.width=st.pct+'%';$('a-sbar').style.background=C[st.k];$('a-sbari').textContent=`${st.pct} % des modules`}
+  if(showBar){$('a-sbar').style.width=st.pct+'%';$('a-sbar').style.background=cl?(st.valid?'var(--ok)':'var(--ko)'):C[st.k];$('a-sbari').textContent=`${st.pct} % des modules`}
   $('a-stat').classList.toggle('hide',st.k==='draft');
-  const cl=st.k==='closed'||st.k==='closedInc';
   const z0w=st.z0?`<div style="border:2px solid var(--ko);border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;color:var(--ko)">⚠️ ${st.z0} module${st.z0>1?'s':''} validé${st.z0>1?'s':''} sans aucun scan : à refaire (libérez-les).</div>`:'';
   $('a-smsg').innerHTML=z0w+(st.k==='done'?`<div class="pop" style="border:2px solid var(--ok);border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700">🎉 Tous les modules sont faits.${st.ec?` Vérifiez ${st.ec>1?'les '+st.ec+' écarts':'l\'écart'} puis clôturez.`:' Vous pouvez clôturer.'}</div>`
-    :cl?`<div class="vd" style="background:${st.valid?'var(--ok)':'var(--ko)'}">${st.valid?'✓ VALIDÉ':'✗ NON VALIDÉ'}</div>`:st.k==='draft'?'<p class="hint">Les liens ne marchent pas tant que l\'inventaire n\'est pas publié.</p>':'');
+    :st.k==='draft'?'<p class="hint">Les liens ne marchent pas tant que l\'inventaire n\'est pas publié.</p>':'');
   $('a-spub').classList.toggle('hide',st.k!=='draft');$('a-spub').classList.toggle('pulse',st.k==='draft');
-  ['a-oxls','a-ojson'].forEach(i=>$(i).classList.toggle('hide',st.k==='draft'));$('a-oxls').textContent=cl?'⬇ Excel final':'⬇ Excel consolidé (depuis la base)';
+  ['a-oxls','a-ojson'].forEach(i=>$(i).classList.toggle('hide',st.k==='draft'));icb('a-oxls','xls',cl?'Excel final':'Excel');$('a-oxls').title='Excel consolidé depuis la base';icb('a-rank','cup','Classement');icb('a-ojson','ana','Analyse');icb('a-close','lock','Clôturer');icb('a-reopen','open','Rouvrir');icb('a-spub','cloud','Publier l\'inventaire en ligne');
   $('a-rank').classList.toggle('hide',!(st.k==='done'||cl));if(!(st.k==='done'||cl))$('a-rankw').classList.add('hide');
-  $('a-close').classList.toggle('hide',st.k==='draft'||cl);$('a-close').classList.toggle('pulse',st.k==='done');$('a-reopen').classList.toggle('hide',!cl);
+  $('a-close').classList.toggle('hide',st.k==='draft'||cl);$('a-close').classList.toggle('pulse',st.k==='done');$('a-reopen').classList.toggle('hide',!cl);{const rk=st.k==='done'||cl;$('a-close').style.gridColumn=rk?'':'1/-1';$('a-ojson').classList.toggle('sec',rk);}
   $('a-suivi').classList.toggle('hide',st.k==='draft')}
 $('a-spub').onclick=()=>$('a-pub').click();
 /* v4.9 : classement de l'equipe (Galia / min sur le temps passe dans ses modules, sans penalite) → image PNG a partager */
@@ -769,7 +782,7 @@ async function rankData(){const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDoc
   const nmOf=x=>x.nm||x.op||'?';
   for(const x of ML||[]){if(!E.has(x.id)||(x.st!=='ok'&&x.st!=='ecart'))continue;const k=x.op;const o=by.get(k)||{nm:nmOf(x),n:0,d:0,ec:0,rt:[]};const d=tms(x.t1)-tms(x.t0);if(d>0&&d<3*3600e3)o.d+=d;o.n+=x.n||0;if(x.st==='ecart')o.ec++;by.set(k,o)}
   q.forEach(d=>{const x=d.data(),o=by.get(x.op);if(o&&typeof x.rt==='number')o.rt.push(x.rt)});
-  const L=[...by.values()].map(o=>({...o,gm:o.d?o.n/(o.d/60000):0,rta:o.rt.length?o.rt.reduce((a,b)=>a+b,0)/o.rt.length/1000:null})).sort((a,b)=>b.gm-a.gm);
+  const L=[...by.values()].map(o=>({...o,gm:o.d?o.n/(o.d/60000):0,sg:o.n?o.d/o.n/1000:null,rta:o.rt.length?o.rt.reduce((a,b)=>a+b,0)/o.rt.length/1000:null})).sort((a,b)=>b.gm-a.gm);
   const st=invState()||{},tot=L.reduce((a,o)=>a+o.n,0),td=(st.end||Date.now())-st.start;
   return {L,st,tot,td,team:td>0?tot/(td/60000):0,shop:(INVD&&INVD.shops||[]).join(', '),no:S.adm.i,dt:S.adm.dt}}
 function rankPNG(R){const W=800,rows=R.L.length,H=640+rows*56+280,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -780,13 +793,13 @@ function rankPNG(R){const W=800,rows=R.L.length,H=640+rows*56+280,c=document.cre
   const st=R.st,valid=st.k==='closed'?st.valid:(st.ec===0&&st.done===st.N);g.fillStyle=valid?'#1f7a3a':'#b3261e';g.fillRect(0,140,W,56);
   T(`${R.tot} Galia · ${st.done} / ${st.N} modules · ${valid?'✓ VALIDÉ':'✗ NON VALIDÉ'+(st.ec?` (${st.ec} écart${st.ec>1?'s':''})`:'')}`,W/2,178,26,'#fff','700','center');
   const P=[[1,'#d9d9d9',140,'🥈'],[0,'#f6c400',190,'🥇'],[2,'#e0a96d',110,'🥉']],bw=220,gap=20,x0=(W-3*bw-2*gap)/2,base=520;
-  P.forEach(([i,col,h,md],k)=>{const o=R.L[i];if(!o)return;const x=x0+k*(bw+gap);rr(x,base-h,bw,h,16,col);T(md,x+bw/2,base-h+54,40,'#141414','400','center');T(o.nm,x+bw/2,base-h-48,30,'#141414','800','center');T(`${fr(o.gm)} Galia/min`,x+bw/2,base-h-14,22,'#555','500','center')});
-  let y=base+50;const cols=[[24,'#','left'],[70,'Opérateur','left'],[400,'Galia','right'],[530,'Durée','right'],[650,'/min','right'],[776,'Écarts','right']];
+  P.forEach(([i,col,h,md],k)=>{const o=R.L[i];if(!o)return;const x=x0+k*(bw+gap);rr(x,base-h,bw,h,16,col);T(md,x+bw/2,base-h+54,40,'#141414','400','center');T(o.nm,x+bw/2,base-h-72,30,'#141414','800','center');T(`${fr(o.gm)} Galia/min`,x+bw/2,base-h-40,21,'#555','500','center');if(o.sg!=null)T(`⏱ ${fr(o.sg)} s / Galia`,x+bw/2,base-h-12,21,'#1f5fa8','700','center')});
+  let y=base+50;const cols=[[24,'#','left'],[64,'Opérateur','left'],[355,'Galia','right'],[465,'Durée','right'],[560,'/min','right'],[675,'s/Galia','right'],[776,'Écarts','right']];
   cols.forEach(([x,t,a])=>T(t,x,y,20,'#888','600',a));y+=14;g.fillStyle='#eee';g.fillRect(16,y,W-32,2);
-  R.L.forEach((o,i)=>{y+=50;if(i<3){rr(16,y-36,W-32,50,10,['#fff8d6','#f4f4f4','#fbefe3'][i])}T(String(i+1),24,y,24,'#141414','700');T(o.nm.length>16?o.nm.slice(0,15)+'…':o.nm,70,y,26,'#141414','700');T(String(o.n),400,y,24,'#141414','500','right');
-    T(dur(o.d).replace(/ \d+ s$/,''),530,y,24,'#141414','500','right');T(fr(o.gm),650,y,26,'#141414','800','right');T(o.ec?`${o.ec} ⚠️`:'0 ✅',776,y,24,'#141414','500','right');y+=6});
+  R.L.forEach((o,i)=>{y+=50;if(i<3){rr(16,y-36,W-32,50,10,['#fff8d6','#f4f4f4','#fbefe3'][i])}T(String(i+1),24,y,24,'#141414','700');T(o.nm.length>14?o.nm.slice(0,13)+'…':o.nm,64,y,26,'#141414','700');T(String(o.n),355,y,24,'#141414','500','right');
+    T(dur(o.d).replace(/ \d+ s$/,''),465,y,24,'#141414','500','right');T(fr(o.gm),560,y,26,'#141414','800','right');T(o.sg!=null?fr(o.sg):'—',675,y,26,'#1f5fa8','800','right');T(o.ec?`${o.ec} ⚠️`:'0 ✅',776,y,24,'#141414','500','right');y+=6});
   y+=40;const best=[...R.L].filter(o=>o.rta!=null).sort((a,b)=>a.rta-b.rta)[0],most=[...R.L].sort((a,b)=>b.n-a.n)[0],z=R.L.filter(o=>!o.ec).length;
-  const A=[['⚡ Lecture la plus rapide',best?`${best.nm} · ${fr(best.rta,2)} s`:'—'],['📦 Le plus de boxes',most?`${most.nm} · ${most.n}`:'—'],['🎯 Zéro écart',`${z} opérateur${z>1?'s':''} sur ${R.L.length}`],['📈 Rythme de l\'équipe',`${fr(R.team,0)} Galia/min`]];
+  const A=[['⚡ Lecture la plus rapide',best?`${best.nm} · ${fr(best.rta,2)} s`:'—'],['📦 Le plus de boxes',most?`${most.nm} · ${most.n}`:'—'],['🎯 Zéro écart',`${z} opérateur${z>1?'s':''} sur ${R.L.length}`],['📈 Rythme de l\'équipe',`${fr(R.team,0)} Galia/min${R.tot?` · ${fr(R.td/R.tot/1000)} s/Galia`:''}`]];
   A.forEach(([t,v],i)=>{const x=24+(i%2)*388,yy=y+Math.floor(i/2)*110;g.strokeStyle='#e5e5e5';g.lineWidth=3;g.beginPath();g.roundRect(x,yy,364,94,14);g.stroke();T(t,x+16,yy+38,22,'#141414','800');T(v,x+16,yy+74,22,'#444','500')});
   T('Inventaire Galia · FORVIA Salé',W/2,H-24,18,'#999','500','center');return c}
 let RANKB=null;
@@ -796,16 +809,16 @@ $('a-rank').onclick=async()=>{const E0=$('a-err'),b=$('a-rank');b.disabled=true;
   catch(x){E0.style.color='var(--ko)';E0.textContent='Classement impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
 $('a-rshare').onclick=()=>{if(RANKB)shareXlsx(`classement_${S.adm.i}.png`,RANKB,m=>{$('a-err').style.color='var(--ok)';$('a-err').textContent=m})};
 function drawSuivi(L){ML=L;drawSPlan();const tot=new Set(S.adm.rows.flatMap(w=>listMods(w.c).map(m=>m.id))).size,c={encours:0,ok:0,ecart:0};let n=0;L.forEach(x=>{c[x.st]=(c[x.st]||0)+1;n+=x.n||0});
-  $('a-stat').innerHTML=`⬜ ${Math.max(0,tot-L.length)} à faire · 🟡 ${c.encours} en cours · 🟢 ${c.ok} validé${c.ok>1?'s':''} · 🔴 ${c.ecart} écart${c.ecart>1?'s':''}<br><span class="hint">${n} Galia dans les modules validés</span>`;
+  $('a-stat').innerHTML=`<div class="stt"><div><b><i style="background:#8a877f"></i>${Math.max(0,tot-L.length)}</b> <span>à faire</span></div><div><b><i style="background:#e0b400"></i>${c.encours}</b> <span>en cours</span></div><div><b><i style="background:var(--ok)"></i>${c.ok}</b> <span>validé${c.ok>1?'s':''}</span></div><div><b><i style="background:var(--ko)"></i>${c.ecart}</b> <span>écart${c.ecart>1?'s':''}</span></div></div><span class="hint">📦 ${n} Galia dans les modules validés</span>`;
   drawOps();drawStatut();
-  const ico={encours:'🟡',ok:'🟢',ecart:'🔴'},lab={encours:'en cours',ok:'validé',ecart:'écart'};
-  const row=x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1">${ico[x.st]||'⬜'} <b>${esc(x.id)}</b> · ${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · ${x.n||0}/${x.pre??'?'}`:''}</span>${1?`<button data-rel="${esc(x.id)}" style="min-height:40px">🔓 Libérer</button>`:''}</div>`;
+  const ico={encours:'run',ok:'chk',ecart:'wrn'},lab={encours:'en cours',ok:'validé',ecart:'écart'};
+  const row=x=>`<div class="mrow"><span class="mch ${esc(x.st)}">${IC[ico[x.st]]||''}</span><span style="flex:1;min-width:0"><b>${esc(x.id)}</b><span class="mrs"><span style="display:none"> · </span>${esc(x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op)} · ${lab[x.st]||x.st}${x.st!=='encours'?` · 📦 ${x.n||0}/${x.pre??'?'}`:''}</span></span>${1?`<button data-rel="${esc(x.id)}">${IC.open}<span>Libérer</span></button>`:''}</div>`;
   const enc=L.filter(x=>x.st==='encours').sort((a,b)=>a.id.localeCompare(b.id)),done=L.filter(x=>x.st!=='encours').sort((a,b)=>tms(b.t1)-tms(a.t1)),last=done.slice(0,3),rest=done.slice(3);
   const open=$('a-mall')&&$('a-mall').open;
   $('a-mlist').innerHTML=!L.length?'<p class="hint">Aucun module commencé pour l\'instant.</p>':
-    `<div class="mgrp">🟡 En cours (${enc.length})</div>${enc.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
-    `<div class="mgrp">🕒 Derniers validés</div>${last.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
-    (rest.length?`<details id="a-mall"${open?' open':''} style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;min-height:40px">📋 Tous les autres modules validés (${rest.length})</summary>${rest.map(row).join('')}</details>`:'')}
+    `<div class="mgrp" style="color:#b88a00">${IC.run}<span>En cours (${enc.length})</span></div>${enc.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
+    `<div class="mgrp">${IC.clk}<span>Derniers validés</span></div>${last.map(row).join('')||'<p class="hint" style="margin:2px 0">Aucun.</p>'}`+
+    (rest.length?`<details id="a-mall"${open?' open':''} style="margin-top:6px"><summary style="font-weight:700;cursor:pointer;min-height:40px">${IC.lst.replace('class="ic"','class="ic" style="width:18px;height:18px;vertical-align:-3px;margin-right:4px"')}Tous les autres modules validés (${rest.length})</summary>${rest.map(row).join('')}</details>`:'')}
 function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prepOpen;['a-prepc','a-repc','a-consc'].forEach(i=>$(i).classList.toggle('hide',!open));
   $('a-prepbar').classList.toggle('hide',!on);
   $('a-qlinks').innerHTML=on&&!open?S.adm.rows.map((w,i)=>`<button class="pri" data-act="send" data-i="${i}" style="flex:1 1 45%;min-height:44px">📤 ${esc(w.op===LIB?'Lien (mode libre)':w.op)}</button>`).join(''):'';

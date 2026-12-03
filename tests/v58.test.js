@@ -8,7 +8,7 @@ test('libérer un module validé : confirmation renforcée, Galia effacés, l\'o
   const h=await linkOf(adm,'Libre (tous)');const a=await operator(t,h,'Oussama');
   await a.click('#pick-plan [data-m="ZZ-Z01"]');await count(a,2);for(const g of ['S400580001','S400580002'])await typeScan(a,g);await nG(a,2);await a.click('#b-end');
   await a.waitForSelector('#pick:not(.hide)');
-  await adm.waitForFunction(()=>/ZZ-Z01 · Oussama · validé · 2\/2/.test(document.getElementById('a-mlist').textContent));
+  await adm.waitForFunction(()=>/ZZ-Z01 · Oussama · validé · 📦 2\/2/.test(document.getElementById('a-mlist').textContent));
   await adm.waitForFunction(()=>document.querySelector('#a-mlist [data-rel="ZZ-Z01"]'));
   let w='';adm.once('dialog',d=>{w=d.message();d.accept()});await adm.click('#a-mlist [data-rel="ZZ-Z01"]');
   assert.match(w,/ZZ-Z01 est VALIDÉ par Oussama \(2 Galia\)/);

@@ -42,7 +42,7 @@ test('mode Libre : verrou en direct, doublon entre téléphones, suivi admin, li
   await achraf.click('#pick-plan [data-m="ZZ-Z03"]');await count(achraf,1);await typeScan(achraf,'S400333333');await nG(achraf,2);
   await achraf.waitForFunction(()=>/synchronisé/.test(document.getElementById('s-sync').textContent));
   await adm.waitForFunction(()=>/2 validés[\s\S]*1 en cours|1 en cours[\s\S]*2 validés/.test(document.getElementById('a-stat').textContent));
-  assert.match(await adm.textContent('#a-stat'),/⬜ 4 à faire/);assert.match(await adm.textContent('#a-stat'),/3 Galia/);
+  assert.match(await adm.textContent('#a-stat'),/4 à faire/);assert.match(await adm.textContent('#a-stat'),/3 Galia/);
   adm.once('dialog',d=>d.accept());await adm.click('#a-mlist [data-rel="ZZ-Z03"]');
   await adm.waitForFunction(()=>/ZZ-Z03 libéré/.test(document.getElementById('a-err').textContent));
   await tarik.waitForFunction(()=>{const e=document.querySelector('#pick-plan [data-m="ZZ-Z03"]');return e&&!/\b(a|s|ok|ko)\b/.test(e.className)});
