@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v6.3)
+## Fonctionnement de l'app (état actuel : v6.4)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -182,6 +182,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v6.4 | **Classement : temps moyen par Galia** (demande de Younes, même chiffre que « s /Galia » du Suivi live = durée dans ses modules ÷ Galia, `sg` dans `rankData`) : ligne « ⏱ 0,6 s / Galia » sous chaque marche du podium, colonne **s/Galia** (bleue) dans le tableau, et « · x s/Galia » dans 📈 Rythme de l'équipe (durée totale ÷ Galia) |
 | v6.3 | **Icônes du Suivi live** : en-tête 👥 (icône groupe), colonnes avec icônes (opérateur, modules, Galia, durée) ; chaque opérateur a un **avatar rond coloré avec ses initiales** (`ava`) et une **pastille d'état sous son nom** (`opst` : ● actif / ⏱ n min / ✓ fini / absent, la 5e colonne est supprimée : plus de débordement à droite) ; modules : **carré de couleur avec icône** (`mch` : sablier en cours, coche validé, triangle écart), nom du module en gras puis « opérateur · statut · 📦 n/compté » en dessous (`mrs`, texte inchangé pour les tests), bouton « Libérer » compact avec cadenas ouvert ; titres de sections avec icônes (sablier, horloge, liste) |
 | v6.2 | **Icônes du Statut inventaire** : boutons avec icônes dessinées en SVG (`IC`, `icb()`) qui montrent le contenu : tableau vert avec flèche (Excel / Excel final), coupe (Classement), graphique + loupe (Analyse), cadenas fermé / ouvert (Clôturer / Rouvrir), nuage (Publier) ; compteurs en **4 tuiles** (`.stt` : point de couleur + gros chiffre + libellé : à faire / en cours / validés / écart) ; 📦 Galia, 🧩 modules, ⏱ durée dans le bandeau ; correctif : `.sact .hide` (les boutons cachés réapparaissaient avec `display:flex`) |
 | v6.1 | **Statut inventaire (admin) réorganisé** (disposition A choisie par Younes) : verdict **✓ VALIDÉ / ✗ NON VALIDÉ en pastille dans le bandeau** (`.vpill`, plus de gros bloc `.vd` dans `#a-smsg`) ; barre de progression verte (ou rouge) une fois clôturé (invisible avant en mode sombre) ; boutons en **grille 2×2** (`.sact`) aux libellés courts : ⬇ Excel consolidé / Excel final · 🏆 Classement · 🧪 Analyse · 🔒 Clôturer / 🔓 Rouvrir ; « Clôturer » sur toute la largeur tant que le classement n'est pas disponible ; image du classement sous la grille |

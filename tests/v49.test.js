@@ -13,7 +13,7 @@ test('classement : bouton à la fin, image avec tous les opérateurs, partage', 
   await mod(a,'ZZ-Z01',2);await mod(b,'ZZ-Z02',1);await mod(a,'ZZ-Z03',2);
   await adm.waitForFunction(()=>/Terminé/.test(document.getElementById('a-badge').textContent));
   assert.ok(await adm.isVisible('#a-rank'));await adm.click('#a-rank');await adm.waitForSelector('#a-rankw:not(.hide)');
-  const sz=await adm.evaluate(()=>{const i=document.getElementById('a-rimg');return [i.naturalWidth,i.naturalHeight,i.src.slice(0,22)]});
+  if(process.env.SHOT){const u=await adm.evaluate(()=>document.getElementById('a-rimg').src);require('fs').writeFileSync(process.env.SHOT+'/rank.png',Buffer.from(u.split(',')[1],'base64'))}const sz=await adm.evaluate(()=>{const i=document.getElementById('a-rimg');return [i.naturalWidth,i.naturalHeight,i.src.slice(0,22)]});
   assert.equal(sz[0],800);assert.ok(sz[1]>800);assert.equal(sz[2],'data:image/png;base64,');
   const f=await downloadTo(adm,'#a-rshare','classement.png');assert.ok(fs.statSync(f).size>20000);
   const R=await adm.evaluate(async()=>{const r=await window.__st().rankData();return r.L.map(o=>[o.nm,o.n])});
