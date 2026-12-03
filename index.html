@@ -25,6 +25,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 header{background:#141414;color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:6px solid var(--y)}
+#live{padding:8px max(4vw,14px);font-size:15px;line-height:1.45}#live.lv-on{background:#16a34a;color:#fff}#live.lv-off{background:#6b7280;color:#fff}#live b.lvt{font-size:18px}
+.qrr{border:2px solid var(--ok);border-radius:12px;padding:10px;margin-top:10px;font-weight:700}
 header h1{font-size:28px;flex:1}.lng{background:transparent;color:#fff;border:2px solid #fff;border-radius:10px;min-height:40px;min-width:48px;padding:2px 10px;font-weight:700;font-size:18px}
 [dir=rtl] .plan,[dir=rtl] #pick-plan,[dir=rtl] .sess .ltr{direction:ltr}[dir=rtl]{text-align:right}[dir=rtl] input,[dir=rtl] .cnt4,[dir=rtl] #ovl{text-align:center}.ver{display:inline-block;font-family:Barlow,sans-serif;font-size:13px;font-weight:600;background:var(--y);color:#141414;border-radius:99px;padding:2px 10px;vertical-align:middle;white-space:nowrap}
 nav{display:flex;gap:6px}
@@ -125,7 +127,8 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v5.3 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v5.4 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
   <div class="card">
@@ -169,7 +172,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <p class="hint" id="a-err" style="font-weight:700"></p>
   </div>
   <div class="card" id="a-repc"><h2 style="font-size:22px;margin-bottom:6px" id="a-listh">Répartition</h2><div id="a-list"></div><p class="hint" id="a-empty">Aucune affectation pour l'instant.</p>
-    <div id="a-pubc" class="hide"><button class="pri" id="a-pub" style="width:100%;margin-top:10px">☁️ Publier l'inventaire en ligne</button><p class="hint" id="a-pubi" style="font-weight:700"></p></div></div>
+    <div id="a-pubc" class="hide"><label for="a-by" style="margin-top:10px">Créé par (affiché aux opérateurs)</label><input type="text" id="a-by" placeholder="Votre nom" maxlength="40"><button class="pri" id="a-pub" style="width:100%;margin-top:10px">☁️ Publier l'inventaire en ligne</button><p class="hint" id="a-pubi" style="font-weight:700"></p></div></div>
   <div class="card hide" id="a-statut"><h2 style="font-size:22px;margin-bottom:6px">📊 Statut inventaire <span id="a-sinv" class="hint"></span></h2>
     <div class="badge" id="a-badge"></div><div class="sbar" id="a-sbarw"><i id="a-sbar"></i></div><p class="hint" id="a-sbari" style="margin:0 0 6px"></p>
     <div id="a-stat" style="font-weight:700;margin-bottom:8px"></div><div id="a-smsg"></div>
@@ -206,6 +209,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span> <span id="s-sync"></span></span></div>
   <div class="card hide" id="pick" style="margin-bottom:12px;border:2px solid var(--y)"><h2 style="font-size:22px;margin-bottom:4px">Choisissez un module libre</h2><p class="hint" id="pick-i"></p>
     <div class="pbar"><b>Touchez un module gris</b><button id="kpz-out" aria-label="Dézoomer">➖</button><button id="kpz-in" aria-label="Zoomer">➕</button></div><div id="pick-plan"></div>
+    <button class="pri" id="pick-qr" style="width:100%;margin-top:10px">📷 Scanner le QR du rack</button><div id="pick-qrr" class="qrr hide"></div>
     <div class="plg"><span><i style="background:#e9e7df"></i>libre</span><span><i style="background:#f6c400"></i>à vous</span><span><i style="background:#9fc5e8"></i>pris</span><span><i style="background:#1f7a3a"></i>validé</span><span><i style="background:#b3261e"></i>écart</span></div>
     <button class="dan" id="pick-end" style="width:100%;margin-top:10px">🏁 Terminer mon inventaire</button></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
@@ -310,7 +314,7 @@ const fmtD=ms=>{const t=Math.round(ms/1000),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p
 const chr=ms=>{const t=Math.max(0,ms/1000|0),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p=n=>String(n).padStart(2,'0');return hh?`${hh}:${p(m)}:${p(s)}`:`${m}:${p(s)}`};
 function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':'scan';$('v-start').classList.toggle('hide',v!=='start');$('v-admin').classList.toggle('hide',v!=='admin');if(v==='admin')drawAdm();if(v==='start')drawAssign();$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();return v}
 function render(){
-  const v=view();
+  const v=view();drawLive();
   $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
   if(S.sess&&!S.sess.end&&curId()&&curId()+S.sess.start!==SHOWN){SHOWN=curId()+S.sess.start;ev('show')}
   if(S.sess){const ms=smods(),id=curId();$('locv').textContent=id;$('locl').textContent='Galia dans ce module';$('locn').textContent=inMod(id);$('s-prog').textContent=`${S.sess.cur+1} / ${ms.length}`;$('locbox').querySelector('small').textContent='Module en cours'}
@@ -354,6 +358,7 @@ function wrongMod(d){const s=S.sess,m=s&&smods()[s.cur];if(!m||!d.e||d.e===m.id)
 function handle(raw,ref,manual,chk){
   const v=String(raw).trim(); if(!v) return;
   if(!S.sess||S.sess.end){fb('Commencez un inventaire (rack + shopstock) avant de scanner.','wa');return}
+  {const rm=rackMod(v);if(rm){rackSeen(rm,v);return}}
   if(S.sess.cur<0){fb('Choisissez d\'abord un module sur le plan.','wa');return}
   if(smods()[S.sess.cur].pre==null){fb(`Tapez d'abord le nombre de boxes du module ${curId()}.`,'wa');$('precnt').focus();return}
   const g=normG(v)||(/^(400\d{6}|0\d{8})$/.test(v)?v:'');
@@ -375,7 +380,7 @@ function handle(raw,ref,manual,chk){
 }
 const inp=$('scan');let tm=null;
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);handle(inp.value);inp.value=''}});
-const isComplete=v=>!!normG(v)||/^(400\d{6}|0\d{8})$/.test(v)||isRef(v);
+const isComplete=v=>!!normG(v)||/^(400\d{6}|0\d{8})$/.test(v)||isRef(v)||!!rackMod(v);
 inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(isComplete(inp.value.trim())){handle(inp.value);inp.value=''}},250)});
 document.addEventListener('click',e=>{if(location.hash!=='#rapport'&&!stream&&!matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,select,button,textarea,a'))inp.focus()});
 $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim();save()});
@@ -658,10 +663,12 @@ $('a-out').onclick=async()=>{try{const f=await fbase();if(admUnsub){admUnsub();a
 $('a-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v===(S.adm.mode||'reparti'))return;
   if(S.adm.rows.length&&!confirm('Changer de mode remet la répartition à zéro. Continuer ?'))return;S.adm.rows=[];S.adm.mode=v;save();$('a-err').textContent='';drawAdm()};
 $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dataset.msg='1';if(!S.adm.rows.length){I.textContent='Ajoutez d\'abord des modules.';return}
+  const cb=$('a-by').value.trim();if(!cb){I.textContent='Tapez votre nom dans « Créé par » : il sera affiché aux opérateurs.';$('a-by').focus();return}try{localStorage.setItem('inv_by',cb)}catch(e){}
+  const ct=S.adm.on&&S.adm.on.ct||Date.now();
   const mode=S.adm.mode||'reparti',ops={},all=[];for(const w of S.adm.rows){const ids=listMods(w.c).map(m=>m.id);if(mode==='reparti')ops[w.op]=ids;all.push(...ids)}
   const mods=[...new Set(all)],shops=[...new Set(S.adm.rows.flatMap(w=>w.c.map(c=>c.s)))],id=S.adm.on?S.adm.on.id:S.adm.i+'-'+key12();I.textContent='Publication…';
-  try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,t:f.F.serverTimestamp()}),15000);
-    S.adm.on={id,mode,sig:admSig()};S.adm.prepOpen=false;save();I.style.color='var(--ok)';I.textContent=`✓ Inventaire publié en ligne. Envoyez ${mode==='libre'?'le lien':'les liens'} avec « 📤 Envoyer le lien ».`;drawAdm();watchAdm()}
+  try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp()}),15000);
+    S.adm.on={id,mode,sig:admSig(),ct};S.adm.prepOpen=false;save();I.style.color='var(--ok)';I.textContent=`✓ Inventaire publié en ligne. Envoyez ${mode==='libre'?'le lien':'les liens'} avec « 📤 Envoyer le lien ».`;drawAdm();watchAdm()}
   catch(e){I.textContent=netErr(e)?'Pas de réseau : publication impossible, réessayez.':'Publication refusée ('+(e.code||e.message)+'). Êtes-vous connecté avec le compte admin ?'}};
 let INVD=null,invUnsub=null;
 function watchAdm(){if(admUnsub){admUnsub();admUnsub=null}if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
@@ -832,7 +839,7 @@ async function startOnline(){const I=$('i-start');I.style.color='var(--ko)';I.te
   try{const inv=ONINV||await loadInv();if(!inv.open){I.textContent='Cet inventaire est clôturé.';return}const nm=$('op').value.trim(),op=S.online.op||nm;if(!nm||(S.online.op&&nm===S.online.op)){I.textContent='Tapez votre nom.';$('op').focus();return}
     const ids=inv.mode==='libre'?[]:(inv.ops[op]||[]);if(inv.mode!=='libre'&&!ids.length){I.textContent='Aucun module pour cet opérateur.';return}
     try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
-    S.op=nm;S.scans=[];S.dup=0;S.nok=0;S.sess={rack:inv.mode==='libre'?'mode libre':`${ids.length} modules`,shop:inv.shops.join(', '),op:op===nm?nm:`${nm} (${op})`,slot:op,nm,inv:inv.no,start:Date.now(),end:null,man:null,mods:ids.map(id=>({id,st:'todo',man:null})),cur:inv.mode==='libre'?-1:0,on:{id:S.online.id,mode:inv.mode}};
+    S.op=nm;S.scans=[];S.dup=0;S.nok=0;S.sess={rack:inv.mode==='libre'?'mode libre':`${ids.length} modules`,shop:inv.shops.join(', '),op:op===nm?nm:`${nm} (${op})`,slot:op,nm,inv:inv.no,start:Date.now(),end:null,man:null,mods:ids.map(id=>({id,st:'todo',man:null})),cur:inv.mode==='libre'?-1:0,on:{id:S.online.id,mode:inv.mode,cb:inv.cb||'',ct:inv.ct||0}};
     I.textContent='Lecture de vos modules déjà faits…';let k=0;try{k=await restoreMine()}catch(e){}
     I.textContent='';save();render();scrollTo(0,0);watchOp();presence();
     fb(S.sess.resumed?`☁️ Vous reprenez votre module en cours : ${S.sess.resumed}.`:k?`☁️ ${k} module${k>1?'s':''} déjà validé${k>1?'s':''} retrouvé${k>1?'s':''} dans la base : on reprend où vous en étiez.`:inv.mode==='libre'?'Choisissez un module libre sur le plan.':'Comptez les boxes du premier module et tapez le nombre.',k?'ok':'')}
@@ -853,7 +860,33 @@ async function watchOp(){if(opUnsub||!S.sess||!S.sess.on)return;try{const f=awai
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
   ev('libere',{n:inMod(m.id)});if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
-function drawPick(){const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<p class="hint">Chargement du plan…</p>';watchOp();return}
+/* v5.4 : bandeau LIVE (inventaire en ligne : n°, créé par, date) ou hors ligne, sur tous les écrans opérateur */
+function drawLive(){const e=$('live');if(!e)return;const s=S.sess;if(!s&&adminOpen){e.className='hide';return}let on=null;
+  if(s&&s.on)on={no:s.inv,cb:s.on.cb,ct:s.on.ct,mode:s.on.mode,shop:s.shop,sy:$('s-sync').textContent};
+  else if(!s&&S.online)on=ONINV?{no:ONINV.no,cb:ONINV.cb,ct:ONINV.ct,mode:ONINV.mode,shop:(ONINV.shops||[]).join(', ')}:{no:'…'};
+  const dt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const h=on?`<b class="lvt">🟢 LIVE · ${esc(on.no||'')}</b><br>${on.cb?`<span>Créé par</span> <b>${esc(on.cb)}</b>`:'<span>Créé par l\'admin</span>'}${on.ct?` · <span>${dt(on.ct)} à ${hm(on.ct)}</span>`:''}<br><span>${on.mode==='libre'?'Mode Libre':on.mode?'Mode Réparti':''}</span>${on.shop?' · '+esc(on.shop):''}${on.sy?' · '+esc(on.sy):''}`
+    :'📴 <b>Mode hors ligne</b> · <span>rien n\'est envoyé à l\'admin en direct</span>';
+  const c=on?'lv-on':'lv-off';if(e.className!==c)e.className=c;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
+/* v5.4 : QR des barres de rack « CH2-H04-N03 » = rack CH, côté 2, module H04, niveau N03 (ignoré) → module CH2-H04 */
+let ALLM=null;
+function rackMod(raw){const t=String(raw).toUpperCase().replace(/\s+/g,'');if(normG(t)||isRef(raw))return '';const m=t.match(/(?:^|[^A-Z0-9])([A-Z]{2})([12]?)[-_]*([A-Z])(\d{2})(?![0-9])/)||t.match(/^([A-Z]{2})([12]?)[-_]*([A-Z])(\d{2})(?![0-9])/);if(!m)return '';
+  const id=m[1]==='ZZ'?`ZZ-${m[3]}${m[4]}`:`${m[1]}${m[2]}-${m[3]}${m[4]}`;
+  if(!ALLM)ALLM=new Set(['Découpe','AMS','ABL','ZUND','Glaçage'].flatMap(sh=>allMods(sh).map(x=>x.id)));return ALLM.has(id)?id:''}
+function rackSeen(id,raw){const s=S.sess;ev('rack',{e:id,raw:String(raw).slice(0,40)});
+  if(s.cur>=0){const c=curId();if(c&&c!==id)signal('ko',`📍 QR du rack : ${id}. Vous scannez ${c} : êtes-vous devant le bon module ?`);else fb(`📍 QR du rack : ${id} ✓`,'ok');return}
+  if(!s.on||s.on.mode!=='libre'){fb(`📍 QR du rack : ${id}`,'');return}
+  const inv=ONINV;if(inv&&!inv.mods.includes(id)){signal('ko',`📍 ${id} ne fait pas partie de cet inventaire.`);return}
+  const x=OPM[id],me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,lv=(String(raw).toUpperCase().match(/N\d{1,2}\s*$/)||[''])[0];
+  const q=$('pick-qrr');q.classList.remove('hide');
+  if(x&&x.st==='encours'&&x.uid!==me){q.innerHTML=`📍 Module détecté : <b>${esc(id)}</b><br><span>🔒 déjà pris par ${esc(x.nm||x.op)}</span>`;signal('ko',`🔒 ${id} est déjà pris par ${x.nm||x.op}.`);return}
+  if(x&&x.st!=='encours'){q.innerHTML=`📍 Module détecté : <b>${esc(id)}</b><br><span>${id} est déjà terminé.</span>`;signal('ko',`${id} est déjà terminé (${x.nm||x.op}).`);return}
+  q.innerHTML=`📍 Module détecté : <b>${esc(id)}</b>${lv?`<br><small>(niveau ${esc(lv)} ignoré)</small>`:''}<button class="pri" id="pick-qrok" style="width:100%;margin-top:8px;background:var(--ok)">✅ Prendre ce module</button>`;
+  $('pick-qrok').onclick=()=>{q.classList.add('hide');if(stream)stopCam();pickMod(id)};signal('ok',`📍 Module détecté : ${id}`);q.scrollIntoView({block:'center'})}
+try{$('a-by').value=localStorage.getItem('inv_by')||''}catch(e){}
+const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner le QR du rack'};
+$('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream)$('camw').scrollIntoView({block:'center'})};
+function drawPick(){qrBtn();const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<p class="hint">Chargement du plan…</p>';watchOp();return}
   const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,set=new Set(inv.mods),k=id=>{const x=OPM[id];return !x?'':x.st==='ok'?'ok':x.st==='ecart'?'ko':x.uid===me?'s':'a'};
   const c={l:0,p:0,v:0};inv.mods.forEach(id=>{const x=OPM[id];if(!x)c.l++;else if(x.st==='encours')c.p++;else c.v++});
   $('pick-i').innerHTML=!c.l&&!c.p?`<b style="color:var(--ok)">✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».</b>`:`${c.l} libre${c.l>1?'s':''} · ${c.p} en cours · ${c.v} terminé${c.v>1?'s':''} (toute l'équipe)`;
@@ -877,7 +910,7 @@ $('pick-end').onclick=()=>{const s=S.sess,ms=smods().filter(m=>m.st!=='todo');if
   if(!confirm(`Terminer votre inventaire (${ms.length} module${ms.length>1?'s':''} validé${ms.length>1?'s':''}) ?`))return;ev('fin');flushLog();s.mods=ms;s.cur=ms.length-1;
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0)};
 function track(p){PEND++;syncUI();return p.finally(()=>{PEND--;syncUI()})}
-function syncUI(){const e=$('s-sync');if(!e)return;e.textContent=!S.sess||!S.sess.on?'':!navigator.onLine?`📴 hors ligne${PEND?' · '+PEND+' en attente':''}`:PEND?`☁️ ${PEND} en attente`:'☁️ synchronisé'}
+function syncUI(){const e=$('s-sync');if(!e)return;setTimeout(drawLive,0);e.textContent=!S.sess||!S.sess.on?'':!navigator.onLine?`📴 hors ligne${PEND?' · '+PEND+' en attente':''}`:PEND?`☁️ ${PEND} en attente`:'☁️ synchronisé'}
 addEventListener('online',()=>{syncUI();ev('net',{on:1});flushLog()});addEventListener('offline',()=>{syncUI();ev('net',{on:0})});
 /* envoi du journal : un document par lot, cree une seule fois (jamais modifie) */
 async function flushLog(){const s=S.sess;if(!s||!s.on||!S.lg||!S.lg.length)return;const b=S.lg.splice(0,200);S.lgk=(S.lgk||0)+1;const k=S.lgk;save();
@@ -902,7 +935,7 @@ $('b-chg').onclick=async()=>{const s=S.sess,m=smods()[s.cur];if(!m)return;const 
 async function onDel(g){try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
 async function onMod(m,st){const id=S.sess.on.id;try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
 if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
-window.__on={fx:()=>FX,S:()=>S};Object.defineProperty(window,"__D",{get:()=>D});window.__handle=(v)=>handle(v);window.__st=()=>({drawStatut,invState,rankData,rankPNG});/* acces pour les tests automatiques */
+window.__on={fx:()=>FX,S:()=>S};Object.defineProperty(window,"__D",{get:()=>D});window.__handle=(v)=>handle(v);window.__rack=v=>rackMod(v);window.__st=()=>({drawStatut,invState,rankData,rankPNG});/* acces pour les tests automatiques */
 
 /* ---- Export Excel ---- */
 function xlsBlob(){const s=S.sess;
@@ -1036,6 +1069,7 @@ function process(codes){
   $('dbg').textContent='Dernier code lu : '+codes.map(c=>c.t).join('  |  ').slice(0,160);
   const now=Date.now();for(const [k,v] of recent)if(now-v>4000)recent.delete(k);
   const gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>isRef(c.t));
+  {const rk=codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&rackMod(c.t));for(const c of rk){const n=!recent.has(c.t);recent.set(c.t,now);if(n)handle(c.t)}}
   if(S.wl){const locs=codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&isLoc(c.t));for(const c of locs){const n=!recent.has(c.t);recent.set(c.t,now);if(n)handle(c.t)}}
   for(const c of gs){
     let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d&&dd<8*Math.max(r.q||0,c.q||0,20)){d=dd;best=r}}
@@ -1193,7 +1227,7 @@ const AR_X={
 'Doublons':'مكرر','Durée':'المدة','✖ Quitter l\'inventaire':'✖ خروج من لانفونتير',"Quitter l'inventaire ?":'تخرج من لانفونتير؟',"📤 Envoyer le rapport d'abord":'📤 صيفط الرابور قبل',
 'Oui, quitter':'نعم، خرج',"Continuer l'inventaire":'كمّل لانفونتير','Derniers scans':'آخر السكانات',"Aucun scan pour l'instant.":'حتى سكان مازال.',
 "Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.":'واجد. اضغط على « شغّل السكان » ووجّه على QR ديال Galia (لتحت فالإتيكيت) من 15 حتى 30 سم.',
-'🔢 Lire le numéro imprimé':'🔢 اقرا الرقم المطبوع','Caméra active':'الكاميرا خدامة','Choisissez un module libre':'اختار موديل خاوي','Touchez un module gris':'اضغط على موديل رمادي',
+'🔢 Lire le numéro imprimé':'🔢 اقرا الرقم المطبوع','Caméra active':'الكاميرا خدامة','Créé par':'دارو','Créé par l\'admin':'دارو الأدمين','Mode Libre':'مود Libre','Mode Réparti':'مود Réparti','Mode hors ligne':'مود بلا ريزو',"rien n'est envoyé à l'admin en direct":'والو ما كيمشي للأدمين دابا','📷 Scanner le QR du rack':'📷 سكاني QR ديال الراك','⏹ Arrêter la caméra':'⏹ وقّف الكاميرا','📍 Module détecté :':'📍 الموديل لي تلقى:','✅ Prendre ce module':'✅ خود هاد الموديل','Choisissez un module libre':'اختار موديل خاوي','Touchez un module gris':'اضغط على موديل رمادي',
 'libre':'خاوي','à vous':'ديالك','pris':'محجوز','validé':'مأكّد','écart':'فرق','🏁 Terminer mon inventaire':'🏁 سالي لانفونتير ديالي',
 '✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».':'✅ لانفونتير سالا: كاع الموديلات تدارو، شكرا! اضغط على « 🏁 سالي لانفونتير ديالي ».',
 '☁️ synchronisé':'☁️ تصيفط','Visez les étiquettes à 15–30 cm.':'وجّه على الإتيكيتات من 15 حتى 30 سم.','Chargement du lecteur…':'كيتشارجا السكانير…',
@@ -1216,6 +1250,15 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+[/^🟢 LIVE · (.+)$/,'🟢 لانفونتير LIVE · $1'],
+[/^(\d{2}\/\d{2}\/\d{4}) à (\d{2}:\d{2})$/,'$1 مع $2'],
+[/^📍 QR du rack : (\S+)\. Vous scannez (\S+) : êtes-vous devant le bon module \?$/,'📍 QR ديال الراك: $1. نتا كتسكاني $2: واش نتا قدام الموديل الصحيح؟'],
+[/^📍 QR du rack : (\S+)( ✓)?$/,'📍 QR ديال الراك: $1$2'],
+[/^📍 (\S+) ne fait pas partie de cet inventaire\.$/,'📍 $1 ماشي من هاد لانفونتير.'],
+[/^📍 Module détecté : (\S+)$/,'📍 الموديل لي تلقى: $1'],
+[/^🔒 déjà pris par (.+)$/,'🔒 خداه $1'],
+[/^(\S+) est déjà terminé\.$/,'$1 سالا من قبل.'],
+[/^\(niveau (\S+) ignoré\)$/,'(الطبقة $1 ماشي مهمة)'],
 [/^🟣 (\d+) doublons? dans (\S+) : box(?:es)? déjà scannées? ailleurs$/,'🟣 $1 دوبلون ف $2: بوكسات تسكانو من قبل ف بلاصة أخرى'],
 [/^(\d{9}) · par vous dans (\S+)$/,'$1 · سكانيتيها نتا ف $2'],
 [/^(\d{9}) · par (.+?) dans (\S+)$/,'$1 · سكانها $2 ف $3'],
@@ -1266,7 +1309,7 @@ const AR_R=[
 [/^☁️ Vous reprenez votre module en cours : (\S+)\.$/,'☁️ كتكمّل الموديل ديالك: $1.']];
 function arT(s){const t=String(s).trim();if(!t)return s;if(Object.prototype.hasOwnProperty.call(AR_X,t))return String(s).replace(t,AR_X[t]);
   for(const [re,f] of AR_R){if(re.test(t))return String(s).replace(t,t.replace(re,f))}return s}
-const AR_ROOTS=['v-start','v-scan','v-rep','m-sent'],AR_SKIP='#pinbox,#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
+const AR_ROOTS=['v-start','v-scan','v-rep','m-sent','live'],AR_SKIP='#pinbox,#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
 function arNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(AR_SKIP))return;const t=arT(n.data);if(t!==n.data)n.data=t;return}
   if(n.nodeType!==1||n.matches(AR_SKIP))return;if((n.tagName==='INPUT'||n.tagName==='TEXTAREA')&&n.placeholder){const t=arT(n.placeholder);if(t!==n.placeholder)n.placeholder=t}
   for(const c of n.childNodes)arNode(c)}
