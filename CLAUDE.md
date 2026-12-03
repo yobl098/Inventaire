@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v5.7)
+## Fonctionnement de l'app (état actuel : v5.8)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -158,7 +158,7 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -181,6 +181,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v5.8 | **Libérer un module validé** : le bouton « 🔓 Libérer » du Suivi live existe aussi pour les modules ✅ validés (confirmation « VALIDÉ par X (n Galia) ») ; côté opérateur, `freedDone()` (écoute des verrous `m`, hors cache) : un module que ce téléphone avait validé (`m.sv`) et qui disparaît de la base → ses scans sont effacés du téléphone (plus de faux DOUBLON « par vous »), Libre : il redevient libre sur le plan ; Réparti : remis « à faire » et repris (même si le rapport était affiché) ; `finishMod` passe au prochain module **à faire** (plus seulement le suivant) ; texte arabe ; pas de rack complet (choix de Younes) |
 | v5.7 | **Étiquettes de rack** : QR coupés à l'impression → pendant le choix du module (caméra ouverte par « 📷 Scanner l'étiquette du rack »), **lecture OCR du texte** `GC2-C04-N02` toutes les 1,5 s (`rackOcr` dans `fullOcr`, Tesseract avec lettres + chiffres `RKWL`, `ocrRead(img, psm, wl)`), correction des confusions O/0, I/1, Z/2, T/1, A/4… et contrôle « lettre du module = 2e lettre du rack » + module existant (`ocrRack`) ; même détection non répétée pendant 10 s ; `rackMod` plus tolérant (séparateurs `/ .`, préfixe, numéro sur 1 chiffre) ; code lu non reconnu affiché (« QR lu : … module non reconnu », événement `qrinc`) |
 | v5.6 | **Glaçage + Zund** : dans chaque rack, **demi-rack 2 à gauche, 1 à droite** (option `sr` ajoutée à `LAY['Glaçage']` et `LAY['ZUND']`) ; positions, décalages et numéros (décroissants) inchangés |
 | v5.5 | **Plan Découpe** comme sur le terrain : racks de **CN à gauche à CA à droite**, dans chaque rack **demi-rack 2 à gauche, 1 à droite** (`LAY['Découpe'] = {v: CN…CA, sr: 1}`, option `sr` = côtés inversés dans `planHTML`) ; numéros de modules inchangés (01 en haut) |
