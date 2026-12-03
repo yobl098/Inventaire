@@ -138,7 +138,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.7 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.8 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -227,7 +227,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="pre" style="margin-bottom:12px;border:2px solid var(--y)"><label for="precnt" id="l-pre">Avant de scanner : comptez les boxes du module</label><input type="text" id="precnt" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-pre">Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.</p><button class="pri" id="pre-ok" style="width:100%">▶ Commencer le module</button><button id="pre-qr" class="hide" style="width:100%;margin-top:8px">📷 Scanner l'étiquette du module</button><p class="hint hide" id="i-preqr">Hors ligne : scannez l'étiquette d'un autre module de votre liste pour le faire maintenant.</p></div>
   <button id="b-chg" class="hide" style="width:100%;margin-bottom:10px">↩ Changer de module (retour au plan)</button>
   <div class="act" id="topact"><button class="pri" id="b-cam">📷 Démarrer le scan</button><button class="pri" id="b-end">✅ Valider le module</button></div>
-  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><b id="l-nman">Validation du module</b><p class="hint" id="i-clo"></p><div class="row"><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
+  <div class="card hide" id="clo" style="margin-top:12px;border:2px solid var(--y)"><b id="l-nman">Validation du module</b><p class="hint" id="i-clo"></p><div class="hide" id="rec" style="margin:8px 0;padding:10px;border-radius:10px;background:var(--bg)"><b>🔢 Recompter les boxes</b><p class="hint" id="i-rec" style="margin:4px 0 8px">Recomptez les boxes du module physiquement, puis tapez le nouveau nombre.</p><div class="row"><input id="reccnt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Nombre de boxes" style="flex:1;min-width:0"><button id="b-rec-ok" class="pri">✅ Valider</button></div></div><div class="row"><button id="b-clo-rec" class="hide">🔢 Recompter</button><button id="b-clo-redo" class="hide">↩ Reprendre le module</button><button id="b-clo-force" class="dan hide">Valider avec écart</button><button id="b-clo-no">Annuler</button></div></div>
   <div class="cam hide" id="camw"><video id="vid" playsinline muted></video><div class="aim"></div><div class="ovl" id="ovl"></div><div class="cnt" id="camc">Caméra active</div><div class="zm" id="zm"></div></div>
   <div class="fb" id="fb">Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.</div>
   <div class="row" style="margin-top:10px"><button id="b-man">⌨️ Saisir le n° à la main</button><button id="b-undo">↩ Annuler</button></div>
@@ -579,16 +579,23 @@ $('b-end').onclick=()=>{const id=curId(),m=smods()[S.sess.cur],n=inMod(id),DL=m.
   if(n===m.pre){finishMod('ok',m.pre);return}
   ev('ecart',{n,pre:m.pre});
   const L=S.scans.filter(x=>x.e===id).sort((a,b)=>a.t-b.t);
-  pendMan=m.pre;$('i-clo').innerHTML=`⚠️ Écart dans ${esc(id)} : ${n} scannés ≠ ${m.pre} comptés avant le scan (${n>m.pre?(n-m.pre)+' en trop':(m.pre-n)+' manquant'+(m.pre-n>1?'s':'')}). Reprenez le module ou validez avec écart.`+
+  pendMan=m.pre;$('i-clo').innerHTML=`⚠️ Écart dans ${esc(id)} : ${n} scannés ≠ ${m.pre} comptés avant le scan (${n>m.pre?(n-m.pre)+' en trop':(m.pre-n)+' manquant'+(m.pre-n>1?'s':'')}). Recomptez, reprenez le module ou validez avec écart.`+
     (DL.length?`<details id="clo-d" open style="margin-top:8px"><summary style="font-weight:700;color:#7c3aed">🟣 ${DL.length} doublon${DL.length>1?'s':''} dans ${esc(id)} : box${DL.length>1?'es':''} déjà scannée${DL.length>1?'s':''} ailleurs</summary><ol style="margin:6px 0 0 18px;padding:0;font-variant-numeric:tabular-nums">${DL.map(x=>`<li>${esc(x.g)} · ${x.by==='moi'?'par vous':'par '+esc(x.by)}${x.e?' dans '+esc(x.e):''}</li>`).join('')}</ol><p class="hint" style="margin:4px 0">Si ces boxes sont bien ici, validez avec écart : l'admin verra les doublons et décidera.</p></details>`:'')+
     `<details id="clo-l" open style="margin-top:8px"><summary style="font-weight:700">📋 Les ${n} Galia scannés dans ${esc(id)} (comparez avec les boxes)</summary><p class="hint" style="margin:4px 0">Touchez un Galia qui n'est pas dans ce module pour le retirer.</p><ol style="margin:6px 0 0 18px;padding:0;font-variant-numeric:tabular-nums">${L.map(x=>`<li><button data-rm="${esc(x.g)}" style="min-height:38px;padding:4px 10px;margin:2px 0">${esc(x.g)} · ${hhmm(x.t)} · ${src(x)} ✖</button></li>`).join('')}</ol></details>`;
-  $('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');$('clo').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
+  $('b-clo-redo').classList.remove('hide');$('b-clo-force').classList.remove('hide');$('b-clo-rec').classList.remove('hide');$('rec').classList.add('hide');$('clo').classList.remove('hide');signal('ko',`Écart dans ${id}`)};
 /* v4.5 : retirer n'importe quel Galia du module depuis la liste d'ecart (cas « etiquette de la box voisine ») */
 $('i-clo').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const g=b.dataset.rm,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id);if(i<0)return;
   if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'liste'});if(S.sess.on)onDel(g);save();render();fb(`Retiré : ${g}`,'wa');$('b-end').onclick()});
 $('b-clo-redo').onclick=()=>{ev('redo');$('clo').classList.add('hide');fb(`Reprise du module ${curId()} : complétez puis validez à nouveau.`,'wa')};
 $('b-clo-force').onclick=()=>{if(pendMan!=null)finishMod('ecart',pendMan)};
-$('b-clo-no').onclick=()=>$('clo').classList.add('hide');
+$('b-clo-no').onclick=()=>{$('clo').classList.add('hide');$('rec').classList.add('hide')};
+/* v6.8 : recompter quand il y a un ecart (cas CL1-L10 du 03/12 : 13 comptees, 14 reelles, 10 min perdues) */
+$('b-clo-rec').onclick=()=>{const m=smods()[S.sess.cur];$('rec').classList.remove('hide');$('i-rec').textContent=`Comptage actuel : ${m.pre} boxes, ${inMod(curId())} scannées. Recomptez les boxes de ${curId()} physiquement, puis tapez le nouveau nombre.`;$('reccnt').value='';$('reccnt').focus()};
+$('reccnt').onkeydown=e=>{if(e.key==='Enter')$('b-rec-ok').onclick()};
+$('b-rec-ok').onclick=()=>{const v=$('reccnt').value.trim(),m=smods()[S.sess.cur];if(!m)return;if(!/^\d+$/.test(v)||+v<1){$('i-rec').textContent='Tapez le nombre de boxes recomptées (chiffres seulement).';return}
+  if(+v===m.pre){$('i-rec').textContent=`Même nombre (${v}) : le comptage est confirmé. Cherchez la box en trop ou manquante, ou validez avec écart.`;return}
+  if(+v>30&&!confirm(`Vérifiez le comptage : ${v} boxes dans ${curId()} ?`))return;
+  ev('recompte',{de:m.pre,vers:+v,n:inMod(curId())});m.rc=(m.rc||0)+1;m.pre0=m.pre0??m.pre;m.pre=+v;if(S.sess.on)prePut(curId(),+v);save();$('rec').classList.add('hide');$('reccnt').value='';fb(`Nouveau comptage de ${curId()} : ${v} boxes.`,'');$('b-end').onclick()};
 function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(stream)stopCam(1);clearTimeout(refT);lastRef=null;m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;ev('end',{st,n:inMod(m.id),pre:m.pre??null});flushLog();if(s.on)alive(1);
   if(s.on){onMod(m,st);if(s.on.mode==='libre'){if(stream)stopCam();s.cur=-1;save();render();scrollTo(0,0);signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → choisissez le module suivant`);return}}
   {let nx=ms.findIndex((x,i)=>i>s.cur&&x.st==='todo');if(nx<0)nx=ms.findIndex(x=>x.st==='todo');if(nx>=0){if(stream)stopCam();s.cur=nx;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}}
@@ -1021,7 +1028,7 @@ function xlsBlob(){const s=S.sess;
   {const i=repLines().findIndex(l=>l[0]==='Durée moyenne par Galia')+1;const c=rp[XLSX.utils.encode_cell({r:i,c:1})];if(c&&c.t==='n')c.z='0.00'}rp['!cols']=[{wch:28},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
   const mrows=[['Module','Statut','Scannés','Comptés','Écart'],...smods().map(m=>[m.id,STL[m.st],inMod(m.id),m.man==null?'':m.man,m.man==null?'':inMod(m.id)-m.man])];const wm=XLSX.utils.aoa_to_sheet(mrows);wm['!cols']=[{wch:12},{wch:18},{wch:9},{wch:9},{wch:7}];XLSX.utils.book_append_sheet(wb,wm,'Modules');
-  {const EVL={scan:'Scan',dup:'Doublon',nok:'NOK',show:'Module affiché',pre:'Comptage saisi',end:'Module validé',ecart:'Écart',redo:'Reprise du module',undo:'Annuler',manuel:'Saisie à la main',cam:'Caméra',net:'Réseau',lockko:'Réservation refusée',libere:'Libéré par l\'admin',reprise:'Reprise (retour au plan)',fin:'Fin'};
+  {const EVL={scan:'Scan',dup:'Doublon',nok:'NOK',show:'Module affiché',pre:'Comptage saisi',end:'Module validé',ecart:'Écart',redo:'Reprise du module',recompte:'Recomptage',undo:'Annuler',manuel:'Saisie à la main',cam:'Caméra',net:'Réseau',lockko:'Réservation refusée',libere:'Libéré par l\'admin',reprise:'Reprise (retour au plan)',fin:'Fin'};
    const la=s.la||[],jr=[['Date','Heure','Événement','Module','N° Galia','Temps lecture (s)','Taille QR (% image)','Détail'],...la.map(e=>{const d=new Date(e.t);const det=Object.entries(e).filter(([k])=>!['t','k','m','g','rt','q','w'].includes(k)).map(([k,v])=>k+'='+v).join(' ');
      return [d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),EVL[e.k]||e.k,e.m||'',e.g?String(e.g):'',typeof e.rt==='number'?Number((e.rt/1000).toFixed(2)):'',e.q&&e.w?Math.round(1000*e.q/e.w)/10:'',det]})];
    const wj=XLSX.utils.aoa_to_sheet(jr);wj['!cols']=[{wch:11},{wch:9},{wch:20},{wch:10},{wch:11},{wch:10},{wch:12},{wch:40}];XLSX.utils.book_append_sheet(wb,wj,'Journal')}
@@ -1299,7 +1306,7 @@ const AR_X={
 'Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.':'احسب البوكسات باليد، اكتب العدد، ومن بعد سكاني. ما يمكنش تبدلو من بعد.',
 'Tapez le nombre de boxes comptées (chiffres seulement).':'اكتب عدد البوكسات (غير الأرقام).','▶ Commencer le module':'▶ ابدأ الموديل',
 '📷 Démarrer le scan':'📷 شغّل السكان','⏹ Arrêter le scan':'⏹ وقّف السكان','✅ Valider le module':'✅ أكّد الموديل','Validation du module':'تأكيد الموديل',
-'↩ Reprendre le module':'↩ عاود الموديل','Valider avec écart':'أكّد مع الفرق','Annuler':'إلغاء','↩ Annuler':'↩ إلغاء','⌨️ Saisir le n° à la main':'⌨️ اكتب الرقم بيدك',
+'↩ Reprendre le module':'↩ عاود الموديل','🔢 Recompter':'🔢 عاود الحساب','🔢 Recompter les boxes':'🔢 عاود حساب البوكسات','✅ Valider':'✅ أكّد','Nombre de boxes':'عدد البوكسات','Recomptez les boxes du module physiquement, puis tapez le nouveau nombre.':'عاود حساب البوكسات ديال الموديل بيدك، ومن بعد كتب العدد الجديد.','Tapez le nombre de boxes recomptées (chiffres seulement).':'كتب عدد البوكسات اللي عاودتي حسبتي (أرقام فقط).','Valider avec écart':'أكّد مع الفرق','Annuler':'إلغاء','↩ Annuler':'↩ إلغاء','⌨️ Saisir le n° à la main':'⌨️ اكتب الرقم بيدك',
 "Touchez un Galia qui n'est pas dans ce module pour le retirer.":'اضغط على Galia اللي ماشي ديال هاد الموديل باش تحيدو.',
 'Doublons':'مكرر','Durée':'المدة','✖ Quitter l\'inventaire':'✖ خروج من لانفونتير',"Quitter l'inventaire ?":'تخرج من لانفونتير؟',"📤 Envoyer le rapport d'abord":'📤 صيفط الرابور قبل',
 'Oui, quitter':'نعم، خرج',"Continuer l'inventaire":'كمّل لانفونتير','Derniers scans':'آخر السكانات',"Aucun scan pour l'instant.":'حتى سكان مازال.',
@@ -1327,6 +1334,9 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+[/^Comptage actuel : (\d+) boxes, (\d+) scannées\. Recomptez les boxes de (\S+) physiquement, puis tapez le nouveau nombre\.$/,'الحساب دابا: $1 بوكسات، $2 سكان. عاود حساب البوكسات ديال $3 بيدك، ومن بعد كتب العدد الجديد.'],
+[/^Même nombre \((\d+)\) : le comptage est confirmé\. Cherchez la box en trop ou manquante, ou validez avec écart\.$/,'نفس العدد ($1): الحساب صحيح. قلّب على البوكس الزايدة ولا الناقصة، ولا أكّد مع الفرق.'],
+[/^Nouveau comptage de (\S+) : (\d+) boxes\.$/,'الحساب الجديد ديال $1: $2 بوكسات.'],
 [/^Mettez le texte du rack \(ex\. (\S+)\) dans le cadre jaune, à 20–30 cm, bien droit\.$/,'دير الكتابة ديال الراك (مثلا $1) وسط الكادر الصفر، ف 20–30 سم، نيشان.'],[/^Mettez le texte de l'étiquette \(ex\. (\S+)\) dans le cadre jaune, à 20–30 cm, bien droit\.$/,'دير الكتابة ديال الإتيكيت (مثلا $1) وسط الكادر الصفر، ف 20–30 سم، نيشان.'],[/^📍 Module (\S+) : comptez les boxes puis « Commencer le module »\.$/,'📍 الموديل $1: حسب البوكسات ومن بعد « ابدأ الموديل ».'],[/^📍 (\S+) ✓ : comptez les boxes puis « Commencer le module »\.$/,'📍 $1 ✓: حسب البوكسات ومن بعد « ابدأ الموديل ».'],[/^📍 (\S+) ne fait pas partie de votre inventaire\.$/,'📍 $1 ماشي من اللانفونتير ديالك.'],[/^📍 (\S+) est déjà validé\.$/,'📍 $1 تأكّد من قبل.'],[/^Lu : rien — rapprochez \/ redressez$/,'ما تقرا والو — قرّب / عدّل'],[/^Lu : (.+)$/,'تقرا: $1'],
 [/^QR lu : « (.+) » : module non reconnu\. Envoyez une capture à l'admin\.$/,'QR تقرا: « $1 »: الموديل ما تعرفش. صيفط كابتير للأدمين.'],
 [/^🟢 LIVE · (.+)$/,'🟢 لانفونتير LIVE · $1'],
@@ -1344,7 +1354,7 @@ const AR_R=[
 [/^Si ces boxes sont bien ici, validez avec écart : l'admin verra les doublons et décidera\.$/,'إلا هاد البوكسات كاينين هنا، أكّد مع الفرق: الأدمين غادي يشوف الدوبلون ويقرّر.'],
 [/^Avant de scanner : comptez les boxes du module ?(.*)$/,'📦 قبل السكان: احسب البوكسات ديال الموديل $1'],
 [/^Validation du module (.+)$/,'تأكيد الموديل $1'],
-[/^⚠️ Écart dans (\S+) : (\d+) scannés ≠ (\d+) comptés avant le scan \((\d+) (en trop|manquants?)\)\. Reprenez le module ou validez avec écart\.$/,(m,a,b,c,d,e)=>`⚠️ فرق فالموديل ${a}: ${b} تسكانو ≠ ${c} تحسبو (${d} ${e==='en trop'?'زايدين':'ناقصين'}). عاود الموديل ولا أكّد مع الفرق.`],
+[/^⚠️ Écart dans (\S+) : (\d+) scannés ≠ (\d+) comptés avant le scan \((\d+) (en trop|manquants?)\)\. Recomptez, reprenez le module ou validez avec écart\.$/,(m,a,b,c,d,e)=>`⚠️ فرق فالموديل ${a}: ${b} تسكانو ≠ ${c} تحسبو (${d} ${e==='en trop'?'زايدين':'ناقصين'}). عاود الحساب، عاود الموديل ولا أكّد مع الفرق.`],
 [/^📋 Les (\d+) Galia scannés dans (\S+) \(comparez avec les boxes\)$/,'📋 $1 Galia اللي تسكانو ف $2 (قارن مع البوكسات)'],
 [/^Module (\S+) : (\d+) boxes à scanner\. Appuyez sur « Démarrer le scan »\.$/,'الموديل $1: $2 بوكسات للسكان. اضغط على « شغّل السكان ».'],
 [/^Module (\S+) réservé à votre nom\. Comptez les boxes puis tapez le nombre\.$/,'الموديل $1 تحجز باسمك. احسب البوكسات واكتب العدد.'],

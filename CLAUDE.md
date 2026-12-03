@@ -46,7 +46,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Couleurs d'étiquettes : blanc, vert fluo, bleu, orange (même format).
 - Défauts fréquents : **tête d'impression abîmée** (traits blancs verticaux) qui rend le QR du Galia illisible ; étiquettes **pliées** sur le QR de la référence.
 
-## Fonctionnement de l'app (état actuel : v6.7)
+## Fonctionnement de l'app (état actuel : v6.8)
 
 ### Écrans (`view()` : `start` / `admin` / `scan` / `rep`)
 
@@ -57,7 +57,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 | **Mode admin** (bouton sur l'accueil, **code admin** demandé) | N° `INV-AAAAMMJJ-XXX` ; affectation de périmètres par opérateur (module déjà affecté à un autre = refusé) ; « 📤 Envoyer le lien » ; **Consolidation** : import des Excel opérateurs (cumulatif) → contrôles → « ⬇ Excel consolidé » |
 | **Scan** | Bandeau shopstock · périmètre · « Module x / N » ; bloc jaune « Module en cours » ; « 📷 Démarrer / ⏹ Arrêter le scan » + « ✅ Valider le module » ; caméra 4:3 ; « ⌨️ Saisir le n° à la main » + « ↩ Annuler » (module en cours seulement) ; compteurs Galia OK / NOK / Doublons / Durée ; « ✖ Quitter l'inventaire » |
 | **Comptage d'un module** | Avant de scanner : nombre de boxes comptées (non modifiable) → « ▶ Commencer le module » |
-| **Validation d'un module** | Compare scannés / comptés avant le scan : égal → module suivant ; écart → « Reprendre le module » ou « Valider avec écart ». Dernier module validé → rapport |
+| **Validation d'un module** | Compare scannés / comptés avant le scan : égal → module suivant ; écart → « 🔢 Recompter » (v6.8), « Reprendre le module » ou « Valider avec écart ». Dernier module validé → rapport |
 | **Rapport** | VALIDÉ si tous les modules sont validés sans écart ; n° d'inventaire, périmètre, modules validés, durées (moyenne par Galia en X.XX s), temps de lecture moyen / max, diagnostic caméra, détail par module ; 📤 Envoyer le rapport, Reprendre, Nouvel inventaire |
 
 ### Données et règles
@@ -158,7 +158,7 @@ Fonctionnement :
 
 - `tests/harness.js` : sert `index.html` en local, remplace les CDN par `tests/node_modules`, caméra factice (vidéo portrait avec un QR Galia).
 - Lancer : `cd tests && npm install && npm test` (Playwright et ffmpeg requis). Un navigateur par test, fermé après chaque test.
-- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` ; v6.0 : `v60.test.js` (local) ; v6.5 : `v65.test.js` ; v6.6 : `v66.test.js` ; v6.7 : `v67.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
+- v4.0 → v4.4 : `v40`, `v42`, `v43`, `v44.test.js` ; v4.5 : `v45.test.js` (local) ; v4.6 : `v46.test.js` ; v4.7 : `v47.test.js` ; v4.9 : `v49.test.js` ; v5.0 : `v50.test.js` ; v5.2 : `v52.test.js` ; v5.3 : `v53.test.js` ; v5.4 : `v54.test.js` ; v5.8 : `v58.test.js` ; v6.0 : `v60.test.js` (local) ; v6.5 : `v65.test.js` ; v6.6 : `v66.test.js` ; v6.7 : `v67.test.js` ; v6.8 : `v68.test.js` (aides communes dans `tests/emu.js`) démarrent l'**émulateur Firebase** (Auth + Firestore, Java requis, `tests/firebase.json`) avec les vraies règles (`firestore.rules` copié dans `tests/`), crée l'admin de test (UID admin, mot de passe de test) ; le SDK gstatic est servi depuis `tests/node_modules/firebase` ; option `openApp({emu:true})` ; accès de test `window.__on`.
 
 ## Points ouverts
 
@@ -182,6 +182,7 @@ Fonctionnement :
 | v1.6 | Lecture automatique du numéro + pastille de version |
 | v1.7 | OCR ciblé sous le QR référence ; mode sans emplacement = Galia uniquement |
 | v1.8 | Recherche des petits QR (zones agrandies), OCR pleine zone en noir et blanc si pas de QR référence |
+| v6.8 | **🔢 Recompter en cas d'écart** (demande de Younes, suite au cas CL1-L10 du 03/12 : 13 comptées, 14 réelles, 10 min perdues) : bouton « 🔢 Recompter » dans la fenêtre d'écart (`#b-clo-rec`) → zone « Recompter les boxes » (`#rec`, `#reccnt`, `#b-rec-ok`) avec le comptage actuel et le nombre scanné ; même nombre → « comptage confirmé » ; nouveau nombre → `m.pre` remplacé (`m.pre0` = 1er comptage, `m.rc` = nombre de recomptages), envoyé dans la base (`prePut`), journal `recompte` (de, vers, n) puis validation relancée (égal → module validé) ; message d'écart « Recomptez, reprenez le module ou validez avec écart » ; textes arabes ; test `v68.test.js` |
 | v6.7 | Leçons de l'**inventaire Découpe du 03/12** (INV-20261203-8U7 : 81/81 modules validés, 1 218 Galia, 6 opérateurs, 31 min) : **« Reprendre » en ligne** sans module en écart ne rouvre plus le dernier module **validé** (Libre : retour au plan ; Réparti : message « rien à reprendre ») — cas CL1-L11 rouvert puis rendu, 18 Galia effacés et module refait ; **faux « libéré »** juste après la validation corrigé (`freedDone` : libéré seulement si le verrou a disparu ou appartient à un autre téléphone ; 5 cas le 03/12, scans effacés du téléphone seulement) ; journal `libere` avec `id` du module, événement `reprise` ; **vérification doublon en ligne 800 ms max** au lieu de 1,5 s (`DUPW`, iPhone : 54 % des scans attendaient 1,5 s) et **temps de lecture sans l'attente réseau** (`wd` = attente notée à part) ; test `v67.test.js` |
 | v6.6 | **Plans en direct : le défilement est gardé** (signalé par Younes : en glissant vers la droite d'un shopstock, le plan revenait à gauche à chaque mise à jour) : `keepScroll()` mémorise `scrollLeft` / `scrollTop` de chaque `.plan` avant le redessin et les remet après, pour le plan en direct de l'admin (`drawSPlan`) et le plan de choix de l'opérateur (`drawPick`) |
 | v6.5 | **Suivi live : toucher un opérateur** (ligne du tableau `data-opr`, chevron ›, ligne surlignée) → panneau **« Modules de X · n »** (`#a-opan`, `OPSEL`) en haut de la liste avec tous ses modules (en cours, validés, écart) et leur bouton **🔓 Libérer** ; ✖ ou nouveau toucher = fermer ; test `v65.test.js` |
