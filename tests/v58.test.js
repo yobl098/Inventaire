@@ -19,3 +19,14 @@ test('libérer un module validé : confirmation renforcée, Galia effacés, l\'o
   await a.click('#pick-plan [data-m="ZZ-Z01"]');await count(a,2);await typeScan(a,'S400580001');await nG(a,1);
   assert.doesNotMatch(await a.textContent('#fb'),/Doublon/);
 });
+test('module en écart libéré (cas CM2-M12 du 03/12) : la même personne peut le reprendre', async (t) => {
+  const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
+  const h=await linkOf(adm,'Libre (tous)');const a=await operator(t,h,'Younes');
+  await a.click('#pick-plan [data-m="ZZ-Z02"]');await count(a,3);await typeScan(a,'S400580011');await nG(a,1);
+  await a.click('#b-end');await a.waitForSelector('#clo:not(.hide)');await a.click('#b-clo-force');await a.waitForSelector('#pick:not(.hide)');
+  await adm.waitForFunction(()=>document.querySelector('#a-mlist [data-rel="ZZ-Z02"]'));
+  adm.once('dialog',d=>d.accept());await adm.click('#a-mlist [data-rel="ZZ-Z02"]');
+  await a.waitForFunction(()=>/ZZ-Z02 libéré par l'admin/.test(document.getElementById('fb').textContent),null,{timeout:15000});
+  await a.click('#pick-plan [data-m="ZZ-Z02"]');await a.waitForSelector('#pre:not(.hide)');
+  assert.doesNotMatch(await a.textContent('#fb'),/déjà validé/);
+});

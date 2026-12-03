@@ -857,16 +857,17 @@ async function restoreMine(){const s=S.sess,{F,db}=await fbase(),id=s.on.id,sl=s
   if(s.on.mode!=='libre'){const i=s.mods.findIndex(z=>z.st==='todo');if(i<0){s.cur=s.mods.length-1;s.man=s.mods.reduce((a,z)=>a+(z.man||0),0);s.end=Date.now()}else s.cur=i}
   return k}
 async function watchOp(){if(opUnsub||!S.sess||!S.sess.on)return;try{const f=await fbase();await fbUid();if(!ONINV)await loadInv().catch(()=>{});const id=S.sess.on.id;
-  opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache){released();freedDone()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
+  OPMS=0;opUnsub=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),{includeMetadataChanges:false},q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());if(!q.metadata.fromCache){OPMS=1;released();freedDone()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()},()=>{})}catch(e){}}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
   ev('libere',{n:inMod(m.id)});if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
 /* v5.8 : module déjà validé (ok / écart) par ce téléphone puis libéré par l'admin → scans effacés ici, module à refaire */
-function freedDone(){const s=S.sess;if(!s||!s.on)return;const me=FX.auth.currentUser&&FX.auth.currentUser.uid;let hit=[];
+let OPMS=0;/* 1 = verrous lus depuis le serveur */
+function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
   for(const m of [...s.mods]){if(m.st!=='ok'&&m.st!=='ecart')continue;const x=OPM[m.id];
-    if(x&&x.uid===me&&(x.st==='ok'||x.st==='ecart')){if(!m.sv){m.sv=true;save()}continue}if(!m.sv)continue;
+    if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart')))continue;
     ev('libere',{n:inMod(m.id),v:m.st});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
-    if(s.on.mode==='libre'){s.mods.splice(s.mods.indexOf(m),1)}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null;m.sv=false}}
+    if(s.on.mode==='libre'){s.mods.splice(s.mods.indexOf(m),1)}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
   if(!hit.length)return;
   if(s.on.mode!=='libre'&&s.end){s.end=null;s.man=null;s.cur=s.mods.findIndex(m=>m.st==='todo')}
   if(s.on.mode==='libre'&&s.end){s.end=null;s.man=null;s.cur=-1}
@@ -923,7 +924,7 @@ $('pick-plan').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;con
   if(x&&x.st==='encours'&&x.uid!==me){fb(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`,'wa');return}pickMod(id)};
 $('kpz-in').onclick=()=>zoomBy(1.25);$('kpz-out').onclick=()=>zoomBy(0.8);
 async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(id)){fb(`${id} ne fait pas partie de cet inventaire.`,'wa');return}
-  const ms=smods(),i=ms.findIndex(m=>m.id===id);if(i>=0&&ms[i].st!=='todo'){fb(`Vous avez déjà validé ${id}.`,'wa');return}
+  freedDone();const ms=smods(),i=ms.findIndex(m=>m.id===id);if(i>=0&&ms[i].st!=='todo'){fb(`Vous avez déjà validé ${id}.`,'wa');return}
   const x=OPM[id];if(x&&x.st!=='encours'){fb(`${id} est déjà terminé (${x.nm||x.op}).`,'wa');return}
   {const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,mine=Object.entries(OPM).find(([k,v])=>k!==id&&v.uid===me&&v.st==='encours');
    if(mine){signal('ko',`Vous avez déjà ${mine[0]} en cours : terminez-le ou rendez-le avant d'en prendre un autre.`);return}}
