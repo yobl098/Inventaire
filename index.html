@@ -138,7 +138,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.6 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.7 · 03/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -376,10 +376,10 @@ function handle(raw,ref,manual,chk){
   if(g){
     const ex=S.scans.find(s=>keyG(s.g)===keyG(g));
     if(ex){if(ref)setRef(ex,ref);S.dup++;ev('dup',{g,by:'moi',e0:ex.e});addDup(g,'moi',ex.e);render();signal('du',`Doublon : ${g} déjà scanné à ${hhmm(ex.t)}`);return}
-    if(S.sess.on&&!chk){const k=keyG(g);if(INF.has(k))return;INF.add(k);remoteDup(g).then(d=>{INF.delete(k);if(d){S.dup++;ev('dup',{g,by:d.nm||d.op,e0:d.e});addDup(g,d.nm||d.op,d.e);wrongMod(d);render();signal('du',`Doublon : ${g} déjà scanné par ${d.nm||d.op} (${d.e})`)}else handle(raw,ref,manual,1)});return}
+    if(S.sess.on&&!chk){const k=keyG(g);if(INF.has(k))return;INF.add(k);RTW.set(k,performance.now());remoteDup(g).then(d=>{INF.delete(k);if(d){S.dup++;ev('dup',{g,by:d.nm||d.op,e0:d.e});addDup(g,d.nm||d.op,d.e);wrongMod(d);render();signal('du',`Doublon : ${g} déjà scanné par ${d.nm||d.op} (${d.e})`)}else handle(raw,ref,manual,1)});return}
     let r=ref?normR(ref):'';if(!r&&lastRef&&Date.now()-lastRef.t<6000)r=lastRef.v;lastRef=null;clearTimeout(refT);
-    const sc={g,r,e:curId(),t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};if(!manual&&seenAt)sc.rt=Math.round(performance.now()-seenAt);seenAt=0;S.scans.push(sc);if(S.sess.on)alive();
-    const cam=!manual&&D.lt&&performance.now()-D.lt<2500,sm=!manual&&smallQR();ev('scan',{g,src:src(sc),rt:sc.rt??null,...(cam?{q:Math.round(D.lq),w:D.lw,z:D.lz}:{}),...(sm?{small:1}:{})});render();if(S.sess.on)onPut(sc);
+    const sc={g,r,e:curId(),t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};{const w0=RTW.get(keyG(g)),wd=w0?performance.now()-w0:0;RTW.delete(keyG(g));if(wd)sc.wd=Math.round(wd);if(!manual&&seenAt)sc.rt=Math.max(0,Math.round(performance.now()-seenAt-wd))}seenAt=0;S.scans.push(sc);if(S.sess.on)alive();
+    const cam=!manual&&D.lt&&performance.now()-D.lt<2500,sm=!manual&&smallQR();ev('scan',{g,src:src(sc),rt:sc.rt??null,...(sc.wd?{wd:sc.wd}:{}),...(cam?{q:Math.round(D.lq),w:D.lw,z:D.lz}:{}),...(sm?{small:1}:{})});render();if(S.sess.on)onPut(sc);
     const az=cam?autoZoom(sm):'';
     signal('ok',`✓ ${g}${manual==2?'  (lu sur le texte)':manual?'  (saisi)':''}${az||(sm?' · 📏 Rapprochez-vous (QR petit)':'')}`);return;
   }
@@ -594,7 +594,10 @@ function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(stream)stopCam
   {let nx=ms.findIndex((x,i)=>i>s.cur&&x.st==='todo');if(nx<0)nx=ms.findIndex(x=>x.st==='todo');if(nx>=0){if(stream)stopCam();s.cur=nx;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}}
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0);
   const r=rpt();r.valid?signal('ok','Inventaire validé'):signal('ko','Inventaire non validé')}
-$('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();if(S.sess.on)onMod(ms[i],'encours');fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
+$('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart');
+  /* v6.7 : en ligne, « Reprendre » sans module en ecart rouvrait le dernier module VALIDE (cas CL1-L11 du 03/12 : rouvert puis rendu → 18 Galia effaces) */
+  if(i<0&&S.sess.on){if(S.sess.on.mode==='libre'){S.sess.end=null;S.sess.man=null;S.sess.cur=-1;ev('reprise',{});save();render();scrollTo(0,0);fb('Choisissez un module libre sur le plan.','wa')}else fb('Tous vos modules sont validés : rien à reprendre. Pour refaire un module, demandez à l\'admin de le libérer.','wa');return}
+  if(i<0)i=ms.length-1;S.sess.cur=i;ms[i].st='todo';S.sess.end=null;S.sess.man=null;save();render();if(S.sess.on)onMod(ms[i],'encours');fb('Scan repris : complétez puis clôturez à nouveau.','wa')};
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
 $('b-new-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
@@ -886,8 +889,11 @@ function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=s
 let OPMS=0;/* 1 = verrous lus depuis le serveur */
 function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
   for(const m of [...s.mods]){if(m.st!=='ok'&&m.st!=='ecart')continue;const x=OPM[m.id];
-    if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart')))continue;
-    ev('libere',{n:inMod(m.id),v:m.st});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
+    /* v6.7 : juste apres la validation, le serveur peut encore renvoyer « encours » (ecriture pas encore partie) : ce n'est pas une liberation.
+       Libere = verrou supprime (admin) ou repris par un autre telephone. */
+    const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;
+    if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart'||x.uid===me)))continue;
+    ev('libere',{n:inMod(m.id),v:m.st,id:m.id});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
     if(s.on.mode==='libre'){s.mods.splice(s.mods.indexOf(m),1)}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
   if(!hit.length)return;
   if(s.on.mode!=='libre'&&s.end){s.end=null;s.man=null;s.cur=s.mods.findIndex(m=>m.st==='todo')}
@@ -982,7 +988,9 @@ async function flushLog(){const s=S.sess;if(!s||!s.on||!S.lg||!S.lg.length)retur
   try{const f=await fbase(),uid=await fbUid();const dv={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,focus:D.focus,cams:D.cams,full:D.full,tile:D.tile,w:D.w,h:D.h,light:!!D.light,camId:S.camId||''};
     track(f.F.setDoc(D_(s.on.id,'d',`${uid}-${String(k).padStart(4,'0')}`),{uid,op:slot(),nm:s.nm||slot(),ev:b,dv,ua:navigator.userAgent.slice(0,200),ct:Date.now(),t:f.F.serverTimestamp(),v:document.getElementById('ver').textContent})).catch(()=>{})}
   catch(e){S.lg.unshift(...b);save()}}
-async function remoteDup(g){try{const f=await fbase(),uid=await within(fbUid(),1500),d=await within(f.F.getDocFromServer(D_(S.sess.on.id,'g',keyG(g))),1500);return d.exists()&&d.data().uid!==uid?d.data():null}catch(e){return null}}
+/* v6.7 : 800 ms max (iPhone du 03/12 : 54 % des scans attendaient 1,5 s) ; un doublon non vu ici est refuse plus tard par la base (onPut) */
+const DUPW=800,RTW=new Map();
+async function remoteDup(g){try{const f=await fbase(),uid=await within(fbUid(),DUPW),d=await within(f.F.getDocFromServer(D_(S.sess.on.id,'g',keyG(g))),DUPW);return d.exists()&&d.data().uid!==uid?d.data():null}catch(e){return null}}
 async function onPut(sc){const id=S.sess.on.id;try{const f=await fbase(),uid=await fbUid();await track(f.F.setDoc(D_(id,'g',keyG(sc.g)),{g:sc.g,e:sc.e,op:slot(),nm:S.sess.nm||slot(),uid,src:src(sc),rt:typeof sc.rt==='number'?sc.rt:null,t:f.F.serverTimestamp()}))}
   catch(e){if(e.code!=='permission-denied')return;let x=null;try{const d=await FX.F.getDoc(D_(id,'g',keyG(sc.g)));x=d.exists()?d.data():null}catch(_){}
     if(x&&x.uid===FX.auth.currentUser.uid)return;const i=S.scans.indexOf(sc);if(i<0)return;
@@ -1013,7 +1021,7 @@ function xlsBlob(){const s=S.sess;
   {const i=repLines().findIndex(l=>l[0]==='Durée moyenne par Galia')+1;const c=rp[XLSX.utils.encode_cell({r:i,c:1})];if(c&&c.t==='n')c.z='0.00'}rp['!cols']=[{wch:28},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,rp,'Rapport');XLSX.utils.book_append_sheet(wb,ws,'Galia');
   const mrows=[['Module','Statut','Scannés','Comptés','Écart'],...smods().map(m=>[m.id,STL[m.st],inMod(m.id),m.man==null?'':m.man,m.man==null?'':inMod(m.id)-m.man])];const wm=XLSX.utils.aoa_to_sheet(mrows);wm['!cols']=[{wch:12},{wch:18},{wch:9},{wch:9},{wch:7}];XLSX.utils.book_append_sheet(wb,wm,'Modules');
-  {const EVL={scan:'Scan',dup:'Doublon',nok:'NOK',show:'Module affiché',pre:'Comptage saisi',end:'Module validé',ecart:'Écart',redo:'Reprise du module',undo:'Annuler',manuel:'Saisie à la main',cam:'Caméra',net:'Réseau',lockko:'Réservation refusée',libere:'Libéré par l\'admin',fin:'Fin'};
+  {const EVL={scan:'Scan',dup:'Doublon',nok:'NOK',show:'Module affiché',pre:'Comptage saisi',end:'Module validé',ecart:'Écart',redo:'Reprise du module',undo:'Annuler',manuel:'Saisie à la main',cam:'Caméra',net:'Réseau',lockko:'Réservation refusée',libere:'Libéré par l\'admin',reprise:'Reprise (retour au plan)',fin:'Fin'};
    const la=s.la||[],jr=[['Date','Heure','Événement','Module','N° Galia','Temps lecture (s)','Taille QR (% image)','Détail'],...la.map(e=>{const d=new Date(e.t);const det=Object.entries(e).filter(([k])=>!['t','k','m','g','rt','q','w'].includes(k)).map(([k,v])=>k+'='+v).join(' ');
      return [d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR'),EVL[e.k]||e.k,e.m||'',e.g?String(e.g):'',typeof e.rt==='number'?Number((e.rt/1000).toFixed(2)):'',e.q&&e.w?Math.round(1000*e.q/e.w)/10:'',det]})];
    const wj=XLSX.utils.aoa_to_sheet(jr);wj['!cols']=[{wch:11},{wch:9},{wch:20},{wch:10},{wch:11},{wch:10},{wch:12},{wch:40}];XLSX.utils.book_append_sheet(wb,wj,'Journal')}
@@ -1301,7 +1309,7 @@ const AR_X={
 '✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».':'✅ لانفونتير سالا: كاع الموديلات تدارو، شكرا! اضغط على « 🏁 سالي لانفونتير ديالي ».',
 '☁️ synchronisé':'☁️ تصيفط','Visez les étiquettes à 15–30 cm.':'وجّه على الإتيكيتات من 15 حتى 30 سم.','Chargement du lecteur…':'كيتشارجا السكانير…',
 'Étiquette vue, lecture du Galia…':'الإتيكيت بانت، كنقراو Galia…','Rien à annuler dans ce module.':'ما كاين ما يتلغى فهاد الموديل.','Scannez les Galia du module puis validez.':'سكاني Galia ديال الموديل ومن بعد أكّد.',
-"Choisissez d'abord un module sur le plan.":'اختار قبل موديل فالبلان.','Choisissez un module libre sur le plan.':'اختار موديل خاوي فالبلان.',
+"Choisissez d'abord un module sur le plan.":'اختار قبل موديل فالبلان.','Choisissez un module libre sur le plan.':'اختار موديل خاوي فالبلان.',"Tous vos modules sont validés : rien à reprendre. Pour refaire un module, demandez à l'admin de le libérer.":'كاع الموديلات ديالك validés : ما كاين ما تعاود. باش تعاود موديل، طلب من l\'admin يحررو.',
 'Inventaire démarré. Comptez les boxes du premier module et tapez le nombre.':'لانفونتير بدا. احسب البوكسات ديال أول موديل واكتب العدد.','Inventaire quitté.':'خرجتي من لانفونتير.',
 'Inventaire validé':'لانفونتير مأكّد ✓','Inventaire non validé':'لانفونتير ماشي مأكّد','Scan repris : complétez puis clôturez à nouveau.':'رجعنا للسكان: كمّل ومن بعد أكّد عاود.',
 "Aucun module validé pour l'instant.":'حتى موديل ما تأكّد مازال.',
