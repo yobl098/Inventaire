@@ -16,9 +16,9 @@ test('arabe par défaut côté opérateur : accueil, comptage, scan, écart, rap
   assert.equal(await page.getAttribute('#plan','dir'),null);
   assert.deepEqual(errors,[]);
 });
-test('confirmation traduite, bouton FR → français après rechargement', async (t) => {
+test('message traduit, bouton FR → français après rechargement', async (t) => {
   const {page}=await app(t,{lang:'ar'});await startInventory(page,{shop:'ABL'});await count(page,3);
-  let msg='';page.once('dialog',d=>{msg=d.message();d.dismiss()});await page.click('#b-end');assert.match(msg,/حتى Galia ما تسكانا ف ABL \(3 بوكسات محسوبة\)/);
+  await page.click('#b-end');assert.match(await page.textContent('#fb'),/حتى Galia ما تسكانا ف ABL/);
   await page.click('#lang');await page.waitForLoadState();await page.waitForFunction(()=>document.getElementById('lang').textContent==='ع');
   assert.match(await page.textContent('#b-end'),/Valider le module/);assert.equal(await page.getAttribute('#v-scan','dir'),null);
 });

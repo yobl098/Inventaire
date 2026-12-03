@@ -5,9 +5,9 @@ const {emuUp,emuDown,adminLogin,publish,linkOf,operator,nG}=require('./emu');
 before(emuUp,{timeout:90000});after(emuDown);
 async function local(t){const a=await openApp();t.after(()=>a.browser.close());return a.page}
 
-test('valider un module sans aucun scan demande confirmation', async (t) => {
+test('valider un module sans aucun scan est refusé (v5.2)', async (t) => {
   const page=await local(t);await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1'});await count(page,3);
-  page.once('dialog',d=>{assert.match(d.message(),/Aucun Galia scanné dans GB1-B01 \(3 boxes/);d.dismiss()});await page.click('#b-end');
+  await page.click('#b-end');assert.match(await page.textContent('#fb'),/Aucun Galia scanné dans GB1-B01 : scannez le module/);
   assert.equal(await page.textContent('#locv'),'GB1-B01');assert.equal(await page.isVisible('#clo'),false);
 });
 
