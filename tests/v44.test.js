@@ -43,7 +43,7 @@ test('en ligne : journaux envoyés dans la base et « 🧪 Fichier d\'analyse »
   const denied=await op.evaluate(async()=>{const FX=__on.fx(),S=__on.S();try{await FX.F.getDocs(FX.F.collection(FX.db,'inv',S.sess.on.id,'d'));return 'ok'}catch(e){return e.code}});
   assert.equal(denied,'permission-denied');
   const f=await downloadTo(adm,'#a-ojson','analyse.json');const j=JSON.parse(fs.readFileSync(f,'utf8'));
-  assert.match(j.app,/v4\.\d/);assert.equal(j.inventaire.mode,'reparti');assert.equal(j.galia.length,2);assert.equal(j.modules.length,2);
+  assert.match(j.app,/v\d+\.\d/);assert.equal(j.inventaire.mode,'reparti');assert.equal(j.galia.length,2);assert.equal(j.modules.length,2);
   assert.ok(j.journaux.length>=2,'au moins 2 lots (un par module)');assert.equal(j.journaux[0].nm,'Tarik');assert.equal(typeof j.journaux[0].decalageHorloge_s,'number');
   const evs=j.journaux.flatMap(l=>l.ev).map(e=>e.k);for(const k of ['show','pre','scan','dup','end'])assert.ok(evs.includes(k),k+' absent');
   assert.ok(j.journaux[0].dv&&j.journaux[0].dv.dev,'diagnostic téléphone absent');
