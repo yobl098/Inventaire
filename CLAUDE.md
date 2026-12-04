@@ -15,6 +15,12 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
   - `zxing-wasm@1` puis `@2` (jsdelivr, import dynamique) : lecteur principal (QR, Micro QR, Data Matrix…)
   - `tesseract.js@5` (jsdelivr, chargé à la demande) : lecture du numéro imprimé (OCR)
 
+## Branche de travail (demande de Younes, 04/12/2026)
+
+- Ne jamais pousser sur `main` : pousser sur une branche **nommée comme la version** qu'elle apporte (`v7.3`, `v7.4`…), puis donner le lien `https://github.com/yobl098/Inventaire/pull/new/vX.Y` ; Younes fusionne lui-même.
+- Si plusieurs versions s'enchaînent avant la fusion, renommer la branche pour qu'elle porte la **dernière** version (nouvelle branche poussée, l'ancienne supprimée).
+- L'ancienne branche `v5.8-liberer` n'est plus utilisée.
+
 ## Règle de version (obligatoire)
 
 - La version est affichée dans une pastille à côté du titre : `<span class="ver" id="ver">vX.Y · JJ/MM/AAAA</span>`.
