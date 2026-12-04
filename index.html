@@ -76,6 +76,9 @@ html,body{max-width:100%;overflow-x:hidden}
 a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:700;min-height:48px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);padding:8px 10px;flex:1}
 .otab{width:100%;border-collapse:collapse;font-size:14px}.otab th,.otab td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.otab td:nth-child(n+2){white-space:nowrap}.otab th{color:var(--mute);font-weight:600;font-size:12px}
 .badge{border-radius:14px;padding:12px;color:#fff;margin:4px 0 8px}.badge b{font-size:20px;display:block}
+.pv{border:2px solid #2f6fb5;border-radius:12px;padding:10px;margin-bottom:10px;background:light-dark(#eef4fb,#16222f)}.pv h4{margin:0 0 4px;font-size:16px;color:light-dark(#2f6fb5,#8ab8ec)}.pvb{font:800 34px "Barlow Condensed",sans-serif}.pvb small{font-size:16px;color:var(--mute);font-weight:600}
+.pvt{position:relative;height:34px;margin:8px 16px 0}.pvt .ln{position:absolute;top:13px;left:0;right:0;height:6px;border-radius:4px}.pvt .mk{position:absolute;top:0;font-size:11px;transform:translateX(-50%);text-align:center;white-space:nowrap}.pvt .mk b{display:block;width:3px;height:16px;margin:0 auto 2px;background:var(--ink)}
+.pvw{font-size:13px;margin-top:6px;line-height:1.45}.pvw .up{color:var(--ok);font-weight:700}.pvw .dn{color:var(--ko);font-weight:700}.pvtip{margin-top:6px;background:light-dark(#fff7e0,#3a3020);border-radius:8px;padding:7px;font-size:13px}
 .sbar{height:12px;border-radius:6px;background:light-dark(#e9e7df,#333);overflow:hidden;margin:4px 0}.sbar i{display:block;height:100%;width:0}
 .sact{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sact button{width:100%;margin:0;min-height:52px;padding:8px 6px}.sact button.sec{min-height:44px;font-size:15px}
 .sact button{display:flex;align-items:center;justify-content:center;gap:8px}.sact .hide{display:none}.sact button span{white-space:nowrap;font-size:16px}.ic{width:24px;height:24px;flex:none}.sact button.sec .ic{width:21px;height:21px}
@@ -145,7 +148,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.5 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.6 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -193,7 +196,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div id="a-pubc" class="hide"><label for="a-by" style="margin-top:10px">Créé par (affiché aux opérateurs)</label><input type="text" id="a-by" placeholder="Votre nom" maxlength="40"><button class="pri" id="a-pub" style="width:100%;margin-top:10px">☁️ Publier l'inventaire en ligne</button><p class="hint" id="a-pubi" style="font-weight:700"></p></div></div>
   <div class="card hide" id="a-statut"><h2 style="font-size:22px;margin-bottom:6px">📊 Statut inventaire <span id="a-sinv" class="hint"></span></h2>
     <div class="badge" id="a-badge"></div><div class="sbar" id="a-sbarw"><i id="a-sbar"></i></div><p class="hint" id="a-sbari" style="margin:0 0 6px"></p>
-    <div id="a-stat" style="font-weight:700;margin-bottom:8px"></div><div id="a-smsg"></div>
+    <div id="a-stat" style="font-weight:700;margin-bottom:8px"></div><div id="a-prev" class="pv hide"></div><div id="a-smsg"></div>
     <div class="sact"><button class="pri hide" id="a-spub" style="grid-column:1/-1">☁️ Publier l'inventaire en ligne</button>
     <button class="pri" id="a-oxls">⬇ Excel consolidé</button>
     <button class="pri hide" id="a-rank">🏆 Classement</button>
@@ -969,6 +972,26 @@ function histXlsx(){const I=$('a-hxi');if(!window.XLSX){I.textContent='Excel ind
 setInterval(()=>{if(adminOpen&&S.adm&&S.adm.on&&!$('a-suivi').classList.contains('hide')){drawOps();drawStatut()}},30000);
 /* v4.7 : statut de l'inventaire (brouillon, publie, en cours, en pause > 5 min, termine, cloture complet / incomplet) */
 const PAUSE_MS=5*60e3;
+/* v7.6 : prevision de fin (choix de Younes) : duree moyenne d'un module valide × travail restant ÷ operateurs actifs */
+let PVH=[];
+function prevFin(st,now,E,L0,P0){now=now||Date.now();if(!st||st.k!=='run')return null;E=E||expMods();const L=(L0||ML||[]).filter(x=>E.has(x.id));
+  const V=L.filter(x=>(x.st==='ok'||x.st==='ecart')&&tms(x.t1)>tms(x.t0));if(V.length<3)return {wait:3-V.length};
+  const avg=V.reduce((a,x)=>a+tms(x.t1)-tms(x.t0),0)/V.length,enc=L.filter(x=>x.st!=='ok'&&x.st!=='ecart');
+  const nm=x=>String(x.nm||x.op||'?').trim().toLowerCase(),act=new Set(enc.map(nm));
+  for(const p of P0||PRES){const la=Math.max(tms(p.la),tms(p.t));if(now-la<PAUSE_MS&&!(p.fin&&tms(p.fin)>=la-60e3))act.add(String(p.nm||p.op||'?').trim().toLowerCase())}
+  const n=Math.max(1,act.size),rest=st.todo*avg+enc.reduce((a,x)=>a+Math.max(avg*.2,avg-(now-tms(x.t0))),0),fin=now+rest/n;
+  return {fin,rest:rest/n,n,avg,per:avg/n,plus:now+rest/(n+1),start:st.start,now}}
+window.__prevT=(st,L,P,now)=>prevFin(st,now,new Map(L.map(x=>[x.id,1])),L,P);
+function drawPrev(st){const e=$('a-prev');if(!e)return;const p=prevFin(st);window.__prev=p;if(!p){e.classList.add('hide');return}e.classList.remove('hide');
+  if(p.wait){e.innerHTML=`<h4>⏳ Prévision de fin</h4><div class="pvw">Calcul après ${p.wait} module${p.wait>1?'s':''} validé${p.wait>1?'s':''} de plus.</div>`;return}
+  const now=p.now;PVH=PVH.filter(x=>now-x.t<30*60e3);if(!PVH.length||now-PVH[PVH.length-1].t>60e3)PVH.push({t:now,f:p.fin});
+  const old=PVH.filter(x=>now-x.t>=5*60e3).pop(),d=old?Math.round((p.fin-old.f)/60e3):null,mn=Math.max(1,Math.round(p.rest/60e3));
+  const pc=Math.max(2,Math.min(98,100*(now-p.start)/Math.max(1,p.fin-p.start)));
+  e.innerHTML=`<h4>⏳ Prévision de fin</h4><div class="pvb">${hm(p.fin)} <small>· encore ≈ ${mn} min</small></div>
+    <div class="pvt"><div class="ln" style="background:linear-gradient(90deg,var(--ok) 0 ${pc}%,light-dark(#b9cfe8,#34506d) ${pc}%)"></div><div class="mk" style="left:0"><b></b>${hm(p.start)}</div><div class="mk" style="left:${pc}%"><b style="background:var(--y)"></b>${hm(now)}</div><div class="mk" style="left:100%"><b style="background:#2f6fb5"></b>${hm(p.fin)}</div></div>
+    <div class="pvw">Rythme : <b>1 module / ${dur(p.per)}</b> (${p.n} opérateur${p.n>1?'s':''} actif${p.n>1?'s':''}, ${dur(p.avg)} par module)`+
+    (d==null?'':d===0?`<br>= Comme la prévision d'il y a 5 min`:d<0?`<br><span class="up">▼ ${-d} min plus tôt</span> que la prévision d'il y a 5 min`:`<br><span class="dn">▲ ${d} min plus tard</span> que la prévision d'il y a 5 min`)+`</div>
+    <div class="pvtip">💡 Avec 1 opérateur de plus : fin vers <b>${hm(p.plus)}</b></div>`}
 function invState(){if(!S.adm)return null;if(!S.adm.on)return {k:'draft'};const E=expMods(),M=new Map((ML||[]).map(x=>[x.id,x])),now=Date.now();
   let ok=0,ec=0,enc=0,z0=0;for(const id of E.keys()){const m=M.get(id);if(!m)continue;if(m.st==='ok')ok++;else if(m.st==='ecart'){if(!(m.n>0)&&m.pre>0&&!(m.nd>0))z0++;else ec++}else enc++}
   const N=E.size,done=ok+ec,todo=N-done-enc-z0,t0s=(ML||[]).map(x=>tms(x.t0)).filter(Boolean),start=t0s.length?Math.min(...t0s):0;
@@ -994,7 +1017,8 @@ function drawStatut(){const card=$('a-statut');if(!card)return;const vis=!!(S.ad
   const cl=st.k==='closed'||st.k==='closedInc',vp=cl?`<span class="vpill" style="background:${st.valid?'var(--ok)':'var(--ko)'}">${st.valid?'✓ VALIDÉ':'✗ NON VALIDÉ'}</span>`:'';
   $('a-badge').style.background=C[st.k];$('a-badge').innerHTML=`<b>${L[0]}${vp}</b>${L[1]}`;card.dataset.state=st.k;
   const showBar=st.k!=='draft';$('a-sbarw').classList.toggle('hide',!showBar);$('a-sbari').classList.toggle('hide',!showBar);
-  if(showBar){$('a-sbar').style.width=st.pct+'%';$('a-sbar').style.background=cl?(st.valid?'var(--ok)':'var(--ko)'):C[st.k];$('a-sbari').textContent=`${st.pct} % des modules`}
+  if(showBar){$('a-sbar').style.width=st.pct+'%';$('a-sbar').style.background=cl?(st.valid?'var(--ok)':'var(--ko)'):C[st.k];$('a-sbari').innerHTML=`<b style="font-size:18px;color:var(--ink)">${st.pct} %</b> d'avancement · ${st.done} / ${st.N} modules`}
+  drawPrev(st);
   $('a-stat').classList.toggle('hide',st.k==='draft');
   const z0w=st.z0?`<div style="border:2px solid var(--ko);border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;color:var(--ko)">⚠️ ${st.z0} module${st.z0>1?'s':''} validé${st.z0>1?'s':''} sans aucun scan : à refaire (libérez-les).</div>`:'';
   $('a-smsg').innerHTML=z0w+(st.k==='done'?`<div class="pop" style="border:2px solid var(--ok);border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700">🎉 Tous les modules sont faits.${st.ec?` Vérifiez ${st.ec>1?'les '+st.ec+' écarts':'l\'écart'} puis clôturez.`:' Vous pouvez clôturer.'}</div>`
