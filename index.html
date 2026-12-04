@@ -89,6 +89,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .ava{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 13px system-ui,sans-serif;margin-right:6px;vertical-align:middle;flex:none}
 .otab th .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}.opst{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.opst .ic{width:13px;height:13px}
 #a-alerts{border:2px solid var(--ko);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:rgba(200,40,40,.08)}.alhd{font-weight:800;color:var(--ko);font-size:17px;margin-bottom:4px}.alrow{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.alrow:first-of-type{border-top:0}.albt{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.albt button{min-height:38px;padding:4px 10px;font-size:13px}
+.hchart{display:flex;flex-direction:column;gap:4px}.hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:6px;font-size:13px}.hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb{background:var(--line);border-radius:6px;height:14px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px}.hbar b{text-align:right}.htab td,.htab th{font-size:13px;white-space:nowrap;padding:6px 4px}.htab tr[data-hi],.htab tr[data-hop]{cursor:pointer}.kup{color:var(--ok)}.kdn{color:var(--ko)}.stt.kt{grid-template-columns:repeat(3,1fr)}.kt span{white-space:normal;display:block}.kt i{display:block;width:auto;height:auto;border-radius:0;margin:3px 0 0;font-style:normal;font-size:11px;font-weight:700}.ktab td:first-child{white-space:normal;min-width:70px}.kchart{display:block;margin:6px 0 2px}.kbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}.kbar.l1{background:var(--ok)}.kbar.l2{background:#2f6fb5}.kbar.l3{background:#d0701c}.lv{display:inline-block;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700}.lv.l1{background:#d9f0df;color:#1f7a3a}.lv.l2{background:#e3edf8;color:#2f6fb5}.lv.l3{background:#fdecd6;color:#b5502f}.lv.l0{background:#eee;color:#666}.htab tr.hdet td{white-space:normal;background:rgba(47,111,181,.07);line-height:1.6}
 .otab tr[data-opr]{cursor:pointer}.otab tr.osel td{background:rgba(47,111,181,.14)}.ochv{margin-left:auto;align-self:center;font-size:22px;color:var(--mute);padding-left:6px}.opan{border:2px solid #2f6fb5;border-radius:12px;padding:6px 10px;margin:4px 0 10px}.opan .ophd{display:flex;align-items:center;gap:8px;font-weight:700}.opan .ophd button{margin-left:auto;min-height:36px;padding:0 12px;white-space:nowrap;width:auto;flex:none}
 .ocell{display:flex;align-items:flex-start;gap:0}.ocell .opst{margin-top:3px}.mrs{display:block;font-size:14px;color:var(--mute)}
 .ohd{display:flex;align-items:center;gap:6px;margin:0 0 6px}.ohd .ic{width:22px;height:22px}
@@ -139,7 +140,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.12 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.13 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -207,6 +208,10 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <label for="a-files">Importer les fichiers Excel reçus des opérateurs</label><input type="file" id="a-files" accept=".xlsx" multiple>
     <div id="a-cons" style="margin-top:10px"></div>
     <button class="pri hide" id="a-cxls" style="width:100%;margin-top:10px">⬇ Excel consolidé (envoyer par mail)</button></div>
+  <div class="card hide" id="a-hist"><h2 style="font-size:22px;margin-bottom:6px">📈 Historique des inventaires</h2>
+    <p class="hint">Tous les inventaires publiés en ligne : modules, Galia, durée, opérateurs, écarts et rythme de l'équipe, jour après jour.</p>
+    <button class="pri" id="a-hload" style="width:100%">📈 Charger l'historique</button>
+    <div id="a-hres" style="margin-top:10px"></div></div>
   <div class="row"><button id="a-back">↩ Retour</button><button class="dan" id="a-new">Nouvelle répartition</button></div>
 </section>
 <section id="v-rep" class="hide">
@@ -671,7 +676,7 @@ const key12=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [..
 const netMsg=()=>navigator.onLine?'Base en ligne inaccessible : si le Wi-Fi est activé, coupez-le et utilisez la 4G, puis réessayez.':'Pas de réseau : vérifiez la 4G puis réessayez.';
 const netErr=e=>/timeout|unavailable|network|failed to fetch|import|offline/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''));
 /* --- admin --- */
-function drawOn(){if(!S.adm)return;const a=isAdm(),mode=S.adm.mode||'reparti';$('a-login').classList.toggle('hide',a);$('a-logged').classList.toggle('hide',!a);$('a-pubc').classList.toggle('hide',!a);
+function drawOn(){if(!S.adm)return;const a=isAdm(),mode=S.adm.mode||'reparti';$('a-hist').classList.toggle('hide',!a);$('a-login').classList.toggle('hide',a);$('a-logged').classList.toggle('hide',!a);$('a-pubc').classList.toggle('hide',!a);
   if(!$('a-mail').value)$('a-mail').value=ADMIN_MAIL;
   if(a){$('a-who').innerHTML=`✅ Connecté : <b>${esc(FX.auth.currentUser.email)}</b>`;[...$('a-mode').children].forEach(b=>b.classList.toggle('on',b.dataset.v===mode));
     $('a-modei').textContent=mode==='libre'?'🔓 Libre : un seul lien pour toute l\'équipe. Chacun tape son nom et prend un module libre, verrouillé à son nom.':'📋 Réparti : un lien par opérateur, chacun ne voit que ses modules.'}
@@ -782,6 +787,62 @@ function drawAlerts(fin){const el=$('a-alerts');if(!el)return;const A=fin?[]:ale
   el.innerHTML=`<div class="alhd">🚨 ${A.length} alerte${A.length>1?'s':''}</div>`+A.map(a=>`<div class="alrow" data-k="${a.k}"><div>${a.ic} ${a.t}</div><div class="albt">${a.rel?`<button data-rel="${esc(a.rel)}">🔓 Libérer ${esc(a.rel)}</button>`:''}<button data-opv="${esc(a.op)}">👁 Voir ses modules</button></div></div>`).join('')}
 $('a-alerts').onclick=e=>{const v=e.target.closest('[data-opv]');if(v){OPSEL=v.dataset.opv;drawSuivi(ML||[]);const p=$('a-opan');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
   const b=e.target.closest('[data-rel]');if(b)$('a-mlist').onclick({target:b})};
+/* v6.13 : historique des inventaires (admin) : liste des inv/ + verrous m/ de chacun → tableau, graphique Galia/min, detail par operateur, Excel */
+let HIST=null,HSEL=null;
+function histOne(d,M){const sh=(d.shops||[]).join(' + ')||'?',L=M.filter(x=>x.st==='ok'||x.st==='ecart'),exp=(d.mods||[]).length||M.length;
+  const t0=Math.min(...M.map(x=>tms(x.t0)).filter(Boolean)),t1=Math.max(...L.map(x=>tms(x.t1)).filter(Boolean)),du=isFinite(t0)&&isFinite(t1)&&t1>t0?t1-t0:0;
+  const g=L.reduce((a,x)=>a+(x.n||0),0),ec=L.filter(x=>x.st==='ecart').length,ok=L.filter(x=>x.st==='ok').length,ops=new Map();
+  for(const x of M){const k=x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:(x.op||x.nm||'?');const o=ops.get(k)||{op:k,nm:x.nm||x.op||'?',m:0,g:0,ec:0,d:0};if(x.st!=='encours'){o.m++;o.g+=x.n||0;if(x.st==='ecart')o.ec++;const dd=tms(x.t1)-tms(x.t0);if(dd>0&&dd<3*3600e3)o.d+=dd}ops.set(k,o)}
+  const ct=tms(d.ct)||t0||0,closed=d.open===false,val=closed&&ok===exp&&!ec;
+  return {id:d.id,no:d.no||d.id.slice(0,16),dt:d.dt||'',ct,sh,mode:d.mode||'',cb:d.cb||'',exp,done:L.length,ok,ec,enc:M.filter(x=>x.st==='encours').length,g,du,t0:isFinite(t0)?t0:0,gm:du?g/(du/60e3):0,sgo:(()=>{let sd=0,sg=0;for(const o of ops.values()){if(o.d){sd+=o.d;sg+=o.g}}return sg?sd/1000/sg:null})(),ops:[...ops.values()].sort((a,b)=>b.g-a.g),closed,val}}
+async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').disabled=true;E.innerHTML='<p class="hint">⏳ Lecture de l\'historique…</p>';
+  try{const {F,db}=FX,q=await within(F.getDocs(F.collection(db,'inv')),30000),docs=q.docs.map(d=>({id:d.id,...d.data()})),R=[];
+    for(let i=0;i<docs.length;i+=6){const part=docs.slice(i,i+6);const ms=await Promise.all(part.map(d=>within(F.getDocs(F.collection(db,'inv',d.id,'m')),30000).then(r=>r.docs.map(x=>({id:x.id,...x.data()})))));
+      part.forEach((d,j)=>R.push(histOne(d,ms[j])));E.innerHTML=`<p class="hint">⏳ ${R.length} / ${docs.length} inventaires lus…</p>`}
+    HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist()}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
+/* v6.13 : KPI (choix de Younes) : secondes par Galia de l'equipe (duree ÷ Galia) et par operateur (temps dans ses modules ÷ ses Galia), convergence, niveaux */
+const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;
+const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',','),hdd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',hhh=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+const lvl=s=>s<KPI_LV[0]?['l1','⭐ Expert']:s<=KPI_LV[1]?['l2','✅ Confirmé']:['l3','🎓 À former'];
+function kpiOps(K){const by=new Map();
+  for(const h of [...K].reverse())for(const o of h.ops){if(!o.g||!o.d)continue;const k=o.nm.trim().toLowerCase();const p=by.get(k)||{nm:o.nm.trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),g:0,d:0,ec:0,m:0,L:[]};p.g+=o.g;p.d+=o.d;p.ec+=o.ec;p.m+=o.m;p.L.push({h,s:o.d/1000/o.g,g:o.g});by.set(k,p)}
+  return [...by.values()].map(p=>({...p,s:p.d/1000/p.g})).sort((a,b)=>(b.g>=KPI_MIN)-(a.g>=KPI_MIN)||a.s-b.s)}
+function kpiSvg(P,ser,obj,ol){const W=340,H=170,x0=26,y0=150,n=P.length,mx=Math.max(obj||0,...ser.flatMap(s=>s.v.filter(v=>v!=null)))*1.12||1,X=i=>n<2?x0+(W-x0)/2:x0+8+i*(W-x0-16)/(n-1),Y=v=>y0-v/mx*(y0-14);
+  const st=Math.max(1,Math.ceil(mx/4)),ax=[];for(let v=0;v<=mx;v+=st)ax.push(`<line x1="${x0}" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="var(--line)"/><text x="2" y="${Y(v)+3}" fill="#888">${v}</text>`);
+  return `<svg viewBox="0 0 ${W+14} ${H+14}" width="100%" font-size="9.5" font-family="sans-serif" class="kchart">${ax.join('')}<text x="2" y="9" fill="#888">s</text>`+
+    (obj?`<line x1="${x0}" y1="${Y(obj)}" x2="${W}" y2="${Y(obj)}" stroke="var(--ok)" stroke-dasharray="5 4"/><text x="${W-2}" y="${Y(obj)-3}" text-anchor="end" fill="var(--ok)" font-weight="700">${ol||'objectif'} ${f1(obj)} s</text>`:'')+
+    ser.map(s=>{const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);return `<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${s.c}"/>`).join('')}`}).join('')+
+    P.map((p,i)=>`<text x="${X(i)}" y="${H}" text-anchor="middle" fill="#666">${esc(p[0])}</text><text x="${X(i)}" y="${H+11}" text-anchor="middle" fill="#999">${esc(p[1])}</text>`).join('')+`</svg>`}
+let HOP=null;
+function drawHist(){const E=$('a-hres'),H=HIST||[];if(!H.length){E.innerHTML='<p class="hint">Aucun inventaire en ligne pour l\'instant.</p>';return}
+  const K=H.filter(h=>h.done&&h.g>=KPI_MIN&&h.du),C=K.slice(0,12).reverse(),L=K[0],P=K[1],F=C[0],sh3=s=>s.replace('Découpe','Déc.').replace('Glaçage','Glaç.');
+  const vd=h=>!h.done?'<span class="hint">non commencé</span>':h.val?'<b style="color:var(--ok)">✓</b>':h.closed?'<b style="color:var(--ko)">✗</b>':'<span title="pas clôturé">🟡</span>';
+  const dl=(a,b,lo,txt)=>{if(a==null||b==null||!b)return '';const p=(a-b)/b*100;if(Math.abs(p)<5)return `<i class="hint">≈ stable ${txt}</i>`;return `<i class="${(p<0)===lo?'kup':'kdn'}">${p<0?'▼':'▲'} ${p>0?'+':''}${Math.round(p)} % ${txt}</i>`};
+  const OPS=kpiOps(K),Q=OPS.filter(o=>o.g>=KPI_MIN),few=OPS.filter(o=>o.g<KPI_MIN),mxs=Math.max(...Q.map(o=>o.s),1);
+  const tr=o=>{const v=o.L.filter(x=>x.g>=10);if(v.length<2)return '<span class="hint">—</span>';const a=v[0].s,b=v[v.length-1].s;return Math.abs(b-a)/a<.05?'=':`<span class="${b<a?'kup':'kdn'}">${b<a?'▼':'▲'} ${f1(a)}→${f1(b)}</span>`};
+  const orow=o=>{const [c,t]=lvl(o.s);return `<tr data-hop="${esc(o.nm)}"${HOP===o.nm?' class="osel"':''}><td><b>${esc(o.nm)}</b></td><td><b>${f1(o.s)}</b><br><span class="kbar ${c}" style="width:${Math.max(6,o.s/mxs*46).toFixed(0)}px"></span></td><td>${o.g}<br><span class="hint">${o.L.length} inv.</span></td><td>${tr(o)}</td><td><span class="lv ${c}" title="${t}">${t.split(' ')[0]}</span></td></tr>`+
+    (HOP===o.nm?`<tr class="hdet"><td colspan="5"><b>${esc(o.nm)}</b> · <span class="lv ${c}">${t}</span>${kpiSvg(o.L.map(x=>[hdd(x.h.t0),sh3(x.h.sh)]),[{c:'#d0701c',v:o.L.map(x=>x.s)}],KPI_LV[0],'seuil Expert')}<span class="hint">${o.L.map(x=>`${hdd(x.h.t0)} ${esc(x.h.sh)} : ${f1(x.s)} s/Galia (${x.g} Galia)`).join(' · ')}${o.ec?` · <b style="color:var(--ko)">${o.ec} écart${o.ec>1?'s':''}</b> sur ${o.m} modules`:''}</span></td></tr>`:'')};
+  E.innerHTML=(L?`<div class="mgrp" style="margin-top:4px">⏱ <span>KPI inventaire · ${K.length} inventaire${K.length>1?'s':''} (tests &lt; ${KPI_MIN} Galia exclus)</span></div>
+    <div class="stt kt"><div><b>${Math.round(L.du/60e3)} min</b> <span>durée du dernier</span>${P?dl(L.du,P.du,true,'vs précédent'):''}</div><div><b>${f1(L.du/1000/L.g)} s</b> <span>par Galia (équipe)</span>${F&&F!==L?dl(L.du/L.g,F.du/F.g,true,'depuis le 1er'):''}</div><div><b>${f1(L.sgo)} s</b> <span>par Galia / opérateur</span>${F&&F!==L?dl(L.sgo,F.sgo,true,'depuis le 1er'):''}</div></div>
+    ${kpiSvg(C.map(h=>[hdd(h.t0),sh3(h.sh)]),[{c:'#d0701c',v:C.map(h=>h.sgo),w:2},{c:'#2f6fb5',v:C.map(h=>h.du/1000/h.g),w:3}],KPI_OBJ)}
+    <p class="hint" style="margin:0 0 8px"><b style="color:#2f6fb5">━ équipe</b> = durée de l'inventaire ÷ Galia · <b style="color:#d0701c">━ opérateur</b> = temps dans ses modules (comptage + scan) ÷ ses Galia</p>`:'<p class="hint">Pas encore d\'inventaire de plus de '+KPI_MIN+' Galia pour les KPI.</p>')+
+    `<div style="overflow-x:auto"><table class="otab htab"><thead><tr><th>Inventaire</th><th>Galia</th><th>Durée</th><th>s/Galia</th><th>Écarts</th></tr></thead><tbody>${H.map(h=>{const s=h.du&&h.g?h.du/1000/h.g:null,best=s&&K.length>1&&h===K.reduce((a,b)=>b.du/b.g<a.du/a.g?b:a);
+      return `<tr data-hi="${esc(h.id)}"${HSEL===h.id?' class="osel"':''}><td>${hdd(h.t0||h.ct)} <span class="hint">${hhh(h.t0)}</span><br>${esc(sh3(h.sh))} <span class="hint">${esc(h.no.replace(/^INV-\d{8}-/,''))}</span></td><td>${h.g}<br><span class="hint">${h.done}/${h.exp} mod.</span></td><td>${h.du?Math.max(1,Math.round(h.du/60e3))+' min':'—'}<br><span class="hint">👥 ${h.ops.length}</span></td><td><b${best?' class="kup"':''}>${f1(s)}</b>${best?' 🏆':''}<br><span class="hint">${h.gm?Math.round(h.gm)+' /min':''}</span></td><td>${h.ec?`<b style="color:var(--ko)">${h.ec}</b>`:'0'} ${vd(h)}<span class="ochv">›</span></td></tr>`+
+      (HSEL===h.id?`<tr class="hdet"><td colspan="5"><b>${esc(h.no)}</b> · ${esc(h.mode)}${h.cb?` · créé par ${esc(h.cb)}`:''}${h.enc?` · 🟡 ${h.enc} en cours`:''}<br>${h.ops.map(o=>`👤 <b>${esc(o.op)}</b> : ${o.m} module${o.m>1?'s':''} · ${o.g} Galia${o.d&&o.g?` · ${f1(o.d/1000/o.g)} s/Galia`:''}${o.ec?` · <span style="color:var(--ko)">${o.ec} écart${o.ec>1?'s':''}</span>`:''}`).join('<br>')||'<span class="hint">Aucun module.</span>'}</td></tr>`:'')}).join('')}</tbody></table></div>
+    <p class="hint" style="margin:6px 0 0">✓ VALIDÉ · ✗ NON VALIDÉ · 🟡 pas encore clôturé · 🏆 meilleur s/Galia · touchez une ligne pour le détail</p>`+
+    (OPS.length?`<div class="mgrp" style="margin-top:14px">👤 <span>KPI par opérateur · secondes par Galia dans ses modules, cumul, du plus rapide au plus lent</span></div>
+    <div style="overflow-x:auto"><table class="otab htab ktab"><thead><tr><th>Opérateur</th><th>s/Galia</th><th>Galia</th><th>Tendance</th><th></th></tr></thead><tbody>${Q.map(orow).join('')}${few.length?`<tr><td colspan="5"><span class="hint">${few.map(o=>esc(o.nm)).join(', ')} : pas assez de données (&lt; ${KPI_MIN} Galia)</span></td></tr>`:''}</tbody></table></div>
+    <p class="hint" style="margin:6px 0 0">⭐ Expert &lt; ${KPI_LV[0]} s · ✅ Confirmé ${KPI_LV[0]} à ${KPI_LV[1]} s · 🎓 À former &gt; ${KPI_LV[1]} s · tendance = 1er → dernier inventaire · touchez un opérateur pour sa courbe</p>`:'')+
+    `<button id="a-hxls" style="width:100%;margin-top:10px">⬇ Excel de l'historique et des KPI</button><p class="hint" id="a-hxi"></p>`}
+$('a-hload').onclick=loadHist;
+window.__hist=(D,op)=>{HIST=D.map(x=>histOne(x.d,x.M)).sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;HOP=op||null;drawHist()};/* tests : historique sans base */
+$('a-hres').onclick=e=>{if(e.target.closest('#a-hxls')){histXlsx();return}const o=e.target.closest('[data-hop]');if(o){HOP=HOP===o.dataset.hop?null:o.dataset.hop;drawHist();return}const r=e.target.closest('[data-hi]');if(!r)return;HSEL=HSEL===r.dataset.hi?null:r.dataset.hi;drawHist()};
+function histXlsx(){const I=$('a-hxi');if(!window.XLSX){I.textContent='Excel indisponible (connexion ?).';return}const H=HIST||[],dt=t=>t?new Date(t).toLocaleDateString('fr-FR'):'',r1=v=>v==null||!isFinite(v)?'':+v.toFixed(2);
+  const A=H.map(h=>({'Inventaire':h.no,'Date':dt(h.t0||h.ct),'Début':hhh(h.t0),'Shopstock':h.sh,'Mode':h.mode,'Créé par':h.cb,'Modules prévus':h.exp,'Modules validés':h.done,'Écarts':h.ec,'En cours':h.enc,'Galia':h.g,'Durée (min)':h.du?+(h.du/60e3).toFixed(1):'','s/Galia équipe':h.du&&h.g?r1(h.du/1000/h.g):'','s/Galia opérateur':r1(h.sgo),'Galia/min':h.gm?+h.gm.toFixed(1):'','Opérateurs':h.ops.length,'Compté dans les KPI':h.done&&h.g>=KPI_MIN&&h.du?'oui':'non (test)','Statut':!h.done?'Non commencé':h.val?'VALIDÉ':h.closed?'NON VALIDÉ':'Pas clôturé'}));
+  const B=H.flatMap(h=>h.ops.map(o=>({'Inventaire':h.no,'Date':dt(h.t0||h.ct),'Shopstock':h.sh,'Opérateur':o.op,'Modules':o.m,'Galia':o.g,'Durée dans ses modules (min)':o.d?+(o.d/60e3).toFixed(1):'','s/Galia':o.d&&o.g?r1(o.d/1000/o.g):'','Écarts':o.ec})));
+  const K=H.filter(h=>h.done&&h.g>=KPI_MIN&&h.du),C=kpiOps(K).map(o=>({'Opérateur':o.nm,'s/Galia':r1(o.s),'Galia':o.g,'Inventaires':o.L.length,'Modules':o.m,'Écarts':o.ec,'1er inventaire s/Galia':r1(o.L[0]&&o.L[0].s),'Dernier s/Galia':r1(o.L[o.L.length-1]&&o.L[o.L.length-1].s),'Niveau':o.g<KPI_MIN?'pas assez de données':lvl(o.s)[1].replace(/^\S+ /,'')}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(C),'KPI opérateurs');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A),'Inventaires');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(B),'Opérateurs par inventaire');
+  shareXlsx(`historique_inventaires_${new Date().toISOString().slice(0,10)}.xlsx`,wbBlob(wb),m=>{I.textContent=m})}
 setInterval(()=>{if(adminOpen&&S.adm&&S.adm.on&&!$('a-suivi').classList.contains('hide')){drawOps();drawStatut()}},30000);
 /* v4.7 : statut de l'inventaire (brouillon, publie, en cours, en pause > 5 min, termine, cloture complet / incomplet) */
 const PAUSE_MS=5*60e3;
