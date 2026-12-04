@@ -53,8 +53,8 @@ test('mode Libre : verrou en direct, doublon entre téléphones, suivi admin, li
   await achraf.click('#pick-plan [data-m="ZZ-Z05"]');await achraf.waitForFunction(()=>/refusé/.test(document.getElementById('fb').textContent));
   // Tarik termine : rapport local avec ses modules
   await tarik.click('#b-end');tarik.once('dialog',d=>d.accept());await tarik.click('#pick-end');
-  // v7.8 : modules encore libres → avertissement « Il reste n modules libres » → Terminer quand même
-  await tarik.waitForSelector('#pick-fw:not(.hide)');await tarik.click('#pick-fwend');
+  // v7.12 : l'inventaire est clôturé (vu en direct par le téléphone) → plus d'avertissement « modules libres », rapport direct
+  assert.ok(await tarik.isHidden('#pick-fw'));
   await tarik.waitForSelector('#v-rep:not(.hide)');assert.match(await tarik.textContent('#rtab'),/ZZ-Z01[\s\S]*ZZ-Z03/);
 });
 
