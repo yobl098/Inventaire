@@ -143,7 +143,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.0 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.1 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -640,13 +640,13 @@ $('score-x').onclick=()=>$('score').classList.add('hide');
 const HELPL={module:'📍 Mauvais module',comptage:'🔢 Comptage faux',etiquette:'🏷️ Étiquette illisible',autre:'❓ Autre problème'};
 function helpMod(){const s=S.sess;if(!s||s.end||!s.on||s.cur<0)return null;const m=smods()[s.cur];return m&&m.st==='todo'&&m.pre!=null?m:null}
 function helpSync(){const m=helpMod();if(!m||!m.help||Date.now()-(m.helpT||0)<5000)return;const x=OPM[m.id];if(!x||x.help)return;
-  m.help=null;save();ev('aide',{k:null,by:'admin'});helpDraw();signal('ok','✅ L\'admin a traité votre demande d\'aide.')}
+  m.help=null;save();ev('aide',{h:null,by:'admin'});helpDraw();signal('ok','✅ L\'admin a traité votre demande d\'aide.')}
 function helpDraw(){const m=helpMod();$('help').classList.toggle('hide',!m);if(!m)return;const h=m.help;$('b-help').classList.toggle('hide',!!h);$('help-s').classList.toggle('hide',!h);if(h){$('help-c').classList.add('hide');$('help-t').textContent=`🙋 Demande envoyée à l'admin : ${HELPL[h]||h}. Attendez sa réponse.`}}
 $('b-help').onclick=()=>$('help-c').classList.toggle('hide');
 $('b-help-x').onclick=()=>$('help-c').classList.add('hide');
-$('help-c').addEventListener('click',async e=>{const b=e.target.closest('[data-help]');if(!b)return;const m=helpMod();if(!m)return;const k=b.dataset.help;m.help=k;m.helpT=Date.now();save();ev('aide',{k});
+$('help-c').addEventListener('click',async e=>{const b=e.target.closest('[data-help]');if(!b)return;const m=helpMod();if(!m)return;const k=b.dataset.help;m.help=k;m.helpT=Date.now();save();ev('aide',{h:k});
   try{const f=await fbase();alPut(m.id,{help:{k,t:f.F.serverTimestamp()}})}catch(x){}alive(1);helpDraw();fb(`🙋 Demande d'aide envoyée à l'admin (${HELPL[k]}).`,'wa')});
-$('b-help-c').onclick=()=>{const m=helpMod();if(!m)return;m.help=null;save();ev('aide',{k:null});alPut(m.id,{help:null});helpDraw();fb('Demande d\'aide annulée.')};
+$('b-help-c').onclick=()=>{const m=helpMod();if(!m)return;m.help=null;save();ev('aide',{h:null});alPut(m.id,{help:null});helpDraw();fb('Demande d\'aide annulée.')};
 function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(m&&m.help){m.help=null;if(s.on)alPut(m.id,{help:null})}if(stream)stopCam(1);clearTimeout(refT);lastRef=null;m.st=st;m.man=v;m.end=Date.now();showScore(m);$('clo').classList.add('hide');pendMan=null;ev('end',{st,n:inMod(m.id),pre:m.pre??null});flushLog();if(s.on)alive(1);
   if(s.on){onMod(m,st);if(s.on.mode==='libre'){if(stream)stopCam();s.cur=-1;save();render();scrollTo(0,0);signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → choisissez le module suivant`);return}}
   {let nx=ms.findIndex((x,i)=>i>s.cur&&x.st==='todo');if(nx<0)nx=ms.findIndex(x=>x.st==='todo');if(nx>=0){if(stream)stopCam();s.cur=nx;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}}
