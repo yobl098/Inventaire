@@ -17,7 +17,8 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 
 ## Branche de travail (demande de Younes, 04/12/2026)
 
-- Ne jamais pousser sur `main` : pousser sur une branche **nommée comme la version** qu'elle apporte (`v7.3`, `v7.4`…), puis donner le lien `https://github.com/yobl098/Inventaire/pull/new/vX.Y` ; Younes fusionne lui-même.
+- Ne jamais pousser sur `main` : pousser sur une branche **nommée comme la version** qu'elle apporte (`v7.3`, `v7.4`…), puis **créer moi-même la demande de fusion** (API REST : `gh api repos/yobl098/Inventaire/pulls -f title=… -f head=vX.Y -f base=main -f body=…`) ; Younes fusionne lui-même.
+- **Toujours donner le même lien** (demande de Younes, 05/12/2026) : https://github.com/yobl098/Inventaire/pulls → ouvrir la demande → « Merge pull request » → « Confirm merge ». Ne plus donner de lien `pull/new/…` (un lien différent à chaque fois). La fusion directe par Claude est refusée par l'environnement.
 - Si plusieurs versions s'enchaînent avant la fusion, renommer la branche pour qu'elle porte la **dernière** version (nouvelle branche poussée, l'ancienne supprimée).
 - L'ancienne branche `v5.8-liberer` n'est plus utilisée.
 
