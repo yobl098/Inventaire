@@ -14,10 +14,12 @@ async function openApp({camera=false,storage=null,hash="",admin=false,emu=false,
   const args=camera?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+await makeCam()]:[];
   const browser=await chromium.launch({args});const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true,permissions:camera?['camera']:[]});
   await ctx.route('**/xlsx.full.min.js',r=>r.fulfill({path:path.join(NM,'xlsx/dist/xlsx.full.min.js'),contentType:'text/javascript'}));
+  await ctx.route('**/qrcode-generator@1.4.4/qrcode.js',r=>r.fulfill({path:path.join(NM,'qrcode-generator/qrcode.js'),contentType:'text/javascript'}));
   await ctx.route('**/jsQR.min.js',r=>r.fulfill({path:path.join(NM,'jsqr/dist/jsQR.js'),contentType:'text/javascript'}));
   await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
   await ctx.route(/www\.gstatic\.com\/firebasejs\/[^/]+\/firebase-(app|auth|firestore)\.js/,r=>{const n=r.request().url().match(/firebase-(app|auth|firestore)\.js/)[0];r.fulfill({path:path.join(NM,'firebase',n),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}})});
   if(emu)await ctx.addInitScript(()=>{window.__EMU__={auth:'http://127.0.0.1:9099',host:'127.0.0.1',port:8080}});
+  else await ctx.addInitScript(()=>{window.__NOLIVE__=1});/* v7.8 : pas de lecture de pub/live (base reelle) hors emulateur */
   if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
   if(admin)await ctx.addInitScript(()=>sessionStorage.setItem('inv_admin','1'));
   await ctx.addInitScript(l=>{if(!sessionStorage.__lang){localStorage.setItem('inv_lang',l);sessionStorage.__lang=1}},lang);

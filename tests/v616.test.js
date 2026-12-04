@@ -9,7 +9,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   await a.click('#pick-plan [data-m="ZZ-Z01"]');
   assert.ok(await a.isVisible('#b-help'),'v7.7 : bouton visible même avant le comptage');
   await count(a,3);await a.waitForSelector('#b-help:visible');
-  await a.click('#b-help');await a.click('[data-help="comptage"]');
+  await a.click('#b-help');a.once('dialog',d=>d.accept());await a.click('[data-help="comptage"]');
   assert.match(await a.textContent('#help-t'),/Demande envoyée à l'admin : 🔢 Comptage faux/);
   await adm.waitForFunction(()=>/demande d'aide : 🔢 Comptage faux/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   assert.equal(await adm.evaluate(()=>window.__alarms),1);
@@ -17,7 +17,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   // annuler côté opérateur → alerte disparaît
   await a.click('#b-help-c');await adm.waitForSelector('#a-alerts.hide',{state:'attached',timeout:15000});
   // nouvelle demande → nouvelle sonnerie ; l'admin la traite
-  await a.click('#b-help');await a.click('[data-help="module"]');
+  await a.click('#b-help');a.once('dialog',d=>d.accept());await a.click('[data-help="module"]');
   await adm.waitForFunction(()=>/Mauvais module/.test(document.getElementById('a-alerts').textContent)&&window.__alarms===2,null,{timeout:15000});
   await a.waitForTimeout(5200);await adm.click('#a-alerts [data-hok="ZZ-Z01"]');await adm.waitForSelector('#a-alerts.hide',{state:'attached',timeout:15000});
   await a.waitForSelector('#b-help:visible',{timeout:15000});assert.match(await a.textContent('#fb'),/L'admin a traité votre demande d'aide/);
