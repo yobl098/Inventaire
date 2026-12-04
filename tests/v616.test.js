@@ -24,4 +24,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   // l'opérateur termine le module sans problème
   for(const g of ['S400616001','S400616002','S400616003'])await typeScan(a,g);await nG(a,3);await a.click('#b-end');await a.waitForSelector('#pick:not(.hide)');
   assert.ok(await a.isHidden('#help'));
+  // v7.1 : journal « aide » : type d'événement gardé, demande dans h
+  const L=await a.evaluate(()=>JSON.parse(localStorage.getItem('inv_galia_v1')).sess.la.filter(e=>e.k==='aide').map(e=>[e.h,e.by||'']));
+  assert.deepEqual(L,[['comptage',''],[null,''],['module',''],[null,'admin']]);
 });
