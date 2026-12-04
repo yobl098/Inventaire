@@ -65,8 +65,11 @@ test('cas Said / Omar : 2 doublons d\'un autre opérateur → alerte même aprè
   await om.click('#pick-plan [data-m="ZZ-Z03"]');await count(om,1);await typeScan(om,'S400772009');await nG(om,3);
   // Said sur ZZ-Z02 : ses 2 boxes sont « déjà scannées par Omar dans ZZ-Z01 »
   await sa.click('#pick-plan [data-m="ZZ-Z02"]');await count(sa,2);
-  for(const g of ['S400772001','S400772002']){await typeScan(sa,g);await sa.waitForTimeout(400)}
-  await sa.waitForFunction(()=>document.getElementById('c-d').textContent==='2',null,{timeout:10000});
+  // comme Said le 04/12 : 1 doublon → « Changer de module » → reprend le module → 2e doublon : l'alerte part quand même (compteur gardé)
+  await typeScan(sa,'S400772001');await sa.waitForFunction(()=>document.getElementById('c-d').textContent==='1',null,{timeout:10000});
+  sa.once('dialog',d=>d.accept());await sa.click('#b-chg');await sa.waitForSelector('#pick:not(.hide)');
+  await sa.click('#pick-plan [data-m="ZZ-Z02"]');await count(sa,2);
+  await typeScan(sa,'S400772002');await sa.waitForFunction(()=>document.getElementById('c-d').textContent==='2',null,{timeout:10000});
   await adm.waitForFunction(()=>/2 boxes déjà scannées par Omar dans ZZ-Z01/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   // Said valide avec écart : l'alerte reste, avec Libérer ZZ-Z01 et ZZ-Z02
   await sa.click('#b-end');await sa.click('#b-clo-force');await sa.waitForSelector('#pick:not(.hide)');
