@@ -91,6 +91,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 @keyframes alfl{0%,100%{box-shadow:0 0 0 0 rgba(200,40,40,0)}50%{box-shadow:0 0 0 6px rgba(200,40,40,.45)}}#a-alerts.alnew{animation:alfl .6s ease 4}.alsnd{width:100%;min-height:38px;margin-bottom:8px;font-size:14px}.alsnd.off{opacity:.6}
 #a-alerts{border:2px solid var(--ko);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:rgba(200,40,40,.08)}.alhd{font-weight:800;color:var(--ko);font-size:17px;margin-bottom:4px}.alrow{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.alrow:first-of-type{border-top:0}.albt{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.albt button{min-height:38px;padding:4px 10px;font-size:13px}
 .hchart{display:flex;flex-direction:column;gap:4px}.hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:6px;font-size:13px}.hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb{background:var(--line);border-radius:6px;height:14px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px}.hbar b{text-align:right}.htab td,.htab th{font-size:13px;white-space:nowrap;padding:6px 4px}.htab tr[data-hi],.htab tr[data-hop]{cursor:pointer}.kup{color:var(--ok)}.kdn{color:var(--ko)}.stt.kt{grid-template-columns:repeat(3,1fr)}.kt span{white-space:normal;display:block}.kt i{display:block;width:auto;height:auto;border-radius:0;margin:3px 0 0;font-style:normal;font-size:11px;font-weight:700}.ktab td:first-child{white-space:normal;min-width:70px}.kchart{display:block;margin:6px 0 2px}.kbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}.kbar.l1{background:var(--ok)}.kbar.l2{background:#2f6fb5}.kbar.l3{background:#d0701c}.lv{display:inline-block;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700}.lv.l1{background:#d9f0df;color:#1f7a3a}.lv.l2{background:#e3edf8;color:#2f6fb5}.lv.l3{background:#fdecd6;color:#b5502f}.lv.l0{background:#eee;color:#666}.htab tr.hdet td{white-space:normal;background:rgba(47,111,181,.07);line-height:1.6}
+.sc{position:relative;border:2px solid #2f6fb5;margin-bottom:12px}.sc.l1{border-color:var(--ok)}.sc.l3{border-color:#d0701c}.sct{font:700 24px "Barlow Condensed",sans-serif;margin-bottom:4px;padding-right:34px}.sc #score-b div{font-size:15px;margin:3px 0}.scx{position:absolute;top:8px;right:8px;min-height:34px;min-width:34px;padding:0}[dir=rtl] .scx{right:auto;left:8px}
 .otab tr[data-opr]{cursor:pointer}.otab tr.osel td{background:rgba(47,111,181,.14)}.ochv{margin-left:auto;align-self:center;font-size:22px;color:var(--mute);padding-left:6px}.opan{border:2px solid #2f6fb5;border-radius:12px;padding:6px 10px;margin:4px 0 10px}.opan .ophd{display:flex;align-items:center;gap:8px;font-weight:700}.opan .ophd button{margin-left:auto;min-height:36px;padding:0 12px;white-space:nowrap;width:auto;flex:none}
 .ocell{display:flex;align-items:flex-start;gap:0}.ocell .opst{margin-top:3px}.mrs{display:block;font-size:14px;color:var(--mute)}
 .ohd{display:flex;align-items:center;gap:6px;margin:0 0 6px}.ohd .ic{width:22px;height:22px}
@@ -141,7 +142,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.14 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.15 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -228,6 +229,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 <div class="card hide sent" id="m-sent" style="margin-top:12px;border:2px solid var(--ok)"><b>✅ Rapport enregistré dans <u>Téléchargements</u></b><p class="hint" id="i-sent"></p><ol class="hint" style="margin:6px 0 10px 18px;padding:0"><li>Touchez Gmail ou WhatsApp : le message est déjà écrit.</li><li>📎 Joindre → Fichiers → <b>Téléchargements</b> → choisissez le fichier.</li><li>Envoyez à l'admin.</li></ol><div class="row"><a class="btn" id="b-mail" href="#">📧 Ouvrir Gmail / Mail</a><a class="btn" id="b-wa" href="#" target="_blank" rel="noopener">💬 Ouvrir WhatsApp</a></div><div class="row" style="margin-top:8px"><button id="b-redl">⬇ Enregistrer à nouveau</button><button id="b-sent-ok">Fermer</button></div></div>
 <section id="v-scan">
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span> <span id="s-sync"></span></span></div>
+  <div class="card hide" id="score"><button id="score-x" class="scx" aria-label="Fermer">✖</button><div id="score-t" class="sct"></div><div id="score-b"></div></div>
   <div class="card hide" id="pick" style="margin-bottom:12px;border:2px solid var(--y)"><h2 style="font-size:22px;margin-bottom:4px">Choisissez un module libre</h2><p class="hint" id="pick-i"></p>
     <div class="pbar"><b>Touchez un module gris</b><button id="kpz-out" aria-label="Dézoomer">➖</button><button id="kpz-in" aria-label="Zoomer">➕</button></div><div id="pick-plan"></div>
     <button class="pri" id="pick-qr" style="width:100%;margin-top:10px">📷 Scanner l'étiquette du rack</button><div id="pick-qrr" class="qrr hide"></div>
@@ -337,7 +339,8 @@ function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':'sc
 function render(){
   const v=view();drawLive();
   $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
-  if(S.sess&&!S.sess.end&&curId()&&curId()+S.sess.start!==SHOWN){SHOWN=curId()+S.sess.start;ev('show')}
+  if(S.sess&&!S.sess.end&&curId()&&curId()+S.sess.start!==SHOWN){SHOWN=curId()+S.sess.start;ev('show');const mm=smods()[S.sess.cur];if(mm&&!mm.ts){mm.ts=Date.now();save()}}
+  if(S.sess&&$('score').dataset.s&&$('score').dataset.s!==String(S.sess.start))$('score').classList.add('hide');
   if(S.sess){const ms=smods(),id=curId();$('locv').textContent=id;$('locl').textContent='Galia dans ce module';$('locn').textContent=inMod(id);$('s-prog').textContent=`${S.sess.cur+1} / ${ms.length}`;$('locbox').querySelector('small').textContent='Module en cours'}
   {const m=S.sess&&!S.sess.end?smods()[S.sess.cur]:null,need=!!m&&m.pre==null;$('pre').classList.toggle('hide',!need);{const off=need&&!S.sess.on&&smods().length>1;$('pre-qr').classList.toggle('hide',!off);$('i-preqr').classList.toggle('hide',!off)}$('topact').classList.toggle('hide',need);if(need)$('l-pre').textContent=`Avant de scanner : comptez les boxes du module ${m.id}`;
    {const sm=S.sess,mm=sm&&!sm.end&&sm.on&&sm.on.mode==='libre'&&sm.cur>=0?smods()[sm.cur]:null;$('b-chg').classList.toggle('hide',!(mm&&mm.st==='todo'))}
@@ -605,7 +608,19 @@ $('b-clo-rec').onclick=()=>{const id=curId(),m=smods()[S.sess.cur];if(!m)return;
   if(stream)stopCam(1);clearTimeout(refT);lastRef=null;ev('refait',{n:L.length,pre:m.pre});S.scans=S.scans.filter(x=>x.e!==id);if(S.sess.on)for(const x of L)onDel(x.g);
   m.pre0=m.pre0??m.pre;m.rf=(m.rf||0)+1;m.pre=null;m.dl=[];m.man=null;if(S.sess.on)prePut(id,null);pendMan=null;$('clo').classList.add('hide');save();render();scrollTo(0,0);
   fb(`Module ${id} remis à zéro : recomptez les boxes, tapez le nombre, puis rescannez tout.`,'wa')};
-function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(stream)stopCam(1);clearTimeout(refT);lastRef=null;m.st=st;m.man=v;m.end=Date.now();$('clo').classList.add('hide');pendMan=null;ev('end',{st,n:inMod(m.id),pre:m.pre??null});flushLog();if(s.on)alive(1);
+/* v6.15 : score de l'operateur a la fin de chaque module (choix de Younes) : rythme en s/Galia (temps dans ses modules ÷ Galia, comme le KPI admin), niveau, evolution vs dernier inventaire */
+const SC_LV=[5,7],sc1=v=>v.toFixed(1).replace('.',',');
+function scoreHist(){try{return JSON.parse(localStorage.getItem('inv_rythme')||'{}')}catch(e){return {}}}
+function showScore(m){const s=S.sess,n=inMod(m.id);if(!m.ts||!n||!(m.end>m.ts)){$('score').classList.add('hide');return}
+  let T=0,G=0;for(const x of smods())if((x.st==='ok'||x.st==='ecart')&&x.ts&&x.end>x.ts){const g=inMod(x.id);if(g){T+=x.end-x.ts;G+=g}}
+  const sm=(m.end-m.ts)/1000/n,avg=G?T/1000/G:sm,who=String(s.nm||s.op||'?').trim().toLowerCase(),H=scoreHist(),inv=s.inv||String(s.start),r=H[who]||{};
+  if(r.cur&&r.cur.inv!==inv){r.prev=r.cur}r.cur={inv,s:avg,g:G};H[who]=r;try{localStorage.setItem('inv_rythme',JSON.stringify(H))}catch(e){}
+  const lv=avg<SC_LV[0]?`⭐ Expert · bravo !`:avg<=SC_LV[1]?`✅ Confirmé · encore ${sc1(avg-SC_LV[0]+.05)} s pour ⭐ Expert`:`🎓 À former · encore ${sc1(avg-SC_LV[1]+.05)} s pour ✅ Confirmé`;
+  const p=r.prev&&r.prev.s,d=p?avg-p:null,ev2=d==null?'':Math.abs(d)<.1?`= Comme le dernier inventaire (${sc1(p)} s)`:d<0?`▼ ${sc1(-d)} s plus rapide que le dernier inventaire`:`▲ ${sc1(d)} s plus lent que le dernier inventaire`;
+  $('score').dataset.s=String(s.start);$('score').className='card sc '+(avg<SC_LV[0]?'l1':avg<=SC_LV[1]?'l2':'l3');$('score-t').textContent=`⏱ Votre rythme : ${sc1(avg)} s / Galia`;
+  $('score-b').innerHTML=[`Module ${m.id} : ${n} Galia · ${sc1(sm)} s / Galia`,lv,ev2].filter(Boolean).map(t=>`<div>${esc(t)}</div>`).join('');window.__score={avg,sm,n}}
+$('score-x').onclick=()=>$('score').classList.add('hide');
+function finishMod(st,v){const s=S.sess,ms=smods(),m=ms[s.cur];if(stream)stopCam(1);clearTimeout(refT);lastRef=null;m.st=st;m.man=v;m.end=Date.now();showScore(m);$('clo').classList.add('hide');pendMan=null;ev('end',{st,n:inMod(m.id),pre:m.pre??null});flushLog();if(s.on)alive(1);
   if(s.on){onMod(m,st);if(s.on.mode==='libre'){if(stream)stopCam();s.cur=-1;save();render();scrollTo(0,0);signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → choisissez le module suivant`);return}}
   {let nx=ms.findIndex((x,i)=>i>s.cur&&x.st==='todo');if(nx<0)nx=ms.findIndex(x=>x.st==='todo');if(nx>=0){if(stream)stopCam();s.cur=nx;save();render();signal(st==='ok'?'ok':'ko',`Module ${m.id} ${STL[st]} → suivant : ${ms[s.cur].id}`);return}}
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(s.on)finPut();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0);
@@ -1339,7 +1354,7 @@ async function startCam(){
   fb('Visez les étiquettes à 15–30 cm.','');loop();if($('autoocr').checked)ocrWorker().catch(()=>{});
 }
 function stopCam(nf){clearTimeout(refT);lastRef=null;if(stream){ev('cam',{on:0,ms:Math.round(D.ms),n:D.n,light:!!D.light});if(nf!==1)flushLog();stream.getTracks().forEach(t=>t.stop());stream=null}clearTimeout(raf);$('camw').classList.add('hide');$('ocrrow').classList.add('hide');$('b-cam').textContent='📷 Démarrer le scan';try{qrBtn()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}}
-$('b-cam').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}stream?stopCam():startCam()};
+$('b-cam').onclick=()=>{$('score').classList.add('hide');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}stream?stopCam():startCam()};
 $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;fb('Lecture de la photo…','');await loadZX();
   if(!ZX&&!window.jsQR){fb('Lecteur non chargé.','ko');return}
   const im=new Image();im.onload=async()=>{const W=Math.min(im.width,4000),H=im.height*W/im.width|0;cv.width=W;cv.height=H;cx.drawImage(im,0,0,W,H);
@@ -1438,6 +1453,14 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+[/^⏱ Votre rythme : (\S+) s \/ Galia$/,'⏱ الريتم ديالك : $1 ث / Galia'],
+[/^Module (\S+) : (\d+) Galia · (\S+) s \/ Galia$/,'الموديل $1 : $2 Galia · $3 ث / Galia'],
+[/^⭐ Expert · bravo !$/,'⭐ Expert · برافو !'],
+[/^✅ Confirmé · encore (\S+) s pour ⭐ Expert$/,'✅ Confirmé · باقي $1 ث باش تولي ⭐ Expert'],
+[/^🎓 À former · encore (\S+) s pour ✅ Confirmé$/,'🎓 خاصك تكوين · باقي $1 ث باش تولي ✅ Confirmé'],
+[/^▼ (\S+) s plus rapide que le dernier inventaire$/,'▼ أسرع ب $1 ث من لانفونتير اللي فات'],
+[/^▲ (\S+) s plus lent que le dernier inventaire$/,'▲ أبطأ ب $1 ث من لانفونتير اللي فات'],
+[/^= Comme le dernier inventaire \((\S+) s\)$/,'= بحال لانفونتير اللي فات ($1 ث)'],
 [/^⚠️ (\d+) boxes ici sont déjà dans VOTRE module (\S+) : vous avez sans doute scanné (\S+) en étant sur \S+\. Demandez à l'admin de libérer \S+, puis refaites \S+ et \S+\.$/,'⚠️ $1 بوكسات هنا راه ديجا فالموديل ديالك $2: غالبا سكانيتي $3 وانت محطوط على $2. طلب من l\'admin يحرر $2، ومن بعد عاود $3 و $2.'],
 [/^Refaire tout le module (\S+) \? Les (\d+) Galia scannés dans ce module seront effacés\. Recomptez les boxes, puis rescannez tout le module\.$/,'تعاود الموديل $1 كامل؟ $2 Galia اللي تسكانو فيه غادي يتمسحو. عاود حساب البوكسات، ومن بعد سكاني الموديل كامل.'],
 [/^Module (\S+) remis à zéro : recomptez les boxes, tapez le nombre, puis rescannez tout\.$/,'الموديل $1 رجع للصفر: عاود حساب البوكسات، كتب العدد، ومن بعد سكاني كلشي.'],
