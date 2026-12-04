@@ -668,7 +668,7 @@ $('b-quit-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;if(str
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';
-$('b-man').onclick=()=>{ev('manuel');const d=document.querySelector('#v-scan details');if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
+$('b-man').onclick=()=>{ev('manuel');const d=document.querySelector('#v-scan details:not(#mgl)');if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
 const src=s=>s.m==1?'Saisi':s.m==2?'Texte':'QR';
