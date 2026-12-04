@@ -8,9 +8,11 @@ test('lecture du QR de rack : module déduit, niveau ignoré, codes non reconnus
   const r=await page.evaluate(()=>['CH2-H04-N03','CK2-K02-N03','AF1-F05-N02','AA1-A01-N02','GC1-C01-N02','GB1-B03-N02','ch2 - h04 - n03','ZZ-Z03-N01','S400111111','F67DR50FA01_KZ','XX9-Q99-N01','014323282'].map(v=>window.__rack(v)));
   assert.deepEqual(r,['CH2-H04','CK2-K02','AF1-F05','AA1-A01','GC1-C01','GB1-B03','CH2-H04','ZZ-Z03','','','','']);
 });
-test('hors ligne : bandeau gris « Mode hors ligne »', async (t) => {
+test('hors ligne : bandeau gris « Mode hors ligne » (v7.8 : sur l\'accueil, la carte des inventaires lancés le remplace)', async (t) => {
   const {page}=await app(t,{});
-  await page.waitForSelector('#live.lv-off');assert.match(await page.textContent('#live'),/Mode hors ligne/);
+  await page.waitForSelector('#lv:not(.hide)');assert.ok(await page.isHidden('#live'),'accueil : bandeau masqué, carte #lv à la place');
+  const {page:loc}=await app(t,{storage:{op:'Samir',scans:[],sess:{shop:'ZUND',rack:'ZZ',op:'Samir',start:Date.now(),end:null,man:null,mods:[{id:'ZZ-Z01',st:'todo',man:null}],cur:0}}});
+  await loc.waitForSelector('#live.lv-off');assert.match(await loc.textContent('#live'),/Mode hors ligne/);
 });
 test('LIVE : « Créé par » obligatoire, bandeau vert avec n°, créateur et date ; module choisi par QR de rack', async (t) => {
   const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');
