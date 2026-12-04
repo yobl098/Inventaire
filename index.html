@@ -1377,7 +1377,7 @@ async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(
    if(mine){signal('ko',`Vous avez déjà ${mine[0]} en cours (jaune) : touchez-le pour le reprendre, ou rendez-le avant d'en prendre un autre.`);return}}
   fb(`Réservation de ${id}…`,'');const tk=PKT=(PKT||0)+1;
   /* v7.8 : reseau faible → la reservation est reessayee toute seule (cas d'Oussama : 17 touchers sur CG1-G11) */
-  for(let k=1;;k++){try{await lockMod(id);break}catch(e){if(tk!==PKT)return;if(!e.net||k>=PK_N){ev('lockko',{e:id,err:e.message,k});signal('ko',e.message);return}
+  for(let k=1;;k++){try{await lockMod(id);break}catch(e){if(tk!==PKT)return;if(!e.net||k>=PK_N||!navigator.onLine){ev('lockko',{e:id,err:e.message,k});signal('ko',e.message);return}
     ev('lockre',{e:id,k});fb(`📶 Réseau faible : nouvel essai ${k+1} / ${PK_N}… (réservation de ${id})`,'wa');await new Promise(r=>setTimeout(r,1500*k));if(tk!==PKT||!S.sess||S.sess.cur>=0)return}}
   if(i>=0)s.cur=i;else{ms.push({id,st:'todo',man:null});s.cur=ms.length-1}ms[s.cur].lk=true;
   if(own){const m=ms[s.cur];m.seen=true;if(m.pre==null&&x.pre!=null)m.pre=x.pre;ev('reprise',{e:id});save();modScans(id);render();scrollTo(0,0);fb(`Module ${id} repris${m.pre!=null?` (comptage : ${m.pre})`:' : comptez les boxes puis tapez le nombre'}.`,'ok');return}
@@ -1391,7 +1391,7 @@ async function lockMod(id){const f=await fbase(),uid=await within(fbUid(),10000)
       if(S.sess.on.mode!=='libre'&&x.op===slot()&&x.st==='encours'){tx.update(r,{uid,nm:S.sess.nm||slot()});return}
       throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`)}tx.set(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()})}),10000)}
   catch(e){if(/déjà pris/.test(e.message))throw e;if(e.code==='permission-denied')throw new Error(`Module ${id} refusé (inventaire clôturé ou non affecté).`);throw Object.assign(new Error(netMsg()),{net:1})}}
-$('pick-end').onclick=()=>{const fr=freeMods();if(fr.length&&smods().some(m=>m.st!=='todo')){const nx=nextMod()||fr[0],w=$('pick-fw');w.dataset.on=1;w.classList.remove('hide');
+$('pick-end').onclick=()=>{const fr=ONINV&&ONINV.open===false?[]:freeMods();if(fr.length&&smods().some(m=>m.st!=='todo')){const nx=nextMod()||fr[0],w=$('pick-fw');w.dataset.on=1;w.classList.remove('hide');
     w.innerHTML=`<b>⚠️ Il reste ${fr.length} module${fr.length>1?'s':''} libre${fr.length>1?'s':''}</b> : ${fr.slice(0,8).map(esc).join(' · ')}${fr.length>8?'…':''}<br>Aidez à les finir avant de partir ?<button class="pri" data-fwp="${esc(nx)}" style="background:var(--ok)">✅ Prendre ${esc(nx)}</button><button id="pick-fwend">Terminer quand même</button>`;w.scrollIntoView({behavior:'smooth',block:'center'});return}pickEnd()};
 $('pick-fw').onclick=e=>{const p=e.target.closest('[data-fwp]');if(p){$('pick-fw').classList.add('hide');pickMod(p.dataset.fwp);return}if(e.target.closest('#pick-fwend')){$('pick-fw').classList.add('hide');pickEnd(1)}};
 function pickEnd(force){const s=S.sess,ms=smods().filter(m=>m.st!=='todo');if(!ms.length){fb('Aucun module validé pour l\'instant.','wa');return}
