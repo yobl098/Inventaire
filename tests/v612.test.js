@@ -13,7 +13,7 @@ test('doublons venant d\'un autre module + écarts répétés → alertes chez l
   // alerte mauvais module chez l'admin
   await adm.waitForSelector('#a-alerts:not(.hide)',{timeout:15000});
   let tx=await adm.textContent('#a-alerts');
-  assert.match(tx,/🚨 1 alerte/);assert.match(tx,/ZZ-Z02 — 3 doublons « déjà dans ZZ-Z01 » \(son propre module\)/);assert.match(tx,/🔓 Libérer ZZ-Z01/);
+  assert.match(tx,/🚨 1 alerte/);assert.match(tx,/ZZ-Z02 — 3 boxes déjà dans son propre module ZZ-Z01/);assert.match(tx,/🔓 Libérer ZZ-Z01/);
   // 3 écarts de suite (0 scanné, 3 comptés, 3 doublons)
   for(let i=0;i<3;i++){await a.click('#b-end');await a.waitForSelector('#clo:not(.hide)');await a.click('#b-clo-no')}
   await adm.waitForFunction(()=>/3 écarts de suite/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
@@ -24,6 +24,6 @@ test('doublons venant d\'un autre module + écarts répétés → alertes chez l
   assert.match(await adm.textContent('#a-opan'),/Modules de .*· 2/);
   // Libérer ZZ-Z01 depuis l'alerte → l'alerte mauvais module disparaît
   adm.once('dialog',d=>d.accept());await adm.click('#a-alerts [data-rel="ZZ-Z01"]');
-  await adm.waitForFunction(()=>!/déjà dans ZZ-Z01/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await adm.waitForFunction(()=>!/propre module ZZ-Z01/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   assert.match(await adm.textContent('#a-alerts'),/🚨 1 alerte/);
 });
