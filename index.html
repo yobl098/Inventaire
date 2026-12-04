@@ -387,8 +387,8 @@ const smallQR=()=>D.lt&&performance.now()-D.lt<2500&&D.lw&&D.lq/D.lw<0.10;
 /* v5.2 : 3 doublons venant d'un même autre module → « êtes-vous devant le bon module ? » */
 /* v5.3 : doublons vus dans le module en cours (un module dont toutes les boxes sont des doublons n'est pas « sans scan ») */
 function addDup(g,by,e0){const s=S.sess,m=s&&smods()[s.cur];if(!m)return;m.dl=m.dl||[];if(!m.dl.some(x=>keyG(x.g)===keyG(g)))m.dl.push({g,by,e:e0||''});save()}
-function wrongMod(d){const s=S.sess,m=s&&smods()[s.cur];if(!m||!d.e||d.e===m.id)return;m.xd=m.xd||{};const k=d.e;m.xd[k]=(m.xd[k]||0)+1;save();if(s.on&&m.xd[k]>=3)alPut(m.id,{xd:m.xd});
-  if(m.xd[k]===3||m.xd[k]%5===0){ev('wrongmod',{e0:k,n:m.xd[k],self:d.self?1:0});setTimeout(()=>signal('ko',d.self?`⚠️ ${m.xd[k]} boxes ici sont déjà dans VOTRE module ${k} : vous avez sans doute scanné ${m.id} en étant sur ${k}. Demandez à l'admin de libérer ${k}, puis refaites ${m.id} et ${k}.`:`⚠️ ${m.xd[k]} boxes ici sont déjà dans ${k} (${d.nm||d.op}) : êtes-vous bien devant ${m.id} ?`),900)}}
+function wrongMod(d){const s=S.sess,m=s&&smods()[s.cur];if(!m||!d.e||d.e===m.id)return;m.xd=m.xd||{};const k=d.e;m.xd[k]=(m.xd[k]||0)+1;save();const th=d.self?3:2;if(s.on&&m.xd[k]>=th)alPut(m.id,{xd:m.xd});
+  if(m.xd[k]===th||m.xd[k]%5===0){ev('wrongmod',{e0:k,n:m.xd[k],self:d.self?1:0});setTimeout(()=>signal('ko',d.self?`⚠️ ${m.xd[k]} boxes ici sont déjà dans VOTRE module ${k} : vous avez sans doute scanné ${m.id} en étant sur ${k}. Demandez à l'admin de libérer ${k}, puis refaites ${m.id} et ${k}.`:`⚠️ ${m.xd[k]} boxes ici sont déjà dans ${k} (${d.nm||d.op}) : êtes-vous bien devant ${m.id} ?`),900)}}
 function handle(raw,ref,manual,chk){
   const v=String(raw).trim(); if(!v) return;
   if(!S.sess||S.sess.end){fb('Commencez un inventaire (rack + shopstock) avant de scanner.','wa');return}
@@ -580,7 +580,7 @@ $('a-cxls').onclick=()=>{if(!CONS||!window.XLSX)return;const c=CONS,wb=XLSX.util
   add('Galia',[['N° Galia','Module','Opérateur','Source','Date','Heure','Temps lecture (s)'],...c.gal.map(x=>[x.g,x.m,x.op,x.src,x.d,x.h,x.rt])],[12,12,14,8,12,10,16]);
   add('Anomalies',[['Type','Détail'],...c.refused.map(x=>['Fichier refusé',x]),...c.an,...(!c.refused.length&&!c.an.length?[['—','Aucune anomalie']]:[])],[22,70]);
   shareXlsx(`inventaire_consolide_${c.adm.i}.xlsx`,wbBlob(wb),m=>{$('a-err').style.color='var(--ok)';$('a-err').textContent=m})};
-function smods(){const s=S.sess;if(!s.mods){const id=s.rack||'—';s.mods=[{id,st:'todo',man:null}];s.cur=0;S.scans.forEach(x=>{if(!x.e)x.e=id})}return s.mods}
+function smods(){const s=S.sess;if(s.mods&&s.cur>=s.mods.length)s.cur=s.on&&s.on.mode==='libre'?-1:s.mods.length-1;if(!s.mods){const id=s.rack||'—';s.mods=[{id,st:'todo',man:null}];s.cur=0;S.scans.forEach(x=>{if(!x.e)x.e=id})}return s.mods}
 const curId=()=>S.sess?((smods()[S.sess.cur]||{}).id||''):'';
 const inMod=id=>S.scans.filter(x=>x.e===id).length;
 const STL={todo:'à faire',ok:'validé',ecart:'validé avec écart'};
@@ -858,12 +858,16 @@ const hhm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-di
 function alertList(){const L=ML||[],now=Date.now(),A=[],who=x=>x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:(x.op||'?');
   const D=L.filter(x=>x.st!=='encours').map(x=>tms(x.t1)-tms(x.t0)).filter(d=>d>0&&d<3*3600e3),avg=D.length>=3?D.reduce((a,b)=>a+b,0)/D.length:0;
   for(const x of L.filter(x=>x.st==='encours').sort((a,b)=>a.id.localeCompare(b.id))){const op=x.op||x.nm||'?';
-    for(const [e0,n] of Object.entries(x.xd||{})){if(n<AL_DUP)continue;const y=L.find(z=>z.id===e0);if(!y)continue;const self=(y.op||y.nm)===op;
-      A.push({k:'dup',op,id:x.id,ic:'🟣',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${n} doublons « déjà dans ${esc(e0)} »${self?' (son propre module)':` (${esc(who(y))})`} → mauvais module ?`,rel:e0})}
     if(x.ec>=AL_EC)A.push({k:'ec',op,id:x.id,ic:'⚠️',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${x.ec} écarts de suite au comptage`,rel:x.id});
     if(x.help&&x.help.k){const ht=tms(x.help.t);A.push({k:'help',op,id:x.id,h:ht||1,ic:'🙋',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — <b>demande d'aide</b> : ${esc(HELPL[x.help.k]||x.help.k)}${ht?` (${hhm(ht)})`:''}`,ok:x.id})}
     const d=now-tms(x.t0);if(avg&&tms(x.t0)&&d>Math.max(AL_SLOW*avg,6*60e3))A.push({k:'slow',op,id:x.id,ic:'⏳',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — module ouvert depuis ${dur(d)} (moyenne équipe : ${dur(avg)})`});
     const p=PRES.find(z=>z.uid===x.uid),la=Math.max(p?Math.max(tms(p.la),tms(p.t)):0,tms(x.t0));if(la&&now-la>AL_IDLE)A.push({k:'idle',op,id:x.id,ic:'💤',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — en cours, aucune activité depuis ${Math.round((now-la)/60e3)} min`,rel:x.id})}
+  /* v6.12 → v7.7 : doublons venant d'un AUTRE module (cas Said / Omar du 04/12) : des 2 boxes d'un autre operateur (3 pour son propre module), aussi apres validation ; l'admin libere le module en erreur (et celui-ci s'il est deja valide) ou ignore */
+  for(const x of [...L].sort((a,b)=>a.id.localeCompare(b.id))){const op=x.op||x.nm||'?';
+    for(const [e0,n] of Object.entries(x.xd||{})){const y=L.find(z=>z.id===e0);if(!y)continue;const self=(y.op||y.nm)===op;if(n<(self?AL_DUP:2)||n<=((x.xdi||{})[e0]||0))continue;const done=x.st!=='encours';
+      A.push({k:'dup',op,id:x.id,h:n,ic:'🟣',t:self?`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${n} boxes déjà dans <b>son propre module ${esc(e0)}</b> → il a sans doute scanné ${esc(x.id)} en étant sur ${esc(e0)}. Libérez ${esc(e0)}${done?` et ${esc(x.id)}`:''}, puis il refait les deux.`
+        :`<b>${esc(who(x))}</b> · ${esc(x.id)}${done?' (validé'+(x.st==='ecart'?' avec écart':'')+')':' (en cours)'} — <b>${n} boxes déjà scannées par ${esc(who(y))} dans ${esc(e0)}</b> → ${esc(who(y))} s'est sans doute trompé de module. Libérez ${esc(e0)} (${esc(who(y))} le refera)${done?`, puis ${esc(x.id)} pour que ${esc(who(x))} le refasse`:''}.`,
+        rel:e0,rel2:done?x.id:'',xdi:`${x.id}|${e0}|${n}`})}}
   /* v7.7 : demande d'aide sans module compte (ecrite dans u/{uid}), traitee = inv.hok[uid] posterieur */
   for(const p of PRES.filter(p=>p.help&&p.help.k)){const ht=tms(p.help.t),hk=tms(((INVD||{}).hok||{})[p.uid]);if(hk&&(!ht||hk>=ht))continue;
     A.push({k:'helpu',op:p.op||p.nm||'?',id:p.help.m||'',h:ht||1,ic:'🙋',t:`<b>${esc(who(p))}</b>${p.help.m?` · ${esc(p.help.m)}`:''} — <b>demande d'aide</b> : ${esc(HELPL[p.help.k]||p.help.k)}${ht?` (${hhm(ht)})`:''}`,oku:p.uid})}
@@ -881,8 +885,9 @@ $('a-alsnd').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkit
 /* iPhone : le son n'est permis qu'apres un toucher de l'admin → on debloque l'audio au 1er toucher de l'ecran admin */
 $('v-admin').addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
 function drawAlerts(fin){const el=$('a-alerts');if(!el)return;const A=fin?[]:alertList();alSnd();alNew(A);el.classList.toggle('hide',!A.length);if(!A.length){el.innerHTML='';return}
-  el.innerHTML=`<div class="alhd">🚨 ${A.length} alerte${A.length>1?'s':''}</div>`+A.map(a=>`<div class="alrow" data-k="${a.k}"><div>${a.ic} ${a.t}</div><div class="albt">${a.ok?`<button data-hok="${esc(a.ok)}">✔ Traité</button>`:''}${a.oku?`<button data-hoku="${esc(a.oku)}">✔ Traité</button>`:''}${a.rel?`<button data-rel="${esc(a.rel)}">🔓 Libérer ${esc(a.rel)}</button>`:''}${a.no?`<button data-hno="${esc(a.no)}">✖ Refuser</button>`:''}<button data-opv="${esc(a.op)}">👁 Voir ses modules</button></div></div>`).join('')}
-$('a-alerts').onclick=async e=>{const hn=e.target.closest('[data-hno]');if(hn){if(!confirm(`Refuser la libération de ${hn.dataset.hno} ? Le module reste validé.`))return;try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',hn.dataset.hno),{help:null,hx:'refus'}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
+  el.innerHTML=`<div class="alhd">🚨 ${A.length} alerte${A.length>1?'s':''}</div>`+A.map(a=>`<div class="alrow" data-k="${a.k}"><div>${a.ic} ${a.t}</div><div class="albt">${a.ok?`<button data-hok="${esc(a.ok)}">✔ Traité</button>`:''}${a.oku?`<button data-hoku="${esc(a.oku)}">✔ Traité</button>`:''}${a.rel?`<button data-rel="${esc(a.rel)}">🔓 Libérer ${esc(a.rel)}</button>`:''}${a.rel2?`<button data-rel="${esc(a.rel2)}">🔓 Libérer ${esc(a.rel2)}</button>`:''}${a.no?`<button data-hno="${esc(a.no)}">✖ Refuser</button>`:''}${a.xdi?`<button data-xdi="${esc(a.xdi)}">✔ Ignorer</button>`:''}<button data-opv="${esc(a.op)}">👁 Voir ses modules</button></div></div>`).join('')}
+$('a-alerts').onclick=async e=>{const xi=e.target.closest('[data-xdi]');if(xi){const [m,e0,n]=xi.dataset.xdi.split('|');if(!confirm(`Ignorer cette alerte ? (${m} : boxes déjà dans ${e0})`))return;try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',m),{['xdi.'+e0]:+n}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
+  const hn=e.target.closest('[data-hno]');if(hn){if(!confirm(`Refuser la libération de ${hn.dataset.hno} ? Le module reste validé.`))return;try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',hn.dataset.hno),{help:null,hx:'refus'}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const hu=e.target.closest('[data-hoku]');if(hu){try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id),{['hok.'+hu.dataset.hoku]:F.serverTimestamp()}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const hk=e.target.closest('[data-hok]');if(hk){try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',hk.dataset.hok),{help:null}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const v=e.target.closest('[data-opv]');if(v){OPSEL=v.dataset.opv;drawSuivi(ML||[]);const p=$('a-opan');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1149,9 +1154,9 @@ function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
     const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;
     if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart'||x.uid===me)))continue;
     ev('libere',{n:inMod(m.id),v:m.st,id:m.id});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
-    if(s.on.mode==='libre'){s.mods.splice(s.mods.indexOf(m),1)}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
+    if(s.on.mode==='libre'){const j=s.mods.indexOf(m);s.mods.splice(j,1);if(j<s.cur)s.cur--;else if(j===s.cur)s.cur=-1}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
   if(!hit.length)return;
-  for(const m of s.mods)if(m.xd&&hit.some(h=>m.xd[h])){for(const h of hit)delete m.xd[h];if(m.st!=='ok'&&m.st!=='ecart'&&s.on)alPut(m.id,{xd:m.xd})}
+  for(const m of s.mods)if(m.xd&&hit.some(h=>m.xd[h])){for(const h of hit)delete m.xd[h];if(s.on)alPut(m.id,{xd:m.xd})}
   if(s.on.mode!=='libre'&&s.end){s.end=null;s.man=null;s.cur=s.mods.findIndex(m=>m.st==='todo')}
   if(s.on.mode==='libre'&&s.end){s.end=null;s.man=null;s.cur=-1}
   save();render();signal('ko',`⚠️ ${hit.join(', ')} libéré par l'admin : ses scans sont effacés sur ce téléphone, le module est à refaire.`)}

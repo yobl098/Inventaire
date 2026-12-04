@@ -57,3 +57,25 @@ test('2 modules à moi en cours (coupure réseau) : toucher l\'un le reprend ; a
   await op.waitForFunction(()=>/L'admin a traité votre demande d'aide/.test(document.getElementById('fb').textContent),null,{timeout:15000});
   await op.waitForSelector('#b-help:visible');
 });
+test('cas Said / Omar : 2 doublons d\'un autre opérateur → alerte même après validation ; libérer → Omar garde son module en cours', async (t) => {
+  const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
+  const h=await linkOf(adm,'Libre (tous)');const om=await operator(t,h,'Omar'),sa=await operator(t,h,'Said');
+  // Omar scanne les boxes de ZZ-Z02 en étant sur ZZ-Z01, puis commence ZZ-Z03
+  await mod(om,'ZZ-Z01',['S400772001','S400772002']);
+  await om.click('#pick-plan [data-m="ZZ-Z03"]');await count(om,1);await typeScan(om,'S400772009');await nG(om,3);
+  // Said sur ZZ-Z02 : ses 2 boxes sont « déjà scannées par Omar dans ZZ-Z01 »
+  await sa.click('#pick-plan [data-m="ZZ-Z02"]');await count(sa,2);
+  for(const g of ['S400772001','S400772002']){await typeScan(sa,g);await sa.waitForTimeout(400)}
+  await sa.waitForFunction(()=>document.getElementById('c-d').textContent==='2',null,{timeout:10000});
+  await adm.waitForFunction(()=>/2 boxes déjà scannées par Omar dans ZZ-Z01/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  // Said valide avec écart : l'alerte reste, avec Libérer ZZ-Z01 et ZZ-Z02
+  await sa.click('#b-end');await sa.click('#b-clo-force');await sa.waitForSelector('#pick:not(.hide)');
+  await adm.waitForFunction(()=>/ZZ-Z02 \(validé avec écart\)/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  assert.ok(await adm.isVisible('#a-alerts [data-rel="ZZ-Z01"]'));assert.ok(await adm.isVisible('#a-alerts [data-rel="ZZ-Z02"]'));
+  if(process.env.SHOT)await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/dup_adm.png'});
+  // l'admin libère ZZ-Z01 : Omar reste sur ZZ-Z03 (avant : module vide, téléphone bloqué)
+  adm.once('dialog',d=>d.accept());await adm.click('#a-alerts [data-rel="ZZ-Z01"]');
+  await om.waitForFunction(()=>/ZZ-Z01 libéré par l'admin/.test(document.getElementById('fb').textContent),null,{timeout:15000});
+  assert.equal(await om.textContent('#locv'),'ZZ-Z03');assert.equal(await om.textContent('#locn'),'1');
+  await adm.waitForFunction(()=>!/boxes déjà scannées/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+});
