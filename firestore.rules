@@ -1,10 +1,11 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v7.8).
+// Règles d'accès Firestore de l'app Inventaire Galia (v7.12).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
 // inv/{id}/u/{uid}    : nom de l'opérateur (présence)
 // inv/{id}/g/{galia}  : un Galia scanné (n° sans zéros en tête) : un seul document par Galia = doublon impossible
+// inv/{id}/q/{module} : (v7.12) contrôle qualité : module validé rescanné par un AUTRE opérateur (liste des Galia du contrôle)
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
 // v7.8 : inventaire avec « appr » = chaque téléphone doit être ACCEPTÉ par l'admin (inv.ok[uid] == true) avant de réserver un module ou de scanner
 service cloud.firestore {
@@ -54,6 +55,16 @@ service cloud.firestore {
         allow create: if signed() && request.resource.data.uid == request.auth.uid
           && lot.matches(request.auth.uid + '-[0-9]+') && request.resource.data.ev.size() <= 200;
         allow read, delete: if admin();
+      }
+
+      // v7.12 : contrôle qualité : seulement les modules tirés par l'admin (inv.qc.mods), jamais par l'opérateur qui a fait le module
+      match /q/{mod} {
+        allow read: if signed();
+        allow create: if signed() && isOpen() && mine() && okUser() && request.resource.data.st == 'encours'
+          && mod in inv().get('qc', {}).get('mods', [])
+          && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid;
+        allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine());
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
       }
 
       match /g/{g} {
