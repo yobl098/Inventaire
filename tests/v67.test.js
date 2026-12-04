@@ -11,7 +11,7 @@ test('« Reprendre » après « Terminer » (tout validé) : retour au plan, le 
   await a.waitForTimeout(2500);
   assert.equal(await a.evaluate(()=>__on.S().scans.length),2,'scans gardés sur le téléphone');
   assert.ok(!(await a.evaluate(()=>(__on.S().sess.la||[]).some(e=>e.k==='libere'))),'pas de faux « libéré » après la validation');
-  a.once('dialog',d=>d.accept());await a.click('#pick-end');await a.waitForSelector('#b-resume',{state:'visible'});
+  a.once('dialog',d=>d.accept());await a.click('#pick-end');if(await a.isVisible('#pick-fw')){a.removeAllListeners('dialog');await a.click('#pick-fwend')}/* v7.8 : modules libres restants */await a.waitForSelector('#b-resume',{state:'visible'});
   await a.click('#b-resume');await a.waitForSelector('#pick:not(.hide)');
   assert.match(await a.textContent('#fb'),/Choisissez un module libre sur le plan/);
   await adm.waitForFunction(()=>/ZZ-Z01 · Omar · validé · 📦 2\/2/.test(document.getElementById('a-mlist').textContent));

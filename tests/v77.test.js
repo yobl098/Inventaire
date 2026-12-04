@@ -94,5 +94,5 @@ test('admin connecté + opérateur dans le même navigateur : comptes séparés 
   await adm.click('#a-out');await adm.waitForSelector('#a-in:visible');
   assert.equal((await who(op)).uid,o.uid);
   await op.waitForTimeout(1500);assert.equal(await op.evaluate(()=>window.__on.S().sess.mods.filter(m=>m.st==='ok').length),1,'module toujours validé');
-  op.once('dialog',d=>d.accept());await op.click('#pick-end');await op.waitForSelector('#v-rep:not(.hide)');
+  op.once('dialog',d=>d.accept());await op.click('#pick-end');if(await op.isVisible('#pick-fw')){op.removeAllListeners('dialog');await op.click('#pick-fwend')}/* v7.8 : modules libres restants */await op.waitForSelector('#v-rep:not(.hide)');
 });
