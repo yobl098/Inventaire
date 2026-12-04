@@ -7,7 +7,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
   const h=await linkOf(adm,'Libre (tous)');const a=await operator(t,h,'Amar');
   await a.click('#pick-plan [data-m="ZZ-Z01"]');
-  assert.ok(await a.isHidden('#b-help'),'pas de bouton avant le comptage');
+  assert.ok(await a.isVisible('#b-help'),'v7.7 : bouton visible même avant le comptage');
   await count(a,3);await a.waitForSelector('#b-help:visible');
   await a.click('#b-help');await a.click('[data-help="comptage"]');
   assert.match(await a.textContent('#help-t'),/Demande envoyée à l'admin : 🔢 Comptage faux/);
@@ -23,7 +23,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   await a.waitForSelector('#b-help:visible',{timeout:15000});assert.match(await a.textContent('#fb'),/L'admin a traité votre demande d'aide/);
   // l'opérateur termine le module sans problème
   for(const g of ['S400616001','S400616002','S400616003'])await typeScan(a,g);await nG(a,3);await a.click('#b-end');await a.waitForSelector('#pick:not(.hide)');
-  assert.ok(await a.isHidden('#help'));
+  assert.ok(await a.isVisible('#b-help'),'v7.7 : aide toujours visible, plus de demande en cours');assert.ok(await a.isHidden('#help-s'));
   // v7.1 : journal « aide » : type d'événement gardé, demande dans h
   const L=await a.evaluate(()=>JSON.parse(localStorage.getItem('inv_galia_v1')).sess.la.filter(e=>e.k==='aide').map(e=>[e.h,e.by||'']));
   assert.deepEqual(L,[['comptage',''],[null,''],['module',''],[null,'admin']]);

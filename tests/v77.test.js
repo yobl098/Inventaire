@@ -31,3 +31,29 @@ test('module validé : Galia visibles, demande de libération → refus puis lib
   const L=await op.evaluate(()=>JSON.parse(localStorage.getItem('inv_galia_v1')).sess.la.filter(e=>e.k==='aide').map(e=>[e.h,e.r||'']));
   assert.deepEqual(L,[['liberer',''],[null,'refus'],['liberer','']]);
 });
+test('2 modules à moi en cours (coupure réseau) : toucher l\'un le reprend ; aide toujours visible, sans module', async (t) => {
+  const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
+  const op=await operator(t,await linkOf(adm,'Libre (tous)'),'Oussama');
+  // aide visible sur le plan de choix (aucun module)
+  await op.waitForSelector('#b-help:visible');
+  await op.click('#pick-plan [data-m="ZZ-Z01"]');await count(op,2);await typeScan(op,'S400771001');await nG(op,1);
+  // 2e verrou « encours » créé pendant la coupure (comme Oussama) puis retour au plan
+  await op.evaluate(async()=>{const {F,db}=window.__on.fx(),S=window.__on.S(),id=S.sess.on.id;const d=(await F.getDoc(F.doc(db,'inv',id,'m','ZZ-Z01'))).data();
+    await F.setDoc(F.doc(db,'inv',id,'m','ZZ-Z02'),{op:d.op,nm:d.nm,uid:d.uid,st:'encours',t0:F.serverTimestamp()});
+    S.sess.cur=-1;localStorage.setItem('inv_galia_v1',JSON.stringify(S))});
+  await op.reload();await op.waitForSelector('#pick:not(.hide)');
+  await op.click('#pick-plan [data-m="ZZ-Z02"]');await op.waitForFunction(()=>/Module ZZ-Z02 repris/.test(document.getElementById('fb').textContent),null,{timeout:10000});
+  assert.ok(await op.isVisible('#pre'),'comptage demandé pour ZZ-Z02');
+  await count(op,1);await typeScan(op,'S400771002');await nG(op,2);await op.click('#b-end');await op.waitForSelector('#pick:not(.hide)');
+  await op.click('#pick-plan [data-m="ZZ-Z01"]');await op.waitForFunction(()=>/Module ZZ-Z01 repris \(comptage : 2\)/.test(document.getElementById('fb').textContent),null,{timeout:10000});
+  await op.waitForFunction(()=>document.getElementById('locn').textContent==='1',null,{timeout:10000});
+  // retour au plan sans module : demande d'aide → alerte admin → Traité
+  await op.evaluate(()=>{const S=window.__on.S();S.sess.cur=-1;localStorage.setItem('inv_galia_v1',JSON.stringify(S))});await op.reload();await op.waitForSelector('#pick:not(.hide)');
+  await op.click('#b-help');await op.click('[data-help="bloque"]');await op.waitForSelector('#help-s:not(.hide)');
+  await adm.waitForFunction(()=>/Oussama.*demande d'aide : 🔒 Module bloqué/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  if(process.env.SHOT){await op.locator('#help').screenshot({path:process.env.SHOT+'/help_pick.png'});await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/help_u_adm.png'})}
+  await op.waitForTimeout(1500);
+  await adm.click('#a-alerts [data-hoku]');await adm.waitForFunction(()=>!/Module bloqué/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await op.waitForFunction(()=>/L'admin a traité votre demande d'aide/.test(document.getElementById('fb').textContent),null,{timeout:15000});
+  await op.waitForSelector('#b-help:visible');
+});
