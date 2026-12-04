@@ -12,7 +12,7 @@ async function emuUp(){fs.copyFileSync(path.join(__dirname,'..','firestore.rules
 function emuDown(){if(emu)try{process.kill(-emu.pid)}catch(e){}emu=null}
 async function app(t,o){const a=await openApp({emu:true,...o});t.after(()=>a.browser.close());a.page.setDefaultTimeout(10000);return a}
 async function adminLogin(t){const {page}=await app(t,{admin:true});await page.click('#b-admin');await page.fill('#a-pass',TEST_PASS);await page.click('#a-in');await page.waitForSelector('#a-logged:not(.hide)');return page}
-async function publish(page,by='Younes'){if(await page.isVisible('#a-by')&&!(await page.inputValue('#a-by')))await page.fill('#a-by',by);await page.click('#a-pub');await page.waitForFunction(()=>/publié/.test(document.getElementById('a-pubi').textContent))}
+async function publish(page,by='Younes',o={}){if(await page.isVisible('#a-by')&&!(await page.inputValue('#a-by')))await page.fill('#a-by',by);if(await page.isVisible('#a-appr'))await page.setChecked('#a-appr',!!o.appr);await page.click('#a-pub');await page.waitForFunction(()=>/publié/.test(document.getElementById('a-pubi').textContent))}
 const linkOf=async(page,op)=>{const l=await page.getAttribute(`#a-list [data-op="${op}"]`,'data-link');return l.slice(l.indexOf('#'))};
 async function operator(t,hash,name){const {page}=await app(t,{hash});await page.waitForFunction(()=>/Inventaire en ligne INV/.test(document.getElementById('asg').textContent));
   if(name)await page.fill('#op',name);await page.click('#b-start');

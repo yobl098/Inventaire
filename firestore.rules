@@ -1,14 +1,22 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v5.2).
+// Règles d'accès Firestore de l'app Inventaire Galia (v7.8).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
 // inv/{id}/u/{uid}    : nom de l'opérateur (présence)
 // inv/{id}/g/{galia}  : un Galia scanné (n° sans zéros en tête) : un seul document par Galia = doublon impossible
+// pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
+// v7.8 : inventaire avec « appr » = chaque téléphone doit être ACCEPTÉ par l'admin (inv.ok[uid] == true) avant de réserver un module ou de scanner
 service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function admin() { return signed() && request.auth.uid == 'lbQJ1uPwDudOvtSn7WO5BsUlWbe2'; }
+
+    // v7.8 : liste des inventaires lancés (accueil des opérateurs, lue sans connexion)
+    match /pub/{d} {
+      allow read: if true;
+      allow write: if admin();
+    }
 
     match /inv/{id} {
       allow get: if signed();
@@ -17,16 +25,18 @@ service cloud.firestore {
       function inv() { return get(/databases/$(db)/documents/inv/$(id)).data; }
       function isOpen() { return inv().open == true; }
       function mine() { return request.resource.data.uid == request.auth.uid; }
+      // v7.8 : téléphone accepté par l'admin (ou inventaire sans validation des entrées)
+      function okUser() { return inv().get('appr', false) != true || inv().get('ok', {}).get(request.auth.uid, false) == true; }
 
       match /m/{mod} {
         allow read: if signed();
-        allow create: if signed() && isOpen() && mine()
+        allow create: if signed() && isOpen() && mine() && okUser()
           && request.resource.data.st == 'encours'
           && (inv().mode == 'libre' ? mod in inv().mods : mod in inv().ops[request.resource.data.op]);
-        allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine()
+        allow update: if admin() || (signed() && isOpen() && okUser() && resource.data.uid == request.auth.uid && mine()
           && request.resource.data.op == resource.data.op)
           // reprise (v4.3) : en réparti, le même lien (User N) peut reprendre son module en cours depuis un autre navigateur / téléphone
-          || (signed() && isOpen() && mine() && inv().mode == 'reparti' && resource.data.st == 'encours'
+          || (signed() && isOpen() && okUser() && mine() && inv().mode == 'reparti' && resource.data.st == 'encours'
           && request.resource.data.op == resource.data.op && mod in inv().ops[resource.data.op]);
         // v5.2 : l'opérateur peut rendre (supprimer) son propre module en cours
         allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
@@ -48,7 +58,7 @@ service cloud.firestore {
 
       match /g/{g} {
         allow read: if signed();
-        allow create: if signed() && isOpen() && mine() && g.matches('^[1-9][0-9]{0,8}$');
+        allow create: if signed() && isOpen() && mine() && okUser() && g.matches('^[1-9][0-9]{0,8}$');
         allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
         allow update: if false;
       }

@@ -13,7 +13,7 @@ test('boxes déjà dans un autre de MES modules → alerte « mauvais module » 
   assert.match(await a.textContent('#fb'),/Demandez à l'admin de libérer ZZ-Z01, puis refaites ZZ-Z02 et ZZ-Z01/);
   a.once('dialog',d=>d.accept());await a.click('#b-chg');
   await a.waitForSelector('#pick:not(.hide)');
-  a.once('dialog',d=>d.accept());await a.click('#pick-end');await a.waitForSelector('#b-resume',{state:'visible'});
+  a.once('dialog',d=>d.accept());await a.click('#pick-end');if(await a.isVisible('#pick-fw')){a.removeAllListeners('dialog');await a.click('#pick-fwend')}/* v7.8 : modules libres restants */await a.waitForSelector('#b-resume',{state:'visible'});
   await adm.waitForFunction(()=>/🏁 terminé \d\d:\d\d/.test(document.getElementById('a-ops').textContent),null,{timeout:15000});
   if(process.env.SHOT)await adm.locator('#a-ops').screenshot({path:process.env.SHOT+'/fin.png'});
 });
