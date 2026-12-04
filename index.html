@@ -143,7 +143,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.1 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.2 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -233,7 +233,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="score"><button id="score-x" class="scx" aria-label="Fermer">✖</button><div id="score-t" class="sct"></div><div id="score-b"></div><div id="score-r"></div></div>
   <div class="card hide" id="pick" style="margin-bottom:12px;border:2px solid var(--y)"><h2 style="font-size:22px;margin-bottom:4px">Choisissez un module libre</h2><p class="hint" id="pick-i"></p>
     <div class="pbar"><b>Touchez un module gris</b><button id="kpz-out" aria-label="Dézoomer">➖</button><button id="kpz-in" aria-label="Zoomer">➕</button></div><div id="pick-plan"></div>
-    <button class="pri" id="pick-qr" style="width:100%;margin-top:10px">📷 Scanner l'étiquette du rack</button><div id="pick-qrr" class="qrr hide"></div>
+    <button class="pri" id="pick-qr" style="width:100%;margin-top:10px">📷 Scanner le panneau du module</button><p class="hint" id="pick-qrh" style="margin:4px 0 0">💡 Conseillé : scannez le panneau QR du module devant vous pour ne pas vous tromper de module.</p><div id="pick-qrr" class="qrr hide"></div>
     <div class="plg"><span><i style="background:#e9e7df"></i>libre</span><span><i style="background:#f6c400"></i>à vous</span><span><i style="background:#9fc5e8"></i>pris</span><span><i style="background:#1f7a3a"></i>validé</span><span><i style="background:#b3261e"></i>écart</span></div>
     <button class="dan" id="pick-end" style="width:100%;margin-top:10px">🏁 Terminer mon inventaire</button></div>
   <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
@@ -1106,6 +1106,7 @@ function rackMod(raw){const t=String(raw).toUpperCase();if(normG(t)||isRef(raw))
   for(const m of t.matchAll(/([A-Z]{2})[^A-Z0-9]*([12]?)[^A-Z0-9]*([A-Z])[^A-Z0-9]*(\d{1,2})(?!\d)/g)){const nn=m[4].padStart(2,'0');
     const id=m[1]==='ZZ'?`ZZ-${m[3]}${nn}`:`${m[1]}${m[2]}-${m[3]}${nn}`;if(ALLM.has(id))return id}
   for(let i=0;i<t.length-1;i++){const u=t.slice(i);const m=u.match(/^([A-Z]{2})([12])[^A-Z0-9]*([A-Z])[^A-Z0-9]*(\d{2})/);if(m){const id=`${m[1]}${m[2]}-${m[3]}${m[4]}`;if(ALLM.has(id))return id}}
+  if(/(^|[^A-Z])ABL([^A-Z]|$)/.test(t)&&ALLM.has('ABL'))return 'ABL';/* v7.2 : panneau du module unique ABL */
   return ''}
 /* v5.7 : les QR des barres de rack sont coupés à l'impression (carré du bas tronqué) → lecture du TEXTE imprimé « GC2-C04-N02 » par OCR,
    avec correction des confusions (O/0, I/1, Z/2, T/1, A/4…) et contrôle : lettre du module = 2e lettre du rack, module existant dans les plans */
@@ -1133,7 +1134,8 @@ function rackSeen(id,raw,oc){const s=S.sess;if(oc&&rkLast.id===id&&Date.now()-rk
     if(ms[i].st!=='todo'){signal('ko',`📍 ${id} est déjà validé.`);return}
     if(i===s.cur){fb(`📍 ${id} ✓ : comptez les boxes puis « Commencer le module ».`,'ok');if(stream)stopCam();return}
     ev('saut',{de:c,vers:id});s.cur=i;if(stream)stopCam();save();render();signal('ok',`📍 Module ${id} : comptez les boxes puis « Commencer le module ».`);$('pre').scrollIntoView({block:'center'});return}
-  if(s.cur>=0){const c=curId();if(c&&c!==id)signal('ko',`📍 QR du rack : ${id}. Vous scannez ${c} : êtes-vous devant le bon module ?`);else fb(`📍 QR du rack : ${id} ✓`,'ok');return}
+  if(s.cur>=0){const c=curId();if(c&&c!==id&&inMod(c)>0){ev('rackign',{e:id,cur:c});return}/* v7.2 : pendant le scan des boxes, le panneau du module voisin est ignore (pas de fausse alerte) */
+    if(c&&c!==id)signal('ko',`📍 QR du rack : ${id}. Vous scannez ${c} : êtes-vous devant le bon module ?`);else fb(`📍 QR du rack : ${id} ✓`,'ok');return}
   if(!s.on||s.on.mode!=='libre'){fb(`📍 QR du rack : ${id}`,'');return}
   const inv=ONINV;if(inv&&!inv.mods.includes(id)){signal('ko',`📍 ${id} ne fait pas partie de cet inventaire.`);return}
   const x=OPM[id],me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,lv=(String(raw).toUpperCase().match(/N\d{1,2}\s*$/)||[''])[0];
@@ -1143,7 +1145,7 @@ function rackSeen(id,raw,oc){const s=S.sess;if(oc&&rkLast.id===id&&Date.now()-rk
   q.innerHTML=`📍 Module détecté : <b>${esc(id)}</b>${lv?`<br><small>(niveau ${esc(lv)} ignoré)</small>`:''}<button class="pri" id="pick-qrok" style="width:100%;margin-top:8px;background:var(--ok)">✅ Prendre ce module</button>`;
   $('pick-qrok').onclick=()=>{q.classList.add('hide');if(stream)stopCam();pickMod(id)};signal('ok',`📍 Module détecté : ${id}`);q.scrollIntoView({block:'center'})}
 try{$('a-by').value=localStorage.getItem('inv_by')||''}catch(e){}
-const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner l\'étiquette du rack';$('pre-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner l\'étiquette du module';$('camw').classList.toggle('rk',!!stream&&rkWait())};
+const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner le panneau du module';$('pre-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner l\'étiquette du module';$('camw').classList.toggle('rk',!!stream&&rkWait())};
 /* v6.0 : hors ligne, entre deux modules (comptage pas encore saisi) : lire l'étiquette d'un module pour le faire maintenant */
 const rkWait=()=>{const s=S.sess;if(!s||s.end)return false;if(s.cur<0)return true;const m=smods()[s.cur];return !s.on&&!!m&&m.pre==null&&!inMod(m.id)};
 $('pre-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb('Mettez le texte de l\'étiquette (ex. AD2-D04-N01) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
@@ -1498,7 +1500,7 @@ const AR_X={
 'Doublons':'مكرر','Durée':'المدة','✖ Quitter l\'inventaire':'✖ خروج من لانفونتير',"Quitter l'inventaire ?":'تخرج من لانفونتير؟',"📤 Envoyer le rapport d'abord":'📤 صيفط الرابور قبل',
 'Oui, quitter':'نعم، خرج',"Continuer l'inventaire":'كمّل لانفونتير','Derniers scans':'آخر السكانات',"Aucun scan pour l'instant.":'حتى سكان مازال.',
 "Prêt. Appuyez sur « Démarrer le scan » et visez le QR Galia (en bas de l'étiquette) à 15–30 cm.":'واجد. اضغط على « شغّل السكان » ووجّه على QR ديال Galia (لتحت فالإتيكيت) من 15 حتى 30 سم.',
-'🔢 Lire le numéro imprimé':'🔢 اقرا الرقم المطبوع','📷 Scanner l\'étiquette du module':'📷 سكاني الإتيكيت ديال الموديل','Hors ligne : scannez l\'étiquette d\'un autre module de votre liste pour le faire maintenant.':'بلا ريزو: سكاني الإتيكيت ديال شي موديل آخر من الليستة باش تديرو دابا.','Caméra active':'الكاميرا خدامة','Créé par':'دارو','Créé par l\'admin':'دارو الأدمين','Mode Libre':'مود Libre','Mode Réparti':'مود Réparti','Mode hors ligne':'مود بلا ريزو',"rien n'est envoyé à l'admin en direct":'والو ما كيمشي للأدمين دابا','📷 Scanner l\'étiquette du rack':'📷 سكاني الإتيكيت ديال الراك','⏹ Arrêter la caméra':'⏹ وقّف الكاميرا','📍 Module détecté :':'📍 الموديل لي تلقى:','✅ Prendre ce module':'✅ خود هاد الموديل','Choisissez un module libre':'اختار موديل خاوي','Touchez un module gris':'اضغط على موديل رمادي',
+'🔢 Lire le numéro imprimé':'🔢 اقرا الرقم المطبوع','📷 Scanner l\'étiquette du module':'📷 سكاني الإتيكيت ديال الموديل','Hors ligne : scannez l\'étiquette d\'un autre module de votre liste pour le faire maintenant.':'بلا ريزو: سكاني الإتيكيت ديال شي موديل آخر من الليستة باش تديرو دابا.','Caméra active':'الكاميرا خدامة','Créé par':'دارو','Créé par l\'admin':'دارو الأدمين','Mode Libre':'مود Libre','Mode Réparti':'مود Réparti','Mode hors ligne':'مود بلا ريزو',"rien n'est envoyé à l'admin en direct":'والو ما كيمشي للأدمين دابا','📷 Scanner l\'étiquette du rack':'📷 سكاني الإتيكيت ديال الراك','📷 Scanner le panneau du module':'📷 سكاني البانو ديال الموديل','💡 Conseillé : scannez le panneau QR du module devant vous pour ne pas vous tromper de module.':'💡 منصوح بيه : سكاني البانو QR ديال الموديل اللي قدامك باش ما تغلطش فالموديل.','⏹ Arrêter la caméra':'⏹ وقّف الكاميرا','📍 Module détecté :':'📍 الموديل لي تلقى:','✅ Prendre ce module':'✅ خود هاد الموديل','Choisissez un module libre':'اختار موديل خاوي','Touchez un module gris':'اضغط على موديل رمادي',
 'libre':'خاوي','à vous':'ديالك','pris':'محجوز','validé':'مأكّد','écart':'فرق','🏁 Terminer mon inventaire':'🏁 سالي لانفونتير ديالي',
 '✅ Inventaire terminé : tous les modules sont faits, merci ! Touchez « 🏁 Terminer mon inventaire ».':'✅ لانفونتير سالا: كاع الموديلات تدارو، شكرا! اضغط على « 🏁 سالي لانفونتير ديالي ».',
 '☁️ synchronisé':'☁️ تصيفط','Visez les étiquettes à 15–30 cm.':'وجّه على الإتيكيتات من 15 حتى 30 سم.','Chargement du lecteur…':'كيتشارجا السكانير…',
