@@ -88,6 +88,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .mch.encours{background:#e0b400}.mch.ok{background:var(--ok)}.mch.ecart{background:var(--ko)}.mrow button{min-height:38px;padding:4px 9px;display:flex;align-items:center;gap:4px;font-size:13px;border-width:1.5px}.mrow button .ic{width:18px;height:18px}
 .ava{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 13px system-ui,sans-serif;margin-right:6px;vertical-align:middle;flex:none}
 .otab th .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}.opst{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.opst .ic{width:13px;height:13px}
+@keyframes alfl{0%,100%{box-shadow:0 0 0 0 rgba(200,40,40,0)}50%{box-shadow:0 0 0 6px rgba(200,40,40,.45)}}#a-alerts.alnew{animation:alfl .6s ease 4}.alsnd{width:100%;min-height:38px;margin-bottom:8px;font-size:14px}.alsnd.off{opacity:.6}
 #a-alerts{border:2px solid var(--ko);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:rgba(200,40,40,.08)}.alhd{font-weight:800;color:var(--ko);font-size:17px;margin-bottom:4px}.alrow{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.alrow:first-of-type{border-top:0}.albt{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.albt button{min-height:38px;padding:4px 10px;font-size:13px}
 .hchart{display:flex;flex-direction:column;gap:4px}.hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:6px;font-size:13px}.hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb{background:var(--line);border-radius:6px;height:14px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px}.hbar b{text-align:right}.htab td,.htab th{font-size:13px;white-space:nowrap;padding:6px 4px}.htab tr[data-hi],.htab tr[data-hop]{cursor:pointer}.kup{color:var(--ok)}.kdn{color:var(--ko)}.stt.kt{grid-template-columns:repeat(3,1fr)}.kt span{white-space:normal;display:block}.kt i{display:block;width:auto;height:auto;border-radius:0;margin:3px 0 0;font-style:normal;font-size:11px;font-weight:700}.ktab td:first-child{white-space:normal;min-width:70px}.kchart{display:block;margin:6px 0 2px}.kbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}.kbar.l1{background:var(--ok)}.kbar.l2{background:#2f6fb5}.kbar.l3{background:#d0701c}.lv{display:inline-block;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700}.lv.l1{background:#d9f0df;color:#1f7a3a}.lv.l2{background:#e3edf8;color:#2f6fb5}.lv.l3{background:#fdecd6;color:#b5502f}.lv.l0{background:#eee;color:#666}.htab tr.hdet td{white-space:normal;background:rgba(47,111,181,.07);line-height:1.6}
 .otab tr[data-opr]{cursor:pointer}.otab tr.osel td{background:rgba(47,111,181,.14)}.ochv{margin-left:auto;align-self:center;font-size:22px;color:var(--mute);padding-left:6px}.opan{border:2px solid #2f6fb5;border-radius:12px;padding:6px 10px;margin:4px 0 10px}.opan .ophd{display:flex;align-items:center;gap:8px;font-weight:700}.opan .ophd button{margin-left:auto;min-height:36px;padding:0 12px;white-space:nowrap;width:auto;flex:none}
@@ -140,7 +141,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </style>
 </head>
 <body>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v6.13 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v6.14 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -197,6 +198,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <button class="sec hide" id="a-reopen">🔓 Rouvrir</button></div>
     <div id="a-rankw" class="hide" style="margin-top:10px"><img id="a-rimg" alt="Classement" style="width:100%;border-radius:12px;border:1px solid var(--line)"><button class="pri" id="a-rshare" style="width:100%;margin-top:8px">📤 Partager l'image (WhatsApp…)</button></div></div>
   <div class="card hide" id="a-suivi"><h2 style="font-size:22px;margin-bottom:6px">📡 Suivi live</h2>
+    <button id="a-alsnd" class="alsnd">🔔 Son des alertes : activé</button>
     <div id="a-alerts" class="hide"></div>
     <div id="a-ops" style="margin-bottom:10px;overflow-x:auto"></div>
     <div id="a-mlist" style="margin-top:4px"></div>
@@ -778,12 +780,21 @@ function alertList(){const L=ML||[],now=Date.now(),A=[],who=x=>x.nm&&x.nm!==x.op
   const D=L.filter(x=>x.st!=='encours').map(x=>tms(x.t1)-tms(x.t0)).filter(d=>d>0&&d<3*3600e3),avg=D.length>=3?D.reduce((a,b)=>a+b,0)/D.length:0;
   for(const x of L.filter(x=>x.st==='encours').sort((a,b)=>a.id.localeCompare(b.id))){const op=x.op||x.nm||'?';
     for(const [e0,n] of Object.entries(x.xd||{})){if(n<AL_DUP)continue;const y=L.find(z=>z.id===e0);if(!y)continue;const self=(y.op||y.nm)===op;
-      A.push({k:'dup',op,ic:'🟣',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${n} doublons « déjà dans ${esc(e0)} »${self?' (son propre module)':` (${esc(who(y))})`} → mauvais module ?`,rel:e0})}
-    if(x.ec>=AL_EC)A.push({k:'ec',op,ic:'⚠️',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${x.ec} écarts de suite au comptage`,rel:x.id});
-    const d=now-tms(x.t0);if(avg&&tms(x.t0)&&d>Math.max(AL_SLOW*avg,6*60e3))A.push({k:'slow',op,ic:'⏳',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — module ouvert depuis ${dur(d)} (moyenne équipe : ${dur(avg)})`});
-    const p=PRES.find(z=>z.uid===x.uid),la=Math.max(p?Math.max(tms(p.la),tms(p.t)):0,tms(x.t0));if(la&&now-la>AL_IDLE)A.push({k:'idle',op,ic:'💤',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — en cours, aucune activité depuis ${Math.round((now-la)/60e3)} min`,rel:x.id})}
+      A.push({k:'dup',op,id:x.id,ic:'🟣',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${n} doublons « déjà dans ${esc(e0)} »${self?' (son propre module)':` (${esc(who(y))})`} → mauvais module ?`,rel:e0})}
+    if(x.ec>=AL_EC)A.push({k:'ec',op,id:x.id,ic:'⚠️',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — ${x.ec} écarts de suite au comptage`,rel:x.id});
+    const d=now-tms(x.t0);if(avg&&tms(x.t0)&&d>Math.max(AL_SLOW*avg,6*60e3))A.push({k:'slow',op,id:x.id,ic:'⏳',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — module ouvert depuis ${dur(d)} (moyenne équipe : ${dur(avg)})`});
+    const p=PRES.find(z=>z.uid===x.uid),la=Math.max(p?Math.max(tms(p.la),tms(p.t)):0,tms(x.t0));if(la&&now-la>AL_IDLE)A.push({k:'idle',op,id:x.id,ic:'💤',t:`<b>${esc(who(x))}</b> · ${esc(x.id)} — en cours, aucune activité depuis ${Math.round((now-la)/60e3)} min`,rel:x.id})}
   return A}
-function drawAlerts(fin){const el=$('a-alerts');if(!el)return;const A=fin?[]:alertList();el.classList.toggle('hide',!A.length);if(!A.length){el.innerHTML='';return}
+/* v6.14 : son + vibreur + titre de l'onglet quand une NOUVELLE alerte apparait (choix de Younes) */
+let ALSEEN=null;const TITLE0=document.title,alSndOn=()=>{try{return localStorage.getItem('inv_alsnd')!=='0'}catch(e){return true}};
+function alSnd(){$('a-alsnd').textContent=alSndOn()?'🔔 Son des alertes : activé':'🔕 Son des alertes : coupé';$('a-alsnd').classList.toggle('off',!alSndOn())}
+function alarm(){window.__alarms=(window.__alarms||0)+1;if(!alSndOn())return;[0,.22,.44].forEach(t=>tone(1175,.16,t,'square'));tone(880,.35,.7,'square');buzz([300,120,300,120,300],3)}
+function alNew(A){const K=A.map(a=>[a.k,a.op,a.id,a.rel||''].join('|')),nw=K.filter(k=>!ALSEEN||!ALSEEN.has(k));ALSEEN=new Set(K);
+  document.title=A.length?`(${A.length}) 🚨 ${TITLE0}`:TITLE0;if(nw.length){alarm();const el=$('a-alerts');el.classList.remove('alnew');void el.offsetWidth;el.classList.add('alnew')}}
+$('a-alsnd').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}try{localStorage.setItem('inv_alsnd',alSndOn()?'0':'1')}catch(e){}alSnd();if(alSndOn()){[0,.22].forEach(t=>tone(1175,.16,t,'square'))}};
+/* iPhone : le son n'est permis qu'apres un toucher de l'admin → on debloque l'audio au 1er toucher de l'ecran admin */
+$('v-admin').addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
+function drawAlerts(fin){const el=$('a-alerts');if(!el)return;const A=fin?[]:alertList();alSnd();alNew(A);el.classList.toggle('hide',!A.length);if(!A.length){el.innerHTML='';return}
   el.innerHTML=`<div class="alhd">🚨 ${A.length} alerte${A.length>1?'s':''}</div>`+A.map(a=>`<div class="alrow" data-k="${a.k}"><div>${a.ic} ${a.t}</div><div class="albt">${a.rel?`<button data-rel="${esc(a.rel)}">🔓 Libérer ${esc(a.rel)}</button>`:''}<button data-opv="${esc(a.op)}">👁 Voir ses modules</button></div></div>`).join('')}
 $('a-alerts').onclick=e=>{const v=e.target.closest('[data-opv]');if(v){OPSEL=v.dataset.opv;drawSuivi(ML||[]);const p=$('a-opan');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
   const b=e.target.closest('[data-rel]');if(b)$('a-mlist').onclick({target:b})};
