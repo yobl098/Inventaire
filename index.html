@@ -732,11 +732,16 @@ const FBC={apiKey:"AIzaSyBJtCmXnjmuVos8cj8ywonFKXSz_P3G7WA",authDomain:"inventai
 const FBV='13.4.0',ADMIN_MAIL='inventaire.galia.sale@gmail.com',LIB='Libre (tous)';
 let FX=null,FXP=null,ONINV=null,ONERR='',OPM={},opUnsub=null,admUnsub=null,PEND=0;const INF=new Set();
 const within=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
-function fbase(){if(FX)return Promise.resolve(FX);if(FXP)return FXP;
+/* v7.7 : connexion Firebase SEPAREE pour l'admin (app « adm ») et l'operateur (app par defaut, anonyme) : avant, un admin connecte dans le meme navigateur
+   devenait l'operateur (meme compte), et une connexion / deconnexion admin changeait l'identite de l'operateur → modules « liberes », scans effaces,
+   « Valider le module » / « Terminer mon inventaire » sans effet. Un onglet garde un seul role : changer de role dans le meme onglet recharge la page. */
+function fbase(){const r=adminOpen?'adm':'op';
+  if((FX&&FX.r!==r)||(!FX&&FXP&&FXP.r!==r)){ss.set('inv_reopen',r==='adm'?'1':'0');location.reload();return new Promise(()=>{})}
+  if(FX)return Promise.resolve(FX);if(FXP)return FXP;
   FXP=(async()=>{const u=n=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}.js`;const [A,U,F]=await Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]);
-    const app=A.initializeApp(FBC),auth=U.getAuth(app);let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+    const app=r==='adm'?A.initializeApp(FBC,'adm'):A.initializeApp(FBC),auth=U.getAuth(app);let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     const E=window.__EMU__;if(E){U.connectAuthEmulator(auth,E.auth,{disableWarnings:true});F.connectFirestoreEmulator(db,E.host,E.port)}
-    await auth.authStateReady();FX={A,U,F,app,auth,db};return FX})();
+    await auth.authStateReady();FX={A,U,F,app,auth,db,r};return FX})();FXP.r=r;
   FXP.catch(()=>{FXP=null});return FXP}
 async function fbUid(){const f=await fbase();if(!f.auth.currentUser)await f.U.signInAnonymously(f.auth);return f.auth.currentUser.uid}
 const slot=()=>S.sess.slot||S.sess.op;
@@ -1591,7 +1596,8 @@ async function fullOcr(){
   aBusy=true;aLast=now;const crop=frameCrop();
   try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'',crop)}catch(e){}finally{aBusy=false}}
 function route(){$('v-rap').classList.add('hide');view();return;const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
-addEventListener('hashchange',route);route();render();importAssign();$('useloc').checked=!!S.wl;
+addEventListener('hashchange',route);route();render();importAssign();
+if(ss.get('inv_reopen')){const o=ss.get('inv_reopen');ss.set('inv_reopen','');if(o==='1'&&ss.get('inv_admin')==='1')openAdmin()}$('useloc').checked=!!S.wl;
 /* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
    Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
 const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}})();if(LG0==='ar')document.documentElement.style.setProperty('--rkt',"'الإتيكيت هنا'");

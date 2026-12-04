@@ -79,3 +79,17 @@ test('cas Said / Omar : 2 doublons d\'un autre opérateur → alerte même aprè
   assert.equal(await om.textContent('#locv'),'ZZ-Z03');assert.equal(await om.textContent('#locn'),'1');
   await adm.waitForFunction(()=>!/boxes déjà scannées/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
 });
+test('admin connecté + opérateur dans le même navigateur : comptes séparés ; Valider / Terminer marchent même si l\'admin se déconnecte', async (t) => {
+  const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
+  const h=await linkOf(adm,'Libre (tous)');const op=await adm.context().newPage();op.setDefaultTimeout(5000);
+  await op.goto(adm.url().split('#')[0]+h);await op.waitForFunction(()=>/Inventaire en ligne INV/.test(document.getElementById('asg').textContent));
+  await op.fill('#op','Younes');await op.click('#b-start');await op.waitForSelector('#pick:not(.hide)');
+  const who=p=>p.evaluate(()=>{const u=window.__on.fx().auth.currentUser;return u&&{uid:u.uid,anon:u.isAnonymous}});
+  const [a,o]=[await who(adm),await who(op)];assert.equal(a.anon,false);assert.equal(o.anon,true,'opérateur = compte anonyme, pas le compte admin');assert.notEqual(a.uid,o.uid);
+  await mod(op,'ZZ-Z01',['S400773001']);
+  // l'admin se déconnecte puis se reconnecte : l'opérateur garde son identité et son module validé
+  await adm.click('#a-out');await adm.waitForSelector('#a-in:visible');
+  assert.equal((await who(op)).uid,o.uid);
+  await op.waitForTimeout(1500);assert.equal(await op.evaluate(()=>window.__on.S().sess.mods.filter(m=>m.st==='ok').length),1,'module toujours validé');
+  op.once('dialog',d=>d.accept());await op.click('#pick-end');await op.waitForSelector('#v-rep:not(.hide)');
+});
