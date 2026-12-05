@@ -171,7 +171,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.16 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.17 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -1589,8 +1589,8 @@ async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(
    if(mine){signal('ko',`Vous avez déjà ${mine[0]} en cours (jaune) : touchez-le pour le reprendre, ou rendez-le avant d'en prendre un autre.`);return}}
   fb(`Réservation de ${id}…`,'');const tk=PKT=(PKT||0)+1;
   /* v7.8 : reseau faible → la reservation est reessayee toute seule (cas d'Oussama : 17 touchers sur CG1-G11) */
-  for(let k=1;;k++){try{await lockMod(id);break}catch(e){if(tk!==PKT)return;if(!e.net||k>=PK_N||!navigator.onLine){ev('lockko',{e:id,err:e.message,k});signal('ko',e.message);return}
-    ev('lockre',{e:id,k});fb(`📶 Réseau faible : nouvel essai ${k+1} / ${PK_N}… (réservation de ${id})`,'wa');await new Promise(r=>setTimeout(r,1500*k));if(tk!==PKT||!S.sess||S.sess.cur>=0)return}}
+  for(let k=1;;k++){try{await lockMod(id);break}catch(e){if(tk!==PKT)return;if(!e.net||k>=PK_N||!navigator.onLine){ev('lockko',{e:id,err:e.message,i:k});signal('ko',e.message);return}
+    ev('lockre',{e:id,i:k});fb(`📶 Réseau faible : nouvel essai ${k+1} / ${PK_N}… (réservation de ${id})`,'wa');await new Promise(r=>setTimeout(r,1500*k));if(tk!==PKT||!S.sess||S.sess.cur>=0)return}}
   if(i>=0)s.cur=i;else{ms.push({id,st:'todo',man:null});s.cur=ms.length-1}ms[s.cur].lk=true;
   if(own){const m=ms[s.cur];m.seen=true;if(m.pre==null&&x.pre!=null)m.pre=x.pre;ev('reprise',{e:id});save();modScans(id);render();scrollTo(0,0);fb(`Module ${id} repris${m.pre!=null?` (comptage : ${m.pre})`:' : comptez les boxes puis tapez le nombre'}.`,'ok');return}
   save();render();scrollTo(0,0);fb(`Module ${id} réservé à votre nom. Comptez les boxes puis tapez le nombre.`,'ok')}
@@ -1615,7 +1615,7 @@ addEventListener('online',()=>{syncUI();ev('net',{on:1});flushLog()});addEventLi
 /* envoi du journal : un document par lot, cree une seule fois (jamais modifie) */
 async function flushLog(){const s=S.sess;if(!s||!s.on||!S.lg||!S.lg.length)return;const b=S.lg.splice(0,200);S.lgk=(S.lgk||0)+1;const k=S.lgk;save();
   try{const f=await fbase(),uid=await fbUid();const dv={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,focus:D.focus,cams:D.cams,full:D.full,tile:D.tile,w:D.w,h:D.h,light:!!D.light,camId:S.camId||''};
-    track(f.F.setDoc(D_(s.on.id,'d',`${uid}-${String(k).padStart(4,'0')}`),{uid,op:slot(),nm:s.nm||slot(),ev:b,dv,ua:navigator.userAgent.slice(0,200),ct:Date.now(),t:f.F.serverTimestamp(),v:document.getElementById('ver').textContent})).catch(()=>{})}
+    track(f.F.setDoc(D_(s.on.id,'d',`${uid}-${String(k).padStart(4,'0')}`),{uid,op:slot(),nm:s.nm||slot(),ev:b,dv,ua:navigator.userAgent.slice(0,200),ct:Date.now(),t:f.F.serverTimestamp(),v:verTxt()})).catch(()=>{})}
   catch(e){S.lg.unshift(...b);save()}}
 /* v6.7 : 800 ms max (iPhone du 03/12 : 54 % des scans attendaient 1,5 s) ; un doublon non vu ici est refuse plus tard par la base (onPut) */
 const DUPW=800,RTW=new Map();
@@ -1627,12 +1627,16 @@ async function firstPut(x){try{const f=await fbase(),uid=await within(fbUid(),DU
     if(r.late)p.catch(e=>putFail(x.g,e));return r}catch(e){return {}}}
 function dupOther(g,d){S.dup++;alive();ev('dup',{g,by:d.nm||d.op,e0:d.e});addDup(g,d.nm||d.op,d.e);wrongMod(d);render();signal('du',`Doublon : ${g} déjà scanné par ${d.nm||d.op} (${d.e})`)}
 /* refus arrivé après coup (réseau lent / hors ligne) : même traitement que onPut */
-async function putFail(g,e){if(!S.sess||!S.sess.on||e.code!=='permission-denied')return;const sc=S.scans.find(z=>keyG(z.g)===keyG(g));if(sc)onRefused(sc)}
+/* v7.17 : refus arrive juste apres les 800 ms, avant que le scan soit enregistre sur le telephone (cas Mohcine, AMS 0J2) : on attend le scan */
+async function putFail(g,e,n=0){if(!S.sess||!S.sess.on||e.code!=='permission-denied')return;const sc=S.scans.find(z=>keyG(z.g)===keyG(g));if(!sc){if(n<20)setTimeout(()=>putFail(g,e,n+1),250);return}onRefused(sc)}
+window.__pf=putFail;/* acces de test v7.17 */
+/* v7.17 : version sans traduction arabe dans le journal */
+function verTxt(){const t=(document.getElementById('ver')||{}).textContent||'';const m=t.match(/(\d+\.\d+)\s*·\s*(\S+)/);return m?`v${m[1]} · ${m[2]}`:t}
 async function onPut(sc){const id=S.sess.on.id;try{const f=await fbase(),uid=await fbUid();await track(f.F.setDoc(D_(id,'g',keyG(sc.g)),{g:sc.g,e:sc.e,op:slot(),nm:S.sess.nm||slot(),uid,src:src(sc),rt:typeof sc.rt==='number'?sc.rt:null,t:f.F.serverTimestamp()}))}
   catch(e){if(e.code!=='permission-denied')return;onRefused(sc)}}
 async function onRefused(sc){const id=S.sess.on.id;let x=null;try{const d=await FX.F.getDoc(D_(id,'g',keyG(sc.g)));x=d.exists()?d.data():null}catch(_){}
     if(x&&x.uid===FX.auth.currentUser.uid)return;const i=S.scans.indexOf(sc);if(i<0)return;
-    if(x){S.scans.splice(i,1);S.dup++;ev('dup',{g:sc.g,by:x.nm||x.op,e0:x.e,late:1});if(sc.e===curId()){addDup(sc.g,x.nm||x.op,x.e);wrongMod(x)}save();render();signal('du',`Doublon : ${sc.g} déjà scanné par ${x.nm||x.op} (${x.e}). Retiré de votre liste.`)}else fb(`Envoi de ${sc.g} refusé : inventaire clôturé ?`,'ko')}
+    if(x){S.scans.splice(i,1);S.dup++;ev('dup',{g:sc.g,by:x.nm||x.op,e0:x.e,late:1});if(sc.e===curId()){addDup(sc.g,x.nm||x.op,x.e);wrongMod(x)}save();render();signal('du',`Doublon : ${sc.g} déjà scanné par ${x.nm||x.op} (${x.e}). Retiré de votre liste.`)}else if(!sc.rw){sc.rw=1;save();onPut(sc)}/* v7.17 : le Galia de l'autre a été libéré entre-temps : on renvoie le nôtre */else fb(`Envoi de ${sc.g} refusé : inventaire clôturé ?`,'ko')}
 const e0=()=>navigator.onLine?'Base inaccessible (Wi-Fi ?)':'Pas de réseau';
 /* reparti sans reseau : le module est deja affecte a ce lien, on note la reservation en attente (envoyee au retour du reseau) */
 async function queueLock(mid){try{const f=await fbase(),uid=await fbUid();smods()[S.sess.cur].lk=true;track(f.F.setDoc(D_(S.sess.on.id,'m',mid),{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()},{merge:true})).catch(()=>{})}catch(e){}}
