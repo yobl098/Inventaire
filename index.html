@@ -25,7 +25,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 header{background:#141414;color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:6px solid var(--y)}
-#live{padding:8px max(4vw,14px);font-size:15px;line-height:1.45}#live.lv-on{background:#16a34a;color:#fff}#live.lv-off{background:#6b7280;color:#fff}#live b.lvt{font-size:18px}
+#live{padding:8px max(4vw,14px);font-size:15px;line-height:1.45}#live.lv-on{background:#16a34a;color:#fff}#live.lv-off{background:#6b7280;color:#fff}#live.lv-ko{background:#b91c1c;color:#fff}#live b.lvt{font-size:18px}
 .pmn{border:2px solid var(--ok);border-radius:12px;padding:10px;margin-top:10px;background:#eef7f0;color:#14301d}.pmn.ko{border-color:var(--ko);background:#fdeeee;color:#3a1010}.pmn h3{margin:0 0 2px;font-size:19px}.pmn details summary{border:2px solid #222;border-radius:10px;padding:8px;text-align:center;font-weight:700;margin-top:8px;background:#fff;color:#111}.pmn summary{list-style:none}.pmn summary::-webkit-details-marker{display:none}.pmn ol{margin:6px 0 0;padding:0 0 0 22px;max-height:240px;overflow:auto}.pmn li{padding:3px 0;border-bottom:1px solid #0001}.pmn .rqb{width:100%;margin-top:8px;border:2px solid var(--ko);color:var(--ko);font-weight:700;min-height:46px;background:#fff}.pmn .rqs{margin-top:8px;padding:8px;border-radius:10px;background:#fff3c4;color:#4a3800;font-weight:700}.pmn .rqx{margin-top:6px;width:100%}
 .qrr{border:2px solid var(--ok);border-radius:12px;padding:10px;margin-top:10px;font-weight:700}
 /* v7.19 : confirmation du module */.cfb{border:3px dashed var(--wa);border-radius:12px;padding:10px;margin-bottom:12px}.cfb .cft{color:var(--wa)}.cfb .big{font-size:30px;font-weight:900;text-align:center;letter-spacing:1px}.cfb button{width:100%;margin-top:6px}.cfb input{width:100%;box-sizing:border-box;margin-top:6px;text-transform:uppercase}.cfx{border:3px solid var(--ko);border-radius:10px;padding:8px;margin:6px 0}.cfx b{color:var(--ko)}.cfo{border:2px solid var(--ok);border-radius:10px;padding:8px;margin-bottom:10px;font-weight:700;color:var(--ok)}
@@ -160,6 +160,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .tvk{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw}.tvk div{background:#262626;border-radius:.8vw;padding:.6vw;text-align:center;font-size:1.2vw}.tvk b{display:block;font:800 2.8vw "Barlow Condensed",sans-serif}
 .tvpl{margin-top:1vw;overflow:hidden}.tvpl .plan{--z:1;max-height:none;overflow:visible;background:transparent;border:0;padding:0;transform-origin:0 0}.tvpl .plan .m{cursor:default;color:#141414}.tvpl .plan .m.x{background:#262626;color:#555}.tvpl .plan .m:not(.s):not(.ok):not(.ko):not(.x){background:#444;color:#ccc}
 .tvr div{display:flex;justify-content:space-between;font-size:1.9vw;padding:.55vw .2vw;border-bottom:1px solid #333}.tvr h3{font-size:2vw;margin:0 0 .4vw}.tvr .sm{font-size:1.45vw}.tvr .ok{color:#4fd17a}.tvr .ko{color:#ff7a70}
+.tvop{align-items:center}.tvw{display:table;font-style:normal;font-size:1.25vw;margin-top:.25vw;color:#a9a9a3;font-weight:600}.tvw.enc{background:#f6c400;color:#141414;border-radius:.4vw;padding:.05vw .5vw;font-weight:800}.tvw.pz{color:#ffb44d}.tvw.fin{color:#7fb6ff}.tvnw{color:#a9a9a3!important;font-size:1.2vw!important}
 .tvnone{grid-column:1/-1;text-align:center;align-self:center;font-size:3vw;color:#a9a9a3}
 .nx{border:2px solid var(--y);border-radius:12px;padding:10px 12px;margin:8px 0}.nx .big{font-size:30px;font-weight:800;margin:2px 0}.nx button{width:100%;min-height:48px;margin-top:6px}
 .f5{border:2px solid var(--wa);background:light-dark(#fff6e8,#2a1d08);border-radius:12px;padding:10px 12px;margin:8px 0}.fw{border:2px solid var(--ko);background:light-dark(#fdeeee,#2a1212);border-radius:12px;padding:10px 12px;margin-top:8px}.fw button{width:100%;min-height:46px;margin-top:6px}
@@ -172,7 +173,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.20 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.21 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -234,7 +235,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <button class="pri" id="a-qcgo" style="width:100%">🎲 Tirer les modules au hasard</button><div id="a-qcr" style="margin-top:8px"></div></div>
   <div class="card hide" id="a-lbl"><h2 style="font-size:20px;margin-bottom:2px">🏷️ Étiquettes à réimprimer <span id="a-lbln"></span></h2><p class="hint" style="margin:0 0 6px">QR du Galia illisible : numéro lu sur le texte ou tapé à la main.</p>
     <div id="a-lbll"></div><p class="hint" id="a-lbli" style="margin:6px 0"></p>
-    <div class="row"><button class="sec" id="a-lblh">🔎 Comparer avec les inventaires précédents</button><button class="pri" id="a-lblx">⬇ Excel pour réimpression</button></div></div>
+    <div class="row"><button class="sec" id="a-lblh">🔎 Comparer avec les inventaires précédents</button><button class="pri" id="a-lblx">⬇ Excel pour réimpression</button></div><div id="a-pnl"></div></div>
   <div class="card hide" id="a-fbq"><h2 style="font-size:18px;margin-bottom:6px">📉 Firebase : cet inventaire (estimation)</h2><div id="a-fbqb"></div></div>
   <div class="card hide" id="a-suivi"><h2 style="font-size:22px;margin-bottom:6px">📡 Suivi live</h2>
     <button id="a-alsnd" class="alsnd">🔔 Son des alertes : activé</button>
@@ -859,7 +860,7 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
 let INVD=null,invUnsub=null;
 function watchAdm(){if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
   presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>({uid:d.id,...d.data()}));drawPres();pubNames();drawStatut();if(ML)drawOps()},()=>{});
-  if(invUnsub)invUnsub();INVD=null;invUnsub=F.onSnapshot(D_(id),d=>{if(!S.adm.on||S.adm.on.id!==id)return;INVD=d.exists()?d.data():null;drawStatut();pubNames();if(ML)drawOps()},()=>{});
+  if(invUnsub)invUnsub();INVD=null;invUnsub=F.onSnapshot(D_(id),d=>{if(!S.adm.on||S.adm.on.id!==id)return;INVD=d.exists()?d.data():null;drawStatut();pubNames();drawLbl();if(ML)drawOps()},()=>{});
   qcaUnsub=F.onSnapshot(F.collection(db,'inv',id,'q'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;QCA={};q.forEach(d=>QCA[d.id]=d.data());drawQc()},()=>{});
   if(lblUnsub)lblUnsub();LBL=[];LBLH=null;lblUnsub=F.onSnapshot(F.query(F.collection(db,'inv',id,'g'),F.where('src','in',['Texte','Saisi'])),q=>{if(!S.adm.on||S.adm.on.id!==id)return;LBL=q.docs.map(d=>d.data());drawLbl()},()=>{});
   ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
@@ -955,6 +956,10 @@ function alertList(){const L=ML||[],now=Date.now(),A=[],who=x=>x.nm&&x.nm!==x.op
   {const I=INVD||{};if(I.open&&I.mode==='libre'&&L.length){const ids=new Set(L.map(x=>x.id)),fr=(I.mods||[]).filter(id=>!ids.has(id)),lt=Math.max(...L.map(x=>tms(x.t0)));
     if(fr.length&&fr.length<=FIN5&&lt&&now-lt>(window.__ALFIN??AL_FIN)){const fi=PRES.filter(p=>tms(p.fin)).map(p=>p.nm||p.op);
       A.push({k:'fin5',op:'',id:fr.join(','),ic:'🏁',nov:1,t:`<b>Fin d'inventaire : ${fr.length} module${fr.length>1?'s':''} libre${fr.length>1?'s':''}, personne ne ${fr.length>1?'les':'l\''}a pris</b> depuis ${Math.round((now-lt)/60e3)} min<br>${fr.map(esc).join(' · ')}${fi.length?`<br><span class="hint">${fi.length} opérateur${fi.length>1?'s ont':' a'} déjà terminé (${fi.map(esc).join(', ')})</span>`:''}`})}}}
+  /* v7.21 : operateur entre puis plus aucun signe depuis 10 min, sans module en cours (cas Decoupe : telephone deconnecte, scans restes sur le telephone) */
+  {const I=INVD||{};if(I.open!==false){const enc=new Set(L.filter(x=>x.st==='encours').map(x=>x.uid));for(const p of PRES){if(enc.has(p.uid)||tms(p.fin)||(I.appr&&!(I.ok||{})[p.uid]))continue;const la=Math.max(tms(p.la),tms(p.t));if(!la||now-la<=AL_IDLE)continue;
+    const lv=L.filter(x=>x.uid===p.uid&&x.st!=='encours').sort((a,b)=>tms(b.t1)-tms(a.t1))[0];
+    A.push({k:'off',op:p.op||p.nm||'?',id:p.uid,ic:'📴',t:`<b>${esc(who(p))}</b> — <b>plus aucun signe depuis ${Math.round((now-la)/60e3)} min</b> (dernier signe à ${hhm(la)}${lv?` · dernier module validé : ${esc(lv.id)}`:''}). Téléphone déconnecté ? Ses scans peuvent rester sur son téléphone : appelez-le, qu'il active la 4G et ne quitte pas l'app.`})}}}
   /* v7.7 : demande d'aide sans module compte (ecrite dans u/{uid}), traitee = inv.hok[uid] posterieur */
   for(const p of PRES.filter(p=>p.help&&p.help.k)){const ht=tms(p.help.t),hk=tms(((INVD||{}).hok||{})[p.uid]);if(hk&&(!ht||hk>=ht))continue;
     A.push({k:'helpu',op:p.op||p.nm||'?',id:p.help.m||'',h:ht||1,ic:p.help.k==='derog'?'📍':'🙋',dg:p.help.k==='derog'?p.uid+'|'+(p.help.m||''):'',t:`<b>${esc(who(p))}</b>${p.help.m?` · ${esc(p.help.m)}`:''} — <b>demande d'aide</b> : ${esc(HELPL[p.help.k]||p.help.k)}${ht?` (${hhm(ht)})`:''}`,oku:p.uid})}
@@ -962,6 +967,8 @@ function alertList(){const L=ML||[],now=Date.now(),A=[],who=x=>x.nm&&x.nm!==x.op
   for(const x of L.filter(x=>x.st!=='encours'&&x.help&&x.help.k==='liberer').sort((a,b)=>a.id.localeCompare(b.id))){const op=x.op||x.nm||'?',ht=tms(x.help.t),t1=tms(x.t1);
     A.push({k:'lib',op,id:x.id,h:ht||1,ic:'🙋',t:`<b>${esc(who(x))}</b> demande la <b>libération de ${esc(x.id)}</b> · module validé${t1?' à '+hhm(t1):''} · ${x.n||0} Galia · « erreur de module »${ht?` (${hhm(ht)})`:''}`,rel:x.id,no:x.id})}
   return A}
+/* test v7.21 : alertes avec une activite reculee de d ms et sans module en cours */
+window.__alOff=d=>{const P0=PRES,M0=ML;PRES=PRES.map(p=>({...p,la:Date.now()-d,t:Date.now()-d}));ML=(ML||[]).filter(x=>x.st!=='encours');try{return alertList()}finally{PRES=P0;ML=M0}};
 /* v6.14 : son + vibreur + titre de l'onglet quand une NOUVELLE alerte apparait (choix de Younes) */
 let ALSEEN=null;const TITLE0=document.title,alSndOn=()=>{try{return localStorage.getItem('inv_alsnd')!=='0'}catch(e){return true}};
 function alSnd(){$('a-alsnd').textContent=alSndOn()?'🔔 Son des alertes : activé':'🔕 Son des alertes : coupé';$('a-alsnd').classList.toggle('off',!alSndOn())}
@@ -979,7 +986,7 @@ $('a-alerts').onclick=async e=>{const jo=e.target.closest('[data-jok],[data-jall
 const xi=e.target.closest('[data-xdi]');if(xi){const [m,e0,n]=xi.dataset.xdi.split('|');if(!confirm(`Ignorer cette alerte ? (${m} : boxes déjà dans ${e0})`))return;try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',m),{['xdi.'+e0]:+n}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const hn=e.target.closest('[data-hno]');if(hn){if(!confirm(`Refuser la libération de ${hn.dataset.hno} ? Le module reste validé.`))return;try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',hn.dataset.hno),{help:null,hx:'refus'}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   /* v7.19 : derogation = l'admin autorise l'operateur a taper le code du module (panneau illisible / absent) */
-  const dk=e.target.closest('[data-dgok]');if(dk){const [u,m]=dk.dataset.dgok.split('|'),p=PRES.find(z=>z.uid===u)||{};if(!confirm(`Autoriser ${p.nm||p.op||'cet opérateur'} à taper le code de ${m} à la main (sans scanner le panneau) ?`))return;try{const {F}=FX,ts=F.serverTimestamp();await within(F.updateDoc(D_(S.adm.on.id),{['dg.'+u]:{m,t:ts},['hok.'+u]:ts}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
+  const dk=e.target.closest('[data-dgok]');if(dk){const [u,m]=dk.dataset.dgok.split('|'),p=PRES.find(z=>z.uid===u)||{};if(!confirm(`Autoriser ${p.nm||p.op||'cet opérateur'} à taper le code de ${m} à la main (sans scanner le panneau) ?`))return;try{const {F}=FX,ts=F.serverTimestamp();await within(F.updateDoc(D_(S.adm.on.id),{['dg.'+u]:{m,t:ts},['hok.'+u]:ts,['dgl.'+m]:{t:ts,nm:p.nm||p.op||''}}),10000)/* v7.21 : panneau a verifier */}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const hu=e.target.closest('[data-hoku]');if(hu){try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id),{['hok.'+hu.dataset.hoku]:F.serverTimestamp()}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const hk=e.target.closest('[data-hok]');if(hk){try{const {F}=FX;await within(F.updateDoc(D_(S.adm.on.id,'m',hk.dataset.hok),{help:null}),10000)}catch(x){alert('Réseau indisponible : réessayez.')}return}
   const v=e.target.closest('[data-opv]');if(v){OPSEL=v.dataset.opv;drawSuivi(ML||[]);const p=$('a-opan');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1202,6 +1209,8 @@ function lblRows(){const H=LBLH||new Map(),k=x=>keyG(x.g);return LBL.map(x=>({g:
 function drawLbl(){const c=$('a-lbl');if(!c)return;const vis=!!(S.adm&&S.adm.on&&isAdm());c.classList.toggle('hide',!vis);if(!vis)return;
   const R=lblRows();window.__lbl=R;$('a-lbln').textContent=`(${R.length})`;$('a-lblx').disabled=!R.length;
   $('a-lbll').innerHTML=R.length?`<table class="lblt"><tr><th>N° Galia</th><th>Module</th><th>Lu par</th><th>Vu</th></tr>${R.slice(0,LBLALL?999:8).map(r=>`<tr><td><b>${esc(r.g)}</b></td><td>${esc(r.e||'')}</td><td><span class="lblc${r.src==='Saisi'?' s':''}">${r.src==='Saisi'?'⌨️ saisi':'🔢 texte'}</span></td><td class="${r.vu>=3?'lblv3':r.vu==2?'lblv2':''}">${LBLH?r.vu+'×':'—'}</td></tr>`).join('')}</table>${R.length>8&&!LBLALL?`<button class="sec" id="a-lbla" style="width:100%;margin-top:6px;min-height:40px">Voir les ${R.length-8} autres</button>`:''}`:'<p class="hint">✅ Aucune pour l\'instant : tous les QR Galia ont été lus.</p>';
+  /* v7.21 : panneaux de module a reposer (modules confirmes par derogation : panneau absent / illisible) */
+  {const P=Object.entries((INVD&&INVD.dgl)||{}).sort((a,b)=>a[0].localeCompare(b[0]));window.__pnl=P.map(x=>x[0]);$('a-pnl').innerHTML=`<h3 style="margin:12px 0 4px;font-size:17px">📍 Panneaux de module à reposer (${P.length})</h3>`+(P.length?`<p class="hint" style="margin:0 0 6px">Modules confirmés par <b>dérogation</b> : panneau absent, mal placé ou illisible.</p><table class="lblt"><tr><th>Module</th><th>Opérateur</th><th>Heure</th></tr>${P.map(([m,x])=>`<tr><td><b>${esc(m)}</b></td><td>${esc(x.nm||'')}</td><td>${tms(x.t)?hhm(tms(x.t)):''}</td></tr>`).join('')}</table>`:'<p class="hint">✅ Aucune dérogation : tous les panneaux ont été lus.</p>')}
   $('a-lbli').textContent=LBLH?'« Vu » = nombre d\'inventaires où cette étiquette a posé problème (les pires en haut).':'Touchez « Comparer » pour savoir quelles étiquettes posent problème depuis plusieurs jours.';
   const b=$('a-lbla');if(b)b.onclick=()=>{LBLALL=1;drawLbl()}}
 let LBLALL=0;
@@ -1436,14 +1445,16 @@ function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
   if(s.on.mode==='libre'&&s.end){s.end=null;s.man=null;s.cur=-1}
   save();render();signal('ko',`⚠️ ${hit.join(', ')} libéré par l'admin : ses scans sont effacés sur ce téléphone, le module est à refaire.`)}
 /* v5.4 : bandeau LIVE (inventaire en ligne : n°, créé par, date) ou hors ligne, sur tous les écrans opérateur */
-function drawLive(){const e=$('live');if(!e)return;const s=S.sess;if(!s&&adminOpen||lvOn()){e.className='hide';return}let on=null;
+let LVKO=0;function drawLive(){const e=$('live');if(!e)return;const s=S.sess;if(!s&&adminOpen||lvOn()){e.className='hide';return}let on=null;
   if(s&&s.on)on={no:s.inv,cb:s.on.cb,ct:s.on.ct,mode:s.on.mode,shop:s.shop,sy:$('s-sync').textContent};
   else if(!s&&S.online)on=ONINV?{no:ONINV.no,cb:ONINV.cb,ct:ONINV.ct,mode:ONINV.mode,shop:(ONINV.shops||[]).join(', ')}:{no:'…'};
   const dt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
   const h=on?`<b class="lvt">🟢 LIVE · ${esc(on.no||'')}</b><br>${on.cb?`<span>Créé par</span> <b>${esc(on.cb)}</b>`:'<span>Créé par l\'admin</span>'}${on.ct?` · <span>${dt(on.ct)} à ${hm(on.ct)}</span>`:''}<br><span>${on.mode==='libre'?'Mode Libre':on.mode?'Mode Réparti':''}</span>${on.shop?' · '+esc(on.shop):''}${on.sy?' · '+esc(on.sy):''}`
     :'📴 <b>Mode hors ligne</b> · <span>rien n\'est envoyé à l\'admin en direct</span>';
   const fr=s&&s.on&&s.on.mode==='libre'&&!s.end?freeMods():[],f5=fr.length&&fr.length<=FIN5&&ONINV&&fr.length<ONINV.mods.length?`<div class="lvf5">🏁 Fin d'inventaire : plus que ${fr.length} module${fr.length>1?'s':''} libre${fr.length>1?'s':''} (${fr.map(esc).join(', ')})</div>`:'';
-  const c=on?'lv-on':'lv-off',hh=h+f5;if(e.className!==c)e.className=c;if(e.dataset.h!==hh){e.dataset.h=hh;e.innerHTML=hh}}
+  const os=on&&s&&s.on?offSince():0;let h2=h;if(os){const mn=Math.floor((Date.now()-os)/60e3);if(!LVKO){LVKO=1;ev('net',{on:0,ko:1,pend:PEND});signal('ko','📴 Vous n\'êtes plus en live : activez la 4G.')}
+    h2=`<b class="lvt">📴 PLUS EN LIVE${mn?` depuis ${mn} min`:''} · ${esc(on.no||'')}</b><br><b>Vos scans ne partent plus chez l'admin</b>${PEND?` (${PEND} en attente)`:''}.<br>➜ Coupez le Wi-Fi, activez la 4G. <b>Ne quittez pas l'app</b> : tout partira au retour du réseau.`}else LVKO=0;
+  const c=os?'lv-ko':on?'lv-on':'lv-off',hh=h2+f5;if(e.className!==c)e.className=c;if(e.dataset.h!==hh){e.dataset.h=hh;e.innerHTML=hh}}
 /* v5.4 : QR des barres de rack « CH2-H04-N03 » = rack CH, côté 2, module H04, niveau N03 (ignoré) → module CH2-H04 */
 let ALLM=null;
 function rackMod(raw){const t=String(raw).toUpperCase();if(normG(t)||isRef(raw))return '';
@@ -1553,11 +1564,18 @@ function tvData(inv,L0,P,now){now=now||Date.now();const E=new Map((inv.mods||[])
   const G=V.reduce((a,x)=>a+(x.n||0),0),t1s=V.map(x=>tms(x.t1)).filter(Boolean),end=t1s.length?Math.max(...t1s):0;
   const nm=x=>String(x.nm||x.op||'?').trim(),R=new Map();for(const x of V){const d=tms(x.t1)-tms(x.t0);if(!(d>0)||!(x.n>0))continue;const k=nm(x).toLowerCase(),r=R.get(k)||{nm:nm(x),d:0,n:0};r.d+=d;r.n+=x.n;R.set(k,r)}
   const rank=[...R.values()].map(r=>({...r,sg:r.d/1000/r.n})).sort((a,b)=>a.sg-b.sg);
+  /* v7.21 : ou est chaque operateur (module en cours, entre deux modules, inactif, termine) ; ceux sans module valide sont ajoutes en bas */
+  if(inv.open!==false){const W=new Map();for(const x of L.filter(x=>x.st==='encours'))W.set(nm(x).toLowerCase(),{k:'enc',id:x.id,pre:x.pre,t0:tms(x.t0)});
+    for(const p of P){const k=nm(p).toLowerCase();if(W.has(k))continue;const la=Math.max(tms(p.la),tms(p.t));if(tms(p.fin)&&tms(p.fin)>=la-60e3)W.set(k,{k:'fin'});else if(la&&now-la>=PAUSE_MS)W.set(k,{k:'pause',m:Math.round((now-la)/60e3)});else if(la)W.set(k,{k:'plan'})}
+    for(const r of rank)r.w=W.get(r.nm.toLowerCase())||null;const rk=new Set(rank.map(r=>r.nm.toLowerCase()));
+    for(const [k,w] of W)if(!rk.has(k)&&w.k!=='fin'){const src=L.find(x=>x.st==='encours'&&nm(x).toLowerCase()===k)||P.find(p=>nm(p).toLowerCase()===k);rank.push({nm:nm(src),sg:null,w,nw:1})}}
   const last=[...V].sort((a,b)=>tms(b.t1)-tms(a.t1)).slice(0,4).map(x=>({id:x.id,nm:nm(x),n:x.n||0,pre:x.pre??'',ec:x.st==='ecart'}));
   const act=new Set(L.filter(x=>x.st==='encours').map(x=>nm(x).toLowerCase()));for(const p of P){const la=Math.max(tms(p.la),tms(p.t));if(now-la<PAUSE_MS&&!(p.fin&&tms(p.fin)>=la-60e3))act.add(nm(p).toLowerCase())}
   const cl=inv.open===false,k=cl?'closed':done===N&&N?'done':'run',pv=k==='run'&&start?prevFin({k:'run',todo,start},now,E,L,P):null;
   return {N,ok,ec,enc,done,todo,start,end,G,pct:N?Math.round(100*done/N):0,rank,last,act:act.size,k,pv,sgE:G&&end>start?(end-start)/1000/G:null,valid:cl&&done===N&&!ec,E,M:new Map(L.map(x=>[x.id,x.st]))}}
 window.__tvData=tvData;
+/* v7.21 : ligne « ou ? » sous le nom dans le classement live */
+function tvW(w,now){if(!w)return'';if(w.k==='enc')return`<i class="tvw enc">📍 ${esc(w.id)} · ${w.pre!=null&&w.pre!==''?w.pre+' boxes':'comptage…'}${w.t0?' · '+Math.max(0,Math.round((now-w.t0)/60e3))+' min':''}</i>`;return w.k==='fin'?'<i class="tvw fin">🏁 terminé</i>':w.k==='pause'?`<i class="tvw pz">⏸ inactif ${w.m} min</i>`:'<i class="tvw">🗺️ choisit son module…</i>'}
 function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now(),clk=`🕗 ${hm(now)}`,inv=TV.inv;
   if(!inv){e.innerHTML=`<div class="th"><span>📺 Inventaire Galia</span><span>${clk}</span></div><div class="tvnone">💤 Pas d'inventaire lancé en ce moment<br><small style="font-size:1.6vw">L'écran se met à jour tout seul dès qu'un inventaire est lancé.</small></div>`;return}
   const d=tvData(inv,TV.L,TV.P,now),sc=v=>v==null?'—':v.toFixed(1).replace('.',',')+' s',pv=d.pv&&!d.pv.wait?d.pv:null,md=['🥇','🥈','🥉'];window.__tv=d;
@@ -1570,7 +1588,7 @@ function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now(),clk=
     <div class="tvk"><div><b style="color:#a9a9a3">${d.todo}</b>à faire</div><div><b style="color:#f6c400">${d.enc}</b>en cours</div><div><b style="color:#4fd17a">${d.ok}</b>validés</div><div><b style="color:#ff7a70">${d.ec}</b>écart${d.ec>1?'s':''}</div></div>
     <div class="tvpl" id="tv-pl">${(inv.shops||[]).map(sh=>`<div class="plan">${planHTML(sh,id=>!d.E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[d.M.get(id)]||'')}</div>`).join('')}</div>
     <div style="margin-top:1vw;font-size:1.6vw">📦 <b>${d.G}</b> Galia · 👥 <b>${d.act}</b> opérateur${d.act>1?'s':''} actif${d.act>1?'s':''} · ⏱ <b>${sc(d.sgE)}</b> / Galia équipe</div></div>
-   <div class="tb tvr"><h3>🏆 Classement ${d.k==='run'?'live':'final'}</h3>${d.rank.length?d.rank.slice(0,6).map((r,i)=>`<div><span>${md[i]||i+1+'.'} ${esc(r.nm)}</span><b>${sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}
+   <div class="tb tvr"><h3>🏆 Classement ${d.k==='run'?'live':'final'}</h3>${d.rank.length?d.rank.slice(0,8).map((r,i)=>`<div class="tvop"><span>${r.nw?'·':md[i]||i+1+'.'} ${esc(r.nm)}${tvW(r.w,now)}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}
     <h3 style="margin-top:1.4vw">✅ Derniers modules</h3>${d.last.length?d.last.map(x=>`<div class="sm"><span>${esc(x.id)} · ${esc(x.nm)}</span><span class="${x.ec?'ko':'ok'}">${x.n} / ${x.pre}</span></div>`).join(''):'<p class="tvsub">—</p>'}</div>`;
   tvFit()}
 function tvFit(){const w=$('tv-pl');if(!w)return;const ps=[...w.querySelectorAll('.plan')];if(!ps.length)return;const W=w.clientWidth,H=Math.max(120,innerHeight*.36/ps.length);
@@ -1648,7 +1666,11 @@ $('pick-fw').onclick=e=>{const p=e.target.closest('[data-fwp]');if(p){$('pick-fw
 function pickEnd(force){const s=S.sess,ms=smods().filter(m=>m.st!=='todo');if(!ms.length){fb('Aucun module validé pour l\'instant.','wa');return}
   if(!force&&!confirm(`Terminer votre inventaire (${ms.length} module${ms.length>1?'s':''} validé${ms.length>1?'s':''}) ?`))return;ev('fin');flushLog();if(s.on)finPut();s.mods=ms;s.cur=ms.length-1;
   s.man=ms.reduce((a,x)=>a+(x.man||0),0);s.end=Date.now();if(D.n)s.diag={dev:D.dev,ms:Math.round(D.ms),n:D.n,zoom:D.zoom,label:D.label,cams:D.cams,focus:D.focus,full:D.full,tile:D.tile,qr:Math.round(D.qr),w:D.w,h:D.h,light:!!D.light};save();render();scrollTo(0,0)};
-function track(p){PEND++;syncUI();return p.finally(()=>{PEND--;syncUI()})}
+let PENDT=0;function track(p){if(!PEND)PENDT=Date.now();PEND++;syncUI();return p.finally(()=>{PEND--;if(!PEND)PENDT=0;syncUI()})}
+/* v7.21 : plus en live = pas de reseau, ou envois bloques depuis plus de 45 s (Wi-Fi de l'usine) */
+const OFFW=45e3;function offSince(){if(!S.sess||!S.sess.on||S.sess.end)return 0;if(!navigator.onLine)return OFFT||(OFFT=Date.now());return PEND&&PENDT&&Date.now()-PENDT>(window.__OFFW??OFFW)?PENDT:0}let OFFT=0;addEventListener('online',()=>{OFFT=0});
+setInterval(()=>{if(S.sess&&S.sess.on)drawLive()},15000);
+window.__net={st:()=>({PEND,PENDT,OFFT,on:navigator.onLine}),set:o=>{if('OFFT'in o)OFFT=o.OFFT;if('PEND'in o)PEND=o.PEND;if('PENDT'in o)PENDT=o.PENDT;drawLive()},off:()=>offSince()};
 function syncUI(){const e=$('s-sync');if(!e)return;setTimeout(drawLive,0);e.textContent=!S.sess||!S.sess.on?'':!navigator.onLine?`📴 hors ligne${PEND?' · '+PEND+' en attente':''}`:PEND?`☁️ ${PEND} en attente`:'☁️ synchronisé'}
 addEventListener('online',()=>{syncUI();ev('net',{on:1});flushLog()});addEventListener('offline',()=>{syncUI();ev('net',{on:0})});
 /* envoi du journal : un document par lot, cree une seule fois (jamais modifie) */
@@ -2067,7 +2089,7 @@ const AR_X={
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
 /* v7.19 */[/^❌ Vous êtes devant (\S+), pas (\S+?)\.?$/,'❌ نتا قدام $1، ماشي $2'],[/^Attention au côté : (\S+) ≠ (\S+)$/,'رد البال للجهة : $1 ≠ $2'],[/^Allez devant (\S+), ou prenez (\S+)\.$/,'سير قدام $1، ولا خود $2.'],[/^Allez devant (\S+)\.$/,'سير قدام $1.'],
-[/^🔁 Prendre (\S+) à la place$/,'🔁 خود $1 فبلاصتو'],[/^✅ Module (\S+) confirmé$/,'✅ الموديل $1 متأكد'],/* v7.20 */[/^🔁 Vous avez pris (\S+) : scannez maintenant son panneau pour le confirmer\.$/,'🔁 خديتي $1 : سكاني دابا البانو ديالو باش تأكد.'],[/^✅ Module (\S+) confirmé : comptez les boxes puis tapez le nombre\.$/,'✅ الموديل $1 متأكد : حسب البوكسات وكتب العدد.'],
+[/^🔁 Prendre (\S+) à la place$/,'🔁 خود $1 فبلاصتو'],[/^✅ Module (\S+) confirmé$/,'✅ الموديل $1 متأكد'],/* v7.21 */[/^📴 PLUS EN LIVE(?: depuis (\d+) min)? · (\S+)$/,(m,n,i)=>'📴 ماشي لايف'+(n?` هادي ${n} دقيقة`:'')+' · '+i],[/^Vos scans ne partent plus chez l'admin$/,'السكانات ديالك ما بقاتش كتمشي للأدمين'],[/^ \((\d+) en attente\)\.$/,' ($1 فالانتظار).'],[/^\.$/,'.'],[/^➜ Coupez le Wi-Fi, activez la 4G\. $/,'➜ طفي الويفي، شعل 4G. '],[/^Ne quittez pas l'app$/,'ما تخرجش من الأپليكاسيون'],[/^ : tout partira au retour du réseau\.$/,' : كلشي غادي يمشي ملي يرجع الريزو.'],[/^📴 Vous n'êtes plus en live : activez la 4G\.$/,'📴 ما بقيتيش لايف : شعل 4G.'],/* v7.20 */[/^🔁 Vous avez pris (\S+) : scannez maintenant son panneau pour le confirmer\.$/,'🔁 خديتي $1 : سكاني دابا البانو ديالو باش تأكد.'],[/^✅ Module (\S+) confirmé : comptez les boxes puis tapez le nombre\.$/,'✅ الموديل $1 متأكد : حسب البوكسات وكتب العدد.'],
 [/^\(panneau QR · (\S+)\)$/,'(البانو QR · $1)'],[/^\(texte de l'étiquette · (\S+)\)$/,'(الكتابة ديال ليتيكيت · $1)'],[/^\(Zebra · (\S+)\)$/,'(Zebra · $1)'],[/^\(dérogation admin · (\S+)\)$/,'(إذن الأدمين · $1)'],
 [/^⏳ Dérogation demandée à l'admin pour (\S+)… attendez sa réponse\.$/,'⏳ طلبتي الإذن من الأدمين على $1… تسنى الجواب ديالو.'],[/^🙋 Dérogation demandée à l'admin pour (\S+)\.$/,'🙋 طلبتي الإذن من الأدمين على $1.'],
 [/^✅ L'admin autorise la saisie du code de (\S+)\.$/,'✅ الأدمين عطاك الإذن تكتب الكود ديال $1.'],[/^❌ L'admin a refusé la dérogation : scannez le panneau de (\S+)\.$/,'❌ الأدمين رفض : سكاني البانو ديال $1.'],
