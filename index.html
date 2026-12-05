@@ -764,7 +764,7 @@ $('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$
    Regles d'acces : firestore.rules (seul l'UID admin publie / libere / cloture). */
 const FBC={apiKey:"AIzaSyBJtCmXnjmuVos8cj8ywonFKXSz_P3G7WA",authDomain:"inventaire-galia.firebaseapp.com",projectId:"inventaire-galia",storageBucket:"inventaire-galia.firebasestorage.app",messagingSenderId:"899807304517",appId:"1:899807304517:web:0aa5b5411a79b073bb7c2c"};
 const FBV='13.4.0',ADMIN_MAIL='inventaire.galia.sale@gmail.com',LIB='Libre (tous)';
-let OPID=null,OPW='',FX=null,FXP=null,ONINV=null,ONERR='',OPM={},opUnsub=null,admUnsub=null,PEND=0;const INF=new Set();
+let OPID=null,OPW='',OPGONE=new Set(),FX=null,FXP=null,ONINV=null,ONERR='',OPM={},opUnsub=null,admUnsub=null,PEND=0;const INF=new Set();
 const within=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
 /* v7.7 : connexion Firebase SEPAREE pour l'admin (app « adm ») et l'operateur (app par defaut, anonyme) : avant, un admin connecte dans le meme navigateur
    devenait l'operateur (meme compte), et une connexion / deconnexion admin changeait l'identite de l'operateur → modules « liberes », scans effaces,
@@ -1397,8 +1397,8 @@ function opWant(){const s=S.sess;return !s||!s.on||!OPID||OPID!==s.on.id?'':(s.c
 async function opSync(){const w=opWant();if(!w||w===OPW)return;OPW=w;window.__opw=w;if(opUnsub){opUnsub();opUnsub=null}let f,uid;try{f=await fbase();uid=await fbUid()}catch(e){OPW='';return}const id=OPID;if(OPW!==w||OPID!==id)return;
   const after=q=>{if(OPID!==id)return;if(!q.metadata.fromCache){OPMS=1;drawLive();released();freedDone();helpSync();mineSync();rankDraw();if(!$('v-rep').classList.contains('hide'))repSum()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()};
   const col=f.F.collection(f.db,'inv',id,'m');
-  opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());after(q)},()=>{})
-    :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){if(c.type==='removed')delete OPM[c.doc.id];else OPM[c.doc.id]=c.doc.data()}after(q)},()=>{})}
+  OPGONE.clear();opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());after(q)},()=>{})
+    :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){const k=c.doc.id;if(c.type==='removed'){delete OPM[k];OPGONE.add(k)}else{OPM[k]=c.doc.data();OPGONE.delete(k)}}after(q)},()=>{})}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
   ev('libere',{n:inMod(m.id)});if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
@@ -1410,6 +1410,7 @@ function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
        Libere = verrou supprime (admin) ou repris par un autre telephone. */
     const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;
     if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart'||x.uid===me)))continue;
+    if(OPW==='mine'&&!x&&!OPGONE.has(m.id))continue;/* v7.15 : pendant un module on ne suit que ses verrous : un module absent n'est libéré que si on l'a vu disparaître (reprise d'un lien Réparti sur un autre téléphone) */
     ev('libere',{n:inMod(m.id),v:m.st,id:m.id});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
     if(s.on.mode==='libre'){const j=s.mods.indexOf(m);s.mods.splice(j,1);if(j<s.cur)s.cur--;else if(j===s.cur)s.cur=-1}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
   if(!hit.length)return;
