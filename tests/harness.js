@@ -30,7 +30,7 @@ async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.cli
   if(await page.isVisible('#s-rk')){await page.selectOption('#s-rk',rack);await page.selectOption('#s-dr',demi);await page.selectOption('#s-md',mod)}
   await page.click('#b-start')}
 /* v3.4 : nombre de boxes saisi avant le scan du module */
-async function count(page,n){if(await page.isVisible('#pcf'))await page.evaluate(()=>window.__cf());/* v7.19 : confirmation du module */await page.fill('#precnt',String(n));await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden'})}
+async function count(page,n){await page.waitForFunction(()=>{const v=e=>e&&e.offsetParent!==null;return v(document.getElementById('pcf'))||v(document.getElementById('precnt'))},null,{timeout:10000}).catch(()=>{});if(await page.isVisible('#pcf'))await page.evaluate(()=>window.__cf());/* v7.19 : confirmation du module */await page.fill('#precnt',String(n));await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden'})}
 async function validateModule(page,n){if(await page.isVisible('#pre'))await count(page,n);await page.click('#b-end')}
 async function typeScan(page,code){if(await page.isVisible('#pre'))await count(page,1);if(!await page.isVisible('#scan'))await page.click('#v-scan details:not(#mgl) > summary');await page.fill('#scan',code);await page.press('#scan','Enter')}
 async function closeInventory(page,n){await validateModule(page,n)}

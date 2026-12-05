@@ -42,7 +42,7 @@ test('un seul module : 2e réservation refusée tant que le 1er est en cours', a
 test('alerte mauvais module après 3 doublons venant d\'un autre module ; comptage > 30 vérifié ; libérer avec alerte', async (t) => {
   const {adm,h}=await libre(t);const a=await operator(t,h,'Achraf'),b=await operator(t,h,'Laazizi');
   await a.click('#pick-plan [data-m="ZZ-Z01"]');await count(a,3);for(const g of ['S400540001','S400540002','S400540003'])await typeScan(a,g);await nG(a,3);await a.click('#b-end');
-  await b.click('#pick-plan [data-m="ZZ-Z02"]');let m='';b.once('dialog',d=>{m=d.message();d.accept()});await b.evaluate(()=>window.__cf());await b.fill('#precnt','44');await b.click('#pre-ok');await b.waitForSelector('#pre',{state:'hidden'});
+  await b.click('#pick-plan [data-m="ZZ-Z02"]');let m='';b.once('dialog',d=>{m=d.message();d.accept()});await b.waitForSelector('#pcf:not(.hide)');await b.evaluate(()=>window.__cf());await b.fill('#precnt','44');await b.click('#pre-ok');await b.waitForSelector('#pre',{state:'hidden'});
   assert.match(m,/Vérifiez le comptage : 44 boxes dans ZZ-Z02/);
   for(const g of ['S400540001','S400540002','S400540003']){await typeScan(b,g);await b.waitForFunction(g=>new RegExp('Doublon|êtes-vous').test(document.getElementById('fb').textContent),g)}
   await b.waitForFunction(()=>/3 boxes ici sont déjà dans ZZ-Z01 \(Achraf\) : êtes-vous bien devant ZZ-Z02/.test(document.getElementById('fb').textContent),null,{timeout:5000});
