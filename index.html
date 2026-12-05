@@ -171,7 +171,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.17 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.18 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -990,11 +990,11 @@ async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').di
       part.forEach((d,j)=>R.push(histOne(d,ms[j])));E.innerHTML=`<p class="hint">⏳ ${R.length} / ${docs.length} inventaires lus…</p>`}
     HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist()}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
 /* v6.13 : KPI (choix de Younes) : secondes par Galia de l'equipe (duree ÷ Galia) et par operateur (temps dans ses modules ÷ ses Galia), convergence, niveaux */
-const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;
+const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' ');return NOMS[k]||k},nmCap=x=>nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
 const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',','),hdd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',hhh=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
 const lvl=s=>s<KPI_LV[0]?['l1','⭐ Expert']:s<=KPI_LV[1]?['l2','✅ Confirmé']:['l3','🎓 À former'];
 function kpiOps(K){const by=new Map();
-  for(const h of [...K].reverse())for(const o of h.ops){if(!o.g||!o.d)continue;const k=o.nm.trim().toLowerCase();const p=by.get(k)||{nm:o.nm.trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),g:0,d:0,ec:0,m:0,L:[]};p.g+=o.g;p.d+=o.d;p.ec+=o.ec;p.m+=o.m;p.L.push({h,s:o.d/1000/o.g,g:o.g});by.set(k,p)}
+  for(const h of [...K].reverse())for(const o of h.ops){if(!o.g||!o.d)continue;const k=nmk(o.nm);const p=by.get(k)||{nm:nmCap(o.nm),g:0,d:0,ec:0,m:0,L:[]};p.g+=o.g;p.d+=o.d;p.ec+=o.ec;p.m+=o.m;p.L.push({h,s:o.d/1000/o.g,g:o.g});by.set(k,p)}
   return [...by.values()].map(p=>({...p,s:p.d/1000/p.g})).sort((a,b)=>(b.g>=KPI_MIN)-(a.g>=KPI_MIN)||a.s-b.s)}
 function kpiSvg(P,ser,obj,ol){const W=340,H=170,x0=26,y0=150,n=P.length,mx=Math.max(obj||0,...ser.flatMap(s=>s.v.filter(v=>v!=null)))*1.12||1,X=i=>n<2?x0+(W-x0)/2:x0+8+i*(W-x0-16)/(n-1),Y=v=>y0-v/mx*(y0-14);
   const st=Math.max(1,Math.ceil(mx/4)),ax=[];for(let v=0;v<=mx;v+=st)ax.push(`<line x1="${x0}" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="var(--line)"/><text x="2" y="${Y(v)+3}" fill="#888">${v}</text>`);
@@ -1043,8 +1043,8 @@ function drawHist(){const E=$('a-hres'),H=HIST||[];if(!H.length){E.innerHTML='<p
 const PHS=[['cpt','🔢 Comptage','#8e6cc0','mod'],['cam','📷 Démarrage caméra','#7a8794','mod'],['lect','🔍 Lecture QR','#2f6fb5','g'],['manip','📦 Entre deux boxes','#3a9e8f','g'],['fin','✅ Fin de module','#d0701c','mod']];
 const PH_TIP={cpt:'compter par rangée en touchant chaque box, puis taper le nombre tout de suite',cam:'appuyer sur « Démarrer le scan » juste après le comptage, téléphone déjà en main',lect:'se rapprocher (QR plus grand), tenir le téléphone droit et immobile, nettoyer l\'objectif',manip:'préparer la box suivante pendant la lecture et suivre un ordre fixe (haut → bas, gauche → droite)',fin:'bien compter avant de scanner pour éviter les écarts et les reprises',entre:'choisir le module suivant tout de suite (plan ou étiquette du rack) et aller au plus proche'};
 let PH=null,PHO=null;
-function phaseOps(LG){const by=new Map(),nk=x=>String(x||'?').trim().toLowerCase();
-  for(const d of LG){const k=nk(d.nm||d.op);(by.get(k)||by.set(k,{nm:String(d.nm||d.op||'?').trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),E:[]}).get(k)).E.push(...(d.ev||[]))}
+function phaseOps(LG){const by=new Map(),nk=nmk;
+  for(const d of LG){const k=nk(d.nm||d.op);(by.get(k)||by.set(k,{nm:nmCap(d.nm||d.op),E:[]}).get(k)).E.push(...(d.ev||[]))}
   const R=[];for(const o of by.values()){const c={nm:o.nm,cpt:0,cam:0,lect:0,manip:0,fin:0,entre:0,n:0,mods:0,ne:0};let cur=null,le=null;
     for(const e of o.E.sort((a,b)=>a.t-b.t)){const k=e.k;
       if(k==='show'){if(le&&e.t-le<15*60e3){c.entre+=e.t-le;c.ne++}cur={m:e.m,show:e.t};le=null;continue}
