@@ -1394,8 +1394,8 @@ async function watchOp(){if(!S.sess||!S.sess.on||(opUnsub&&OPID===S.sess.on.id))
 /* v7.15 : lectures réduites. Plan de choix / rapport : verrous de TOUS les modules en direct. Pendant un module (comptage, scan) : seulement MES verrous
    (libéré par l'admin, aide traitée, module validé libéré restent vus) ; les autres sont relus en revenant au plan (seulement ceux qui ont changé). */
 function opWant(){const s=S.sess;return !s||!s.on||!OPID||OPID!==s.on.id?'':(s.cur<0||s.end||!$('v-rep').classList.contains('hide'))?'all':'mine'}
-async function opSync(){const w=opWant();if(!w||w===OPW)return;OPW=w;window.__opw=w;if(opUnsub){opUnsub();opUnsub=null}let f,uid;try{f=await fbase();uid=await fbUid()}catch(e){OPW='';return}const id=OPID;if(OPW!==w||OPID!==id)return;
-  const after=q=>{if(OPID!==id)return;if(!q.metadata.fromCache){OPMS=1;drawLive();released();freedDone();helpSync();mineSync();rankDraw();if(!$('v-rep').classList.contains('hide'))repSum()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()};
+async function opSync(){const w=opWant();if(!w||w===OPW)return;OPW=w;window.__opw=w;window.__opm=()=>OPM;const old=opUnsub;opUnsub=null;let oldOff=()=>{if(old)try{old()}catch(e){}};let f,uid;try{f=await fbase();uid=await fbUid()}catch(e){OPW='';oldOff();return}const id=OPID;if(OPW!==w||OPID!==id){oldOff();return}
+  const after=q=>{oldOff();oldOff=()=>{};if(OPID!==id)return;if(!q.metadata.fromCache){OPMS=1;drawLive();released();freedDone();helpSync();mineSync();rankDraw();if(!$('v-rep').classList.contains('hide'))repSum()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()};
   const col=f.F.collection(f.db,'inv',id,'m');
   OPGONE.clear();opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());after(q)},()=>{})
     :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){const k=c.doc.id;if(c.type==='removed'){delete OPM[k];OPGONE.add(k)}else{OPM[k]=c.doc.data();OPGONE.delete(k)}}after(q)},()=>{})}
@@ -1576,7 +1576,7 @@ async function pickMod(id){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(
   const x=OPM[id];if(x&&x.st!=='encours'){fb(`${id} est déjà terminé (${x.nm||x.op}).`,'wa');return}
   /* v7.7 : module deja a moi en cours (ex. reservation passee pendant une coupure reseau) = on le REPREND, meme si j'en ai un autre en cours (plus de blocage a 2 modules) */
   const me0=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,own=!!x&&x.st==='encours'&&x.uid===me0;
-  if(!own){const mine=Object.entries(OPM).find(([k,v])=>k!==id&&v.uid===me0&&v.st==='encours');
+  if(!own){const mine=Object.entries(OPM).find(([k,v])=>k!==id&&v.uid===me0&&v.st==='encours'&&!ms.some(m=>m.id===k&&m.st!=='todo'));/* v7.15 : module déjà validé sur ce téléphone (écriture en route) */
    if(mine){signal('ko',`Vous avez déjà ${mine[0]} en cours (jaune) : touchez-le pour le reprendre, ou rendez-le avant d'en prendre un autre.`);return}}
   fb(`Réservation de ${id}…`,'');const tk=PKT=(PKT||0)+1;
   /* v7.8 : reseau faible → la reservation est reessayee toute seule (cas d'Oussama : 17 touchers sur CG1-G11) */
