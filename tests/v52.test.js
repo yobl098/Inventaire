@@ -26,7 +26,7 @@ test('lien rouvert : on reprend son module en cours avec le comptage', async (t)
   await a.click('#pick-plan [data-m="ZZ-Z03"]');await count(a,4);await typeScan(a,'S400530001');await nG(a,1);
   await a.waitForFunction(()=>/synchronisé/.test(document.getElementById('s-sync').textContent));
   // même téléphone : session locale perdue (lien rouvert), l'identité Firebase est conservée
-  await a.evaluate(()=>{localStorage.removeItem('inv_galia_v1')});const base=a.url().split('#')[0];await a.goto('about:blank');await a.goto(base+h);
+  await a.evaluate(()=>{addEventListener('visibilitychange',e=>e.stopImmediatePropagation(),true);localStorage.removeItem('inv_galia_v1')});/* v7.22 : l'app enregistre la session en passant en arrière-plan (envoi du journal) : bloqué ici pour simuler une session perdue */const base=a.url().split('#')[0];await a.goto('about:blank');await a.goto(base+h);
   const b=a;await b.waitForFunction(()=>/Inventaire en ligne INV/.test(document.getElementById('asg').textContent));await b.fill('#op','Said');await b.click('#b-start');
   await b.waitForFunction(()=>/reprenez votre module en cours : ZZ-Z03/.test(document.getElementById('fb').textContent));
   assert.equal(await b.textContent('#locv'),'ZZ-Z03');assert.equal(await b.isVisible('#pre'),false,'comptage déjà fait');
