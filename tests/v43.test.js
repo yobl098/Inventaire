@@ -36,7 +36,7 @@ test('Réparti sans réseau : on peut commencer le module, la réservation part 
   const {page,browser}=await app(t,{hash});await page.waitForFunction(()=>/Inventaire en ligne INV/.test(document.getElementById('asg').textContent));
   await page.fill('#op','Samir');await page.click('#b-start');await page.waitForSelector('#pre:not(.hide)');
   await browser.contexts()[0].setOffline(true);
-  await page.fill('#precnt','1');await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden',timeout:20000});
+  await page.evaluate(()=>window.__cf());await page.fill('#precnt','1');await page.click('#pre-ok');await page.waitForSelector('#pre',{state:'hidden',timeout:20000});
   assert.match(await page.textContent('#fb'),/réservation de ZZ-Z06 envoyée dès le retour du réseau/);
   await typeScan(page,'S400330001');await nG(page,1);await page.click('#b-end');assert.equal(await page.textContent('#locv'),'ZZ-Z07');
   await browser.contexts()[0].setOffline(false);
