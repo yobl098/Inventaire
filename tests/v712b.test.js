@@ -7,7 +7,7 @@ test('② hors ligne : la page se rouvre sans réseau', async () => {
   try{await page.waitForFunction(()=>window.__sw===1,null,{timeout:15000});assert.ok(await page.isVisible('#swok2'));
     await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await page.waitForTimeout(500);
     await page.context().setOffline(true);await page.reload();
-    assert.match(await page.textContent('#ver'),/v7\.12/);await page.waitForFunction(()=>!!window.XLSX,null,{timeout:10000});
+    assert.match(await page.textContent('#ver'),/^v\d+\.\d+ · /);/* v7.13 : sans numéro en dur */await page.waitForFunction(()=>!!window.XLSX,null,{timeout:10000});
   }finally{await browser.close()}
 });
 

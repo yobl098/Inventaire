@@ -170,7 +170,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.12 · 04/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.13 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -870,11 +870,11 @@ $('a-oxls').onclick=async()=>{const E0=$('a-err');E0.style.color='var(--ko)';if(
 /* v4.4 : fichier d'analyse JSON (inventaire + modules + Galia + presences + journaux de chaque telephone) */
 $('a-ojson').onclick=async()=>{const E0=$('a-err');if(!S.adm.on||!isAdm())return;const b=$('a-ojson');b.disabled=true;E0.style.color='var(--ink)';E0.textContent='Lecture de la base…';
   try{const {F,db}=FX,id=S.adm.on.id,ms=t=>t&&t.toMillis?t.toMillis():t??null,col=async n=>(await within(F.getDocs(F.collection(db,'inv',id,n)),30000)).docs.map(d=>({id:d.id,...d.data()}));
-    const inv=(await within(F.getDoc(D_(id)),15000)).data()||{},[m,g,u,d]=await Promise.all([col('m'),col('g'),col('u'),col('d')]);
+    const inv=(await within(F.getDoc(D_(id)),15000)).data()||{},[m,g,u,d,q]=await Promise.all([col('m'),col('g'),col('u'),col('d'),col('q')]);
     const fix=o=>{const r={};for(const k in o)r[k]=o[k]&&o[k].toMillis?o[k].toMillis():o[k];return r};
     const out={app:document.getElementById('ver').textContent,exporte:new Date().toISOString(),inventaire:{no:inv.no,dt:inv.dt,mode:inv.mode,shops:inv.shops,open:inv.open,nbModules:(inv.mods||[]).length,ops:inv.ops||{}},
       repartition:S.adm.rows.map(w=>({op:w.op,modules:listMods(w.c).map(x=>x.id)})),modules:m.map(fix),galia:g.map(fix),operateurs:u.map(fix),
-      journaux:d.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({...fix(x),decalageHorloge_s:x.t&&x.ct?Math.round((x.ct-ms(x.t))/1000):null}))};
+      qc:inv.qc||null,controles:q.map(fix),/* v7.13 : contrôle qualité pour la compétence d'analyse */journaux:d.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({...fix(x),decalageHorloge_s:x.t&&x.ct?Math.round((x.ct-ms(x.t))/1000):null}))};
     const name=`analyse_${S.adm.i}.json`;E0.textContent='';shareXlsx(name,new Blob([JSON.stringify(out)],{type:'application/json'}),msg=>{E0.style.color='var(--ok)';E0.textContent=msg+` · ${d.length} lot(s) de journal`})}
   catch(x){E0.style.color='var(--ko)';E0.textContent='Lecture impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
 /* v4.6 : suivi compact (operateurs, modules en cours + 3 derniers valides, reste replie) ; preparation repliee apres publication */
