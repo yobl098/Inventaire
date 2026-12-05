@@ -183,6 +183,8 @@ Fonctionnement :
 
 ## Points ouverts
 
+- **Reprise d'une discussion** : lire aussi `BILAN.md` (état au dernier jour de travail : versions en attente de fusion, incidents, à faire).
+
 - **V5 arabe** : textes choisis par les opérateurs = maquette ③ « mix » (arabe simple + mots de l'usine : موديل، بوكسات، سكان، OK / NOK) avec **الجرد remplacé par لانفونتير** ; image du classement en arabe : plus tard.
 
 - Pas encore testé avec un **vrai export SAP** : à valider (nom exact de la colonne HU, zéros en tête).
