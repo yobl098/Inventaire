@@ -17,7 +17,11 @@ test('confirmation du module : saisie refusée, mauvais module, prendre à la pl
   // ③ Zebra (rafale) sur le mauvais module → alerte + « Prendre à la place »
   await kb(op,'ZZ-Z02',0);await op.waitForSelector('#pcf .cfx');assert.match(await op.textContent('#pcf .cfx'),/Vous êtes devant ZZ-Z02, pas ZZ-Z01/);
   if(process.env.SHOT)await op.locator('#pre').screenshot({path:process.env.SHOT+'/cf2.png'});
-  await op.click('#cf-sw');await op.waitForSelector('#pcfo:not(.hide)',{timeout:15000});
+  await op.click('#cf-sw');
+  // v7.20 : le module pris à la place n'est pas confirmé d'office : il faut scanner son panneau
+  await op.waitForFunction(()=>/ce module\s*ZZ-Z02/.test(document.getElementById('pcf').textContent)&&!document.getElementById('pcf').classList.contains('hide'),null,{timeout:15000});
+  assert.ok(await op.isHidden('#pcfo'));assert.ok(await op.isHidden('#precnt'));await fbHas(op,/Vous avez pris ZZ-Z02 : scannez maintenant son panneau/);
+  await kb(op,'ZZ-Z02',0);await op.waitForSelector('#pcfo:not(.hide)',{timeout:15000});
   assert.match(await op.textContent('#pcfo'),/Module ZZ-Z02 confirmé/);assert.ok(await op.isVisible('#precnt'));
   await adm.waitForFunction(()=>!/ZZ-Z01/.test(document.getElementById('a-mlist').textContent),null,{timeout:15000});
   await count(op,1);await typeScan(op,'S400719001');await nG(op,1);await op.click('#b-end');await op.waitForSelector('#pick:not(.hide)');

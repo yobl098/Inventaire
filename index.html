@@ -172,7 +172,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.19 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.20 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -1485,8 +1485,8 @@ function cfSeen(id,how){const s=S.sess,m=smods()[s.cur];if(!m)return;
   m.cfx=id;ev('cfko',{vu:id});save();render();signal('ko',`❌ Vous êtes devant ${id}, pas ${m.id}.`)}
 function cfAlt(m,id){const s=S.sess;if(!s||!s.on||m.qc||!id||id===m.id)return false;if(s.on.mode==='libre'){const inv=ONINV;return !!inv&&inv.mods.includes(id)&&!OPM[id]}const x=smods().find(z=>z.id===id);return !!x&&x.st==='todo'&&!x.qc}
 async function cfSwap(m,id){const s=S.sess;if(!cfAlt(m,id))return;if(stream)stopCam();ev('cfswap',{de:m.id,vers:id});
-  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}render();await pickMod(id,'qr');return}
-  s.cur=smods().findIndex(x=>x.id===id);cfSet(smods()[s.cur],'qr');render();signal('ok',`✅ Module ${id} confirmé : comptez les boxes puis tapez le nombre.`)}
+  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}render();await pickMod(id);if(smods()[S.sess.cur]&&smods()[S.sess.cur].id===id)fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa');return}
+  s.cur=smods().findIndex(x=>x.id===id);/* v7.20 : le nouveau module doit être confirmé par un scan de son panneau */render();fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa')}
 function cfDraw(m,need){const s=S.sess,on=need&&cfNeed(m),P=$('pcf'),O=$('pcfo');P.classList.toggle('hide',!on);['l-pre','precnt','pre-ok','i-pre'].forEach(k=>$(k).classList.toggle('hide',on));
   const co=need&&!!m.cf;O.classList.toggle('hide',!co);if(co)O.innerHTML=`✅ Module ${esc(m.id)} confirmé<br><small>(${esc(CFL[m.cf.s]||m.cf.s)} · ${new Date(m.cf.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</small>`;
   if(!on){P.dataset.h='';return}const dq=!!s.hlp&&s.hlp.k==='derog'&&s.hlp.m===m.id,x=m.cfx,alt=!!x&&cfAlt(m,x),sd=!!x&&x.slice(0,2)===m.id.slice(0,2)&&x[2]!==m.id[2];
@@ -2067,7 +2067,7 @@ const AR_X={
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
 /* v7.19 */[/^❌ Vous êtes devant (\S+), pas (\S+?)\.?$/,'❌ نتا قدام $1، ماشي $2'],[/^Attention au côté : (\S+) ≠ (\S+)$/,'رد البال للجهة : $1 ≠ $2'],[/^Allez devant (\S+), ou prenez (\S+)\.$/,'سير قدام $1، ولا خود $2.'],[/^Allez devant (\S+)\.$/,'سير قدام $1.'],
-[/^🔁 Prendre (\S+) à la place$/,'🔁 خود $1 فبلاصتو'],[/^✅ Module (\S+) confirmé$/,'✅ الموديل $1 متأكد'],[/^✅ Module (\S+) confirmé : comptez les boxes puis tapez le nombre\.$/,'✅ الموديل $1 متأكد : حسب البوكسات وكتب العدد.'],
+[/^🔁 Prendre (\S+) à la place$/,'🔁 خود $1 فبلاصتو'],[/^✅ Module (\S+) confirmé$/,'✅ الموديل $1 متأكد'],/* v7.20 */[/^🔁 Vous avez pris (\S+) : scannez maintenant son panneau pour le confirmer\.$/,'🔁 خديتي $1 : سكاني دابا البانو ديالو باش تأكد.'],[/^✅ Module (\S+) confirmé : comptez les boxes puis tapez le nombre\.$/,'✅ الموديل $1 متأكد : حسب البوكسات وكتب العدد.'],
 [/^\(panneau QR · (\S+)\)$/,'(البانو QR · $1)'],[/^\(texte de l'étiquette · (\S+)\)$/,'(الكتابة ديال ليتيكيت · $1)'],[/^\(Zebra · (\S+)\)$/,'(Zebra · $1)'],[/^\(dérogation admin · (\S+)\)$/,'(إذن الأدمين · $1)'],
 [/^⏳ Dérogation demandée à l'admin pour (\S+)… attendez sa réponse\.$/,'⏳ طلبتي الإذن من الأدمين على $1… تسنى الجواب ديالو.'],[/^🙋 Dérogation demandée à l'admin pour (\S+)\.$/,'🙋 طلبتي الإذن من الأدمين على $1.'],
 [/^✅ L'admin autorise la saisie du code de (\S+)\.$/,'✅ الأدمين عطاك الإذن تكتب الكود ديال $1.'],[/^❌ L'admin a refusé la dérogation : scannez le panneau de (\S+)\.$/,'❌ الأدمين رفض : سكاني البانو ديال $1.'],
