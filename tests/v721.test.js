@@ -23,7 +23,7 @@ test('TV : module en cours par opérateur ; alerte déconnecté ; bandeau plus e
   if(process.env.SHOT)await adm.locator('#a-lbl').screenshot({path:process.env.SHOT+'/pnl.png'});
   // ① écran TV : Omar sur ZZ-Z02 (pas encore compté)
   const href=await adm.getAttribute('#a-tvl','href');const {page:tv}=await app(t,{search:href.slice(href.indexOf('?'))});
-  await txt(tv,'#v-tv',/📍 ZZ-Z02 · comptage…/);assert.match(await tv.textContent('#v-tv'),/Omar/);
+  await txt(tv,'#v-tv',/📍 ZZ-Z02 · comptage…/);await txt(tv,'#v-tv',/🕒 Durée \d+ (s|min).* depuis le début \(\d\d:\d\d\)/);assert.match(await tv.textContent('#v-tv'),/Omar/);
   // le même calcul hors base : en cours (boxes + min), inactif, terminé, sans module validé en bas
   const R=await tv.evaluate(()=>{const n=Date.now(),m=60e3,inv={mods:['A','B','C','D'],open:true};
     const L=[{id:'A',st:'ok',nm:'Said',n:10,t0:n-20*m,t1:n-10*m},{id:'B',st:'ok',nm:'Walid',n:10,t0:n-30*m,t1:n-10*m},{id:'C',st:'encours',nm:'Said',pre:19,t0:n-3*m},{id:'D',st:'encours',nm:'Tarik',t0:n-6*m}];

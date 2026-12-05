@@ -1587,7 +1587,7 @@ function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now(),clk=
     <div class="tvbar"><i style="width:${d.pct}%"></i></div>
     <div class="tvk"><div><b style="color:#a9a9a3">${d.todo}</b>à faire</div><div><b style="color:#f6c400">${d.enc}</b>en cours</div><div><b style="color:#4fd17a">${d.ok}</b>validés</div><div><b style="color:#ff7a70">${d.ec}</b>écart${d.ec>1?'s':''}</div></div>
     <div class="tvpl" id="tv-pl">${(inv.shops||[]).map(sh=>`<div class="plan">${planHTML(sh,id=>!d.E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[d.M.get(id)]||'')}</div>`).join('')}</div>
-    <div style="margin-top:1vw;font-size:1.6vw">📦 <b>${d.G}</b> Galia · 👥 <b>${d.act}</b> opérateur${d.act>1?'s':''} actif${d.act>1?'s':''} · ⏱ <b>${sc(d.sgE)}</b> / Galia équipe</div></div>
+    <div style="margin-top:1vw;font-size:1.6vw">${d.start?`<span class="tvdur">🕒 Durée <b>${dur((d.k==='run'?now:d.end||now)-d.start)}</b> ${d.k==='run'?`depuis le début (${hm(d.start)})`:`(${hm(d.start)} → ${hm(d.end)})`}</span> · `:''}📦 <b>${d.G}</b> Galia · 👥 <b>${d.act}</b> opérateur${d.act>1?'s':''} actif${d.act>1?'s':''} · ⏱ <b>${sc(d.sgE)}</b> / Galia équipe</div></div>
    <div class="tb tvr"><h3>🏆 Classement ${d.k==='run'?'live':'final'}</h3>${d.rank.length?d.rank.slice(0,8).map((r,i)=>`<div class="tvop"><span>${r.nw?'·':md[i]||i+1+'.'} ${esc(r.nm)}${tvW(r.w,now)}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}
     <h3 style="margin-top:1.4vw">✅ Derniers modules</h3>${d.last.length?d.last.map(x=>`<div class="sm"><span>${esc(x.id)} · ${esc(x.nm)}</span><span class="${x.ec?'ko':'ok'}">${x.n} / ${x.pre}</span></div>`).join(''):'<p class="tvsub">—</p>'}</div>`;
   tvFit()}
