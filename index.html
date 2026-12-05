@@ -1397,20 +1397,20 @@ function opWant(){const s=S.sess;return !s||!s.on||!OPID||OPID!==s.on.id?'':(s.c
 async function opSync(){const w=opWant();if(!w||w===OPW)return;OPW=w;window.__opw=w;window.__opm=()=>OPM;const old=opUnsub;opUnsub=null;let oldOff=()=>{if(old)try{old()}catch(e){}};let f,uid;try{f=await fbase();uid=await fbUid()}catch(e){OPW='';oldOff();return}const id=OPID;if(OPW!==w||OPID!==id){oldOff();return}
   const after=q=>{oldOff();oldOff=()=>{};if(OPID!==id)return;if(!q.metadata.fromCache){OPMS=1;drawLive();released();freedDone();helpSync();mineSync();rankDraw();if(!$('v-rep').classList.contains('hide'))repSum()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()};
   const col=f.F.collection(f.db,'inv',id,'m');
-  OPGONE.clear();opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());after(q)},()=>{})
-    :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){const k=c.doc.id;if(c.type==='removed'){delete OPM[k];OPGONE.add(k)}else{OPM[k]=c.doc.data();OPGONE.delete(k)}}after(q)},()=>{})}
+  OPGONE.clear();opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());OPMW=w;after(q)},()=>{})
+    :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){const k=c.doc.id;if(c.type==='removed'){delete OPM[k];OPGONE.add(k)}else{OPM[k]=c.doc.data();OPGONE.delete(k)}}OPMW=w;after(q)},()=>{})}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
   ev('libere',{n:inMod(m.id)});if(stream)stopCam();S.scans=S.scans.filter(z=>z.e!==m.id);m.pre=null;m.lk=false;m.seen=false;if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1}save();render();signal('ko',`⚠️ ${m.id} a été libéré par l'admin : ses scans sont effacés sur ce téléphone.`)}
 /* v5.8 : module déjà validé (ok / écart) par ce téléphone puis libéré par l'admin → scans effacés ici, module à refaire */
-let OPMS=0;/* 1 = verrous lus depuis le serveur */
+let OPMS=0,OPMW='';/* 1 = verrous lus depuis le serveur */
 function freedDone(){const s=S.sess;if(!s||!s.on)return;let hit=[];
   for(const m of [...s.mods]){if(m.st!=='ok'&&m.st!=='ecart')continue;const x=OPM[m.id];
     /* v6.7 : juste apres la validation, le serveur peut encore renvoyer « encours » (ecriture pas encore partie) : ce n'est pas une liberation.
        Libere = verrou supprime (admin) ou repris par un autre telephone. */
     const me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;
     if(!OPMS||(x&&(x.st==='ok'||x.st==='ecart'||x.uid===me)))continue;
-    if(OPW==='mine'&&!x&&!OPGONE.has(m.id))continue;/* v7.15 : pendant un module on ne suit que ses verrous : un module absent n'est libéré que si on l'a vu disparaître (reprise d'un lien Réparti sur un autre téléphone) */
+    if(OPMW==='mine'&&!x&&!OPGONE.has(m.id))continue;/* v7.15 (OPMW = ecoute qui a rempli OPM, l'ancienne peut encore repondre juste apres le changement) : pendant un module on ne suit que ses verrous : un module absent n'est libéré que si on l'a vu disparaître (reprise d'un lien Réparti sur un autre téléphone) */
     ev('libere',{n:inMod(m.id),v:m.st,id:m.id});S.scans=S.scans.filter(z=>z.e!==m.id);hit.push(m.id);
     if(s.on.mode==='libre'){const j=s.mods.indexOf(m);s.mods.splice(j,1);if(j<s.cur)s.cur--;else if(j===s.cur)s.cur=-1}else{m.st='todo';m.pre=null;m.lk=false;m.seen=false;m.man=null;m.end=null}}
   if(!hit.length)return;
