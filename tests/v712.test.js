@@ -1,6 +1,6 @@
 // v7.12 : ⑤ simulation, ① étiquettes à réimprimer, ⑧ consommation Firebase, ⑥ contrôle qualité, ④ écran TV.
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
-const {count,typeScan}=require('./harness');
+const {count,typeScan,downloadTo}=require('./harness'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const {emuUp,emuDown,app,adminLogin,publish,linkOf,operator,nG}=require('./emu');
 before(emuUp,{timeout:90000});after(emuDown);
 const wipe=()=>fetch('http://127.0.0.1:8080/emulator/v1/projects/inventaire-galia/databases/(default)/documents',{method:'DELETE'});
@@ -45,6 +45,12 @@ test('simulation, étiquettes à réimprimer, Firebase, contrôle qualité (% ad
   assert.equal(nb,3,'pas de Galia de contrôle dans la base des scans');
   await txt(adm,'#a-qcr',/Fiabilité 33,3 %/,20000);assert.match(await adm.textContent('#a-qcr'),/400719999/);
   if(process.env.SHOT)await adm.locator('#a-qc').screenshot({path:process.env.SHOT+'/qc-adm.png'});
+  // v7.13 : le fichier d'analyse contient le contrôle qualité, lu par la compétence « analyse-inventaire »
+  const f=await downloadTo(adm,'#a-ojson','analyse_qc.json'),j=JSON.parse(fs.readFileSync(f,'utf8'));
+  assert.deepEqual([...j.qc.mods].sort(),[...qm].sort());assert.equal(j.controles.length,2);assert.ok(j.controles.every(c=>c.st==='ok'&&Array.isArray(c.gl)));
+  const R=JSON.parse(execFileSync('node',[path.join(__dirname,'../.claude/skills/analyse-inventaire/scripts/rapport.js'),f],{encoding:'utf8'}));
+  assert.equal(R.G,3);assert.equal(R.qc.mods,2);assert.equal(Math.round(R.qc.fiab*10)/10,33.3,'même fiabilité que l\'admin');assert.equal(R.etiquettes.length,1,'Galia saisi = étiquette à réimprimer');
+  assert.equal(R.ops[0].nm,'Said');
   // ④ écran TV (lien de l'admin)
   const href=await adm.getAttribute('#a-tvl','href');assert.match(href,/\?tv=INV-/);
   const {page:tv}=await app(t,{search:href.slice(href.indexOf('?'))});await txt(tv,'#v-tv',/LIVE/);await txt(tv,'#v-tv',/43 %/);
