@@ -171,7 +171,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.15 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.16 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -826,7 +826,16 @@ function drawOn(){if(!S.adm)return;const a=isAdm(),mode=S.adm.mode||'reparti';$(
 $('a-in').onclick=async()=>{const E=$('a-onerr');E.style.color='var(--ko)';E.textContent='Connexion…';
   try{const f=await fbase();await within(f.U.signInWithEmailAndPassword(f.auth,$('a-mail').value.trim(),$('a-pass').value),15000);$('a-pass').value='';
     if(f.auth.currentUser.email!==ADMIN_MAIL)E.textContent='Ce compte n\'est pas le compte admin.';else E.textContent='';drawAdm();watchAdm()}
-  catch(e){E.textContent=netErr(e)?'Pas de réseau : connexion impossible.':'E-mail ou mot de passe incorrect.'}};
+  catch(e){E.textContent=loginErr(e)}};
+/* v7.16 : vraie raison du refus de connexion admin (avant : toujours « incorrect ») */
+function loginErr(e){const c=(e&&e.code)||'';const k=c?` (code : ${c.replace('auth/','')})`:'';
+  if(c==='auth/too-many-requests')return '⏳ Trop d\'essais : Firebase bloque cet appareil pendant quelques minutes. Attendez 15 min sans réessayer, puis tapez le mot de passe à la main.'+k;
+  if(c==='auth/invalid-email')return '✉️ E-mail mal écrit : vérifiez l\'adresse complète (…@gmail.com).'+k;
+  if(c==='auth/user-not-found')return '✉️ E-mail inconnu : ce compte n\'existe pas.'+k;
+  if(c==='auth/user-disabled')return '🚫 Ce compte est désactivé dans Firebase.'+k;
+  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return '🔑 Mot de passe incorrect (ou e-mail). Effacez le mot de passe rempli automatiquement et tapez-le à la main (attention à la 1re lettre en majuscule).'+k;
+  if(netErr(e))return '📶 Pas de réseau : connexion impossible.'+k;
+  return '❌ Connexion refusée'+(k||(e&&e.message?' ('+e.message+')':''))+'.'}
 $('a-out').onclick=async()=>{try{const f=await fbase();if(admUnsub){admUnsub();admUnsub=null}await f.U.signOut(f.auth)}catch(e){}$('a-suivi').classList.add('hide');drawAdm()};
 $('a-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v===(S.adm.mode||'reparti'))return;
   if(S.adm.rows.length&&!confirm('Changer de mode remet la répartition à zéro. Continuer ?'))return;S.adm.rows=[];S.adm.mode=v;save();$('a-err').textContent='';drawAdm()};
