@@ -21,8 +21,8 @@ test('simulation, étiquettes à réimprimer, Firebase, contrôle qualité (% ad
   // ① étiquettes : le Galia saisi à la main est listé ; « Vu » avec l'historique
   await txt(adm,'#a-lbl',/400712003/);assert.match(await adm.textContent('#a-lbln'),/\(1\)/);assert.ok(!/400712001/.test(await adm.textContent('#a-lbl')));
   await adm.evaluate(()=>window.__lblH({'400712003':2}));assert.match(await adm.textContent('#a-lbll'),/3×/);
-  // ⑧ consommation Firebase (estimation)
-  assert.match(await adm.textContent('#a-fbq'),/Écritures · ≈ \d+ \/ 20.000/);
+  // ⑧ consommation Firebase : v7.22 → carte « Firebase aujourd'hui » (compteur du jour, testé dans v722 ; désactivé dans les anciens tests)
+  assert.match(await adm.textContent('#a-fbq'),/Firebase aujourd'hui/);
   // ⑥ contrôle qualité : % rempli par l'admin
   await adm.fill('#a-qcp','60');await txt(adm,'#a-qcn',/2 modules sur 3 validés/);
   await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);
