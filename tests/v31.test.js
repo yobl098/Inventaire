@@ -24,10 +24,10 @@ test('listes déroulantes et plan synchronisés', async (t) => {
   assert.equal(await n(page,'#plan .m.s'),5);
   await page.click('#plan [data-m="GB1-B05"]'); assert.match(await page.textContent('#i-scope'),/4 modules/);
 });
-test('AMS et Découpe : plans complets (112 et 409 modules)', async (t) => {
+test('AMS et Découpe : plans complets (112 et 379 modules, v8.1 : CN retiré)', async (t) => {
   const {page} = await app(t);
   await page.click('#shops >> text=AMS'); assert.equal(await n(page,'#plan .m'),112);
-  await page.click('#shops >> text=Découpe'); assert.equal(await n(page,'#plan .m'),409);
+  await page.click('#shops >> text=Découpe'); assert.equal(await n(page,'#plan .m'),379);
 });
 test('zoom : ➕ agrandit les cases, ➖ les réduit', async (t) => {
   const {page} = await app(t); await page.click('#shops >> text=Découpe');
