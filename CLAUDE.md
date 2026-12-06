@@ -144,6 +144,7 @@ Fonctionnement : admin (lien `?admin`, connexion e-mail / mot de passe) → cart
 
 ## Points ouverts
 
+- **🧮 Simulateur d'inventaire** (06/12/2026) : bilan complet, données, décisions et cible dans **`SIMULATEUR.md`** (images dans `docs/simulateur/`).
 - **Reprise d'une discussion** : lire aussi `BILAN.md` (état au dernier jour de travail : versions en attente de fusion, incidents, à faire).
 
 - **V5 arabe** : textes choisis par les opérateurs = maquette ③ « mix » (arabe simple + mots de l'usine : موديل، بوكسات، سكان، OK / NOK) avec **الجرد remplacé par لانفونتير** ; image du classement en arabe : plus tard.
