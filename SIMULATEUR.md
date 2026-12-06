@@ -134,6 +134,22 @@ Le simulateur doit **calculer et classer ces 4 organisations** pour le périmèt
 
 Calcul : ① = somme des durées avec min(N, modules) opérateurs par shopstock ; ② = glouton min-max ; ③ = shopstocks à 1 seul module (ABL) en parallèle sur 1 opérateur, le reste en ① avec N − 1 ; ④ ≈ max(travail total ÷ N, plus long module). Lectures : base v7.23 (≈ 38–40 % pour 8 200 Galia en ① / ②, ≈ 54 % en ④), mises à l'échelle de 12 000 Galia.
 
+### Série ou en même temps : la différence (question de Younes, 06/12/2026, image `11_serie_vs_parallele.png`)
+
+Même équipe (20 opérateurs), même charge Galia : **seule la façon de répartir le temps change**.
+
+| | ① En série (= « un par un ») | ② En même temps (= « en parallèle ») |
+|---|---|---|
+| Comment | Les 20 ensemble sur Découpe, puis AMS, puis Glaçage… | 1 inventaire par stock : Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 |
+| ⏱ Durée | **2 h 18** (Découpe 57 min → AMS 24 → Glaçage → ZUND → ABL 45 min) | **1 h 43** (Découpe 1 h 43, AMS 1 h 33, Glaçage 1 h 00, ABL 45, ZUND 16) |
+| Pourquoi | ABL = 1 seul module de 300 Galia → **19 opérateurs attendent 45 min** | Personne n'attend, tout finit presque ensemble |
+| 👀 Suivi admin / TV | **1 seul inventaire**, simple | 5 inventaires, l'admin et la TV en suivent **un à la fois** |
+| 👷 Terrain | Tout le monde au même endroit | Un chef par zone |
+| ✍️ Écritures | ≈ 96 % | ≈ 96 % (**identique** : 1,6 par Galia) |
+| 📖 Lectures | ≈ 56 % | ≈ 59 % (presque pareil) |
+
+👉 La consommation **ne change presque pas** entre ① et ② ; la grosse différence de lectures vient seulement d'**un seul gros inventaire** (④, ≈ +20 points). Recommandation : **③ Mixte ⭐** = ABL à part (1 opérateur) + les 19 autres en série → **1 h 39**, 2 inventaires à suivre.
+
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
 | # | Question | Options | Recommandation |
