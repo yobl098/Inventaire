@@ -1,4 +1,4 @@
-// v8.2 : 🔄 bouton Actualiser ; n° INV-AAAAMMJJ-HHMM-STOCK ; plusieurs shopstocks → 1 inventaire par shopstock ;
+// v8.2 : 🔄 bouton Actualiser ; n° INV-AAAAMMJJ-HHMM-STOCK ; (v8.3 : plusieurs shopstocks = 1 inventaire général) ;
 // écran TV : vue plant = tous les inventaires en cours, toucher un stock → son inventaire ; pastille Firebase = réel + à venir (hachuré).
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const {openApp}=require('./harness');
@@ -24,25 +24,14 @@ test('🔄 Actualiser : direct hors inventaire, confirmation pendant un inventai
   }finally{await browser.close()}
 });
 
-test('Publier 2 shopstocks → 2 inventaires (1 par shopstock), carte du groupe, 📊 Suivre', async (t) => {
+test('Publier 2 shopstocks → 1 inventaire général (v8.3 : plus de découpage), pastille Firebase', async (t) => {
   const adm=await adminLogin(t);
   await adm.click('#a-mode [data-v="libre"]');
   await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');
   await adm.click('#a-shops >> text=Glaçage');await adm.click('#a-add');
   await publish(adm,'Younes',{appr:true});
-  await adm.waitForFunction(()=>/2 inventaires publiés/.test(document.getElementById('a-pubi').textContent));
-  const G=await adm.evaluate(()=>window.__grp().map(g=>({i:g.i,sh:g.sh,n:g.n,id:g.id})));
-  assert.deepEqual(G.map(g=>g.sh),['ZUND','Glaçage']);
-  assert.match(G[0].i,/^INV-\d{8}-\d{4}-ZUND$/);assert.match(G[1].i,/^INV-\d{8}-\d{4}-GLACAGE$/);
-  assert.equal(G[0].i.slice(0,17),G[1].i.slice(0,17),'même date et heure');
-  const docs=await adm.evaluate(async ids=>{const FX=window.__on.fx(),{F,db}=FX,o=[];for(const id of ids){const d=(await F.getDoc(F.doc(db,'inv',id))).data();o.push([d.no,d.shops.join(),d.mods.length])}
-    const l=(await F.getDoc(F.doc(db,'pub','live'))).data().l;return {o,live:ids.map(id=>!!l[id])}},G.map(g=>g.id));
-  assert.deepEqual(docs.o,[[G[0].i,'ZUND',G[0].n],[G[1].i,'Glaçage',G[1].n]]);assert.deepEqual(docs.live,[true,true],'les 2 dans pub/live (écran TV)');
-  assert.equal(await adm.locator('#a-grp .gri').count(),2);
-  assert.match(await adm.textContent('#a-sinv'),/ZUND/);
-  await adm.click(`#a-grp [data-mg="${G[1].id}"][data-ma="go"]`);
-  await adm.waitForFunction(()=>/GLACAGE/.test(document.getElementById('a-sinv').textContent));
-  assert.match(await adm.textContent('#a-grp .gri.cur'),/Glaçage/);
+  const d=await adm.evaluate(async()=>{const S=window.__on.S(),{F,db}=window.__on.fx(),id=S.adm.on.id,x=(await F.getDoc(F.doc(db,'inv',id))).data();return {no:x.no,shops:x.shops.join()}});
+  assert.match(d.no,/^INV-\d{8}-\d{4}$/);assert.equal(d.shops,'ZUND,Glaçage');
   // pastille Firebase : réel seulement + prévision à part (inventaire ouvert sans compteur = 0 réel)
   const T=await adm.evaluate(()=>{window.__noFq=false;const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
     window.__fqSet({FQDAY:{d,inv:[{id:'X1',no:'N1',mods:Array.from({length:100},(_,i)=>'m'+i),mode:'libre',open:true},{id:'X2',no:'N2',mods:['a','b'],mode:'libre',open:false}],dev:{},iq:{}}});
