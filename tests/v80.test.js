@@ -11,17 +11,17 @@ test('calcul : 3 organisations, répartition min-max, ± opérateurs', async (t)
     return {P:R.P.map(p=>[p.org,m(p.res.D),p.res.K]),par:R.P.find(p=>p.org==='par').k,pm:R.pm.map(x=>[x.n,m(x.D)]),few:S.props(o,3).P.map(p=>p.org),
       one:S.props({...o,sh:['AMS']},6).P.map(p=>[p.org,m(p.res.D)]),ser:m(S.calc({...o,k:{'Découpe':20,'AMS':20,'Glaçage':20,'ABL':1,'ZUND':7},org:'ser'}).D)}});
   // 6 s / Galia + 45 s / module (calage v8.0), +10 % contrôle +5 % écarts, capacité max
-  assert.deepEqual(r.P,[['mix',104,20],['par',111,20],['ser',133,20]],'⭐ mixte 1 h 44 · en même temps 1 h 51 · en série 2 h 13');
-  assert.deepEqual(r.par,{'Découpe':12,'AMS':4,'Glaçage':2,'ABL':1,'ZUND':1});
-  assert.deepEqual(r.pm,[[15,139],[20,104],[25,85]]);assert.deepEqual(r.few.sort(),['mix','ser'],'3 opérateurs < 5 shopstocks : pas de « en même temps »');
-  assert.equal(r.one.length,2,'un seul shopstock : en même temps = en série');assert.equal(r.ser,133);
+  assert.deepEqual(r.P,[['mix',98,20],['par',103,20],['ser',127,20]],'⭐ mixte 1 h 38 · en même temps 1 h 43 · en série 2 h 07 (v8.1 : Découpe 379 modules)');
+  assert.deepEqual(r.par,{'Découpe':11,'AMS':5,'Glaçage':2,'ABL':1,'ZUND':1});
+  assert.deepEqual(r.pm,[[15,133],[20,98],[25,79]]);assert.deepEqual(r.few.sort(),['mix','ser'],'3 opérateurs < 5 shopstocks : pas de « en même temps »');
+  assert.equal(r.one.length,2,'un seul shopstock : en même temps = en série');assert.equal(r.ser,127);
 });
 
 test('écran : opérateurs au total, propositions, Utiliser', async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
   await adm.click('#a-simu>summary');await txt(adm,'#su-n',/^20$/);
-  await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte1 h 44[\s\S]*2 inventaires à suivre[\s\S]*2 · En même temps1 h 51[\s\S]*Découpe 12[\s\S]*3 · En série \(un par un\)2 h 13/);
-  await txt(adm,'#su-prop',/⚠️ Firebase : écritures 95 %/);
+  await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte1 h 38[\s\S]*2 inventaires à suivre[\s\S]*2 · En même temps1 h 43[\s\S]*Découpe 11[\s\S]*3 · En série \(un par un\)2 h 07/);
+  await txt(adm,'#su-prop',/⚠️ Firebase : écritures 90 %/);/* v8.1 : 379 modules → 90 % au lieu de 95 % */await txt(adm,'#su-prop',/marge 80 %/);
   if(process.env.SHOT)await adm.locator('#a-simu').screenshot({path:process.env.SHOT+'/v80_simu.png'});
   await adm.click('#su-np');await txt(adm,'#su-n',/^21$/);await adm.click('#su-nm');await adm.click('#su-nm');await txt(adm,'#su-n',/^19$/);
   await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte/);await adm.click('#su-prop [data-use="1"]');
