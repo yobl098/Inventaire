@@ -818,7 +818,7 @@ async function qxPut(o){try{const f=await fbase(),uid=await fbUid();await track(
 /* v6.11 : « Terminer » visible chez l'admin (presence u/{uid}.fin ; un nouveau scan reecrit la presence sans fin) */
 async function finPut(){try{const f=await fbase(),uid=await fbUid();await track(f.F.setDoc(D_(S.sess.on.id,'u',uid),{op:slot(),nm:S.sess.nm||slot(),fin:f.F.serverTimestamp(),la:f.F.serverTimestamp()},{merge:true}))}catch(e){}}
 let lastAlive=0;function alive(force){if(!S.sess||!S.sess.on||S.sess.end)return;const now=Date.now();if(!force&&now-lastAlive<120000)return;lastAlive=now;presence()}/* v7.22 : 2 min (au lieu de 1) : moins d'écritures et de lectures chez l'admin et la TV */
-let PRES=[],presUnsub=null;
+let PRES=[],presUnsub=null,MLS='',PRS='';/* v7.24 : MLS / PRS = inventaire dont le suivi live (m/, u/) est à jour depuis le serveur (déclarés avant watchAdm, appelé au démarrage) */
 function drawPres(){document.querySelectorAll('#a-list [data-pres]').forEach(e=>{const o=e.dataset.pres,n=[...new Set(PRES.filter(p=>o===LIB||p.op===o).map(p=>p.nm))];e.textContent=n.length?' · 👤 '+n.join(', '):(S.adm&&S.adm.on?' · en attente du nom':'')})}
 const nextUser=()=>{let n=0;for(const w of (S.adm?S.adm.rows:[])){const m=/^User (\d+)$/.exec(w.op);if(m)n=Math.max(n,+m[1])}return 'User '+(n+1)};
 const isAdm=()=>!!(FX&&FX.auth.currentUser&&FX.auth.currentUser.email);
@@ -907,7 +907,7 @@ function watchAdm(){MLS=PRS='';if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={
   if(lblUnsub)lblUnsub();LBL=[];LBLH=null;lblUnsub=F.onSnapshot(F.query(F.collection(db,'inv',id,'g'),F.where('src','in',['Texte','Saisi'])),q=>{if(!S.adm.on||S.adm.on.id!==id)return;LBL=q.docs.map(d=>d.data());drawLbl()},()=>{});
   psUnsub=F.onSnapshot(D_(id,'p','s'),d=>{if(S.adm.on&&S.adm.on.id===id)APS=d.exists()?((d.data()||{}).s||{}):null},()=>{});
   ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));if(!q.metadata.fromCache)MLS=id;drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
-let ML=[],MLS='',PRS='';/* v7.24 : MLS / PRS = inventaire dont le suivi live (m/, u/) est à jour depuis le serveur */const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
+let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
 const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of listMods(w.c))e.set(m.id,w.op);return e};
 /* v6.6 : redessin en direct sans perdre le defilement (on gardait la vue de gauche) */
 function keepScroll(id,fn){const old=[...$(id).querySelectorAll('.plan')].map(e=>[e.scrollLeft,e.scrollTop]);fn();applyZoom();$(id).querySelectorAll('.plan').forEach((e,i)=>{if(old[i]){e.scrollLeft=old[i][0];e.scrollTop=old[i][1]}})}
