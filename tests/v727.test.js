@@ -1,3 +1,4 @@
+// v7.27 : frise TV d'un inventaire terminé (du départ à l'arrivée) ;
 // v7.27 : connexion admin sur 1 ligne, pas de Statut « Brouillon » (un seul n° d'inventaire), 🧮 simulateur d'inventaire (réglage à la main + ⭐ meilleure config = finir avant 🎯 avec le moins d'opérateurs).
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const {emuUp,emuDown,adminLogin,ADMIN_MAIL}=require('./emu');
@@ -43,4 +44,11 @@ test('🧮 simulateur : calcul, ➖ ➕, meilleure config, Préparer', async (t)
   await adm.click('#su-best');await adm.click('#su-prop [data-prep="AMS"]');
   assert.ok(await adm.evaluate(()=>[...document.querySelectorAll('#a-shops button')].find(b=>b.textContent==='AMS').classList.contains('on')));
   assert.equal(await adm.inputValue('#a-obj'),'09:30');
+});
+
+test('📺 frise d\'un inventaire terminé : du départ à l\'arrivée, pas jusqu\'à maintenant', async (t) => {
+  const adm=await adminLogin(t);
+  const r=await adm.evaluate(()=>{const n=Date.now(),h=3600e3,s=window.__tvFrise({start:n-21*h,end:n-20*h,k:'closed'},null,n),d=document.createElement('div');d.innerHTML=s;
+    return {w:d.querySelector('.fd').style.width,fin:[...d.querySelectorAll('.fp')].map(e=>e.style.left)}});
+  assert.equal(parseFloat(r.w),100);assert.deepEqual(r.fin.map(parseFloat),[0,100]);
 });
