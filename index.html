@@ -199,7 +199,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.27 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.28 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -1920,7 +1920,7 @@ function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now(),clk=
 let TVC=null;
 function tvChr(){const e=$('tv-chr');if(!e||!TVC||!TVC.start)return;const s=Math.floor(Math.max(0,(TVC.end||Date.now())-TVC.start)/1000);e.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
 setInterval(()=>{if(TVL&&TVC&&!TVC.end)tvChr()},1000);
-function tvFrise(d,pv,now){if(!d.start)return'';const run=d.k==='run',fin=run?(pv?pv.fin:0):d.end||now,O=d.obj,t1=Math.max(now,fin||0,O||0),T=Math.max(60e3,t1-d.start),x=t=>Math.max(0,Math.min(100,(t-d.start)/T*100)).toFixed(1);
+function tvFrise(d,pv,now){if(!d.start)return'';const run=d.k==='run',fin=run?(pv?pv.fin:0):d.end||now,O=d.obj,t1=run?Math.max(now,fin||0,O||0):Math.max(fin||0,O||0)/* v7.28 : inventaire fini → frise du départ à l'arrivée (sans « maintenant », sinon tout est tassé à gauche) */,T=Math.max(60e3,t1-d.start),x=t=>Math.max(0,Math.min(100,(t-d.start)/T*100)).toFixed(1);
   const late=O&&fin?Math.round((fin-O)/60e3):null,mk=(t,c,l,b)=>`<i class="fp" style="left:${x(t)}%;background:${c}"></i><span class="fm${b?' b':''}" style="left:${Math.min(90,Math.max(8,+x(t)))}%;color:${c}">${l}</span>`;
   return `<div class="tvfr"><b>🗓️ Frise de l'inventaire</b><div class="fb"><i class="fd" style="width:${x(run?now:fin)}%"></i>${run&&pv?`<i class="fv" style="left:${x(now)}%;width:${(x(pv.fin)-x(now)).toFixed(1)}%"></i>`:''}
     ${mk(d.start,'#fff','🚀 Départ<br><b>'+hm(d.start)+'</b>',1)}${run&&+x(now)>14?mk(now,'#fff','Maintenant <b>'+hm(now)+'</b>'):''}${fin?mk(fin,run?'#4fc3f7':'#4fd17a',(run?'⏳ Arrivée prévue':'🏁 Arrivée')+'<br><b>'+hm(fin)+'</b>',1):''}${O?mk(O,'#ff9e97','🎯 Target <b>'+hm(O)+'</b>',!fin):''}</div>
