@@ -60,7 +60,7 @@ Rythme par opérateur = s / Galia équipe × nombre d'opérateurs (déplacements
 | Glaçage · ABL · ZUND | — | — | — | — | 9 (défaut) | pas encore d'inventaire réel (essais seulement) |
 
 - À utiliser : **Découpe ≈ 9 s, AMS ≈ 9 s** (6,5 à 11,5 selon l'équipe), autres = 9 s par défaut, à remplacer par l'historique dès qu'il existe.
-- ⚠️ **Galia / module mesurés plus bas** que les chiffres donnés par Younes (Découpe 14 au lieu de 18, AMS 16,6 au lieu de 27) : à confirmer avec lui (bacs vides ? capacité maximale ?). Avec les valeurs mesurées, tout le magasin ferait ≈ 9 800 Galia au lieu de 12 000, soit ≈ 78 % d'écritures au lieu de 96 %.
+- ⚠️ **Galia / module mesurés plus bas** que les chiffres donnés par Younes (Découpe 14 au lieu de 18, AMS 16,6 au lieu de 27) : à confirmer avec lui (bacs vides ? capacité maximale ?). Avec les valeurs mesurées, tout le magasin ferait ≈ 9 300 Galia au lieu de 12 000, soit ≈ 74 % d’écritures au lieu de 96 % (sous la marge de 80 %).
 
 ### Rythme et Firebase
 
