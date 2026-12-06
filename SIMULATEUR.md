@@ -134,6 +134,47 @@ Le simulateur doit **calculer et classer ces 4 organisations** pour le périmèt
 
 Calcul : ① = somme des durées avec min(N, modules) opérateurs par shopstock ; ② = glouton min-max ; ③ = shopstocks à 1 seul module (ABL) en parallèle sur 1 opérateur, le reste en ① avec N − 1 ; ④ ≈ max(travail total ÷ N, plus long module). Lectures : base v7.23 (≈ 38–40 % pour 8 200 Galia en ① / ②, ≈ 54 % en ④), mises à l'échelle de 12 000 Galia.
 
+### Série ou en même temps : la différence (question de Younes, 06/12/2026, image `11_serie_vs_parallele.png`)
+
+Même équipe (20 opérateurs), même charge Galia : **seule la façon de répartir le temps change**.
+
+| | ① En série (= « un par un ») | ② En même temps (= « en parallèle ») |
+|---|---|---|
+| Comment | Les 20 ensemble sur Découpe, puis AMS, puis Glaçage… | 1 inventaire par stock : Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 |
+| ⏱ Durée | **2 h 18** (Découpe 57 min → AMS 24 → Glaçage → ZUND → ABL 45 min) | **1 h 43** (Découpe 1 h 43, AMS 1 h 33, Glaçage 1 h 00, ABL 45, ZUND 16) |
+| Pourquoi | ABL = 1 seul module de 300 Galia → **19 opérateurs attendent 45 min** | Personne n'attend, tout finit presque ensemble |
+| 👀 Suivi admin / TV | **1 seul inventaire**, simple | 5 inventaires, l'admin et la TV en suivent **un à la fois** |
+| 👷 Terrain | Tout le monde au même endroit | Un chef par zone |
+| ✍️ Écritures | ≈ 96 % | ≈ 96 % (**identique** : 1,6 par Galia) |
+| 📖 Lectures | ≈ 56 % | ≈ 59 % (presque pareil) |
+
+👉 La consommation **ne change presque pas** entre ① et ② ; la grosse différence de lectures vient seulement d'**un seul gros inventaire** (④, ≈ +20 points). Recommandation : **③ Mixte ⭐** = ABL à part (1 opérateur) + les 19 autres en série → **1 h 39**, 2 inventaires à suivre.
+
+### Nouveaux paramètres (demande de Younes, 06/12/2026, image `12_controle_erreurs_galia.png`)
+
+> « Ajoute 10 % de recomptage contrôle plus le % d'erreur libérer et relire, ajoute l'option de changer le nombre de Galia par stock (ce que je t'ai donné est la **capacité max**), j'espère que tu as compté la lecture des modules. »
+
+| Paramètre | Valeur par défaut | Effet sur la durée | Effet sur Firebase |
+|---|---|---|---|
+| ① **Galia par module, par shopstock** | Choix : 📦 **Capacité max** (Découpe 18, AMS 27, Glaçage 21, ABL 300, ZUND 15) · 📊 **Mesuré** (moyenne des 5 derniers inventaires du shopstock : Découpe ≈ 14, AMS ≈ 17 ; sinon capacité max) · ✏️ saisie libre | Galia × temps par Galia | ≈ 1,2 écriture par Galia |
+| ② 🔁 **Recomptage contrôle** | **10 %** des modules (contrôle qualité v7.12, par un autre opérateur) | + 10 % du temps des modules | ≈ 2 écritures par module contrôlé (1 document `q/{module}`, Galia en tableau `gl[]`) |
+| ③ ❌ **Modules en écart** → 🔓 libérer + relire | **5 %** (à remplacer par le taux mesuré : modules `ecart` ÷ modules) | + 5 % du temps des modules (module refait en entier) | par module refait : Galia effacés (1 par Galia) + relus (1,2 par Galia) + ≈ 5 |
+| ④ 📍 **Temps par module** (compter les bacs, panneau, valider) | **30 s** (estimation, à mesurer dans les journaux : `p/s` a → b et 1er scan) | modules × 30 s | ≈ **5 écritures par module** (verrou `m/` + résumé `p/s`) |
+| ⑤ ⚡ **Temps par Galia** | **7 s** | Galia × 7 s | — |
+
+- **Lecture des modules : oui, elle était déjà comptée**, mais elle était mélangée dans la moyenne. Les 9 s / Galia mesurés = 7 s × 14 Galia + 30 s par module. Les 1,6 écriture / Galia mesurés = 1,2 par Galia + 5 par module ÷ 14. Désormais elle est **comptée à part**, pour rester juste quand on change le nombre de Galia par module.
+- Lectures du plan : le plan `p/s` n'est suivi que sur l'écran de choix (v7.14), donc ≈ 1 à 2 lectures par module et par opérateur (dans les 360 par opérateur).
+
+Exemple (tout le magasin, 20 opérateurs, ⭐ mixte : ABL à part + 19 en série, contrôle 10 %, écarts 5 %) :
+
+| | 📦 Capacité max | 📊 Mesuré |
+|---|---|---|
+| Galia | 12 009 | ≈ 9 250 |
+| ⏱ Durée | **1 h 41** (ABL 41 min) | **1 h 21** |
+| ✍️ Écritures | 14 400 Galia + 2 950 modules + 120 contrôle + 1 450 relire ≈ **18 900 = 95 % ❌** | ≈ 15 300 = **77 % ✅** |
+
+Calcul : temps d'un module = Galia/module × 7 s + 30 s ; travail d'un shopstock = modules × temps d'un module × (1 + contrôle % + écarts %) ; puis répartition (glouton / série / mixte) comme plus haut.
+
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
 | # | Question | Options | Recommandation |
