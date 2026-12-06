@@ -175,6 +175,26 @@ Exemple (tout le magasin, 20 opérateurs, ⭐ mixte : ABL à part + 19 en série
 
 Calcul : temps d'un module = Galia/module × 7 s + 30 s ; travail d'un shopstock = modules × temps d'un module × (1 + contrôle % + écarts %) ; puis répartition (glouton / série / mixte) comme plus haut.
 
+### Mode ✏️ Personnalisé (demande de Younes, 06/12/2026, image `13_mode_personnalise.png`)
+
+> « Tu as ajouté mode personnalisé (nbr boxes, rythme, % erreur, recomptage…) ? »
+
+En haut des réglages, un interrupteur **🤖 Auto (historique) | ✏️ Personnalisé** :
+
+| Réglage (par shopstock) | 🤖 Auto | ✏️ Personnalisé |
+|---|---|---|
+| 📦 **Galia du stock (total)** | moyenne des 5 derniers inventaires du stock, sinon capacité max (modules × Galia / module max) | Younes tape le **total de Galia du stock** ; l'app **déduit Galia / module = total ÷ nombre de modules** (ex. Découpe 6 400 ÷ 409 = 15,6) |
+| ⚡ s / Galia | 5 derniers inventaires, sinon 9 s (7 s + 30 s / module) | valeur saisie |
+| ❌ % écart (libérer + relire) | mesuré dans l'historique, sinon 5 % | valeur saisie |
+| 🔁 % recomptage contrôle | 10 % | valeur saisie |
+| 📍 Temps / module · 🛡️ marge Firebase (globaux) | 30 s · 80 % | valeurs saisies |
+
+- Demande de Younes (06/12/2026) : « je dois rentrer le nombre de Galia sur tout le stock, tu peux déduire par module ». Sous la case : « ÷ 409 mod. = 15,6 / mod. » ; en bas : total magasin (Galia · modules).
+- Tableau 1 ligne par shopstock (Découpe, AMS, Glaçage, ABL, ZUND) ; sous chaque case, la valeur auto en petit ; case **orange** = changée par Younes.
+- Boutons **↩ Revenir à Auto** et **📦 Tout en capacité max** (pire cas).
+- Réglages gardés sur le téléphone (`localStorage`, comme `inv_simu`), aucune lecture Firebase en plus.
+- Toutes les propositions (⭐ mixte, série, parallèle, ± opérateurs) se recalculent à chaque changement.
+
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
 | # | Question | Options | Recommandation |
