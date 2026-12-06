@@ -42,7 +42,7 @@ test('accueil : pas d\'inventaire → inventaire lancé → demande d\'entrée �
 test('mode Réparti depuis l\'accueil : choix de la place, nom affiché ; « C\'est moi · Commencer » par le lien', async (t) => {
   await wipe();
   const {page:ar}=await app(t,{lang:'ar'});await txt(ar,'#lv',/ماكاين حتى لانفونتير دابا/);
-  const adm=await adminLogin(t);await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await adm.click('#a-shops >> text=ABL');await adm.click('#a-add');await publish(adm,'Younes',{appr:true});
+  const adm=await adminLogin(t);/* v8.2 : 2 shopstocks = 2 inventaires → User 1 et User 2 dans le même shopstock (ZUND) */await adm.click('#a-shops >> text=ZUND');await adm.selectOption('#a-md','ZZ-Z01');await adm.click('#a-add');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm,'Younes',{appr:true});
   const said=await joinHome(t,'Said');// 1er bouton = User 1
   await txt(adm,'#a-alerts',/Said \(User 1\) veut rejoindre/);await adm.click('#a-alerts [data-jok]');
   await said.waitForSelector('#pre:not(.hide)',{timeout:15000});
