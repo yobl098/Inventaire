@@ -173,7 +173,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.22 · 05/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.23 · 06/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -788,7 +788,7 @@ function fq(r,w){if(!r&&!w)return;const d=FQD();if(FQL.d!==d)FQL={d,r:0,w:0};FQL
   clearTimeout(FQS);FQS=setTimeout(()=>{try{const K=Object.keys(FQI).sort((a,b)=>FQI[b].t-FQI[a].t).slice(0,6),o={};K.forEach(k=>o[k]=FQI[k]);FQI=o;localStorage.setItem('inv_fq',JSON.stringify(FQL));localStorage.setItem('inv_fqi',JSON.stringify(FQI))}catch(e){}},1500)}
 window.__fq=()=>({...FQL,inv:FQI,x:FQX});window.__v722={pickMod:(...a)=>pickMod(...a),alive:(...a)=>alive(...a),qxPut:(...a)=>qxPut(...a),fqErr:(...a)=>fqErr(...a)};/* accès de test v7.22 */
 function fqErr(e){if(e&&e.code==='resource-exhausted'){const n=Date.now(),first=n-FQX>5*60e3;FQX=n;if(adminOpen){if(typeof drawFbq==='function')drawFbq();if(ML)drawOps()}else if(first&&S.sess&&S.sess.on)qxPut()}}
-function fqWrap(F0){const F={...F0},sub=r=>/^inv\/[^/]+\/(m|u|g|q)\//.test((r&&r.path)||''),bad=e=>{fqErr(e);throw e};
+function fqWrap(F0){const F={...F0},sub=r=>/^inv\/[^/]+\/(m|u|g|q|p)\//.test((r&&r.path)||''),bad=e=>{fqErr(e);throw e};
   F.onSnapshot=(ref,...a)=>{const i=a.findIndex(x=>typeof x==='function');if(i<0)return F0.onSnapshot(ref,...a);let first=1;const cb=a[i];
     a[i]=s=>{try{if(!s.metadata.fromCache){const n=s.docChanges?s.docChanges().filter(c=>c.type!=='removed').length:1;fq(first&&!n?1:n,0);first=0}}catch(e){}return cb(s)};
     const j=a.findIndex((x,k)=>k>i&&typeof x==='function');if(j>=0){const eb=a[j];a[j]=e=>{fqErr(e);return eb(e)}}else a.push(e=>fqErr(e));return F0.onSnapshot(ref,...a)};
@@ -882,16 +882,29 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
     if(p>=.8&&!confirm(`⚠️ Firebase aujourd'hui : déjà ≈ ${n(fT.r)} lectures / 50 000 et ${n(fT.w)} écritures / 20 000.\nCet inventaire (${mods.length} modules) va consommer ≈ ${n(fe.r)} lectures et ${n(fe.w)} écritures.\n${p>=1?'🔴 La limite gratuite sera DÉPASSÉE : les opérateurs ne pourront plus réserver de module en cours de route.':'🟠 Il restera très peu de marge.'}\n\nRemise à zéro à ${fqReset()}. Publier quand même ?`))return}
   const appr=$('a-appr').checked;try{localStorage.setItem('inv_appr',appr?'1':'0')}catch(e){}
   /* v7.8 : mergeFields = on garde ok / ko (operateurs acceptes / refuses) et hok a la mise a jour */
+  const first=!S.adm.on;
   try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp(),appr},{mergeFields:['no','dt','mode','mods','ops','shops','open','by','cb','ct','t','appr']}),15000);
+    if(first)await within(f.F.setDoc(D_(id,'p','s'),{s:{},k:''}),15000);/* v7.23 : résumé du plan (vide) */
     pubSet(id,appr?{no:S.adm.i,shops,mode,cb,ct,n:mods.length,ops:mode==='libre'?[]:Object.keys(ops),u:{}}:null);
     S.adm.on={id,mode,sig:admSig(),ct};S.adm.prepOpen=false;save();OPL=null;openList();I.style.color='var(--ok)';I.textContent=appr?'✓ Inventaire publié en ligne : il s\'affiche sur l\'accueil des opérateurs. Acceptez chaque opérateur dans les alertes du Suivi live.':`✓ Inventaire publié en ligne. Envoyez ${mode==='libre'?'le lien':'les liens'} avec « 📤 Envoyer le lien ».`;drawAdm();watchAdm();fqDayLoad(1)}
   catch(e){I.textContent=netErr(e)?'Pas de réseau : publication impossible, réessayez.':'Publication refusée ('+(e.code||e.message)+'). Êtes-vous connecté avec le compte admin ?'}};
 let INVD=null,invUnsub=null;
-function watchAdm(){if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
+/* v7.23 : l'admin (qui lit déjà tous les verrous m/) garde le résumé du plan p/s juste : un écart qui dure plus de 30 s (téléphone éteint entre son verrou
+   et le résumé, réseau coupé…) est corrigé par l'admin. Inventaire d'avant la v7.23 (pas de p/s) : rien à faire. */
+let APS=null,psUnsub=null,PFX={};
+const pWant=x=>({u:x.uid,s:PSC[x.st]||'e',nm:x.nm||x.op||'',a:tms(x.t0)||0,...(x.st==='encours'?{}:{n:+x.n||0,b:tms(x.t1)||0})});
+async function pFix(force){if(!APS||!S.adm||!S.adm.on||!isAdm()||!ML||!FX)return 0;const want={},bad=new Set();for(const x of ML)if(x.uid)want[x.id]=x;
+  for(const k in want){const v=APS[k],x=want[k];if(!v||v.u!==x.uid||v.s!==(PSC[x.st]||'e'))bad.add(k)}for(const k in APS)if(!want[k])bad.add(k);
+  const fix=[...bad].filter(k=>force||PFX[k]);PFX={};bad.forEach(k=>PFX[k]=1);if(!fix.length)return 0;
+  const {F}=FX,a=[];for(const k of fix)a.push(new F.FieldPath('s',k),want[k]?pWant(want[k]):F.deleteField());
+  try{await within(F.updateDoc(D_(S.adm.on.id,'p','s'),...a),15000);window.__pfix=(window.__pfix||0)+fix.length;return fix.length}catch(e){return 0}}
+setInterval(()=>pFix(),30e3);window.__pFix=pFix;
+function watchAdm(){if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={};if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
   presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>({uid:d.id,...d.data()}));drawPres();pubNames();drawStatut();if(ML)drawOps()},()=>{});
   if(invUnsub)invUnsub();INVD=null;invUnsub=F.onSnapshot(D_(id),d=>{if(!S.adm.on||S.adm.on.id!==id)return;INVD=d.exists()?d.data():null;drawStatut();pubNames();drawLbl();if(ML)drawOps()},()=>{});
   qcaUnsub=F.onSnapshot(F.collection(db,'inv',id,'q'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;QCA={};q.forEach(d=>QCA[d.id]=d.data());drawQc()},()=>{});
   if(lblUnsub)lblUnsub();LBL=[];LBLH=null;lblUnsub=F.onSnapshot(F.query(F.collection(db,'inv',id,'g'),F.where('src','in',['Texte','Saisi'])),q=>{if(!S.adm.on||S.adm.on.id!==id)return;LBL=q.docs.map(d=>d.data());drawLbl()},()=>{});
+  psUnsub=F.onSnapshot(D_(id,'p','s'),d=>{if(S.adm.on&&S.adm.on.id===id)APS=d.exists()?((d.data()||{}).s||{}):null},()=>{});
   ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
 let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
 const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of listMods(w.c))e.set(m.id,w.op);return e};
@@ -1391,7 +1404,7 @@ $('a-mlist').onclick=async e=>{if(e.target.closest('[data-opx]')){OPSEL=null;dra
   const warn=x.st==='encours'&&ago<2*60e3?`⚠️ ATTENTION : ${x.nm||x.op} est en train de scanner ce module (dernière activité il y a ${Math.max(1,Math.round(ago/1000))} s).\n\n`:'';
   const vok=x.st==='ok'?`✅ ${mod} est VALIDÉ par ${x.nm||x.op||'?'} (${x.n||0} Galia).\n\n`:'';
   if(!confirm(`${warn}${vok}Libérer ${mod} ? Ses Galia scannés seront effacés et le module redeviendra libre.`))return;
-  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod))),15000),bt=F.writeBatch(db);q.forEach(d=>bt.delete(d.ref));bt.delete(D_(id,'m',mod));await within(bt.commit(),15000);
+  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod))),15000),bt=F.writeBatch(db);q.forEach(d=>bt.delete(d.ref));bt.delete(D_(id,'m',mod));await within(bt.commit(),15000);F.updateDoc(D_(id,'p','s'),new F.FieldPath('s',mod),F.deleteField(),'k',mod).catch(()=>{});
     $('a-err').style.color='var(--ok)';$('a-err').textContent=`✓ ${mod} libéré.`}catch(x){$('a-err').style.color='var(--ko)';$('a-err').textContent=`Libération impossible (${netErr(x)?'réseau':x.code||x.message}).`}};
 $('a-close').onclick=async()=>{const st=invState()||{};const rest=(st.enc||0)+(st.todo||0);
   if(!confirm(rest?`⚠️ Attention : il reste ${st.enc?st.enc+' module'+(st.enc>1?'s':'')+' en cours':''}${st.enc&&st.todo?' et ':''}${st.todo?st.todo+' module'+(st.todo>1?'s':'')+' à faire':''}.\nL'inventaire sera clôturé INCOMPLET (NON VALIDÉ). Clôturer quand même ?`:'Clôturer l\'inventaire ? Plus aucun scan ne sera accepté.'))return;
@@ -1483,11 +1496,26 @@ async function watchOp(){if(!S.sess||!S.sess.on||(opUnsub&&OPID===S.sess.on.id))
   if(opUnsub){opUnsub();opUnsub=null}OPMS=0;OPM={};OPID=id;OPW='';await opSync()}catch(e){}}
 /* v7.15 : lectures réduites. Plan de choix / rapport : verrous de TOUS les modules en direct. Pendant un module (comptage, scan) : seulement MES verrous
    (libéré par l'admin, aide traitée, module validé libéré restent vus) ; les autres sont relus en revenant au plan (seulement ceux qui ont changé). */
+/* v7.23 : document résumé du plan inv/{id}/p/s = {s: {module: {u: uid, s: e (en cours) / o (validé) / x (écart), nm, n, a: début, b: fin (ms, heure du téléphone)}}, k: dernier module écrit} */
+let PSM=null,PMM={};const PLEG={},PST={e:'encours',o:'ok',x:'ecart'},PSC={encours:'e',ok:'o',ecart:'x'};
+function pRebuild(me){const o={};if(PSM)for(const k in PSM){const v=PSM[k];if(!v||v.u===me)continue;o[k]={uid:v.u,st:PST[v.s]||'encours',nm:v.nm,op:v.nm,n:v.n,t0:v.a,t1:v.b}}for(const k in PMM)o[k]=PMM[k];OPM=o}
+async function pPut(id,v){const s=S.sess;if(!s||!s.on||PLEG[s.on.id])return;const inv=s.on.id;
+  try{const f=await fbase(),uid=await fbUid();if(v)v={u:uid,nm:s.nm||slot(),...v};track(f.F.updateDoc(D_(inv,'p','s'),new f.F.FieldPath('s',id),v||f.F.deleteField(),'k',id)).then(()=>{window.__pput=(window.__pput||0)+1},e=>{if(e&&e.code==='not-found')PLEG[inv]=1})}catch(e){}}
+const lkA=id=>{const s=S.sess;return ((s&&s.lka)||{})[id]};
+window.__pl=()=>({leg:{...PLEG},psm:PSM});window.__v723={pPut,pDelAdm:async()=>{const {F}=FX;await F.deleteDoc(D_(S.adm.on.id,'p','s'))}};
+function lkSet(id){const s=S.sess;if(!s)return;s.lka=s.lka||{};s.lka[id]=Date.now();pPut(id,{s:'e',a:s.lka[id]})}
 function opWant(){const s=S.sess;return !s||!s.on||!OPID||OPID!==s.on.id?'':(s.cur<0||s.end||!$('v-rep').classList.contains('hide'))?'all':'mine'}
 async function opSync(){const w=opWant();if(!w||w===OPW)return;OPW=w;window.__opw=w;window.__opm=()=>OPM;const old=opUnsub;opUnsub=null;let oldOff=()=>{if(old)try{old()}catch(e){}};let f,uid;try{f=await fbase();uid=await fbUid()}catch(e){OPW='';oldOff();return}const id=OPID;if(OPW!==w||OPID!==id){oldOff();return}
   const after=q=>{oldOff();oldOff=()=>{};if(OPID!==id)return;if(!q.metadata.fromCache){OPMS=1;drawLive();released();freedDone();helpSync();mineSync();rankDraw();if(!$('v-rep').classList.contains('hide'))repSum()}if(S.sess&&S.sess.on&&S.sess.cur<0&&!S.sess.end)drawPick()};
   const col=f.F.collection(f.db,'inv',id,'m');
-  OPGONE.clear();opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());OPMW=w;after(q)},()=>{})
+  OPGONE.clear();
+  /* v7.23 : plan LÉGER. Sur le plan, le téléphone ne suit plus chaque verrou m/ (chaque comptage, confirmation, doublon… réveillait tous les téléphones) :
+     il suit 1 seul document résumé p/s (couleur de chaque module, mis à jour seulement quand un module est pris / validé / rendu) + SES verrous complets.
+     Inventaire publié avant la v7.23 (pas de p/s) : ancienne écoute de tous les verrous (PLEG). */
+  if(w==='all'&&!PLEG[id]){PSM=null;PMM={};const fresh=q=>!q.metadata.fromCache;let u1=()=>{},u2=()=>{};const un=()=>{u1();u2()};opUnsub=un;
+    u1=f.F.onSnapshot(D_(id,'p','s'),d=>{if(fresh(d)&&!d.exists()){PLEG[id]=1;un();if(OPW===w){OPW='';opSync()}return}if(!d.exists())return;PSM=(d.data()||{}).s||{};pRebuild(uid);OPMW=w;after(d)},()=>{});
+    u2=f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{PMM={};q.forEach(x=>PMM[x.id]=x.data());if(PSM){pRebuild(uid);OPMW=w;after(q)}},()=>{});return}
+  opUnsub=w==='all'?f.F.onSnapshot(col,q=>{OPM={};q.forEach(d=>OPM[d.id]=d.data());OPMW=w;after(q)},()=>{})
     :f.F.onSnapshot(f.F.query(col,f.F.where('uid','==',uid)),q=>{for(const c of q.docChanges()){const k=c.doc.id;if(c.type==='removed'){delete OPM[k];OPGONE.add(k)}else{OPM[k]=c.doc.data();OPGONE.delete(k)}}OPMW=w;after(q)},()=>{})}
 /* module libere par l'admin pendant qu'on le scannait : scans effaces, retour au choix (libre) ou au comptage (reparti) */
 function released(){const s=S.sess;if(!s||!s.on||s.end||s.cur<0)return;const m=smods()[s.cur],me=FX.auth.currentUser&&FX.auth.currentUser.uid;if(!m||!m.lk||m.st!=='todo')return;const x=OPM[m.id];if(x&&x.uid===me){if(!m.seen){m.seen=true;save()}return}if(!m.seen)return;
@@ -1560,7 +1588,7 @@ function cfSeen(id,how){const s=S.sess,m=smods()[s.cur];if(!m)return;
   m.cfx=id;ev('cfko',{vu:id});save();render();signal('ko',`❌ Vous êtes devant ${id}, pas ${m.id}.`)}
 function cfAlt(m,id){const s=S.sess;if(!s||!s.on||m.qc||!id||id===m.id)return false;if(s.on.mode==='libre'){const inv=ONINV;return !!inv&&inv.mods.includes(id)&&!OPM[id]}const x=smods().find(z=>z.id===id);return !!x&&x.st==='todo'&&!x.qc}
 async function cfSwap(m,id){const s=S.sess;if(!cfAlt(m,id))return;if(stream)stopCam();ev('cfswap',{de:m.id,vers:id});
-  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}render();await pickMod(id);if(smods()[S.sess.cur]&&smods()[S.sess.cur].id===id)fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa');return}
+  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);render();await pickMod(id);if(smods()[S.sess.cur]&&smods()[S.sess.cur].id===id)fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa');return}
   s.cur=smods().findIndex(x=>x.id===id);/* v7.20 : le nouveau module doit être confirmé par un scan de son panneau */render();fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa')}
 function cfDraw(m,need){const s=S.sess,on=need&&cfNeed(m),P=$('pcf'),O=$('pcfo');P.classList.toggle('hide',!on);['l-pre','precnt','pre-ok','i-pre'].forEach(k=>$(k).classList.toggle('hide',on));
   const co=need&&!!m.cf;O.classList.toggle('hide',!co);if(co)O.innerHTML=`✅ Module ${esc(m.id)} confirmé<br><small>(${esc(CFL[m.cf.s]||m.cf.s)} · ${new Date(m.cf.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</small>`;
@@ -1727,19 +1755,22 @@ async function lockMod(id){const f=await fbase(),uid=await within(fbUid(),10000)
      La base refuse si le module existe déjà (pris par un autre = mise à jour interdite). Avant, la transaction (lecture + écriture) échouait dès que la limite
      gratuite des LECTURES était atteinte (Découpe INV-20261205-IWR, 18:40 : plus aucun module réservable, alors que les scans passaient). */
   if(S.sess.on.mode==='libre'&&OPMS&&!OPM[id]){const p=f.F.setDoc(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()});
-    try{await within(p,10000);window.__lkw=(window.__lkw||0)+1;return}catch(e){if(e.code==='permission-denied'){const x=OPM[id];if(x&&x.uid!==uid)throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`);
+    try{await within(p,10000);window.__lkw=(window.__lkw||0)+1;lkSet(id);return}catch(e){if(e.code==='permission-denied'){const x=OPM[id];if(x&&x.uid!==uid)throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`);
         let o=null;try{const d=await within(f.F.getDoc(r),4000);o=d.exists()?d.data():null}catch(_){}if(o&&o.uid===uid)return;
         if(o||e.code==='permission-denied'&&ONINV&&ONINV.open!==false)throw new Error(`🔒 ${id} est déjà pris${o?' par '+(o.nm||o.op):''}.`);throw new Error(`Module ${id} refusé (inventaire clôturé).`)}
       /* pas de réponse à temps : l'écriture reste en attente (si la réservation est abandonnée, pickMod envoie ensuite une suppression : lkDrop) */
       throw Object.assign(new Error(netMsg(e)),{net:1,code:e.code,wp:1})}}
+  /* v7.23 : Réparti : d'abord une simple écriture (création) comme en Libre ; refus = le verrou existe déjà (reprise depuis un autre téléphone) → transaction */
+  if(S.sess.on.mode!=='libre'&&!OPM[id]){try{await within(f.F.setDoc(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()}),6000);window.__lkw=(window.__lkw||0)+1;lkSet(id);return}
+    catch(e){if(e.code!=='permission-denied')throw Object.assign(new Error(netMsg(e)),{net:1,code:e.code,wp:1})}}
   try{await within(f.F.runTransaction(f.db,async tx=>{const d=await tx.get(r);if(d.exists()){const x=d.data();if(x.uid===uid)return;
       if(S.sess.on.mode!=='libre'&&x.op===slot()&&x.st==='encours'){tx.update(r,{uid,nm:S.sess.nm||slot()});return}
-      throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`)}tx.set(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()})}),10000)}
+      throw new Error(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`)}tx.set(r,{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()})}),10000);if(!lkA(id))lkSet(id);else pPut(id,{s:'e',a:lkA(id)})}
   catch(e){if(/déjà pris/.test(e.message))throw e;if(e.code==='permission-denied')throw new Error(`Module ${id} refusé (inventaire clôturé ou non affecté).`);throw Object.assign(new Error(netMsg(e)),{net:1,code:e.code})}}
 /* v7.22 : réservation abandonnée (5 essais sans réponse, autre module touché) alors qu'une écriture est encore en attente : une suppression part juste après
    (les écritures partent dans l'ordre → le module ne reste pas réservé au nom d'un opérateur qui n'y est plus) */
 function lkDrop(id){const s=S.sess;if(!s||!s.on||s.end)return;const m=smods()[s.cur];if(m&&m.id===id)return;if(s.mods.some(z=>z.id===id&&z.st!=='todo'))return;
-  fbase().then(f=>track(f.F.deleteDoc(D_(s.on.id,'m',id))).catch(()=>{})).catch(()=>{});ev('lkdrop',{e:id})}
+  fbase().then(f=>track(f.F.deleteDoc(D_(s.on.id,'m',id))).catch(()=>{})).catch(()=>{});pPut(id,null);ev('lkdrop',{e:id})}
 $('pick-end').onclick=()=>{const fr=ONINV&&ONINV.open===false?[]:freeMods();if(fr.length&&smods().some(m=>m.st!=='todo')){const nx=nextMod()||fr[0],w=$('pick-fw');w.dataset.on=1;w.classList.remove('hide');
     w.innerHTML=`<b>⚠️ Il reste ${fr.length} module${fr.length>1?'s':''} libre${fr.length>1?'s':''}</b> : ${fr.slice(0,8).map(esc).join(' · ')}${fr.length>8?'…':''}<br>Aidez à les finir avant de partir ?<button class="pri" data-fwp="${esc(nx)}" style="background:var(--ok)">✅ Prendre ${esc(nx)}</button><button id="pick-fwend">Terminer quand même</button>`;w.scrollIntoView({behavior:'smooth',block:'center'});return}pickEnd()};
 $('pick-fw').onclick=e=>{const p=e.target.closest('[data-fwp]');if(p){$('pick-fw').classList.add('hide');pickMod(p.dataset.fwp);return}if(e.target.closest('#pick-fwend')){$('pick-fw').classList.add('hide');pickEnd(1)}};
@@ -1783,7 +1814,7 @@ async function onRefused(sc){const id=S.sess.on.id;let x=null;try{const d=await 
     if(x){S.scans.splice(i,1);S.dup++;ev('dup',{g:sc.g,by:x.nm||x.op,e0:x.e,late:1});if(sc.e===curId()){addDup(sc.g,x.nm||x.op,x.e);wrongMod(x)}save();render();signal('du',`Doublon : ${sc.g} déjà scanné par ${x.nm||x.op} (${x.e}). Retiré de votre liste.`)}else if(!sc.rw){sc.rw=1;save();onPut(sc)}/* v7.17 : le Galia de l'autre a été libéré entre-temps : on renvoie le nôtre */else fb(`Envoi de ${sc.g} refusé : inventaire clôturé ?`,'ko')}
 const e0=()=>navigator.onLine?'Base inaccessible (Wi-Fi ?)':'Pas de réseau';
 /* reparti sans reseau : le module est deja affecte a ce lien, on note la reservation en attente (envoyee au retour du reseau) */
-async function queueLock(mid){try{const f=await fbase(),uid=await fbUid();smods()[S.sess.cur].lk=true;track(f.F.setDoc(D_(S.sess.on.id,'m',mid),{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()},{merge:true})).catch(()=>{})}catch(e){}}
+async function queueLock(mid){try{const f=await fbase(),uid=await fbUid();smods()[S.sess.cur].lk=true;track(f.F.setDoc(D_(S.sess.on.id,'m',mid),{op:slot(),nm:S.sess.nm||slot(),uid,st:'encours',t0:f.F.serverTimestamp()},{merge:true})).catch(()=>{});lkSet(mid)}catch(e){}}
 /* v5.2 : comptage enregistré dans la base (reprise du module en cours) ; « Changer de module » = rendre son module (scans effacés, verrou supprimé) */
 /* v6.12 : infos d'alerte ecrites sur le verrou du module en cours (xd = doublons par module d'origine, ec = nombre d'ecarts) : lues par l'admin */
 async function alPut(mid,o){try{const f=await fbase();track(f.F.updateDoc(D_(S.sess.on.id,'m',mid),o)).catch(()=>{})}catch(e){}}
@@ -1809,10 +1840,10 @@ async function prePut(mid,v){try{const f=await fbase();track(f.F.updateDoc(D_(S.
 $('b-chg').onclick=async()=>{const s=S.sess,m=smods()[s.cur];if(!m)return;if(m.qc){qcCancel();return}const n=inMod(m.id);
   if(!confirm(n?`Rendre ${m.id} ? Les ${n} Galia scannés dans ce module seront effacés et il redeviendra libre.`:`Rendre ${m.id} ? Il redeviendra libre pour les autres.`))return;
   if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n});
-  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
   s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();render();scrollTo(0,0);fb(`${m.id} rendu. Choisissez un autre module sur le plan.`,'wa')};
 async function onDel(g){if(S.sess&&S.sess.cur>=0&&(smods()[S.sess.cur]||{}).qc)return;try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
-async function onMod(m,st){const id=S.sess.on.id;try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
+async function onMod(m,st){const id=S.sess.on.id,a=lkA(m.id)||tms((OPM[m.id]||{}).t0)||m.ts||Date.now();pPut(m.id,st==='encours'?{s:'e',a}:{s:PSC[st]||'o',n:inMod(m.id),a,b:Date.now()});try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
 if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
 window.__on={fx:()=>FX,S:()=>S};window.__nx=nearest;window.__fiche=nm=>{const c=PH&&PH.R.find(x=>x.nm===nm);return ficheTips(c,PH&&PH.T).map(x=>x.k)};Object.defineProperty(window,"__D",{get:()=>D});window.__handle=(v)=>handle(v);window.__rack=v=>rackMod(v);window.__rocr=v=>ocrRack(v);window.__st=()=>({drawStatut,invState,rankData,rankPNG});/* acces pour les tests automatiques */
 

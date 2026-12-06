@@ -1,11 +1,12 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v7.12).
+// Règles d'accès Firestore de l'app Inventaire Galia (v7.23).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
 // inv/{id}/u/{uid}    : nom de l'opérateur (présence)
 // inv/{id}/g/{galia}  : un Galia scanné (n° sans zéros en tête) : un seul document par Galia = doublon impossible
 // inv/{id}/q/{module} : (v7.12) contrôle qualité : module validé rescanné par un AUTRE opérateur (liste des Galia du contrôle)
+// inv/{id}/p/s       : (v7.23) résumé du plan (couleur de chaque module) suivi par les téléphones au lieu de tous les verrous m/
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
 // v7.8 : inventaire avec « appr » = chaque téléphone doit être ACCEPTÉ par l'admin (inv.ok[uid] == true) avant de réserver un module ou de scanner
 service cloud.firestore {
@@ -65,6 +66,19 @@ service cloud.firestore {
           && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid;
         allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine());
         allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
+      }
+
+      // v7.23 : résumé du plan p/s = {s: {module: {u, s, nm, n, a, b}}, k: module écrit}. Créé par l'admin à la publication.
+      // Un opérateur ne change qu'UNE entrée à la fois (celle nommée par k), seulement la sienne (u = son uid) ; l'admin corrige le reste.
+      match /p/{d} {
+        allow read: if signed();
+        allow create, delete: if admin();
+        allow update: if admin() || (signed() && d == 's' && isOpen() && okUser()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'k'])
+          && request.resource.data.k is string
+          && request.resource.data.s.diff(resource.data.s).affectedKeys().hasOnly([request.resource.data.k])
+          && (!(request.resource.data.k in resource.data.s) || resource.data.s[request.resource.data.k].u == request.auth.uid)
+          && (!(request.resource.data.k in request.resource.data.s) || request.resource.data.s[request.resource.data.k].u == request.auth.uid));
       }
 
       match /g/{g} {
