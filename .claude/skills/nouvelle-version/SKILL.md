@@ -25,7 +25,7 @@ Younes travaille **uniquement depuis un iPhone**, en **français**, et il est **
 
 ## 3. Version et documentation (obligatoire à chaque changement)
 
-1. Pastille : `<span class="ver" id="ver">vX.Y · JJ/MM/AAAA</span>` (version + 1, **date du jour**). Si `sw.js` change, mettre aussi la version dans sa constante `V` (sinon les téléphones gardent l'ancienne copie).
+1. Pastille : `<span class="ver" id="ver">vX.Y · JJ/MM/AAAA</span>` (version + 1, **date du jour**) — **à chaque demande de fusion, même de documentation seulement** (choix B de Younes, 06/12/2026). Si `sw.js` change, mettre aussi la version dans sa constante `V` (sinon les téléphones gardent l'ancienne copie).
 2. `CLAUDE.md` :
    - « état actuel : vX.Y » ;
    - une ligne **en haut** du tableau « Historique des versions (3 dernières) » : demande de Younes, ce qui change, noms des fonctions / éléments (`#id`), tests ; **retirer la plus ancienne** (CLAUDE.md garde 3 lignes, il est relu à chaque message) ;
