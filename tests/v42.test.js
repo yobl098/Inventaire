@@ -5,12 +5,13 @@ const {emuUp,emuDown,adminLogin,publish,linkOf,operator,nG}=require('./emu');
 before(emuUp,{timeout:90000});after(emuDown);
 
 test('envoi du lien bloqué tant que l\'inventaire n\'est pas publié / mis à jour', async (t) => {
+  // v7.26 : boutons 📤 Lien dans l'étape « Lancer » (#a-plinks en Réparti)
   const adm=await adminLogin(t);await adm.click('#a-mode [data-v="reparti"]');
   await adm.click('#a-shops >> text=ABL');await adm.click('#a-add');
-  await adm.click('#a-list [data-act="send"]');assert.match(await adm.textContent('#a-err'),/Publier l'inventaire en ligne », puis envoyez/);
+  await adm.click('#a-plinks [data-act="send"] >> nth=0');assert.match(await adm.textContent('#a-err'),/Publier l'inventaire en ligne », puis envoyez/);
   await publish(adm);assert.equal(await adm.isVisible('#a-prepc'),false,'préparation repliée après publication');
   await adm.click('#a-prept');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');
-  await adm.click('#a-list [data-act="send"]');assert.match(await adm.textContent('#a-err'),/Mettre à jour/);
+  await adm.click('#a-plinks [data-act="send"] >> nth=0');assert.match(await adm.textContent('#a-err'),/Mettre à jour/);
   await publish(adm);assert.ok(await adm.isVisible('#a-qlinks [data-act="send"]'),'boutons d\'envoi visibles');await adm.click('#a-qlinks [data-act="send"]');assert.doesNotMatch(await adm.textContent('#a-err'),/Touchez d'abord/);
 });
 
