@@ -47,6 +47,21 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 | ZUND | 7 | 15 | 105 | 2 min 15 |
 | **Magasin** | **587** | | **12 009** | |
 
+### Rythme mesuré par shopstock (inventaires réels, image `10_rythme_stocks.png`)
+
+Rythme par opérateur = s / Galia équipe × nombre d'opérateurs (déplacements compris).
+
+| Shopstock · inventaire | Galia | Opérateurs | Durée | s / Galia équipe | **s / Galia / opérateur** | Galia / module mesuré |
+|---|---|---|---|---|---|---|
+| Découpe · INV-20261204-673 | 1 240 | 7 | 27 min | 1,32 | **9,3** | 14,1 |
+| Découpe · INV-20261205-IWR | 3 662 | 9 | 61 min | 1,00 | **9,0** | 14,3 |
+| AMS · INV-20261205-FOY | 1 860 | 9 | 40 min | 1,28 | **11,5** | 16,6 |
+| AMS · INV-20261205-0J2 | 1 862 | 6 | 34 min | 1,08 | **6,5** | 16,6 |
+| Glaçage · ABL · ZUND | — | — | — | — | 9 (défaut) | pas encore d'inventaire réel (essais seulement) |
+
+- À utiliser : **Découpe ≈ 9 s, AMS ≈ 9 s** (6,5 à 11,5 selon l'équipe), autres = 9 s par défaut, à remplacer par l'historique dès qu'il existe.
+- ⚠️ **Galia / module mesurés plus bas** que les chiffres donnés par Younes (Découpe 14 au lieu de 18, AMS 16,6 au lieu de 27) : à confirmer avec lui (bacs vides ? capacité maximale ?). Avec les valeurs mesurées, tout le magasin ferait ≈ 9 800 Galia au lieu de 12 000, soit ≈ 78 % d'écritures au lieu de 96 %.
+
 ### Rythme et Firebase
 
 | Donnée | Valeur | Source |
