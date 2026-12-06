@@ -18,6 +18,18 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
   - `tesseract.js@5` (jsdelivr, chargé à la demande) : lecture du numéro imprimé (OCR)
   - `qrcode-generator@1.4.4` (jsdelivr, chargé à la demande) : QR du lien chez l'admin (v7.8)
 
+## Deux modes de travail dans la même discussion (demande de Younes, 06/12/2026)
+
+| | 💡 Mode Idées (par défaut) | 🛠️ Mode Code |
+|---|---|---|
+| Quand | Toute nouvelle idée ou demande (« idée », « et si… », « propose », « simule ») | Seulement après « OK tu lances », « go » ou « fais la vX.Y » |
+| Ce que fait Claude | Questions, options en tableau avec recommandation, maquettes en image, simulations | Code, tests, version, demande de fusion (compétence `nouvelle-version`) |
+| Interdit | Modifier l'app, committer | Ajouter une idée non validée sans demander |
+| Fin | **Fiche de version** courte : n°, ce qui change, ce qui est refusé | Le lien unique de fusion |
+
+- « stop » ou « attends » : retour au 💡 Mode Idées, rien n'est poussé.
+- Chaque réponse commence par **💡** ou **🛠️** pour montrer le mode.
+
 ## Branche de travail (demande de Younes, 04/12/2026)
 
 - Ne jamais pousser sur `main` : pousser sur une branche **nommée comme la version** qu'elle apporte (`v7.3`, `v7.4`…), puis **créer moi-même la demande de fusion** (API REST : `gh api repos/yobl098/Inventaire/pulls -f title=… -f head=vX.Y -f base=main -f body=…`) ; Younes fusionne lui-même.
