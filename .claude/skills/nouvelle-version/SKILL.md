@@ -28,8 +28,9 @@ Younes travaille **uniquement depuis un iPhone**, en **français**, et il est **
 1. Pastille : `<span class="ver" id="ver">vX.Y · JJ/MM/AAAA</span>` (version + 1, **date du jour**). Si `sw.js` change, mettre aussi la version dans sa constante `V` (sinon les téléphones gardent l'ancienne copie).
 2. `CLAUDE.md` :
    - « état actuel : vX.Y » ;
-   - une ligne **en haut** du tableau « Historique des versions » (la plus récente juste sous v1.8, comme les autres) : demande de Younes, ce qui change, noms des fonctions / éléments (`#id`), tests ;
-   - les tableaux de données (chemins Firebase, champs) et la liste des tests si besoin ;
+   - une ligne **en haut** du tableau « Historique des versions (3 dernières) » : demande de Younes, ce qui change, noms des fonctions / éléments (`#id`), tests ; **retirer la plus ancienne** (CLAUDE.md garde 3 lignes, il est relu à chaque message) ;
+   - la **même ligne en haut** du tableau de `HISTORIQUE.md` (historique complet) et le nom du test dans sa « Liste des tests par version » ;
+   - les tableaux de données (chemins Firebase, champs) et la ligne « Dernières versions » des tests si besoin ;
    - corriger toute ligne devenue fausse.
 3. Vérifier la syntaxe JS :
    ```bash
