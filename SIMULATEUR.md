@@ -1,6 +1,6 @@
 # Bilan : 🧮 simulateur d'inventaire (06/12/2026)
 
-> **Version :** l'app est en **v7.29** (documentation du simulateur) ; le simulateur automatique sera la **v7.30**. Règle (choix B de Younes) : la version augmente à chaque demande de fusion.
+> **Version :** l'app est en **v7.30** : le mode **🤖 Auto / ✏️ Personnalisé** et le modèle détaillé (Galia du stock, s / Galia, s / module, % écart, % recomptage, marge) sont **codés** (section « Mode ✏️ Personnalisé »). Reste à coder : les **propositions automatiques** (⭐ mixte, série, parallèle, ± opérateurs) à partir d'un nombre total d'opérateurs, en **v7.31**. Règle (choix B de Younes) : la version augmente à chaque demande de fusion.
 
 > **À lire au début d'une nouvelle discussion consacrée au simulateur.** Ce fichier complète `CLAUDE.md` (règles, modes 💡 / 🛠️, branche, lien de fusion). Les images sont dans `docs/simulateur/`.
 >
