@@ -8,9 +8,9 @@ const waitB=(p,re)=>p.waitForFunction(r=>new RegExp(r).test(document.getElementB
 
 test('cycle complet : brouillon, publié, en cours, pause, terminé, clôturé VALIDÉ, rouvrir ; écran opérateur clôturé', async (t) => {
   const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');
-  assert.match(await badge(adm),/Brouillon/);assert.ok(await adm.isVisible('#a-spub'));assert.equal(await adm.isVisible('#a-suivi'),false);
+  /* v7.27 : plus de Statut « Brouillon » (doublon du ☁️ Publier) */assert.equal(await adm.isVisible('#a-statut'),false);assert.equal(await adm.isVisible('#a-suivi'),false);
   await adm.click('#a-shops >> text=ZUND');await adm.click('#a-plan [data-m="ZZ-Z01"]');await adm.click('#a-add');await adm.click('#a-plan [data-m="ZZ-Z02"]');await adm.click('#a-add');
-  await adm.fill('#a-by','Younes');await adm.setChecked('#a-appr',false);await adm.click('#a-spub');await adm.waitForFunction(()=>/publié/.test(document.getElementById('a-pubi').textContent));
+  await adm.fill('#a-by','Younes');await adm.setChecked('#a-appr',false);await adm.click('#a-pub');await adm.waitForFunction(()=>/publié/.test(document.getElementById('a-pubi').textContent));
   await waitB(adm,/Publié · en attente/);assert.match(await adm.textContent('h2:has(#a-sinv)'),/Statut inventaire/);assert.match(await adm.textContent('#a-suivi h2'),/Suivi live/);
   const hash=await linkOf(adm,'Libre (tous)');const op=await operator(t,hash,'Tarik');
   await op.click('#pick-plan [data-m="ZZ-Z01"]');await count(op,1);await typeScan(op,'S400700001');await nG(op,1);await op.click('#b-end');await op.waitForSelector('#pick:not(.hide)');

@@ -1,0 +1,137 @@
+# Bilan : 🧮 simulateur d'inventaire (06/12/2026)
+
+> **À lire au début d'une nouvelle discussion consacrée au simulateur.** Ce fichier complète `CLAUDE.md` (règles, modes 💡 / 🛠️, branche, lien de fusion). Les images sont dans `docs/simulateur/`.
+>
+> **Phrase à coller dans la nouvelle discussion :**
+> « Lis CLAUDE.md et SIMULATEUR.md, montre-moi l'image 6 et reprenons le simulateur. »
+
+## 1. Ce que veut Younes (sa dernière demande, 06/12/2026)
+
+> « Moi je fixe le scope de l'inventaire, multiple ou seul, et le nombre d'opérateurs. Toi tu calcules la durée, la façon et l'affectation des opérateurs par shopstock, en te basant sur le rythme de chaque stock, pour finir le plus tôt possible, toujours avec 80 % de consommation comme marge max. Et tu proposes des simulations multiples avec des propositions. »
+
+| Younes fixe | L'app calcule |
+|---|---|
+| ① **Périmètre** : un ou plusieurs shopstocks (Découpe, AMS, Glaçage, ABL, ZUND) | La **répartition** des opérateurs par shopstock |
+| ② **Nombre d'opérateurs** (total) | La **durée** et l'heure de fin, **le plus tôt possible** |
+| | Avec le **rythme de chaque stock** (historique) |
+| | **Firebase ≤ 80 %** du quota du jour (marge max) |
+
+> 🚫 **« Pas de demain ! »** (Younes, 06/12/2026) : le simulateur ne propose **jamais** de couper l'inventaire sur plusieurs jours. Tout se fait **le même jour**. Si le périmètre dépasse 80 %, voir la question ouverte n° 0 (image `8_pas_de_demain_AB.png`).
+| | **Plusieurs propositions classées** (⭐ meilleure en premier), puis « 🆕 Préparer le plan » |
+
+Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à taper) livré dans la v7.27 : il faut le **remplacer** par ce mode automatique.
+
+## 2. Historique des décisions
+
+| Date | Étape | Image |
+|---|---|---|
+| 05/12 | Matrice « 10 000 boxes en 1 passage » : durée et Firebase selon le nombre d'opérateurs (5 → 20) ; 14 opérateurs ⭐ | `1_matrice_10000.png` |
+| 06/12 | « Plusieurs shopstocks en même temps ? » : ① un après l'autre ≈ 2 h 10, ② **3 inventaires en parallèle ⭐** ≈ 1 h 30 (même coût), ③ magasin 2 fois / jour ❌ (130 % des écritures) | `2_shopstocks_paralleles.png` |
+| 06/12 | Proposition « Planificateur » (questions 1A / 2B jamais tranchées, remplacées par la suite) | — |
+| 06/12 | Younes donne les **Galia par module** (enregistrés dans `CLAUDE.md`) → magasin ≈ **12 000 Galia** (et non 8 200) | `3_galia_par_module.png` |
+| 06/12 | « Simulateur où je choisis toutes les configs + l'app dit la meilleure » → maquette, **choix A** (meilleure = finir avant 🎯 avec le moins d'opérateurs) | `4_simulateur_v727_manuel.png` |
+| 06/12 | « A et A go » → **v7.27 codée** (simulateur manuel + connexion sur 1 ligne + plus de Brouillon) | `7_capture_v727.png` |
+| 06/12 | « C'est quoi l'entrée de l'équation ? » → schéma entrées / calcul / sorties ; A (3 blocs) / B (1 tableau) proposé | `5_equation.png` |
+| 06/12 | **Nouvelle logique** (section 1) → maquette des plans automatiques + question renfort A / B | `6_cible_auto_renfort_AB.png` |
+
+## 3. Données
+
+### Galia par module (donné par Younes)
+
+| Shopstock | Modules (`SH` dans `index.html`) | Galia / module | Galia au total | Temps d'un module à 9 s |
+|---|---|---|---|---|
+| Découpe | 409 | 18 | 7 362 | 2 min 42 |
+| AMS | 112 | 27 | 3 024 | 4 min 03 |
+| Glaçage | 58 | 21 | 1 218 | 3 min 09 |
+| ABL | **1** | 300 | 300 | **45 min** (1 seul opérateur possible) |
+| ZUND | 7 | 15 | 105 | 2 min 15 |
+| **Magasin** | **587** | | **12 009** | |
+
+### Rythme et Firebase
+
+| Donnée | Valeur | Source |
+|---|---|---|
+| Rythme d'un opérateur | **≈ 9 s / Galia**, déplacements compris | Inventaires du 05/12 ; record Découpe : 1,00 s / Galia équipe avec 9 opérateurs = 9 s par opérateur |
+| Rythme **par shopstock** (souhaité) | s / Galia équipe × nombre de personnes, moyenne des **5 derniers inventaires clôturés** du shopstock | Déjà calculé côté admin : `kpiRef` / `KREF` (équipe) et `teamKpi()` (s / Galia + `pers`) ; à défaut **9 s** |
+| Quota gratuit (Spark) | **50 000 lectures · 20 000 écritures** par jour, remis à zéro vers 9 h (heure du Maroc) | `FBQ` dans `index.html` |
+| Écritures | ≈ **1,6 par Galia** (Galia + verrous + résumé + présence + journaux) ; ne dépend presque pas du nombre d'opérateurs | Mesures v7.22–v7.23 (8 200 Galia ≈ 13 000 écritures) |
+| Lectures | ≈ **2,4 par Galia + 360 par opérateur** | Mesures v7.23 |
+| Déjà utilisé aujourd'hui | `fqDayTot()` → `{r, w}` (compteur `pub/q`) | v7.22 / v7.24 |
+| Incident de référence | 05/12 : 57 000 lectures > 50 000 → réservations bloquées (inventaire IWR incomplet) | `BILAN.md` |
+
+👉 **Conséquence clé :** tout le magasin = 12 009 × 1,6 ≈ **19 200 écritures = 96 %** → au-dessus de la marge de 80 % en un jour. **Couper sur 2 jours est refusé** (« Pas de demain ! ») : il faut soit lever la marge (A), soit réduire les écritures par Galia (B), voir section 6.
+
+## 4. État du code (branche `v7.27`, pas encore fusionnée)
+
+| Élément | État |
+|---|---|
+| Branche | `v7.27`, poussée sur GitHub ; **demande de fusion pas encore créée** au moment de ce bilan (suite complète des tests en cours, aucun échec à 114 tests) |
+| Contenu v7.27 | ① connexion admin sur 1 ligne (`#a-oncard .onln`, `#a-opn`, `OPLV`), ② plus de Statut « Brouillon » (`drawStatut` exige `S.adm.on`, fin du double numéro), ③ **simulateur manuel** |
+| Simulateur manuel (à remplacer) | `<details id="a-simu">` sous Nouvel inventaire ; `GPM`, `SUO`, `SU_W` = 1,6, `SU_R` = 2,4, `SU_RO` = 360 ; `simuCalc(o)`, `simuBest(o)` (le moins d'opérateurs pour 🎯), `drawSimu`, `drawSuProp`, état `SU` dans `localStorage` `inv_simu` ; éléments `#su-sh`, `#su-ops`, `#su-r`, `#su-t0`, `#su-t1`, `#su-res`, `#su-best`, `#su-prop` ; « 🆕 Préparer » clique le shopstock dans `#a-shops` et remplit `#a-obj` ; accès de test `window.__simu` |
+| Test | `tests/v727.test.js` (2 tests : connexion / Brouillon, simulateur) ; `tests/v47.test.js` adapté |
+| Modèle actuel | 1 inventaire par shopstock **en parallèle** ; durée d'un shopstock = ⌈modules ÷ opérateurs⌉ × Galia / module × rythme ; fin = début + la plus longue |
+
+**Choix pour la suite :** soit Younes fusionne la v7.27 telle quelle et le nouveau simulateur arrive en **v7.28**, soit on remplace le simulateur **dans la v7.27** avant la fusion (renommer la branche si la version change). À lui demander.
+
+## 5. Cible : simulateur automatique (maquette `6_cible_auto_renfort_AB.png`)
+
+### Écran
+
+1. ① Périmètre : puces des 5 shopstocks (un ou plusieurs), total Galia et modules.
+2. ② Opérateurs : ➖ **N** ➕ (le total).
+3. Ligne d'info : « ⚡ rythme de chaque stock (5 derniers inventaires, sinon 9 s) · 🛡️ Firebase max 80 % ».
+4. **Propositions** (cartes classées) :
+   - ⭐ **1 · Le plus rapide** : répartition par shopstock (pastilles « Découpe 11 · AMS 5 · … »), durée, ✍️ % ; **toujours le même jour** (pas de « Demain ») ; en rouge avec consignes si > 80 % ;
+   - **2 · Un shopstock après l'autre** (tous ensemble ; 1 seul inventaire à suivre) ;
+   - **3 · Plus ou moins d'opérateurs** : tableau N − 5 / N / N + 5 avec le gain en minutes ;
+5. Bouton **🆕 Préparer le plan ⭐** (pré-remplit Nouvel inventaire : shopstock, et en Réparti peut-être les opérateurs).
+
+### Calculs proposés
+
+| Besoin | Méthode |
+|---|---|
+| Répartir N opérateurs (affectation fixe) | **Glouton min-max** : 1 opérateur par shopstock, puis chaque opérateur suivant va au shopstock dont la durée est la plus longue (sans dépasser 1 opérateur par module). Optimal pour ce problème |
+| Avec **renfort** (si choix B) | Les opérateurs qui ont fini passent sur le shopstock le plus en retard : durée ≈ max(travail total ÷ N, plus long module seul, ex. ABL 45 min) ; à affiner par une petite simulation minute par minute |
+| Marge 80 % | Écritures et lectures (avec ce qui est déjà utilisé aujourd'hui) ≤ 80 % ; **jamais de découpage en jours** ; si dépassé : selon la question n° 0 |
+| Rythme par stock | historique par shopstock (5 derniers clôturés, ≥ 100 Galia) converti en s / Galia **par opérateur** ; sinon 9 s |
+
+### Exemple (tout le magasin, 20 opérateurs, 9 s partout)
+
+| Plan | Répartition | Durée | ✍️ |
+|---|---|---|---|
+| ⭐ 1 (affectation fixe) | Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 | 1 h 43 | **96 %** ⚠️ |
+| 3 | Plan ⭐ avec 15 / 20 / 25 opérateurs (affectation fixe) | 2 h 34 / 1 h 43 / 1 h 21 | 96 % |
+| (ancien, refusé) | ~~Aujourd'hui sans AMS (72 %) + demain AMS~~ | — | « Pas de demain ! » |
+| Renfort (B) | Tout le magasin, 20 opérateurs | ≈ 1 h 30 | 96 % |
+
+## 5 bis. Les 4 façons d'organiser (demande de Younes : « un par un, en série ou une répartition ? », image `9_organisation_4modes.png`)
+
+Le simulateur doit **calculer et classer ces 4 organisations** pour le périmètre et le nombre d'opérateurs donnés (exemple : tout le magasin, 20 opérateurs, 9 s / Galia, estimations) :
+
+| Organisation | Comment | Durée | 📖 Lectures | ✍️ Écritures | Inventaires à suivre |
+|---|---|---|---|---|---|
+| ① Un par un | 1 shopstock à la fois, tous ensemble (ABL : 19 attendent 45 min) | 2 h 18 | ≈ 56 % | ≈ 96 % | 1 |
+| ② En parallèle | 1 inventaire par shopstock, en même temps, affectation fixe | 1 h 43 | ≈ 59 % | ≈ 96 % | 5 |
+| ③ **Mixte ⭐** | ABL à part (1 opérateur) + les autres un par un | 1 h 39 | ≈ 57 % | ≈ 96 % | 2 |
+| ④ Un seul gros inventaire | Tout le magasin en Libre, chacun prend un module libre (renfort naturel) | ≈ 1 h 30 | ≈ 79 % ⚠️ | ≈ 96 % | 1 (mais chaque téléphone suit 587 modules) |
+
+👉 L'organisation change la **durée** et les **lectures** (1 gros inventaire ≈ +20 points, car chaque téléphone suit tous les modules), **pas les écritures** (≈ 1,6 par Galia dans tous les cas). Pour passer sous 80 % d'écritures, il faut la solution **B** de la question n° 0.
+
+Calcul : ① = somme des durées avec min(N, modules) opérateurs par shopstock ; ② = glouton min-max ; ③ = shopstocks à 1 seul module (ABL) en parallèle sur 1 opérateur, le reste en ① avec N − 1 ; ④ ≈ max(travail total ÷ N, plus long module). Lectures : base v7.23 (≈ 38–40 % pour 8 200 Galia en ① / ②, ≈ 54 % en ④), mises à l'échelle de 12 000 Galia.
+
+## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
+
+| # | Question | Options | Recommandation |
+|---|---|---|---|
+| 0 | 🚫 Pas de demain : que faire quand le périmètre dépasse 80 % (tout le magasin = 96 %) ? (`8_pas_de_demain_AB.png`) | **A** marge levée : plan affiché en rouge + consignes (pas de TV, pas de 2e admin, 🧪 analyse le lendemain, aucun autre inventaire) · **B** réduire les écritures par Galia (≈ 1,6 → ≈ 1,25 : moins de mises à jour de présence et de journaux pendant le scan, les scans eux-mêmes intacts) → tout le magasin ≈ 75 % | **B**, avec **A** en attendant |
+| 1 | Un opérateur qui a fini son shopstock… | **A** reste sur son shopstock (affectation fixe) · **B** part en renfort sur le shopstock le plus en retard, l'app le lui dit | **B** (plus rapide, plus réaliste) |
+| 2 | Nouveau simulateur dans la v7.27 (avant fusion) ou en v7.28 ? | v7.27 · v7.28 | Selon l'état de la fusion |
+| 3 | « 🆕 Préparer le plan » en mode Réparti : créer aussi les affectations par opérateur ? | oui · non (shopstock seulement) | À montrer en maquette |
+| 4 | Heure de début : utile pour afficher l'heure de fin, ou durée seule ? | heure · durée seule | Durée + heure si tapée |
+
+## 7. Rappels pour la nouvelle discussion
+
+- Commencer en **💡 Mode Idées** : maquette en image à chaque réponse ; coder seulement après « go ».
+- Lire `index.html` par recherche (`grep -n "simuCalc\|a-simu\|GPM" index.html`), pas en entier (compétence `economie`).
+- **Jamais 2 lancements de tests en même temps** (émulateur partagé) : si une autre discussion fait tourner la suite, attendre.
+- Livraison : compétence `nouvelle-version` ; même lien de fusion : https://github.com/yobl098/Inventaire/pulls → ouvrir la demande → « Merge pull request » → « Confirm merge ».
