@@ -47,6 +47,17 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 ## Contexte métier
 
 - Magasin d'environ **7 000 bacs**, inventaire **complet tous les jours**, 2 à 3 opérateurs.
+- **Galia par module (donné par Younes, 06/12/2026)** : sert aux simulations (durée, Firebase, planificateur) :
+
+| Shopstock | Modules (`SH`) | Galia / module | Galia au total |
+|---|---|---|---|
+| Découpe | 409 | 18 | ≈ 7 360 |
+| AMS | 112 | 27 | ≈ 3 020 |
+| Glaçage | 58 | 21 | ≈ 1 220 |
+| ABL | 1 | 300 | 300 |
+| ZUND | 7 | 15 | ≈ 105 |
+| **Magasin** | 587 | — | **≈ 12 000** |
+
 - Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
 - Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
 - Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
