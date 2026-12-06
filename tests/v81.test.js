@@ -5,9 +5,9 @@ const {openApp}=require('./harness');
 test('Découpe : 379 modules, CN retiré, places vides CO1 et CN sur le plan', async () => {
   const {page,browser}=await openApp({});
   try{const r=await page.evaluate(()=>({n:allMods('Découpe').length,cn:allMods('Découpe').some(m=>m.rk==='CN'),ph:[...new DOMParser().parseFromString(planHTML('Découpe',()=>''),'text/html').querySelectorAll('.pv.ph b')].map(b=>b.textContent)}));
-    assert.equal(r.n,379);assert.equal(r.cn,false);assert.deepEqual(r.ph,['CO1','CN'],'CO1 à gauche de CN');
+    assert.equal(r.n,379);assert.equal(r.cn,false);assert.deepEqual(r.ph,['CN','CO1'],'CN puis CO1 à droite (plan tourné de 180°)');
     await page.click('#shops >> text=Découpe');assert.equal(await page.locator('#plan .m').count(),379);
-    assert.match(await page.textContent('#plan .pv.ph >> nth=1'),/pas\s*encore\s*construit/);
+    assert.match(await page.textContent('#plan .pv.ph >> nth=0'),/pas\s*encore\s*construit/);
   }finally{await browser.close()}
 });
 
