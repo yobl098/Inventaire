@@ -10,11 +10,11 @@ test('prévision : attente de 3 modules, puis heure de fin, frise, rythme, +1 op
   await mod(op,'ZZ-Z01','S400760001',1);
   await adm.waitForFunction(()=>/En cours · 1 \/ 7/.test(document.getElementById('a-badge').textContent));
   assert.match(await adm.textContent('#a-sbari'),/14 %\s*d'avancement · 1 \/ 7 modules/);
-  assert.match(await adm.textContent('#a-prev'),/Calcul après 2 modules validés de plus/);
+  /* v7.25 : la fin prévue est dans la case bleue du tableau de bord (#a-finw) */assert.match(await adm.textContent('#a-finw'),/Calcul après 2 modules validés de plus/);
   await mod(op,'ZZ-Z02','S400760002',2);await mod(op,'ZZ-Z03','S400760003',3);
   await adm.waitForFunction(()=>/En cours · 3 \/ 7/.test(document.getElementById('a-badge').textContent));
   const tx=await adm.textContent('#a-prev');
-  assert.match(tx,/⏳ Prévision de fin\s*\d\d:\d\d · encore ≈ \d+ min/);assert.match(tx,/Rythme : 1 module \/ /);assert.match(tx,/1 opérateur actif/);assert.match(tx,/Avec 1 opérateur de plus : fin vers \d\d:\d\d/);
+  assert.match(await adm.textContent('#a-finw'),/Fin prévue\s*\d\d:\d\d\s*encore ≈ \d+ min/);assert.match(tx,/Rythme : 1 module \/ /);assert.match(tx,/1 opérateur actif/);assert.match(tx,/Avec 1 opérateur de plus : fin vers \d\d:\d\d/);
   const p=await adm.evaluate(()=>window.__prev);assert.equal(p.n,1);assert.ok(p.fin>Date.now()&&p.plus<p.fin);
   if(process.env.SHOT)await adm.locator('#a-statut').screenshot({path:process.env.SHOT+'/prev.png'});
 });
