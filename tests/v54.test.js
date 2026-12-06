@@ -22,7 +22,7 @@ test('LIVE : « Créé par » obligatoire, bandeau vert avec n°, créateur et d
   const {page:p0}=await app(t,{hash:h});await p0.waitForSelector('#live.lv-on');
   const today=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
   await p0.waitForFunction(()=>/Créé par Younes/.test(document.getElementById('live').textContent));
-  const L=await p0.textContent('#live');assert.match(L,/LIVE · INV-\d{8}-\w{3}/);assert.ok(L.includes(today),L);assert.match(L,/Mode Libre · ZUND/);
+  const L=await p0.textContent('#live');assert.match(L,/LIVE · INV-\d{8}-\d{4}-ZUND/);/* v8.2 */assert.ok(L.includes(today),L);assert.match(L,/Mode Libre · ZUND/);
   const a=await operator(t,h,'Tarik');await a.waitForSelector('#pick:not(.hide)');
   assert.match(await a.textContent('#live'),/LIVE[\s\S]*Créé par Younes[\s\S]*synchronisé|LIVE[\s\S]*Créé par Younes/);
   // QR d'un module hors inventaire
