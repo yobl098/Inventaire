@@ -13,7 +13,7 @@ test('opérateur touché → panneau de ses modules, Libérer depuis le panneau,
   await b.click('#pick-plan [data-m="ZZ-Z03"]');await count(b,1);await typeScan(b,'S400650003');await nG(b,1);await end(b);await b.waitForSelector('#pick:not(.hide)');
   await adm.waitForFunction(()=>document.querySelectorAll('#a-ops [data-opr]').length===2&&/ZZ-Z03/.test(document.getElementById('a-mlist').textContent));
   const op=await adm.getAttribute('#a-ops [data-opr]:has-text("Oussama")','data-opr');
-  await adm.click(`#a-ops tr[data-opr="${op}"]`);
+  await adm.click(`#a-ops [data-opr="${op}"]`);
   await adm.waitForSelector('#a-opan');
   const ids=await adm.$$eval('#a-opan [data-rel]',e=>e.map(x=>x.dataset.rel));
   assert.deepEqual(ids,['ZZ-Z02','ZZ-Z01'],'v7.25 : le plus récent en premier');
