@@ -38,11 +38,11 @@ test('carte Nouvel inventaire (Libre) + écran TV', async (t) => {
   await txt(tv,'#v-tv',/Vitesse de l'équipe/);await txt(tv,'#v-tv',/Said[\s\S]*📍 ZZ-Z03 · 4 boxes/);await txt(tv,'#v-tv',/Omar\s*✅ ZZ-Z02/);
   assert.equal(await tv.locator('.tvop.top').count(),2,'top 3 en grand');
   const c1=await tv.textContent('#tv-chr');assert.match(c1,/^\d\d:\d\d:\d\d$/);await tv.waitForFunction(c=>document.getElementById('tv-chr').textContent!==c,c1,{timeout:5000});
-  await txt(tv,'#v-tv',new RegExp(`Frise[\\s\\S]*🚀 Départ[\\s\\S]*Maintenant[\\s\\S]*🎯 Target ${O2}`));
+  await txt(tv,'#v-tv',new RegExp(`Frise[\\s\\S]*🚀 Départ[\\s\\S]*🎯 Target ${O2}`));
   assert.doesNotMatch(await tv.textContent('#v-tv'),/Derniers modules/);
   // frise hors base : en avance / en retard
   const F=await tv.evaluate(()=>{const n=Date.now(),m=60e3,f=(o)=>window.__tvFrise({start:n-20*m,k:'run',obj:o},{fin:n+10*m},n).replace(/<[^>]+>/g,'');return [f(n+40*m),f(n)]});
-  assert.match(F[0],/✅ 30 min d'avance sur le target/);assert.match(F[1],/⚠️ 10 min de retard sur le target/);
+  assert.match(F[0],/Maintenant[\s\S]*✅ 30 min d'avance sur le target/);assert.match(F[1],/⚠️ 10 min de retard sur le target/);
   if(process.env.SHOT)await tv.screenshot({path:process.env.SHOT+'/v726_tv.png'});
 });
 
