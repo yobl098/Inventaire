@@ -2,7 +2,7 @@
 // - la page (index.html) : réseau d'abord (les mises à jour arrivent tout de suite), copie gardée sur le téléphone si le réseau manque ;
 // - les bibliothèques des CDN (Excel, lecteurs QR, OCR, Firebase) : copie du téléphone d'abord, mise à jour en arrière-plan ;
 // - la base Firebase (scans, modules) n'est JAMAIS gardée ici : elle a son propre mode hors ligne.
-const V = 'galia-v7.24';
+const V = 'galia-v7.25';
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|www\.gstatic\.com\/firebasejs|fonts\.googleapis\.com|fonts\.gstatic\.com|tessdata\.projectnaptha\.com)\//;
 
 self.addEventListener('install', e => {
