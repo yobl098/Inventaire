@@ -11,7 +11,7 @@ test('demande d\'aide → alerte admin + sonnerie ; annuler ; Traité', async (t
   await count(a,3);await a.waitForSelector('#b-help:visible');
   await a.click('#b-help');a.once('dialog',d=>d.accept());await a.click('[data-help="comptage"]');
   assert.match(await a.textContent('#help-t'),/Demande envoyée à l'admin : 🔢 Comptage faux/);
-  await adm.waitForFunction(()=>/demande d'aide : 🔢 Comptage faux/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await adm.waitForFunction(()=>/demande d'aide[\s\S]*🔢 Comptage faux/ /* v7.25 : carte d'aide */.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   assert.equal(await adm.evaluate(()=>window.__alarms),1);
   if(process.env.SHOT){await a.locator('#help').screenshot({path:process.env.SHOT+'/help_op.png'});await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/help_adm.png'})}
   // annuler côté opérateur → alerte disparaît

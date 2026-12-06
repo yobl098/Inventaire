@@ -27,8 +27,8 @@ test('admin : préparation repliée après publication, tableau des opérateurs,
   for(const [i,z] of ['Z01','Z02','Z03','Z04','Z05'].entries()){await op.click(`#pick-plan [data-m="ZZ-${z}"]`);await count(op,1);await typeScan(op,`S40050000${i}`);await nG(op,i+1);await op.click('#b-end');await op.waitForSelector('#pick:not(.hide)')}
   await op.click('#pick-plan [data-m="ZZ-Z06"]');await op.waitForSelector('#pre:not(.hide)');
   await adm.waitForFunction(()=>/5 validés/.test(document.getElementById('a-stat').textContent)&&/1 en cours/.test(document.getElementById('a-stat').textContent));
-  if(process.env.SHOT){await adm.locator('#a-suivi').screenshot({path:process.env.SHOT+'/suivi_run.png'})}const ops=await adm.textContent('#a-ops');assert.match(ops,/1\s*opérateur · 1\s*actif/);assert.match(ops,/Tarik[\s\S]*actif[\s\S]*5[\s\S]*5/);
-  const ml=await adm.textContent('#a-mlist');assert.match(ml,/En cours \(1\)[\s\S]*ZZ-Z06[\s\S]*Derniers validés[\s\S]*ZZ-Z05[\s\S]*ZZ-Z04[\s\S]*ZZ-Z03[\s\S]*Tous les autres modules validés \(2\)/);
-  assert.equal(await adm.isVisible('#a-mall [data-rel], #a-mall div'),false,'le reste est replié');
+  if(process.env.SHOT){await adm.locator('#a-suivi').screenshot({path:process.env.SHOT+'/suivi_run.png'})}const ops=await adm.textContent('#a-ops');assert.match(ops,/1\s*opérateur · 1\s*actif/);/* v7.25 : ligne opérateur = où il est + s / Galia + rang ; liste « Tous les modules » repliée (plus de « 3 derniers validés ») */assert.match(ops,/Tarik[\s\S]*📍 ZZ-Z06[\s\S]*1er/);
+  const ml=await adm.textContent('#a-mlist');assert.match(ml,/Tous les modules \(6\) · 1 en cours/);assert.doesNotMatch(ml,/Derniers validés/);
+  assert.equal(await adm.evaluate(()=>document.getElementById('a-mall').tagName),'DETAILS','liste repliable');
   await adm.click('#a-prept');assert.ok(await adm.isVisible('#a-prepc'));
 });

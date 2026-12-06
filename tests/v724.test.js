@@ -35,7 +35,7 @@ test('exports : copie locale exacte (nouveaux seulement, relecture complète si 
   assert.ok(j.journaux.length>0&&j.journaux.every(x=>typeof x.t==='number'));
   r=await cs('d');assert.equal(r.how,'inc');
   // liste des inventaires : 1re fois complète, ensuite seulement les ouverts / récents
-  await adm.evaluate(()=>window.__invList());assert.equal(await adm.evaluate(()=>window.__invl),'full');
+  /* v7.25 : le tableau de bord (kpiRef) a déjà lu la liste complète une fois */await adm.evaluate(()=>window.__invList());assert.ok(['full','inc'].includes(await adm.evaluate(()=>window.__invl)));
   const l=await adm.evaluate(()=>window.__invList().then(L=>L.map(x=>x.id)));assert.equal(await adm.evaluate(()=>window.__invl),'inc');assert.ok(l.includes(id));
   // compteur Firebase de l'inventaire : lu dans pub/q (i) avant inv.fbq
   const tot=await adm.evaluate(()=>{window.__noFq=false;const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());window.__fqSet({FQDAY:{d,inv:[{id:'X1',no:'N1',mods:[],fbq:{r:5,w:5}}],dev:{},iq:{X1:{r:1234,w:7}}}});return window.__fqTot().L[0]});

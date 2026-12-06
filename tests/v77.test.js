@@ -50,7 +50,7 @@ test('2 modules à moi en cours (coupure réseau) : toucher l\'un le reprend ; a
   // retour au plan sans module : demande d'aide → alerte admin → Traité
   await op.evaluate(()=>{const S=window.__on.S();S.sess.cur=-1;localStorage.setItem('inv_galia_v1',JSON.stringify(S))});await op.reload();await op.waitForSelector('#pick:not(.hide)');
   await op.click('#b-help');op.once('dialog',d=>d.accept());await op.click('[data-help="bloque"]');await op.waitForSelector('#help-s:not(.hide)');
-  await adm.waitForFunction(()=>/Oussama.*demande d'aide : 🔒 Module bloqué/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await adm.waitForFunction(()=>/Oussama[\s\S]*demande d'aide[\s\S]*🔒 Module bloqué/ /* v7.25 */.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   if(process.env.SHOT){await op.locator('#help').screenshot({path:process.env.SHOT+'/help_pick.png'});await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/help_u_adm.png'})}
   await op.waitForTimeout(1500);
   await adm.click('#a-alerts [data-hoku]');await adm.waitForFunction(()=>!/Module bloqué/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
