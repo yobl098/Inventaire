@@ -1,5 +1,7 @@
 # Bilan : 🧮 simulateur d'inventaire (06/12/2026)
 
+> **Version :** l'app est en **v7.29** (documentation du simulateur) ; le simulateur automatique sera la **v7.30**. Règle (choix B de Younes) : la version augmente à chaque demande de fusion.
+
 > **À lire au début d'une nouvelle discussion consacrée au simulateur.** Ce fichier complète `CLAUDE.md` (règles, modes 💡 / 🛠️, branche, lien de fusion). Les images sont dans `docs/simulateur/`.
 >
 > **Phrase à coller dans la nouvelle discussion :**
