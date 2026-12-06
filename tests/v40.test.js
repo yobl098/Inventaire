@@ -19,7 +19,7 @@ test('mode Libre : verrou en direct, doublon entre téléphones, suivi admin, li
   const adm=await adminLogin(t);
   await adm.click('#a-mode [data-v="libre"]');assert.equal(await adm.isVisible('#a-op'),false);
   await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
-  const hash=await linkOf(adm,'Libre (tous)');assert.match(hash,/^#o=INV-\d{8}-\w{3}-[a-z2-9]{12}$/);
+  const hash=await linkOf(adm,'Libre (tous)');assert.match(hash,/^#o=INV-\d{8}-\d{4}-ZUND-[a-z2-9]{12}$/);/* v8.2 : n° = date + heure + shopstock */
   const tarik=await operator(t,hash,'Tarik'),achraf=await operator(t,hash,'Achraf');
   await tarik.waitForSelector('#pick:not(.hide)');assert.equal(await tarik.isVisible('#b-cam'),false);
   await tarik.click('#pick-plan [data-m="ZZ-Z01"]');await tarik.waitForSelector('#pre:not(.hide)');
