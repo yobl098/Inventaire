@@ -183,12 +183,13 @@ En haut des réglages, un interrupteur **🤖 Auto (historique) | ✏️ Personn
 
 | Réglage (par shopstock) | 🤖 Auto | ✏️ Personnalisé |
 |---|---|---|
-| 📦 Boxes (Galia) / module | moyenne des 5 derniers inventaires du stock, sinon capacité max | valeur saisie |
+| 📦 **Galia du stock (total)** | moyenne des 5 derniers inventaires du stock, sinon capacité max (modules × Galia / module max) | Younes tape le **total de Galia du stock** ; l'app **déduit Galia / module = total ÷ nombre de modules** (ex. Découpe 6 400 ÷ 409 = 15,6) |
 | ⚡ s / Galia | 5 derniers inventaires, sinon 9 s (7 s + 30 s / module) | valeur saisie |
 | ❌ % écart (libérer + relire) | mesuré dans l'historique, sinon 5 % | valeur saisie |
 | 🔁 % recomptage contrôle | 10 % | valeur saisie |
 | 📍 Temps / module · 🛡️ marge Firebase (globaux) | 30 s · 80 % | valeurs saisies |
 
+- Demande de Younes (06/12/2026) : « je dois rentrer le nombre de Galia sur tout le stock, tu peux déduire par module ». Sous la case : « ÷ 409 mod. = 15,6 / mod. » ; en bas : total magasin (Galia · modules).
 - Tableau 1 ligne par shopstock (Découpe, AMS, Glaçage, ABL, ZUND) ; sous chaque case, la valeur auto en petit ; case **orange** = changée par Younes.
 - Boutons **↩ Revenir à Auto** et **📦 Tout en capacité max** (pire cas).
 - Réglages gardés sur le téléphone (`localStorage`, comme `inv_simu`), aucune lecture Firebase en plus.
