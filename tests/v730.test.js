@@ -16,7 +16,7 @@ test('calcul détaillé : Galia, modules, contrôle, écarts, écritures', async
   assert.ok(Math.abs(r.D-41*(6400/409*7+30)*1.15*1000)<1,'⌈409 ÷ 10⌉ modules × (Galia × 7 s + 30 s) × (1 + 5 % + 10 %)');
   assert.equal(r.zd,7*(15*7+30)*1000,'ZUND : 1 opérateur, 7 modules, sans contrôle ni écart');
   assert.equal(r.zw,Math.round(105*1.2+7*5),'1,2 écriture / Galia + 5 / module');assert.equal(r.mg,.8);
-  assert.deepEqual(r.a,{g:112*27,s:7,e:5,q:10,n:0},'sans historique : capacité max, 7 s, 5 %, 10 %');
+  assert.deepEqual(r.a,{g:112*27,s:6,e:5,q:10,n:0},'sans historique : capacité max, 6 s, 5 %, 10 % (calage v8.0)');
   assert.deepEqual(r.b,{g:Math.round(112*16.6),s:Math.round((9-30/16.6)*2)/2,e:4,q:10,n:2},'avec historique : Galia mesurés, rythme sans le temps des modules');
 });
 

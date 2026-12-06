@@ -39,7 +39,7 @@ test('simulation, étiquettes à réimprimer, Firebase, contrôle qualité (% ad
   await count(omar,1);await typeScan(omar,'S'+G[m1]);await nG(omar,1);await omar.click('#b-end');await omar.waitForSelector('#pick:not(.hide)');
   await omar.waitForSelector('#pick-qc:not(.hide)');const m2=(await omar.textContent('#pick-qc .big')).trim();assert.notEqual(m1,m2);
   await omar.click('#pick-qcok');await count(omar,1);await typeScan(omar,'S400719999');await nG(omar,1);await omar.click('#b-end');await omar.waitForSelector('#pick:not(.hide)');
-  assert.ok(await omar.isHidden('#pick-qc'));
+  await omar.waitForSelector('#pick-qc',{state:'hidden'});/* v8.0 : attente (test instable : la carte se cache juste après le retour au plan) */
   assert.equal(await omar.evaluate(()=>__on.S().scans.length),0,'scans de contrôle retirés du téléphone');
   const nb=await omar.evaluate(async()=>{const FX=__on.fx(),S=__on.S();return (await FX.F.getDocs(FX.F.collection(FX.db,'inv',S.sess.on.id,'g'))).size});
   assert.equal(nb,3,'pas de Galia de contrôle dans la base des scans');

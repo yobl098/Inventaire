@@ -90,6 +90,8 @@ button.lnk{min-height:0;padding:0;border:0;background:none;color:light-dark(#1d4
 .sutb{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.sutb col.c0{width:19%}.sutb th,.sutb small{white-space:normal;overflow-wrap:anywhere}.sutb td{overflow:hidden}.sutb col.c1{width:27%}.sutb th{font-size:11px;font-weight:700;color:var(--mute);padding:2px;text-align:center}.sutb td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line);vertical-align:top}.sutb td:first-child{text-align:left;font-weight:800;vertical-align:middle;font-size:12px;overflow-wrap:anywhere}
 .sutb input{width:100%;box-sizing:border-box;padding:4px 1px;text-align:center;font-weight:700;min-height:0;margin:0}.sugl input{max-width:72px;padding:4px 2px;text-align:center;font-weight:700;min-height:0;margin:0}.sutb input.ch,.sugl input.ch{border-color:#ea580c;background:light-dark(#ffedd5,#4a2a10)}.sutb input:disabled{opacity:.75}.sutb small{display:block;font-size:10.5px;color:var(--mute);line-height:1.2}
 .sugl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 0}.sugl label{display:flex;align-items:center;gap:4px;margin:0}.sugl input{width:54px}.subt{display:flex;gap:6px;margin-top:6px}.subt button{flex:1;min-height:0;padding:6px;font-size:13px}
+.suc{border:2px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}.suc.best{border:3px solid var(--ok);background:light-dark(#f0fdf4,#10301a)}.suc .t{display:flex;justify-content:space-between;gap:6px;font-weight:800}.suc .pl{display:inline-block;background:light-dark(#e2e8f0,#333);border-radius:12px;padding:1px 7px;margin:3px 3px 0 0;font-size:12.5px}.suc .w{color:var(--wa);font-weight:700;font-size:13px}.suc button{margin-top:6px;min-height:0;padding:6px 12px}
+.supm{margin-top:8px}.supm td{text-align:center}.supm td.cur{font-weight:900;background:light-dark(#dbeafe,#1e3a5f)}
 #su-best{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:800}.suprop{background:light-dark(#dcfce7,#16361f);border-radius:12px;padding:10px;margin-top:8px}.suprop .plr{margin-top:8px}.suprop .sh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0}.suprop .sh button{padding:4px 8px;min-height:0;font-size:13px}
 .fold>h2{cursor:pointer}.fold>h2::after{content:" ▾";color:var(--mute)}.fold.shut>h2::after{content:" ▸"}.fold.shut>:not(h2){display:none!important}.fold.shut{padding-top:10px;padding-bottom:10px}.fold.shut>h2{margin-bottom:0!important}
 .d2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dbx{border-radius:12px;padding:6px 9px;border:2px solid}.dfin{background:light-dark(#eef4ff,#16222f);border-color:#2563eb}.dfin.late{background:light-dark(#fef2f2,#2f1616);border-color:var(--ko)}.dkpi{background:light-dark(#ecfdf3,#132a1b);border-color:#15803d}.dkpi.off{background:light-dark(#fef2f2,#2f1616);border-color:var(--ko)}
@@ -203,7 +205,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.30 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.0 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -261,12 +263,15 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div class="stp"><i>2</i>⚙️ Réglages par shopstock</div>
     <div class="sumd" id="su-mode"><button data-m="auto">🤖 Auto (historique)</button><button data-m="perso">✏️ Personnalisé</button></div>
     <div id="su-par"></div>
-    <div class="stp"><i>3</i>Opérateurs par shopstock</div><div id="su-ops"></div>
+    <div class="stp"><i>3</i>Opérateurs</div>
+    <div class="surw sun"><b>👷 Opérateurs au total</b><button data-n="-1" id="su-nm">➖</button><span class="k" id="su-n"></span><button data-n="1" id="su-np">➕</button></div>
+    <button class="ok" id="su-best" style="width:100%;margin-top:8px">⭐ Me proposer la meilleure config</button>
+    <div id="su-prop"></div>
+    <p class="hint" style="margin:8px 0 2px">Organisation et opérateurs par shopstock (✔ Utiliser les remplit, vous pouvez corriger) :</p>
+    <div class="sumd" id="su-org"><button data-o="mix">⭐ Mixte</button><button data-o="par">En même temps</button><button data-o="ser">En série</button></div><div id="su-ops"></div>
     <div class="stp"><i>4</i>Horaires</div>
     <div class="pub2"><div><label for="su-t0">🚀 Début</label><input type="time" id="su-t0"></div><div><label for="su-t1">🎯 Finir avant</label><input type="time" id="su-t1"></div></div>
-    <div id="su-res"></div>
-    <button class="ok" id="su-best" style="width:100%;margin-top:8px">⭐ Me proposer la meilleure config</button>
-    <div id="su-prop"></div></details>
+    <div id="su-res"></div></details>
   <div class="card hide" id="a-fbq"><h2 style="font-size:18px;margin-bottom:6px">📉 Firebase aujourd'hui <span class="hint">· offre gratuite</span></h2><div id="a-fbqb"></div></div>
   <div class="card hide" id="a-statut"><h2 style="font-size:22px;margin-bottom:6px">📊 Statut inventaire <span id="a-sinv" class="hint"></span></h2>
     <div class="badge" id="a-badge"></div><div class="sbar" id="a-sbarw"><i id="a-sbar"></i></div><p class="hint" id="a-sbari" style="margin:0 0 6px"></p>
@@ -1408,7 +1413,7 @@ const fqDev=(()=>{try{let d=localStorage.getItem('inv_dev');if(!d){d=Math.random
 function fqPre(N,O){O=Math.max(1,O||1);const G=14*N;return {r:Math.round(G+N*5*(O+1)+O*40),w:Math.round(G+6*N+O*45)}}
 const fqOps=()=>PRES.reduce((a,p)=>({r:a.r+((p.fq||{}).r||0),w:a.w+((p.fq||{}).w||0)}),{r:0,w:0});
 let FQDAY=null,FQDT=0,FQPW=-1e9,FQIW=0;
-async function fqDayLoad(force){if(!adminOpen||!isAdm())return;if(!force&&Date.now()-FQDT<5*60e3){drawFbq();return}FQDT=Date.now();const {F,db}=FX,d0=fqDay0();
+async function fqDayLoad(force){if(!adminOpen||!isAdm())return;if(!force&&Date.now()-FQDT<5*60e3){if(FQDAY&&!window.__noFq)drawFbq();return}/* v8.0 : plus de boucle drawFbq ↔ fqDayLoad (pile dépassée) quand la lecture du jour a échoué (réseau, timeout) */FQDT=Date.now();const {F,db}=FX,d0=fqDay0();
   try{const [q,pq]=await Promise.all([within(F.getDocs(F.query(F.collection(db,'inv'),F.where('ct','>=',d0))),15000),within(F.getDoc(F.doc(db,'pub','q')),15000)]),pd=pq.exists()?pq.data():{};
     FQDAY={d:FQD(),inv:q.docs.map(x=>({id:x.id,...x.data()})),dev:pd.d===FQD()?{...(pd.a||{})}:{},iq:pd.d===FQD()?{...(pd.i||{})}:{}};await fqPush(pd.d)}catch(e){}drawFbq()}
 async function fqPush(d){if(!FX||!isAdm())return;if(d===FQD()&&FQL.r-FQPW<200&&FQL.w-FQPW<200)return;FQPW=Math.min(FQL.r,FQL.w);const o={r:FQL.r,w:FQL.w,t:Date.now()},{F,db}=FX;
@@ -1428,7 +1433,7 @@ function drawFbq(){const c=$('a-fbq');if(!c)return;const vis=!!(adminOpen&&isAdm
   const bar=(lb,v,M)=>{const p=Math.min(100,100*v/M),col=p>=90?'var(--ko)':p>=70?'var(--wa)':'var(--ok)';return `<div class="fbq">${lb} · ≈ <b>${Math.round(v).toLocaleString('fr-FR')}</b> / ${M.toLocaleString('fr-FR')} (${Math.round(p)} %)<div class="bar"><i style="width:${Math.max(1,p)}%;background:${col}"></i></div></div>`};
   /* v7.25 : pastille « 📉 Firebase n % » dans l'en-tête de l'admin (toucher = carte Firebase) */
   {const b=$('fbpill');b.classList.toggle('hide',!T);if(T){const pc=Math.round(100*T.p);b.textContent=`📉 Firebase ${pc} %`;b.dataset.l=T.p>=.9?'3':T.p>=.7?'2':'1'}}
-  if(!T){$('a-fbqb').innerHTML='<p class="hint">⏳ Calcul de la consommation du jour…</p>';fqDayLoad();return}
+  if(!T){$('a-fbqb').innerHTML=FQDT&&!FQDAY&&Date.now()-FQDT>20e3?'<p class="hint">⚠️ Consommation du jour indisponible (réseau) : nouvel essai dans quelques minutes.</p>':'<p class="hint">⏳ Calcul de la consommation du jour…</p>';if(!FQDAY)fqDayLoad();return}
   const fmt=v=>Math.round(v).toLocaleString('fr-FR');
   $('a-fbqb').innerHTML=(qx?`<div class="fqx">🔴 <b>Limite gratuite atteinte</b> : Firebase refuse les lectures. Les opérateurs ne peuvent plus réserver de module. Remise à zéro à <b>${fqReset()}</b>.</div>`
       :T.p>=.9?`<div class="fqx">🔴 <b>Presque plus de marge aujourd'hui</b> : ne lancez plus de nouvel inventaire avant ${fqReset()}.</div>`:T.p>=.7?`<div class="fqx wa">🟠 <b>Attention</b> : plus que ≈ ${fmt(Math.max(0,FBQ.r-T.r))} lectures et ${fmt(Math.max(0,FBQ.w-T.w))} écritures jusqu'à ${fqReset()}.</div>`:'')
@@ -1590,15 +1595,17 @@ function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prep
 const GPM={'Découpe':18,'AMS':27,'Glaçage':21,'ZUND':15,'ABL':300},SUO=['Découpe','AMS','Glaçage','ABL','ZUND'],SU_W=1.6,SU_R=2.4,SU_RO=360;
 /* v7.30 : modèle détaillé (demandes de Younes, 06/12/2026) : temps = Galia × s/Galia + modules × s/module ; + % recomptage contrôle et % modules en écart (libérer + relire) ;
    écritures = 1,2 / Galia + 5 / module + 2 / module contrôlé + module refait (Galia effacés + relus + 5). Sans o.P : ancien calcul v7.27 (rythme o.r tout compris). */
-const SU_WG=1.2,SU_WM=5,SU_WQ=2,SU_DEF={s:7,e:5,q:10},SU_TM=30,SU_MG=80;
+const SU_WG=1.2,SU_WM=5,SU_WQ=2,SU_DEF={s:6,e:5,q:10},SU_TM=45,SU_MG=80;/* v8.0 : calé sur les 4 derniers grands inventaires (673, IWR, FOY, 0J2) : 38 à 50 s par module (compter, caméra, valider, se déplacer), 3,0 à 3,8 s par Galia + attentes */
 function suPar(o,s,m){const P=o.P&&o.P[s];if(!P)return {g:m*GPM[s],s:o.r,e:0,q:0,tm:0};return {g:Math.max(0,+P.g||0),s:Math.max(.5,+P.s||SU_DEF.s),e:Math.max(0,+P.e||0),q:Math.max(0,+P.q||0),tm:o.P?Math.max(0,o.tm??SU_TM):0}}
 function simuCalc(o){const L=o.sh.map(s=>{const m=allMods(s).length,p=suPar(o,s,m),gm=m?p.g/m:0,tmod=gm*p.s+p.tm,f=1+(p.e+p.q)/100,k=Math.max(1,Math.min(m,Math.round(o.k[s]||1))),d=Math.ceil(m/k)*tmod*f*1000;
     const me=m*p.e/100,mq=m*p.q/100,w=o.P?p.g*SU_WG+m*SU_WM+mq*SU_WQ+me*(gm*(1+SU_WG)+SU_WM):p.g*SU_W,rg=p.g+me*gm+mq*gm;return {s,m,g:Math.round(p.g),gm,tmod,f,k,d,mx:k>=m,w,rg}});
-  const G=L.reduce((a,x)=>a+x.g,0),K=L.reduce((a,x)=>a+x.k,0),D=L.reduce((a,x)=>Math.max(a,x.d),0),fin=o.t0+D,w=Math.round(L.reduce((a,x)=>a+x.w,0)),rd=Math.round(L.reduce((a,x)=>a+x.rg,0)*SU_R+SU_RO*K),u=o.used||{r:0,w:0};
-  return {L,G,K,D,fin,late:o.t1?fin-o.t1:null,w,rd,wp:(w+u.w)/FBQ.w,rp:(rd+u.r)/FBQ.r,uw:u.w/FBQ.w,ur:u.r/FBQ.r,mg:(o.mg??(o.P?SU_MG:80))/100}}
+  /* v8.0 : organisation : par = 1 inventaire par shopstock en même temps ; ser = tous ensemble, un shopstock après l'autre ; mix = shopstocks d'un seul module (ABL) à part + le reste en série */
+  const org=o.org||'par',one=L.filter(x=>x.m===1),rest=L.filter(x=>x.m>1),sum=A=>A.reduce((a,x)=>a+x.d,0),mxd=A=>A.reduce((a,x)=>Math.max(a,x.d),0),mxk=A=>A.reduce((a,x)=>Math.max(a,x.k),0);
+  const G=L.reduce((a,x)=>a+x.g,0),K=org==='ser'?mxk(L):org==='mix'?one.length+mxk(rest):L.reduce((a,x)=>a+x.k,0),D=org==='ser'?sum(L):org==='mix'?Math.max(mxd(one),sum(rest)):mxd(L),fin=o.t0+D,w=Math.round(L.reduce((a,x)=>a+x.w,0)),rd=Math.round(L.reduce((a,x)=>a+x.rg,0)*SU_R+SU_RO*K),u=o.used||{r:0,w:0};
+  return {L,G,K,D,org,fin,late:o.t1?fin-o.t1:null,w,rd,wp:(w+u.w)/FBQ.w,rp:(rd+u.r)/FBQ.r,uw:u.w/FBQ.w,ur:u.r/FBQ.r,mg:(o.mg??(o.P?SU_MG:80))/100}}
 function simuBest(o){if(!o.t1)return null;const T=(o.t1-o.t0)/1000;if(T<=0)return {past:1};const k={},imp=[];
   for(const s of o.sh){const m=allMods(s).length,p=suPar(o,s,m),u=(m?p.g/m:0)*p.s+p.tm,q=Math.floor(T/(u*(1+(p.e+p.q)/100))+1e-9);if(q<1){imp.push(s);k[s]=m}else k[s]=Math.max(1,Math.ceil(m/q))}
-  return {k,imp,res:simuCalc({...o,k})}}
+  return {k,imp,res:simuCalc({...o,k,org:'par'})}}
 /* v7.30 : valeurs 🤖 Auto = 5 derniers inventaires clôturés d'UN seul shopstock gardés sur ce téléphone (IndexedDB invl + inv_hc), aucune lecture Firebase ; sinon capacité max, 7 s, 5 %, 10 % */
 let SUA={};
 async function suAutoLoad(){const A={};try{const C=await kvGet('invl'),HC=fqLoad('inv_hc')||{},D=C&&C.d||{},T=x=>x&&x.__t||tms(x)||0,by={};
@@ -1608,30 +1615,40 @@ async function suAutoLoad(){const A={};try{const C=await kvGet('invl'),HC=fqLoad
     if(V.length){const av=f=>V.reduce((a,v)=>a+f(v),0)/V.length;A[s]={gm:av(v=>v.gm),r:av(v=>v.r),e:av(v=>v.e),n:V.length}}}}catch(e){}SUA=A;return A}
 function suAuto(s,tm){const m=allMods(s).length,a=SUA[s];if(!a)return {g:m*GPM[s],s:SU_DEF.s,e:SU_DEF.e,q:SU_DEF.q,n:0};
   return {g:Math.round(m*a.gm),s:Math.max(1,Math.round((a.r-tm/a.gm)*2)/2),e:Math.round(a.e),q:SU_DEF.q,n:a.n}}
-window.__simu={calc:simuCalc,best:simuBest,GPM,auto:suAuto,load:suAutoLoad,setA:A=>{SUA=A||{}}};
+/* v8.0 : propositions à partir du nombre TOTAL d'opérateurs (demande de Younes, 06/12/2026) : ⭐ la plus rapide d'abord, puis le nombre d'inventaires à suivre */
+const SU_ORG={mix:'⭐ Mixte',par:'En même temps',ser:'En série (un par un)'};
+function suAlloc(o,N,org){const M=s=>allMods(s).length,k={},sh=o.sh;if(!sh.length||N<1)return null;
+  if(org==='ser'){for(const s of sh)k[s]=Math.min(N,M(s));return k}
+  if(org==='mix'){const one=sh.filter(s=>M(s)===1),rest=sh.filter(s=>M(s)>1);if(!one.length||!rest.length||N-one.length<1)return null;for(const s of one)k[s]=1;for(const s of rest)k[s]=Math.min(N-one.length,M(s));return k}
+  if(N<sh.length)return null;for(const s of sh)k[s]=1;const d=s=>simuCalc({...o,sh:[s],k:{[s]:k[s]},org:'par'}).D;
+  for(let i=sh.length;i<N;i++){let b=null,bd=-1;for(const s of sh){if(k[s]>=M(s))continue;const x=d(s);if(x>bd){bd=x;b=s}}if(!b)break;k[b]++}return k}
+function simuProps(o,N){const P=[];for(const org of ['mix','par','ser']){const k=suAlloc(o,N,org);if(!k)continue;const r=simuCalc({...o,k,org});P.push({org,k,res:r,inv:org==='ser'?1:org==='mix'?2:o.sh.length})}
+  P.sort((a,b)=>a.res.D-b.res.D||a.inv-b.inv);const best=n=>{let m=null;for(const org of ['mix','par','ser']){const k=suAlloc(o,n,org);if(!k)continue;const D=simuCalc({...o,k,org}).D;if(m==null||D<m)m=D}return m};
+  const pm=[...new Set([Math.max(1,N-5),N,N+5])].map(n=>({n,D:best(n)}));return {P,pm}}
+window.__simu={props:simuProps,alloc:suAlloc,calc:simuCalc,best:simuBest,GPM,auto:suAuto,load:suAutoLoad,setA:A=>{SUA=A||{}}};
 let SU=(()=>{try{return JSON.parse(localStorage.getItem('inv_simu'))||null}catch(e){return null}})()||{sh:SUO.slice(),k:{'Découpe':10,'AMS':6,'Glaçage':3,'ABL':1,'ZUND':1},r:9,t0:'',t1:''},SUP=null;
-SU.md=SU.md||'auto';SU.P=SU.P||{};SU.tm=SU.tm??SU_TM;SU.mg=SU.mg??SU_MG;
+SU.md=SU.md||'auto';SU.n=SU.n||20;SU.org=SU.org||'par';SU.P=SU.P||{};SU.tm=SU.tm??SU_TM;SU.mg=SU.mg??SU_MG;
 const suSave=()=>{try{localStorage.setItem('inv_simu',JSON.stringify(SU))}catch(e){}};
 const suHM=v=>{if(!v)return null;const [h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
 function suIn(){const n=new Date();n.setSeconds(0,0);n.setMinutes(Math.ceil(n.getMinutes()/5)*5);const t0=suHM(SU.t0)||n.getTime();let t1=suHM(SU.t1);if(t1&&t1<=t0)t1+=864e5;
   let used=null;try{if(isAdm()){const T=fqDayTot();if(T)used={r:T.r,w:T.w}}}catch(e){}
   const tm=Math.max(0,+SU.tm||0),P={};for(const s of SUO){const A=suAuto(s,tm);P[s]=SU.md==='perso'?{...A,...(SU.P[s]||{})}:A}
-  return {sh:SUO.filter(s=>SU.sh.includes(s)),k:SU.k,r:Math.max(1,+SU.r||9),P,tm,mg:Math.min(100,Math.max(10,+SU.mg||SU_MG)),t0,t1,used}}
+  return {sh:SUO.filter(s=>SU.sh.includes(s)),k:SU.k,org:SU.org,n:SU.n,r:Math.max(1,+SU.r||9),P,tm,mg:Math.min(100,Math.max(10,+SU.mg||SU_MG)),t0,t1,used}}
 const suDur=ms=>{const m=Math.round(ms/60e3);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const suBar=(p,lb,mg=.8)=>{const c=p>=1?'var(--ko)':p>=mg?'var(--wa)':'var(--ok)';return `<div class="ln"><span>${lb}</span><span class="bar"><i style="width:${Math.min(100,Math.max(2,p*100))}%;background:${c}"></i></span><b>${Math.round(p*100)} %</b></div>`};
 function drawSimu(){if(!$('a-simu'))return;const o=suIn(),c=simuCalc(o);window.__simuLast=c;
   $('su-sh').innerHTML=SUO.map(s=>`<button data-s="${s}" class="${o.sh.includes(s)?'on':''}">${s}<small>${Math.round(o.P[s].g).toLocaleString('fr-FR')} Galia</small></button>`).join('');
   $('su-tot').innerHTML=o.sh.length?`Total <b>${c.G.toLocaleString('fr-FR')} Galia</b> · ${c.L.reduce((a,x)=>a+x.m,0)} modules · 1 inventaire par shopstock, en parallèle`:'⬆️ Choisissez au moins un shopstock';
-  drawSuPar(o,c);
+  drawSuPar(o,c);$('su-n').textContent=o.n;[...$('su-org').children].forEach(b=>b.classList.toggle('on',b.dataset.o===c.org));
   $('su-ops').innerHTML=c.L.map(x=>`<div class="surw"><b>${x.s}</b><button data-d="-1" data-s="${x.s}">➖</button><span class="k">${x.k}</span><button data-d="1" data-s="${x.s}"${x.mx?' disabled':''}>➕</button><span class="d${x.d===c.D&&c.L.length>1?' mx':''}">${suDur(x.d)}</span></div>`).join('')+(c.L.some(x=>x.mx)?`<p class="hint" style="margin:4px 0 0">Max = 1 opérateur par module (${c.L.filter(x=>x.mx).map(x=>x.s+' : '+x.m).join(', ')}).</p>`:'');
   if(document.activeElement!==$('su-t0'))$('su-t0').value=tHM(o.t0);if(document.activeElement!==$('su-t1'))$('su-t1').value=SU.t1||'';
   if(!o.sh.length){$('su-res').innerHTML='';$('su-prop').innerHTML='';return}
   const lt=c.late,cl=lt==null?'':lt>0?'r':'g',L=lt==null?'':lt>0?`<b style="color:var(--ko)">⚠️ ${suDur(lt)} de retard</b>`:`<b style="color:var(--ok)">✅ ${suDur(-lt)} d'avance</b>`;
-  $('su-res').innerHTML=`<div class="sures ${cl}"><b>📊 Résultat · ${c.K} opérateur${c.K>1?'s':''}</b>
+  $('su-res').innerHTML=`<div class="sures ${cl}"><b>📊 Résultat · ${c.K} opérateur${c.K>1?'s':''} · ${SU_ORG[c.org]}</b>
     <div class="ln"><span>⏳ Fin prévue</span><span><b>${tHM(c.fin)}</b> · ${suDur(c.D)}${L?' · '+L:''}</span></div>
     ${suBar(c.rp,'📖 Lectures',c.mg)}${suBar(c.wp,'✍️ Écritures',c.mg)}
     <p class="hint" style="margin:2px 0 0">≈ ${c.rd.toLocaleString('fr-FR')} lectures · ≈ ${c.w.toLocaleString('fr-FR')} écritures${o.used?` · dont ${Math.round(c.uw*100)} % d'écritures déjà utilisées aujourd'hui`:''}</p>
-    ${c.wp>=1||c.rp>=1?'<p style="margin:4px 0 0;color:var(--ko);font-weight:700">❌ Dépasse la limite gratuite du jour : la base serait bloquée avant la fin. Réduisez le périmètre ou attendez demain 9 h.</p>':c.wp>=c.mg||c.rp>=c.mg?`<p style="margin:4px 0 0;font-weight:700">⚠️ Au-dessus de la marge de ${Math.round(c.mg*100)} % : pas de 2e inventaire de cette taille aujourd'hui.</p>`:''}
+    ${c.wp>=1||c.rp>=1?'<p style="margin:4px 0 0;color:var(--ko);font-weight:700">❌ Dépasse la limite gratuite du jour : la base serait bloquée avant la fin. Réduisez le périmètre ou les Galia à écrire (réglages ②) : jamais de 2e jour.</p>':c.wp>=c.mg||c.rp>=c.mg?`<p style="margin:4px 0 0;font-weight:700">⚠️ Au-dessus de la marge de ${Math.round(c.mg*100)} % : pas de 2e inventaire de cette taille aujourd'hui.</p>`:''}
     <p class="hint" style="margin:2px 0 0">Compris : 🔁 recomptage contrôle et ❌ modules en écart (libérer + relire), 📍 ${o.tm} s par module.</p></div>`;
   drawSuProp(o)}
 /* v7.30 : ⚙️ réglages par shopstock : 🤖 Auto (historique, cases grisées) ou ✏️ Personnalisé (Galia du stock → Galia / module déduit, s / Galia, % écart, % recomptage) */
@@ -1642,18 +1659,26 @@ function drawSuPar(o,c){const pe=SU.md==='perso',f=v=>Math.round(v*10)/10;
   $('su-par').innerHTML=`<table class="sutb"><colgroup><col class="c0"><col class="c1"><col><col><col></colgroup><tr><th></th><th>📦 Galia du stock</th><th>⚡ s / Galia</th><th>❌ % écart</th><th>🔁 % recompt.</th></tr>${c.L.map(x=>{const P=o.P[x.s],A=suAuto(x.s,o.tm),sub=(k,t)=>pe&&+P[k]!==+A[k]?`<small>auto ${A[k].toLocaleString('fr-FR')}</small>`:t?`<small>${t}</small>`:'';
     return `<tr><td>${x.s}</td><td>${inp(x.s,'g',Math.round(P.g),A.g,1)}<small>${x.m>1?`÷ ${x.m} mod. =<br><b>${f(x.gm).toLocaleString('fr-FR')}</b> / mod.`:'1 module'}</small>${sub('g','')}</td><td>${inp(x.s,'s',P.s,A.s,.5)}${sub('s','')}</td><td>${inp(x.s,'e',P.e,A.e,1)}${sub('e','')}</td><td>${inp(x.s,'q',P.q,A.q,1)}${sub('q','')}</td></tr>`}).join('')}</table>
     <div class="sugl"><label>📍 s / module <input type="number" inputmode="decimal" min="0" id="su-tm" value="${o.tm}"${+o.tm!==SU_TM?' class="ch"':''}></label><label>🛡️ Marge Firebase <input type="number" inputmode="decimal" min="10" max="100" id="su-mg" value="${o.mg}"${+o.mg!==SU_MG?' class="ch"':''}> %</label></div>
-    <p class="hint" style="margin:4px 0 0">${pe?'🟧 = valeur changée par vous · gardé sur ce téléphone':`🤖 ${o.sh.map(s=>s+' : '+(suAuto(s,o.tm).n?suAuto(s,o.tm).n+' inventaire'+(suAuto(s,o.tm).n>1?'s':''):'capacité max, 7 s, 5 %')).join(' · ')}`}<br>📍 = compter les bacs + panneau + valider · ⚡ = temps de lecture d'un Galia (déplacements compris)</p>
+    <p class="hint" style="margin:4px 0 0">${pe?'🟧 = valeur changée par vous · gardé sur ce téléphone':(()=>{const H=o.sh.filter(s=>suAuto(s,o.tm).n),N=o.sh.filter(s=>!suAuto(s,o.tm).n);return '🤖 '+[H.length?H.map(s=>s+' : '+suAuto(s,o.tm).n+' dernier'+(suAuto(s,o.tm).n>1?'s':'')+' inventaire'+(suAuto(s,o.tm).n>1?'s':'')).join(' · '):'',N.length?(H.length?N.join(', ')+' : ':'')+'pas encore d\'historique sur ce téléphone → capacité max, 6 s, 5 % d\'écart, 10 % de recomptage':''].filter(Boolean).join(' · ')})()}<br>📍 = compter les bacs + panneau + valider · ⚡ = temps de lecture d'un Galia (déplacements compris)</p>
     <div class="subt">${pe?'<button id="su-auto">↩ Revenir à Auto</button>':''}<button id="su-max">📦 Tout en capacité max</button></div>`;
   if(fid){const [a,b]=fid.split('|'),e=$('su-par').querySelector(`[data-s="${a}"][data-f="${b}"]`);if(e)e.focus()}}
-function drawSuProp(o){const E=$('su-prop');if(!SUP){E.innerHTML='';return}const b=simuBest(o);
-  if(!b){E.innerHTML='<p class="hint" style="font-weight:700">🎯 Choisissez d\'abord l\'heure « Finir avant ».</p>';return}
-  if(b.past){E.innerHTML='<p class="hint" style="font-weight:700;color:var(--ko)">🎯 L\'heure visée est avant le début.</p>';return}
-  const c=b.res,lt=c.late;window.__suBest=b;
-  E.innerHTML=`<div class="suprop"><b>⭐ Proposition : ${c.K} opérateur${c.K>1?'s':''}</b>${c.L.map(x=>`<div class="sh"><span>${x.s} <b>${x.k}</b> · ${suDur(x.d)}</span><button data-prep="${x.s}">🆕 Préparer</button></div>`).join('')}
+/* v8.0 : ⭐ propositions classées pour le nombre total d'opérateurs + ± opérateurs ; si 🎯 : le moins d'opérateurs pour finir avant (v7.27, 1 inventaire par shopstock) */
+function drawSuProp(o){const E=$('su-prop');if(!SUP||!o.sh.length){E.innerHTML='';return}const R=simuProps(o,o.n);window.__suProps=R;
+  const ok=r=>o.t1?(r.late<=0?` · fin ${tHM(r.fin)} ✅`:` · fin ${tHM(r.fin)} ⚠️ ${suDur(r.late)} de retard`):` · fin ${tHM(r.fin)}`,
+    pl=(p)=>p.org==='ser'?`<span class="pl">${p.res.K} ensemble : ${o.sh.join(' → ')}</span>`:p.org==='mix'?o.sh.filter(s=>allMods(s).length===1).map(s=>`<span class="pl">${s} 1</span>`).join('')+`<span class="pl">${p.res.K-o.sh.filter(s=>allMods(s).length===1).length} en série : ${o.sh.filter(s=>allMods(s).length>1).join(' → ')}</span>`:o.sh.map(s=>`<span class="pl">${s} ${p.k[s]}</span>`).join('');
+  let h=R.P.length?R.P.map((p,i)=>`<div class="suc${i?'':' best'}"><div class="t"><span>${i?i+1:'⭐ 1'} · ${SU_ORG[p.org].replace('⭐ ','')}</span><span>${suDur(p.res.D)}</span></div>${pl(p)}
+    <div class="hint" style="margin:2px 0 0">${p.inv} inventaire${p.inv>1?'s':''} à suivre${p.res.K<o.n?` · ${p.res.K} opérateurs utiles sur ${o.n}`:''}${ok(p.res)}</div>
+    ${p.res.wp>=p.res.mg||p.res.rp>=p.res.mg?`<div class="w">⚠️ Firebase : écritures ${Math.round(p.res.wp*100)} % · lectures ${Math.round(p.res.rp*100)} % (marge ${Math.round(p.res.mg*100)} %)</div>`:`<div class="hint">Firebase : écritures ${Math.round(p.res.wp*100)} % · lectures ${Math.round(p.res.rp*100)} %</div>`}
+    <button class="pri" data-use="${i}">✔ Utiliser</button></div>`).join(''):'<p class="hint" style="font-weight:700">Pas assez d\'opérateurs pour ce périmètre.</p>';
+  if(R.pm.length>1)h+=`<table class="sutb supm"><tr><td>👷</td>${R.pm.map(x=>`<td${x.n===o.n?' class="cur"':''}>${x.n}</td>`).join('')}</tr><tr><td>⏱</td>${R.pm.map(x=>`<td${x.n===o.n?' class="cur"':''}>${x.D==null?'—':suDur(x.D)}</td>`).join('')}</tr></table>`;
+  const b=o.t1?simuBest(o):null;window.__suBest=b&&!b.past?b:null;
+  if(b&&!b.past){const c=b.res,lt=c.late;h+=`<div class="suprop"><b>🎯 Le moins d'opérateurs pour finir avant ${tHM(o.t1)} : ${c.K} opérateur${c.K>1?'s':''}</b>${c.L.map(x=>`<div class="sh"><span>${x.s} <b>${x.k}</b> · ${suDur(x.d)}</span><button data-prep="${x.s}">🆕 Préparer</button></div>`).join('')}
     <div>Fin <b>${tHM(c.fin)}</b> ${lt<=0?`✅ ${suDur(-lt)} d'avance`:`⚠️ ${suDur(lt)} de retard`} · écritures ${Math.round(c.wp*100)} %</div>
     ${b.imp.length?`<p style="margin:4px 0 0;color:var(--ko);font-weight:700">⚠️ Impossible avant 🎯 : ${b.imp.join(', ')} (un seul module prend déjà plus longtemps, même avec 1 opérateur par module).</p>`:''}
     <div class="plr"><button class="pri" id="su-use">✔ Utiliser</button></div>
-    <p class="hint" style="margin:4px 0 0">🆕 Préparer : choisit le shopstock et le 🎯 dans « Nouvel inventaire ». 1 inventaire par shopstock, lancés en même temps.</p></div>`}
+    <p class="hint" style="margin:4px 0 0">1 inventaire par shopstock, lancés en même temps. 🆕 Préparer : choisit le shopstock et le 🎯 dans « Nouvel inventaire ».</p></div>`}
+  else if(b&&b.past)h+='<p class="hint" style="font-weight:700;color:var(--ko)">🎯 L\'heure visée est avant le début.</p>';
+  E.innerHTML=h}
 $('a-simu').addEventListener('toggle',()=>{if($('a-simu').open){drawSimu();suAutoLoad().then(drawSimu)}});
 $('su-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;SU.md=b.dataset.m;if(SU.md==='perso'){const tm=Math.max(0,+SU.tm||0);for(const s of SUO)SU.P[s]={...suAuto(s,tm),...(SU.P[s]||{})}}suSave();drawSimu()};
 $('su-par').addEventListener('change',e=>{const t=e.target;if(t.id==='su-tm'||t.id==='su-mg'){const v=+t.value;if(t.value!==''&&v>=0)SU[t.id==='su-tm'?'tm':'mg']=t.id==='su-mg'?Math.min(100,Math.max(10,v)):Math.min(600,v)}
@@ -1663,8 +1688,11 @@ $('su-par').addEventListener('click',e=>{if(e.target.closest('#su-auto')){SU.md=
 $('su-sh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;SU.sh=SU.sh.includes(s)?SU.sh.filter(x=>x!==s):[...SU.sh,s];suSave();drawSimu()};
 $('su-ops').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const s=b.dataset.s,m=allMods(s).length;SU.k[s]=Math.max(1,Math.min(m,(SU.k[s]||1)+ +b.dataset.d));suSave();drawSimu()};
 ['su-t0','su-t1'].forEach(id=>$(id).addEventListener('change',()=>{SU[id==='su-t0'?'t0':'t1']=$(id).value;suSave();drawSimu()}));
+$('su-nm').parentNode.onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;SU.n=Math.max(1,Math.min(200,(+SU.n||20)+ +b.dataset.n));suSave();drawSimu()};
+$('su-org').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;SU.org=b.dataset.o;suSave();drawSimu()};
 $('su-best').onclick=()=>{SUP=1;drawSimu();const p=$('su-prop');if(p.firstChild)p.scrollIntoView({behavior:'smooth',block:'nearest'})};
-$('su-prop').onclick=e=>{if(e.target.closest('#su-use')){const b=window.__suBest;if(!b)return;Object.assign(SU.k,b.k);suSave();SUP=null;drawSimu();return}
+$('su-prop').onclick=e=>{if(e.target.closest('#su-use')){const b=window.__suBest;if(!b)return;Object.assign(SU.k,b.k);SU.org='par';suSave();SUP=null;drawSimu();return}
+  const u=e.target.closest('[data-use]');if(u){const p=(window.__suProps||{P:[]}).P[+u.dataset.use];if(!p)return;Object.assign(SU.k,p.k);SU.org=p.org;suSave();SUP=null;drawSimu();$('su-res').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const p=e.target.closest('[data-prep]');if(!p)return;const s=p.dataset.prep,sb=[...$('a-shops').children].find(x=>x.textContent===s);if(sb)sb.click();
   if(SU.t1)$('a-obj').value=SU.t1;$('a-prepc').scrollIntoView({behavior:'smooth',block:'start'})};
 $('a-prept').onclick=()=>{S.adm.prepOpen=!S.adm.prepOpen;save();prepFold();if(S.adm.prepOpen)$('a-prepc').scrollIntoView({block:'start'})};
