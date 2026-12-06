@@ -14,7 +14,9 @@
 | ① **Périmètre** : un ou plusieurs shopstocks (Découpe, AMS, Glaçage, ABL, ZUND) | La **répartition** des opérateurs par shopstock |
 | ② **Nombre d'opérateurs** (total) | La **durée** et l'heure de fin, **le plus tôt possible** |
 | | Avec le **rythme de chaque stock** (historique) |
-| | **Firebase ≤ 80 %** du quota du jour (marge max) ; au-delà, le plan est **coupé sur plusieurs jours** |
+| | **Firebase ≤ 80 %** du quota du jour (marge max) |
+
+> 🚫 **« Pas de demain ! »** (Younes, 06/12/2026) : le simulateur ne propose **jamais** de couper l'inventaire sur plusieurs jours. Tout se fait **le même jour**. Si le périmètre dépasse 80 %, voir la question ouverte n° 0 (image `8_pas_de_demain_AB.png`).
 | | **Plusieurs propositions classées** (⭐ meilleure en premier), puis « 🆕 Préparer le plan » |
 
 Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à taper) livré dans la v7.27 : il faut le **remplacer** par ce mode automatique.
@@ -57,7 +59,7 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 | Déjà utilisé aujourd'hui | `fqDayTot()` → `{r, w}` (compteur `pub/q`) | v7.22 / v7.24 |
 | Incident de référence | 05/12 : 57 000 lectures > 50 000 → réservations bloquées (inventaire IWR incomplet) | `BILAN.md` |
 
-👉 **Conséquence clé :** tout le magasin = 12 009 × 1,6 ≈ **19 200 écritures = 96 %** → impossible sous 80 % en un jour. Le plan doit être coupé (ex. jour 1 : Découpe + Glaçage + ABL + ZUND = 72 % ; jour 2 : AMS = 24 %).
+👉 **Conséquence clé :** tout le magasin = 12 009 × 1,6 ≈ **19 200 écritures = 96 %** → au-dessus de la marge de 80 % en un jour. **Couper sur 2 jours est refusé** (« Pas de demain ! ») : il faut soit lever la marge (A), soit réduire les écritures par Galia (B), voir section 6.
 
 ## 4. État du code (branche `v7.27`, pas encore fusionnée)
 
@@ -79,10 +81,9 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 2. ② Opérateurs : ➖ **N** ➕ (le total).
 3. Ligne d'info : « ⚡ rythme de chaque stock (5 derniers inventaires, sinon 9 s) · 🛡️ Firebase max 80 % ».
 4. **Propositions** (cartes classées) :
-   - ⭐ **1 · Le plus rapide sous 80 %** : répartition par shopstock (pastilles « Découpe 15 · Glaçage 3 · … »), durée, ✍️ % ; si > 80 % : **Aujourd'hui / Demain** ;
+   - ⭐ **1 · Le plus rapide** : répartition par shopstock (pastilles « Découpe 11 · AMS 5 · … »), durée, ✍️ % ; **toujours le même jour** (pas de « Demain ») ; en rouge avec consignes si > 80 % ;
    - **2 · Un shopstock après l'autre** (tous ensemble ; 1 seul inventaire à suivre) ;
    - **3 · Plus ou moins d'opérateurs** : tableau N − 5 / N / N + 5 avec le gain en minutes ;
-   - ❌ **Tout aujourd'hui** affiché en rouge s'il dépasse 80 % (pour comprendre, pas proposé).
 5. Bouton **🆕 Préparer le plan ⭐** (pré-remplit Nouvel inventaire : shopstock, et en Réparti peut-être les opérateurs).
 
 ### Calculs proposés
@@ -91,23 +92,23 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 |---|---|
 | Répartir N opérateurs (affectation fixe) | **Glouton min-max** : 1 opérateur par shopstock, puis chaque opérateur suivant va au shopstock dont la durée est la plus longue (sans dépasser 1 opérateur par module). Optimal pour ce problème |
 | Avec **renfort** (si choix B) | Les opérateurs qui ont fini passent sur le shopstock le plus en retard : durée ≈ max(travail total ÷ N, plus long module seul, ex. ABL 45 min) ; à affiner par une petite simulation minute par minute |
-| Marge 80 % | Écritures et lectures (avec ce qui est déjà utilisé aujourd'hui) ≤ 80 % ; sinon découper le périmètre en jours (remplir le jour 1 par les plus gros shopstocks qui tiennent, le reste au jour 2) |
+| Marge 80 % | Écritures et lectures (avec ce qui est déjà utilisé aujourd'hui) ≤ 80 % ; **jamais de découpage en jours** ; si dépassé : selon la question n° 0 |
 | Rythme par stock | historique par shopstock (5 derniers clôturés, ≥ 100 Galia) converti en s / Galia **par opérateur** ; sinon 9 s |
 
 ### Exemple (tout le magasin, 20 opérateurs, 9 s partout)
 
 | Plan | Répartition | Durée | ✍️ |
 |---|---|---|---|
-| ⭐ 1 | Aujourd'hui : Découpe 15 · Glaçage 3 · ABL 1 · ZUND 1 ; demain : AMS 20 | 1 h 16 + 24 min | 72 % + 24 % |
-| 2 | Les 20 ensemble, un shopstock après l'autre (sans AMS) | 1 h 53 | 72 % |
-| 3 | Plan ⭐ avec 15 / 20 / 25 opérateurs | 1 h 43 / 1 h 16 / 59 min | 72 % |
-| ❌ | Tout aujourd'hui : Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 | 1 h 43 | **96 %** |
+| ⭐ 1 (affectation fixe) | Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 | 1 h 43 | **96 %** ⚠️ |
+| 3 | Plan ⭐ avec 15 / 20 / 25 opérateurs (affectation fixe) | 2 h 34 / 1 h 43 / 1 h 21 | 96 % |
+| (ancien, refusé) | ~~Aujourd'hui sans AMS (72 %) + demain AMS~~ | — | « Pas de demain ! » |
 | Renfort (B) | Tout le magasin, 20 opérateurs | ≈ 1 h 30 | 96 % |
 
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
 | # | Question | Options | Recommandation |
 |---|---|---|---|
+| 0 | 🚫 Pas de demain : que faire quand le périmètre dépasse 80 % (tout le magasin = 96 %) ? (`8_pas_de_demain_AB.png`) | **A** marge levée : plan affiché en rouge + consignes (pas de TV, pas de 2e admin, 🧪 analyse le lendemain, aucun autre inventaire) · **B** réduire les écritures par Galia (≈ 1,6 → ≈ 1,25 : moins de mises à jour de présence et de journaux pendant le scan, les scans eux-mêmes intacts) → tout le magasin ≈ 75 % | **B**, avec **A** en attendant |
 | 1 | Un opérateur qui a fini son shopstock… | **A** reste sur son shopstock (affectation fixe) · **B** part en renfort sur le shopstock le plus en retard, l'app le lui dit | **B** (plus rapide, plus réaliste) |
 | 2 | Nouveau simulateur dans la v7.27 (avant fusion) ou en v7.28 ? | v7.27 · v7.28 | Selon l'état de la fusion |
 | 3 | « 🆕 Préparer le plan » en mode Réparti : créer aussi les affectations par opérateur ? | oui · non (shopstock seulement) | À montrer en maquette |
