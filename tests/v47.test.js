@@ -38,6 +38,8 @@ test('clôture avec modules restants : avertissement puis « clôturé incomplet
   await op.click('#pick-plan [data-m="ZZ-Z01"]');await count(op,1);await typeScan(op,'S400710001');await nG(op,1);await op.click('#b-end');await op.waitForSelector('#pick:not(.hide)');
   await op.click('#pick-plan [data-m="ZZ-Z02"]');await op.waitForSelector('#pre:not(.hide)');
   await waitB(adm,/En cours · 1 \/ 7/);
+  // v7.24 : attendre que l'admin ait reçu le module pris par Omar (course de vitesse dans le test)
+  await adm.waitForFunction(()=>/1\s*en cours/.test(document.getElementById('a-stat').textContent),null,{timeout:15000});
   let msg='';adm.once('dialog',d=>{msg=d.message();d.accept()});await adm.click('#a-close');
   assert.match(msg,/1 module en cours et 5 modules à faire[\s\S]*INCOMPLET/);
   await waitB(adm,/Clôturé le .* incomplet/);assert.match(await badge(adm),/1 \/ 7 modules · 6 non faits/);assert.match(await badge(adm),/NON VALIDÉ/);

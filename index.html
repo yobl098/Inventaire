@@ -173,7 +173,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v7.23 · 06/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v7.24 · 06/12/2026</span></h1><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -793,6 +793,7 @@ function fqWrap(F0){const F={...F0},sub=r=>/^inv\/[^/]+\/(m|u|g|q|p)\//.test((r&
     a[i]=s=>{try{if(!s.metadata.fromCache){const n=s.docChanges?s.docChanges().filter(c=>c.type!=='removed').length:1;fq(first&&!n?1:n,0);first=0}}catch(e){}return cb(s)};
     const j=a.findIndex((x,k)=>k>i&&typeof x==='function');if(j>=0){const eb=a[j];a[j]=e=>{fqErr(e);return eb(e)}}else a.push(e=>fqErr(e));return F0.onSnapshot(ref,...a)};
   for(const k of ['getDocs','getDocsFromServer'])if(F0[k])F[k]=q=>F0[k](q).then(r=>{if(!r.metadata.fromCache)fq(Math.max(1,r.size),0);return r},bad);
+  if(F0.getCountFromServer)F.getCountFromServer=q=>F0.getCountFromServer(q).then(r=>{fq(Math.max(1,Math.ceil(r.data().count/1000)),0);return r},bad);/* v7.24 : 1 lecture par 1 000 documents comptés */
   for(const k of ['getDoc','getDocFromServer'])if(F0[k])F[k]=q=>F0[k](q).then(r=>{if(!r.metadata.fromCache)fq(1,0);return r},bad);
   for(const k of ['setDoc','updateDoc','deleteDoc'])F[k]=(ref,...a)=>{fq(sub(ref)?1:0,1);return F0[k](ref,...a).catch(bad)};
   F.addDoc=(ref,...a)=>{fq(0,1);return F0.addDoc(ref,...a).catch(bad)};
@@ -817,7 +818,7 @@ async function qxPut(o){try{const f=await fbase(),uid=await fbUid();await track(
 /* v6.11 : « Terminer » visible chez l'admin (presence u/{uid}.fin ; un nouveau scan reecrit la presence sans fin) */
 async function finPut(){try{const f=await fbase(),uid=await fbUid();await track(f.F.setDoc(D_(S.sess.on.id,'u',uid),{op:slot(),nm:S.sess.nm||slot(),fin:f.F.serverTimestamp(),la:f.F.serverTimestamp()},{merge:true}))}catch(e){}}
 let lastAlive=0;function alive(force){if(!S.sess||!S.sess.on||S.sess.end)return;const now=Date.now();if(!force&&now-lastAlive<120000)return;lastAlive=now;presence()}/* v7.22 : 2 min (au lieu de 1) : moins d'écritures et de lectures chez l'admin et la TV */
-let PRES=[],presUnsub=null;
+let PRES=[],presUnsub=null,MLS='',PRS='';/* v7.24 : MLS / PRS = inventaire dont le suivi live (m/, u/) est à jour depuis le serveur (déclarés avant watchAdm, appelé au démarrage) */
 function drawPres(){document.querySelectorAll('#a-list [data-pres]').forEach(e=>{const o=e.dataset.pres,n=[...new Set(PRES.filter(p=>o===LIB||p.op===o).map(p=>p.nm))];e.textContent=n.length?' · 👤 '+n.join(', '):(S.adm&&S.adm.on?' · en attente du nom':'')})}
 const nextUser=()=>{let n=0;for(const w of (S.adm?S.adm.rows:[])){const m=/^User (\d+)$/.exec(w.op);if(m)n=Math.max(n,+m[1])}return 'User '+(n+1)};
 const isAdm=()=>!!(FX&&FX.auth.currentUser&&FX.auth.currentUser.email);
@@ -899,13 +900,13 @@ async function pFix(force){if(!APS||!S.adm||!S.adm.on||!isAdm()||!ML||!FX)return
   const {F}=FX,a=[];for(const k of fix)a.push(new F.FieldPath('s',k),want[k]?pWant(want[k]):F.deleteField());
   try{await within(F.updateDoc(D_(S.adm.on.id,'p','s'),...a),15000);window.__pfix=(window.__pfix||0)+fix.length;return fix.length}catch(e){return 0}}
 setInterval(()=>pFix(),30e3);window.__pFix=pFix;
-function watchAdm(){if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={};if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
-  presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>({uid:d.id,...d.data()}));drawPres();pubNames();drawStatut();if(ML)drawOps()},()=>{});
+function watchAdm(){MLS=PRS='';if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={};if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
+  presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>({uid:d.id,...d.data()}));if(!q.metadata.fromCache)PRS=id;drawPres();pubNames();drawStatut();if(ML)drawOps()},()=>{});
   if(invUnsub)invUnsub();INVD=null;invUnsub=F.onSnapshot(D_(id),d=>{if(!S.adm.on||S.adm.on.id!==id)return;INVD=d.exists()?d.data():null;drawStatut();pubNames();drawLbl();if(ML)drawOps()},()=>{});
   qcaUnsub=F.onSnapshot(F.collection(db,'inv',id,'q'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;QCA={};q.forEach(d=>QCA[d.id]=d.data());drawQc()},()=>{});
   if(lblUnsub)lblUnsub();LBL=[];LBLH=null;lblUnsub=F.onSnapshot(F.query(F.collection(db,'inv',id,'g'),F.where('src','in',['Texte','Saisi'])),q=>{if(!S.adm.on||S.adm.on.id!==id)return;LBL=q.docs.map(d=>d.data());drawLbl()},()=>{});
   psUnsub=F.onSnapshot(D_(id,'p','s'),d=>{if(S.adm.on&&S.adm.on.id===id)APS=d.exists()?((d.data()||{}).s||{}):null},()=>{});
-  ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
+  ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));if(!q.metadata.fromCache)MLS=id;drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
 let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
 const expMods=()=>{const e=new Map();for(const w of S.adm.rows)for(const m of listMods(w.c))e.set(m.id,w.op);return e};
 /* v6.6 : redessin en direct sans perdre le defilement (on gardait la vue de gauche) */
@@ -927,7 +928,7 @@ const opName=op=>{const n=[...new Set(PRES.filter(p=>p.op===op).map(p=>p.nm))];r
 /* v4.2 : Excel consolide directement depuis la base (meme format que la consolidation par fichiers) */
 $('a-oxls').onclick=async()=>{const E0=$('a-err');E0.style.color='var(--ko)';if(!window.XLSX){E0.textContent='Excel indisponible (connexion ?).';return}if(!S.adm.on||!isAdm())return;
   const b=$('a-oxls');b.disabled=true;E0.style.color='var(--ink)';E0.textContent='Lecture de la base…';
-  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.collection(db,'inv',id,'g')),30000),E=expMods(),M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';
+  try{const {F,db}=FX,id=S.adm.on.id,q=await colSync(id,'g'),E=expMods(),M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';E0.textContent='📦 Galia : '+csMsg(q);
     const nm=x=>x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op,ts=t=>t&&t.toDate?t.toDate():null;
     const gal=q.docs.map(d=>{const x=d.data(),t=ts(x.t);return {g:String(x.g),m:x.e,op:nm(x),src:x.src||'',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):''}}).sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g));
     const cnt=new Map();gal.forEach(x=>cnt.set(x.m,(cnt.get(x.m)||0)+1));let okN=0,ecN=0,enc=0,todo=0;
@@ -943,20 +944,55 @@ $('a-oxls').onclick=async()=>{const E0=$('a-err');E0.style.color='var(--ko)';if(
     add('Galia',[['N° Galia','Module','Opérateur','Source','Date','Heure','Temps lecture (s)'],...gal.map(x=>[x.g,x.m,x.op,x.src,x.d,x.h,x.rt])],[12,12,22,8,12,10,16]);
     {const q=window.__qcf;if(q&&q.f!=null)add('Contrôle qualité',[['Fiabilité (%)',q.f],['Galia retrouvés',q.OK],['Manquants au contrôle',q.MI],['En trop au contrôle',q.EX],['Modules contrôlés',Object.values(QCA).filter(x=>x.st==='ok').length],[],['N° Galia','Module','Constat'],...q.miss.map(([g,m])=>[g,m,'manquant au contrôle']),...q.ext.map(([g,m])=>[g,m,'en trop au contrôle'])],[22,12,22])}
     add('Anomalies',[['Type','Détail'],...an,...(!an.length?[['—','Aucune anomalie']]:[])],[22,70]);
-    E0.textContent='';shareXlsx(`inventaire_consolide_${S.adm.i}.xlsx`,wbBlob(wb),m=>{E0.style.color='var(--ok)';E0.textContent=m+(valid?' · VALIDÉ':' · NON VALIDÉ')})}
+    const cm='📦 Galia : '+csMsg(q);E0.textContent='';shareXlsx(`inventaire_consolide_${S.adm.i}.xlsx`,wbBlob(wb),m=>{E0.style.color='var(--ok)';E0.textContent=m+(valid?' · VALIDÉ':' · NON VALIDÉ')+' · '+cm})}
   catch(x){E0.style.color='var(--ko)';E0.textContent='Lecture de la base impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
 /* v4.4 : fichier d'analyse JSON (inventaire + modules + Galia + presences + journaux de chaque telephone) */
 $('a-ojson').onclick=async()=>{const E0=$('a-err');if(!S.adm.on||!isAdm())return;const b=$('a-ojson');b.disabled=true;E0.style.color='var(--ink)';E0.textContent='Lecture de la base…';
   try{const {F,db}=FX,id=S.adm.on.id,ms=t=>t&&t.toMillis?t.toMillis():t??null,col=async n=>(await within(F.getDocs(F.collection(db,'inv',id,n)),30000)).docs.map(d=>({id:d.id,...d.data()}));
-    const inv=(await within(F.getDoc(D_(id)),15000)).data()||{},[m,g,u,d,q]=await Promise.all([col('m'),col('g'),col('u'),col('d'),col('q')]);
+    /* v7.24 : Galia et journaux depuis la copie de l'appareil (seuls les nouveaux sont lus) ; modules et opérateurs depuis le suivi live déjà à jour sur ce téléphone */
+    const cs=async n=>{const r=await colSync(id,n);CSR[n]=r;return r.docs.map(x=>({id:x.id,...x.data()}))},CSR={};
+    const inv=(await within(F.getDoc(D_(id)),15000)).data()||{},[m,g,u,d,q]=await Promise.all([MLS===id?Promise.resolve(ML.slice()):col('m'),cs('g'),PRS===id?Promise.resolve(PRES.map(({uid,...r})=>({id:uid,...r}))):col('u'),cs('d'),col('q')]);
     const fix=o=>{const r={};for(const k in o)r[k]=o[k]&&o[k].toMillis?o[k].toMillis():o[k];return r};
     const out={app:document.getElementById('ver').textContent,exporte:new Date().toISOString(),inventaire:{no:inv.no,dt:inv.dt,mode:inv.mode,shops:inv.shops,open:inv.open,nbModules:(inv.mods||[]).length,ops:inv.ops||{}},
       repartition:S.adm.rows.map(w=>({op:w.op,modules:listMods(w.c).map(x=>x.id)})),modules:m.map(fix),galia:g.map(fix),operateurs:u.map(fix),
       qc:inv.qc||null,controles:q.map(fix),/* v7.13 : contrôle qualité pour la compétence d'analyse */journaux:d.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({...fix(x),decalageHorloge_s:x.t&&x.ct?Math.round((x.ct-ms(x.t))/1000):null}))};
-    const name=`analyse_${S.adm.i}.json`;E0.textContent='';shareXlsx(name,new Blob([JSON.stringify(out)],{type:'application/json'}),msg=>{E0.style.color='var(--ok)';E0.textContent=msg+` · ${d.length} lot(s) de journal`})}
+    const name=`analyse_${S.adm.i}.json`;E0.textContent='';shareXlsx(name,new Blob([JSON.stringify(out)],{type:'application/json'}),msg=>{E0.style.color='var(--ok)';E0.textContent=msg+` · ${d.length} lot(s) de journal · 📦 Galia : ${csMsg(CSR.g)}`})}
   catch(x){E0.style.color='var(--ko)';E0.textContent='Lecture impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}};
 /* v4.6 : suivi compact (operateurs, modules en cours + 3 derniers valides, reste replie) ; preparation repliee apres publication */
 const tms=t=>t&&t.toMillis?t.toMillis():typeof t==='number'?t:0;
+/* v7.24 : copies gardées sur l'appareil admin (IndexedDB « inv_kv ») : Galia g/ et journaux d/ (documents jamais modifiés, seulement créés ou supprimés),
+   liste des inventaires, étiquettes des inventaires clôturés. Sans IndexedDB (navigation privée) : tout est relu comme avant. */
+let KVP=null;const KVM={};
+function kvDb(){if(KVP)return KVP;KVP=new Promise(r=>{try{const q=indexedDB.open('inv_kv',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});return KVP}
+async function kvGet(k){if(k in KVM)return KVM[k];const d=await kvDb();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function kvSet(k,v){KVM[k]=v;const d=await kvDb();if(!d)return;try{const t=d.transaction('c','readwrite');v==null?t.objectStore('c').delete(k):t.objectStore('c').put(v,k)}catch(e){}}
+async function kvKeys(){const d=await kvDb();if(!d)return Object.keys(KVM);return new Promise(r=>{try{const q=d.transaction('c').objectStore('c').getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}
+/* dates Firestore → {__t: ms} pour la copie, et retour en vraies dates à la lecture */
+const kvEnc=v=>v&&v.toMillis&&typeof v.toMillis==='function'?{__t:v.toMillis()}:Array.isArray(v)?v.map(kvEnc):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,kvEnc(x)])):v;
+const kvDec=v=>v&&typeof v==='object'?('__t' in v&&Object.keys(v).length===1?FX.F.Timestamp.fromMillis(v.__t):Array.isArray(v)?v.map(kvDec):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,kvDec(x)]))):v;
+const KVMAX={g:8,d:60,lb:30};
+async function kvPrune(pre){const n=KVMAX[pre];if(!n)return;const K=(await kvKeys()).filter(k=>String(k).startsWith(pre+':'));if(K.length<=n)return;const A=[];for(const k of K){const v=await kvGet(k);A.push([k,(v&&v.at)||0])}A.sort((a,b)=>b[1]-a[1]).slice(n).forEach(([k])=>{delete KVM[k];kvSet(k,null)})}
+/* colSync(id, 'g' | 'd') : 1re fois tout est lu et gardé ; ensuite seuls les documents créés depuis (t > dernier − 5 min) sont lus, puis le NOMBRE exact
+   de documents est demandé à la base (count) : s'il ne correspond pas à la copie (Galia retiré, module libéré…), tout est relu → résultat toujours exact */
+const CSB={};async function colSync(id,sub){const k=sub+':'+id;while(CSB[k])await CSB[k];let done;CSB[k]=new Promise(r=>done=r);
+  try{const {F,db}=FX,col=F.collection(db,'inv',id,sub),C=await kvGet(k);let D=C&&C.d?{...C.d}:null,how='full',nw=0;
+    if(D&&F.getCountFromServer){const q=await within(F.getDocs(F.query(col,F.where('t','>',F.Timestamp.fromMillis(Math.max(0,(C.mx||0)-300e3))))),30000);
+      q.docs.forEach(d=>{if(!D[d.id])nw++;D[d.id]=kvEnc(d.data())});const n=(await within(F.getCountFromServer(col),15000)).data().count;
+      if(n===Object.keys(D).length)how='inc';else D=null}
+    if(!D){const q=await within(F.getDocs(col),30000);D={};q.docs.forEach(d=>D[d.id]=kvEnc(d.data()));nw=q.size}
+    let mx=0;for(const x of Object.values(D)){const t=x.t&&x.t.__t;if(t>mx)mx=t}
+    await kvSet(k,{d:D,mx,at:Date.now()});kvPrune(sub);
+    const docs=Object.entries(D).map(([i,v])=>{const o=kvDec(v);return {id:i,data:()=>o}});const r={docs,size:docs.length,forEach:f=>docs.forEach(f),how,nw};window.__cs=window.__cs||[];window.__cs.push({k,how,nw,n:docs.length});return r}
+  finally{delete CSB[k];done()}}
+const csMsg=r=>r.how==='inc'?`${r.size} lus · ${r.nw} nouveau${r.nw>1?'x':''} depuis la base, le reste gardé sur cet appareil`:`${r.size} lus dans la base (gardés sur cet appareil pour la prochaine fois)`;
+window.__colSync=colSync;window.__kv={get:kvGet,mem:KVM};window.__invList=()=>invList();
+/* v7.24 : liste des inventaires gardée sur l'appareil : seuls les inventaires ouverts, publiés depuis 2 jours ou encore ouverts la dernière fois sont relus ; tout est relu une fois par semaine */
+async function invList(){const {F,db}=FX,col=F.collection(db,'inv'),C=await kvGet('invl'),now=Date.now();let D,how='full';
+  if(C&&C.d&&now-(C.full||0)<7*864e5){D={...C.d};how='inc';const [a,b]=await Promise.all([within(F.getDocs(F.query(col,F.where('open','==',true))),30000),within(F.getDocs(F.query(col,F.where('ct','>=',(C.at||0)-2*864e5))),30000)]);
+    const seen=new Set();for(const q of [a,b])q.docs.forEach(d=>{seen.add(d.id);D[d.id]=kvEnc(d.data())});
+    for(const k of Object.keys(C.d).filter(k=>!seen.has(k)&&C.d[k].open!==false)){const d=await within(F.getDoc(D_(k)),15000);if(d.exists())D[k]=kvEnc(d.data());else delete D[k]}}
+  else{const q=await within(F.getDocs(col),30000);D={};q.docs.forEach(d=>D[d.id]=kvEnc(d.data()))}
+  await kvSet('invl',{d:D,at:now,full:how==='full'?now:C.full});window.__invl=how;return Object.entries(D).map(([id,v])=>({id,...kvDec(v)}))}
 const dur=ms=>{if(!(ms>0))return '—';const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
 /* v6.5 : operateur touche dans le tableau → panneau de ses modules (a liberer si besoin) */
 let OPSEL=null;
@@ -1047,7 +1083,7 @@ function histOne(d,M){const sh=(d.shops||[]).join(' + ')||'?',L=M.filter(x=>x.st
   const ct=tms(d.ct)||t0||0,closed=d.open===false,val=closed&&ok===exp&&!ec;
   return {id:d.id,no:d.no||d.id.slice(0,16),dt:d.dt||'',ct,sh,mode:d.mode||'',cb:d.cb||'',exp,done:L.length,ok,ec,enc:M.filter(x=>x.st==='encours').length,g,du,t0:isFinite(t0)?t0:0,gm:du?g/(du/60e3):0,sgo:(()=>{let sd=0,sg=0;for(const o of ops.values()){if(o.d){sd+=o.d;sg+=o.g}}return sg?sd/1000/sg:null})(),ops:[...ops.values()].sort((a,b)=>b.g-a.g),closed,val}}
 async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').disabled=true;E.innerHTML='<p class="hint">⏳ Lecture de l\'historique…</p>';
-  try{const {F,db}=FX,q=await within(F.getDocs(F.collection(db,'inv')),30000),docs=q.docs.map(d=>({id:d.id,...d.data()})),R=[];
+  try{const {F,db}=FX,docs=await invList(),R=[];/* v7.24 : liste gardée sur l'appareil */
     /* v7.22 : ② les verrous d'un inventaire CLÔTURÉ ne changent plus → gardés sur ce téléphone (inv_hc) : seuls les inventaires ouverts / nouveaux sont relus */
     const HC=fqLoad('inv_hc')||{},flat=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&v.toMillis?v.toMillis():v}return r},ck=d=>d.open===false?String(tms(d.closedAt)||1):'';let hn=0;
     for(let i=0;i<docs.length;i+=6){const part=docs.slice(i,i+6);const ms=await Promise.all(part.map(d=>{const c=ck(d);if(c&&HC[d.id]&&HC[d.id].c===c){hn++;return HC[d.id].m}
@@ -1138,7 +1174,7 @@ function phHTML(){if(!PH)return `<div class="mgrp" style="margin-top:14px">🔍 
 function phDet(c,T){return `<table class="otab htab phd"><thead><tr><th>Phase</th><th>${esc(c.nm)}</th><th>Équipe</th></tr></thead><tbody>${[...PHS,['entre','🗺️ Entre deux modules','','mod']].map(p=>{const a=c.U[p[0]],b=T.U[p[0]];if(a==null)return '';const bad=b&&a/b>=1.3,good=b&&a/b<=.8;
   return `<tr><td>${p[1]}</td><td><b class="${bad?'kdn':good?'kup':''}">${f1(a)}</b> <span class="hint">${phU(p[0]).replace(' / ','/')}</span></td><td>${f1(b)}</td></tr>`}).join('')}</tbody></table><p class="hint" style="margin:4px 0 0">${c.mods} modules · ${c.n} Galia · rouge = 30 % plus lent que l'équipe, vert = 20 % plus rapide</p>`}
 const PHC={};async function loadPhase(){const K=(HIST||[]).filter(h=>h.done&&h.g>=KPI_MIN&&h.du),b=$('a-hph');if(b){b.disabled=true;b.textContent=`⏳ Lecture des journaux (0 / ${K.length})…`}
-  try{const {F,db}=FX,LG=[];for(let i=0;i<K.length;i+=6){const part=K.slice(i,i+6);const r=await Promise.all(part.map(h=>PHC[h.id]?Promise.resolve(PHC[h.id]):within(F.getDocs(F.collection(db,'inv',h.id,'d')),30000).then(q=>{const v=q.docs.map(x=>x.data());if(h.closed)PHC[h.id]=v;return v})));/* v7.22 : journaux des inventaires clôturés gardés en mémoire (2e analyse sans relire) */r.forEach(x=>LG.push(...x));if(b)b.textContent=`⏳ Lecture des journaux (${Math.min(i+6,K.length)} / ${K.length})…`}
+  try{const {F,db}=FX,LG=[];for(let i=0;i<K.length;i+=6){const part=K.slice(i,i+6);const r=await Promise.all(part.map(h=>PHC[h.id]?Promise.resolve(PHC[h.id]):colSync(h.id,'d').then(q=>{const v=q.docs.map(x=>x.data());if(h.closed)PHC[h.id]=v;return v})/* v7.24 : journaux gardés sur l'appareil, seuls les nouveaux lots sont lus */));/* v7.22 : journaux des inventaires clôturés gardés en mémoire (2e analyse sans relire) */r.forEach(x=>LG.push(...x));if(b)b.textContent=`⏳ Lecture des journaux (${Math.min(i+6,K.length)} / ${K.length})…`}
     PH=phaseOps(LG)}catch(e){PH={err:e.message||String(e)}}drawHist()}
 window.__phase=LG=>{PH=phaseOps(LG);drawHist();return PH};/* tests */
 /* v7.8 : ⑥ fiche de formation d'un operateur (image a partager) : son s/Galia vs l'equipe, sa convergence, ses phases vs l'equipe, 3 conseils */
@@ -1266,10 +1302,12 @@ function drawLbl(){const c=$('a-lbl');if(!c)return;const vis=!!(S.adm&&S.adm.on&
   const b=$('a-lbla');if(b)b.onclick=()=>{LBLALL=1;drawLbl()}}
 let LBLALL=0;
 async function lblHist(){const I=$('a-lbli'),B=$('a-lblh');if(!isAdm())return;B.disabled=true;I.textContent='⏳ Lecture des inventaires précédents…';
-  try{const {F,db}=FX,cur=S.adm.on.id,q=await within(F.getDocs(F.collection(db,'inv')),30000);
-    const docs=q.docs.filter(d=>d.id!==cur).map(d=>({id:d.id,t:tms(d.data().ct)||tms(d.data().t)||0})).sort((a,b)=>b.t-a.t).slice(0,20),H=new Map();
-    for(let i=0;i<docs.length;i+=6){const part=docs.slice(i,i+6),rs=await Promise.all(part.map(d=>within(F.getDocs(F.query(F.collection(db,'inv',d.id,'g'),F.where('src','in',['Texte','Saisi']))),30000)));
-      rs.forEach(r=>{const seen=new Set();r.forEach(d=>{const k=keyG(d.data().g);if(!seen.has(k)){seen.add(k);H.set(k,(H.get(k)||0)+1)}})})}
+  try{const {F,db}=FX,cur=S.adm.on.id,all=await invList();
+    const docs=all.filter(d=>d.id!==cur).map(d=>({id:d.id,t:tms(d.ct)||tms(d.t)||0,c:d.open===false?tms(d.closedAt)||1:0})).sort((a,b)=>b.t-a.t).slice(0,20),H=new Map();let lh=0;
+    /* v7.24 : étiquettes d'un inventaire CLÔTURÉ gardées sur l'appareil (lb:<id>, valables tant que la date de clôture ne change pas) */
+    const one=async d=>{if(d.c){const c=await kvGet('lb:'+d.id);if(c&&c.c===d.c){lh++;return c.g}}const r=await within(F.getDocs(F.query(F.collection(db,'inv',d.id,'g'),F.where('src','in',['Texte','Saisi']))),30000),g=r.docs.map(x=>String(x.data().g));if(d.c){await kvSet('lb:'+d.id,{c:d.c,g,at:Date.now()});kvPrune('lb')}return g};
+    for(let i=0;i<docs.length;i+=6){const part=docs.slice(i,i+6),rs=await Promise.all(part.map(one));
+      rs.forEach(r=>{const seen=new Set();r.forEach(g=>{const k=keyG(g);if(!seen.has(k)){seen.add(k);H.set(k,(H.get(k)||0)+1)}})})}window.__lbh=lh;
     LBLH=H;drawLbl();I.textContent+=` (${docs.length} inventaire${docs.length>1?'s':''} précédent${docs.length>1?'s':''} comparé${docs.length>1?'s':''})`}
   catch(e){I.textContent='Comparaison impossible : '+(e.message||e)}finally{B.disabled=false}}
 window.__lblH=m=>{LBLH=new Map(Object.entries(m));drawLbl()};
@@ -1286,13 +1324,15 @@ const fqOps=()=>PRES.reduce((a,p)=>({r:a.r+((p.fq||{}).r||0),w:a.w+((p.fq||{}).w
 let FQDAY=null,FQDT=0,FQPW=-1e9,FQIW=0;
 async function fqDayLoad(force){if(!adminOpen||!isAdm())return;if(!force&&Date.now()-FQDT<5*60e3){drawFbq();return}FQDT=Date.now();const {F,db}=FX,d0=fqDay0();
   try{const [q,pq]=await Promise.all([within(F.getDocs(F.query(F.collection(db,'inv'),F.where('ct','>=',d0))),15000),within(F.getDoc(F.doc(db,'pub','q')),15000)]),pd=pq.exists()?pq.data():{};
-    FQDAY={d:FQD(),inv:q.docs.map(x=>({id:x.id,...x.data()})),dev:pd.d===FQD()?{...(pd.a||{})}:{}};await fqPush(pd.d)}catch(e){}drawFbq()}
+    FQDAY={d:FQD(),inv:q.docs.map(x=>({id:x.id,...x.data()})),dev:pd.d===FQD()?{...(pd.a||{})}:{},iq:pd.d===FQD()?{...(pd.i||{})}:{}};await fqPush(pd.d)}catch(e){}drawFbq()}
 async function fqPush(d){if(!FX||!isAdm())return;if(d===FQD()&&FQL.r-FQPW<200&&FQL.w-FQPW<200)return;FQPW=Math.min(FQL.r,FQL.w);const o={r:FQL.r,w:FQL.w,t:Date.now()},{F,db}=FX;
   try{await within(F.setDoc(F.doc(db,'pub','q'),{d:FQD(),a:{[fqDev]:o}},d===FQD()?{merge:true}:undefined),10000);if(FQDAY)FQDAY.dev[fqDev]=o}catch(e){}}
-/* compteur de l'inventaire suivi (somme des téléphones) gardé dans inv.fbq pour le total des autres appareils et des jours suivants (au plus tous les 1 000) */
-function fqInvW(){if(!S.adm||!S.adm.on||!isAdm()||!INVD)return;const s=fqOps();if(!s.r||s.r-FQIW<1000)return;FQIW=s.r;FX.F.updateDoc(D_(S.adm.on.id),{fbq:{r:s.r,w:s.w,t:Date.now()}}).catch(()=>{})}
+/* compteur de l'inventaire suivi (somme des téléphones) gardé pour le total des autres appareils admin (au plus tous les 1 000)
+   v7.24 : écrit dans pub/q (i.<inventaire>), lu seulement par les appareils admin, au lieu du document de l'inventaire (inv.fbq) que suivent en direct
+   tous les téléphones des opérateurs et l'écran TV (chaque mise à jour leur coûtait une lecture) ; seulement quand pub/q est déjà celui du jour */
+function fqInvW(){if(!S.adm||!S.adm.on||!isAdm()||!INVD||!FQDAY||FQDAY.d!==FQD())return;const s=fqOps();if(!s.r||s.r-FQIW<1000)return;FQIW=s.r;const id=S.adm.on.id,o={r:s.r,w:s.w,t:Date.now()},{F,db}=FX;(FQDAY.iq=FQDAY.iq||{})[id]=o;F.setDoc(F.doc(db,'pub','q'),{d:FQD(),i:{[id]:o}},{merge:true}).catch(()=>{})}
 function fqDayTot(){const D=FQDAY;if(!D||window.__noFq)return null;/* __noFq : anciens tests (base de test partagée) */const cur=S.adm&&S.adm.on&&S.adm.on.id,o={r:0,w:0,L:[],a:{r:0,w:0}};
-  for(const x of D.inv){let v,k='m';if(x.id===cur&&PRES.some(p=>p.fq))v=fqOps();else if(x.fbq)v=x.fbq;else{v=fqPre((x.mods||[]).length,Object.keys(x.ops||{}).length||(x.mode==='libre'?8:1));k='e'}
+  for(const x of D.inv){let v,k='m';if(x.id===cur&&PRES.some(p=>p.fq))v=fqOps();else if((D.iq||{})[x.id])v=D.iq[x.id];else if(x.fbq)v=x.fbq;/* v7.24 : pub/q (i), inv.fbq = inventaires d'avant la v7.24 */else{v=fqPre((x.mods||[]).length,Object.keys(x.ops||{}).length||(x.mode==='libre'?8:1));k='e'}
     o.r+=v.r;o.w+=v.w;o.L.push({no:x.no||x.id.slice(0,16),sh:(x.shops||[]).join(', '),r:v.r,w:v.w,k,cur:x.id===cur})}
   const dv={...D.dev,[fqDev]:{r:FQL.r,w:FQL.w}};for(const k in dv){o.a.r+=dv[k].r||0;o.a.w+=dv[k].w||0}o.r+=o.a.r;o.w+=o.a.w;o.p=Math.max(o.r/FBQ.r,o.w/FBQ.w);return o}
 const fqReset=()=>hhm(fqDay0()+864e5);
@@ -1349,7 +1389,7 @@ try{$('a-qcp').value=localStorage.getItem('inv_qcp')||'5'}catch(e){$('a-qcp').va
 $('a-lblh').onclick=lblHist;$('a-lblx').onclick=()=>{const R=lblRows();if(!R.length||!window.XLSX)return;const wb=XLSX.utils.book_new(),sh=XLSX.utils.aoa_to_sheet([['N° Galia','Module','Lu par','Opérateur','Date','Heure','Vu (inventaires)'],...R.map(r=>[r.g,r.e||'',r.src==='Saisi'?'Saisi à la main':'Texte (OCR)',r.op,r.t?new Date(r.t).toLocaleDateString('fr-FR'):'',r.t?hm(r.t):'',LBLH?r.vu:''])]);sh['!cols']=[{wch:12},{wch:12},{wch:16},{wch:22},{wch:12},{wch:8},{wch:16}];XLSX.utils.book_append_sheet(wb,sh,'À réimprimer');shareXlsx(`etiquettes_a_reimprimer_${S.adm.i}.xlsx`,wbBlob(wb),m=>{$('a-lbli').textContent=m})};
 try{$('a-simh').value=localStorage.getItem('inv_simh')||''}catch(e){}$('a-simh').oninput=()=>{try{localStorage.setItem('inv_simh',$('a-simh').value)}catch(e){}drawSim(window.__prev)};
 /* v4.9 : classement de l'equipe (Galia / min sur le temps passe dans ses modules, sans penalite) → image PNG a partager */
-async function rankData(){const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.collection(db,'inv',id,'g')),30000),E=expMods(),by=new Map();
+async function rankData(){const {F,db}=FX,id=S.adm.on.id,q=await colSync(id,'g'),E=expMods(),by=new Map();
   const nmOf=x=>x.nm||x.op||'?';
   for(const x of ML||[]){if(!E.has(x.id)||(x.st!=='ok'&&x.st!=='ecart'))continue;const k=x.op;const o=by.get(k)||{nm:nmOf(x),n:0,d:0,ec:0,rt:[]};const d=tms(x.t1)-tms(x.t0);if(d>0&&d<3*3600e3)o.d+=d;o.n+=x.n||0;if(x.st==='ecart')o.ec++;by.set(k,o)}
   q.forEach(d=>{const x=d.data(),o=by.get(x.op);if(o&&typeof x.rt==='number')o.rt.push(x.rt)});
