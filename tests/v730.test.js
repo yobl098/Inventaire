@@ -12,8 +12,8 @@ test('calcul détaillé : Galia, modules, contrôle, écarts, écritures', async
     const c=S.calc(o),z=S.calc({...o,sh:['ZUND']});
     const a=S.auto('AMS',30);S.setA({'AMS':{gm:16.6,r:9,e:4,n:2}});const b=S.auto('AMS',30);
     return {G:c.G,D:c.L[0].d,gm:c.L[0].gm,zw:z.w,zd:z.D,mg:c.mg,a,b}});
-  assert.equal(r.G,6505);assert.ok(Math.abs(r.gm-6400/409)<1e-9,'Galia / module = total ÷ 409');
-  assert.ok(Math.abs(r.D-41*(6400/409*7+30)*1.15*1000)<1,'⌈409 ÷ 10⌉ modules × (Galia × 7 s + 30 s) × (1 + 5 % + 10 %)');
+  assert.equal(r.G,6505);assert.ok(Math.abs(r.gm-6400/379)<1e-9,'Galia / module = total ÷ 379 (v8.1 : CN retiré)');
+  assert.ok(Math.abs(r.D-38*(6400/379*7+30)*1.15*1000)<1,'⌈379 ÷ 10⌉ modules × (Galia × 7 s + 30 s) × (1 + 5 % + 10 %)');
   assert.equal(r.zd,7*(15*7+30)*1000,'ZUND : 1 opérateur, 7 modules, sans contrôle ni écart');
   assert.equal(r.zw,Math.round(105*1.2+7*5),'1,2 écriture / Galia + 5 / module');assert.equal(r.mg,.8);
   assert.deepEqual(r.a,{g:112*27,s:6,e:5,q:10,n:0},'sans historique : capacité max, 6 s, 5 %, 10 % (calage v8.0)');
@@ -22,19 +22,19 @@ test('calcul détaillé : Galia, modules, contrôle, écarts, écritures', async
 
 test('écran : Auto grisé, Personnalisé, total Galia → par module, orange, Revenir à Auto, capacité max', async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
-  await adm.click('#a-simu>summary');await txt(adm,'#su-tot',/Total 12.009 Galia/);
+  await adm.click('#a-simu>summary');await txt(adm,'#su-tot',/Total 11.469 Galia/);
   assert.ok(await adm.evaluate(()=>document.querySelector('#su-mode [data-m="auto"]').classList.contains('on')));
   assert.equal(await adm.isDisabled('#su-par [data-s="Découpe"][data-f="g"]'),true,'Auto : cases grisées');
-  await txt(adm,'#su-par',/÷ 409 mod\. =18 \/ mod\./);
+  await txt(adm,'#su-par',/÷ 379 mod\. =18 \/ mod\./);
   await adm.click('#su-mode [data-m="perso"]');assert.equal(await adm.isDisabled('#su-par [data-s="Découpe"][data-f="g"]'),false);
   await adm.fill('#su-par [data-s="Découpe"][data-f="g"]','6400');await adm.dispatchEvent('#su-par [data-s="Découpe"][data-f="g"]','change');
-  await txt(adm,'#su-par',/÷ 409 mod\. =15,6 \/ mod\.[\s\S]*auto 7.362/);await txt(adm,'#su-tot',/Total 11.047 Galia/);
+  await txt(adm,'#su-par',/÷ 379 mod\. =16,9 \/ mod\.[\s\S]*auto 6.822/);await txt(adm,'#su-tot',/Total 11.047 Galia/);
   assert.ok(await adm.evaluate(()=>document.querySelector('#su-par [data-s="Découpe"][data-f="g"]').classList.contains('ch')),'case changée en orange');
   await adm.fill('#su-par [data-s="AMS"][data-f="s"]','8');await adm.dispatchEvent('#su-par [data-s="AMS"][data-f="s"]','change');
   await adm.fill('#su-mg','70');await adm.dispatchEvent('#su-mg','change');await txt(adm,'#su-res',/marge de 70 %|Lectures/);
   assert.equal(await adm.evaluate(()=>JSON.parse(localStorage.getItem('inv_simu')).P['Découpe'].g),6400,'gardé sur le téléphone');
   if(process.env.SHOT)await adm.locator('#a-simu').screenshot({path:process.env.SHOT+'/v730_simu.png'});
-  await adm.click('#su-auto');await txt(adm,'#su-tot',/Total 12.009 Galia/);assert.equal(await adm.isDisabled('#su-par [data-s="AMS"][data-f="s"]'),true);
+  await adm.click('#su-auto');await txt(adm,'#su-tot',/Total 11.469 Galia/);assert.equal(await adm.isDisabled('#su-par [data-s="AMS"][data-f="s"]'),true);
   await adm.click('#su-sh [data-s="Découpe"]');await adm.click('#su-max');
   assert.ok(await adm.evaluate(()=>document.querySelector('#su-mode [data-m="perso"]').classList.contains('on')));await txt(adm,'#su-tot',/Total 4.647 Galia/);
 });

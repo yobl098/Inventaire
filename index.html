@@ -159,6 +159,8 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .plan .hr{display:flex;gap:3px;align-items:center}.plan .hr small{width:calc(34px*var(--z));text-align:right}.plan .hk{margin-bottom:8px}
 .plan .m.x{background:light-dark(#f1f0ec,#262626);color:light-dark(#b5b3ab,#666);cursor:default}.plan h4.x{background:#c9c7bf;cursor:default}.plan .gap{height:calc(24px*var(--z))}
 .plan .pz.bot{align-items:stretch}.plan .pv.bot .cols{flex:1}.plan .pv.bot .col small{margin-top:auto}.plan .pv.bot h4{margin:4px 0 0}
+.plan .pz.dn{align-items:stretch}.plan .pz.dn .cols{flex:1}.plan .pz.dn .col small{margin-bottom:auto}
+.plan .pv.ph{align-self:stretch;justify-content:center;border:2.5px dashed #94a3b8;border-radius:10px;color:var(--mute);font-weight:800;font-size:calc(12px*var(--z));text-align:center;line-height:1.25;background:repeating-linear-gradient(45deg,light-dark(#f1f5f9,#1d1d1d) 0 6px,transparent 6px 12px);cursor:default}.plan .pv.ph b{display:block}
 .plan .box{border:3px solid var(--ink);border-radius:6px;padding:calc(12px*var(--z)) calc(14px*var(--z))}
 .plan .lgrid{display:grid;grid-template-columns:max-content max-content;width:max-content}
 .plan .zone-l{padding:calc(12px*var(--z)) calc(14px*var(--z));border-color:var(--ink);border-style:solid;border-width:0}
@@ -191,6 +193,14 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .tvr .tvop.top{font-size:2.5vw;background:#262a33;border-left:.35vw solid #f6c400;border-radius:.4vw}.tvop.top .md .tvw{font-size:1.5vw}.tvop.top>b{color:#f6c400;font-size:2.7vw}.tvw.lm{color:#8fd3a5}.tvw em{font-style:normal;color:#ffb44d}
 .tvchr{background:#f6c400;color:#000;border-radius:.8vw;text-align:center;padding:.2vw;display:block!important;border:0!important}.tvchr small{display:block;font-size:1.1vw;font-weight:800}.tvchr b{font:900 5vw/1.05 "Barlow Condensed",sans-serif}
 .tvspd{background:#2e7d32;border-radius:.8vw;text-align:center;padding:.3vw;margin:.7vw 0;display:block!important;border:0!important}.tvspd.off{background:#8a5a00}.tvspd small{display:block;font-size:1.1vw}.tvspd b{font:900 3vw/1.1 "Barlow Condensed",sans-serif}
+/* v8.1 : vue plant de l'écran TV */
+.tvsvg{width:100%;height:calc(100vh - 9vw);display:block}.tvpb{padding:.6vw!important}.tvst,.tvsc{cursor:pointer}
+.tvpk{display:grid;grid-template-columns:1.5fr 1fr .8fr .8fr;gap:.6vw;margin-bottom:.8vw}.tvpk>div{background:#262626;border-radius:.8vw;text-align:center;padding:.4vw}.tvpk small{display:block;font-size:1vw;color:#a9a9a3}.tvpk b{font:800 2.8vw/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}.tvpk .tvchr{background:#f6c400}.tvpk .tvchr small{color:#000}.tvpk .tvchr b{font-size:2.8vw}
+.tvsc{display:flex;align-items:center;gap:1vw;background:#262626;border-left:.6vw solid var(--c);border-radius:.8vw;padding:.6vw 1vw;margin-bottom:.6vw}.tvsc .n{font-size:1.5vw;font-weight:900;width:9vw;line-height:1.25}.tvsc .mid{flex:1;min-width:0}.tvsc>b{font:900 2.6vw "Barlow Condensed",sans-serif;width:6vw;text-align:right;white-space:nowrap}
+.tvsc .bar{height:.7vw;border-radius:.4vw;background:#111;overflow:hidden;margin-bottom:.3vw}.tvsc .bar i{display:block;height:100%}.tvsc .meta{font-size:1vw;color:#cbd5e1}.tvpill{display:inline-block;border-radius:.6vw;padding:0 .6vw;font-size:.9vw;font-weight:900;color:#111}
+.tvpr h3{font-size:2vw;margin:.4vw 0 .6vw}.tvpk .tvchr{display:block!important}
+.tvtip{background:#fde047;color:#111;border-radius:.8vw;padding:.6vw 1vw;font-weight:800;font-size:1.2vw;margin-top:.4vw}
+.tvbk{width:auto;font-size:1.4vw;font-weight:900;background:#2563eb;color:#fff;border:0;border-radius:.6vw;padding:.3vw 1vw;margin-right:1.2vw;min-height:0;cursor:pointer}
 .tvfr{margin-top:1vw;font-size:1.3vw}.tvfr .fb{position:relative;height:1.1vw;background:#333;border-radius:.6vw;margin:2.2vw .8vw 3.2vw}.tvfr .fd{position:absolute;left:0;top:0;height:100%;background:#4fd17a;border-radius:.6vw}.tvfr .fv{position:absolute;top:0;height:100%;background:repeating-linear-gradient(90deg,#1565c0 0 .6vw,#1e88e5 .6vw 1.2vw)}
 .tvfr .fp{position:absolute;top:-.3vw;height:1.7vw;width:.25vw;transform:translateX(-50%)}.tvfr .fm{position:absolute;bottom:1.5vw;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:1.2vw;line-height:1.15}.tvfr .fm.b{bottom:auto;top:1.5vw}.tvfr .fm b{font-size:1.6vw}.tvfr .fx{text-align:center;font-weight:800;font-size:1.4vw}.tvfr .fx.g{color:#4fd17a}.tvfr .fx.r{color:#ff7a70}.tvw{display:table;font-style:normal;font-size:1.25vw;margin-top:.25vw;color:#a9a9a3;font-weight:600}.tvw.enc{background:#f6c400;color:#141414;border-radius:.4vw;padding:.05vw .5vw;font-weight:800}.tvw.pz{color:#ffb44d}.tvw.fin{color:#7fb6ff}.tvnw{color:#a9a9a3!important;font-size:1.2vw!important}
 .tvnone{grid-column:1/-1;text-align:center;align-self:center;font-size:3vw;color:#a9a9a3}
@@ -205,7 +215,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.0 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.1 · 06/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -517,7 +527,7 @@ $('op').value=S.op;$('op').addEventListener('input',e=>{S.op=e.target.value.trim
 /* ---- Plans d'adresses (v2.5) : rack -> [modules cote 1, modules cote 2] ---- */
 const SH={'Glaçage':{GA:[4,0],GB:[5,5],GC:[5,5],GD:[5,5],GE:[6,6],GF:[6,6]},'ZUND':{ZZ:[7]},
   'AMS':{AA:[5,5],AB:[5,5],AC:[5,5],AD:[5,5],AE:[5,5],AF:[5,5],AG:[5,5],AH:[5,5],AI:[4,4],AJ:[4,4],AK:[4,4],AL:[4,4]},
-  'Découpe':{CA:[15,15],CB:[15,15],CC:[15,15],CD:[13,13],CE:[15,15],CF:[15,15],CG:[15,15],CH:[15,13],CI:[15,15],CJ:[15,15],CK:[15,15],CL:[14,13],CM:[13,15],CN:[15,15]}};
+  'Découpe':{CA:[15,15],CB:[15,15],CC:[15,15],CD:[13,13],CE:[15,15],CF:[15,15],CG:[15,15],CH:[15,13],CI:[15,15],CJ:[15,15],CK:[15,15],CL:[14,13],CM:[13,15]}}/* v8.1 : rack CN retiré (pas encore construit) → place vide 🚧 sur le plan (LAY ph) */;
 const pad2=n=>String(n).padStart(2,'0');
 function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];const R=SH[shop]||{},out=[];
   for(const rk in R){if(rk==='ZZ'){for(let n=1;n<=R[rk][0];n++)out.push({rk,dr:'ZZ',id:'ZZ-Z'+pad2(n)});continue}
@@ -526,7 +536,7 @@ function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];con
 /* v3.3 : plans fideles aux schemas (contour, ordre, decalages) ; o = cases vides en tete (GA), x = rack d'un autre shopstock affiche grise */
 /* v4.8 : Glacage + Zund comme sur le terrain : ZZ a gauche puis GF → GA, demi-racks et nom du rack en dessous, Z01 = F01 = E01, D/C/B/A decales d'une case (A01 = B01) */
 const GZ_O={GD:1,GC:1,GB:1,GA:1};
-const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1,desc:1,sr:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1,desc:1,sr:1},'Découpe':{v:Object.keys(SH['Découpe']).reverse(),sr:1}/* v5.5 : CN à gauche → CA à droite, demi-rack 2 à gauche, 1 à droite */,'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[2,1]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[2,1]],['AF',[2,1]],['AE',[2,1]]]},sh:['AL','AK','AJ','AI']}};
+const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1,desc:1,sr:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1,desc:1,sr:1},'Découpe':{v:Object.keys(SH['Découpe']),desc:1,dn:1,phr:1/* v8.1 : plan tourné de 180° : CA1 à l'extrême gauche → CM, puis places vides CN et CO1 à droite ; 01 en bas (colonnes calées en bas) */,ph:[['CN','pas<br>encore<br>construit',1],['CO1','futur<br>demi-<br>rack',.55]]}/* v5.5 : CN à gauche → CA à droite, demi-rack 2 à gauche, 1 à droite */,'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[2,1]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[2,1]],['AF',[2,1]],['AE',[2,1]]]},sh:['AL','AK','AJ','AI']}};
 function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
 function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
   const L=LAY[shop],lab=m=>m.rk==='ZZ'?'Z'+m.id.slice(-2):m.rk[1]+m.id.slice(-2),cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${lab(m)}</div>`,
@@ -536,8 +546,8 @@ function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div clas
       od=ms=>L.desc?[...ms].reverse():ms,sd=r=>L.sr?sides(r).reverse():sides(r),/* v4.9 : Glacage + Zund, numeros decroissants de haut en bas (positions inchangees) */
       vr=r=>pv(`<h4 data-r="${r}">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sd(r).map(s=>cl(`<small data-d="${s.d}">${r==='ZZ'?'':s.d}</small>`,gap(r)+od(s.ms).map(cell).join(''))).join('')}</div>`),
       xr=r=>pv(`<h4 class="x">${r==='ZZ'&&B?'ZZ · Zund':r}</h4>`,`<div class="cols">${sd(r).map(s=>cl(`<small>${r==='ZZ'?'':s.d}</small>`,gap(r)+od(s.ms).map(m=>`<div class="m x">${lab(m)}</div>`).join(''))).join('')}</div>`),
-      xs=(L.x||[]).map(xr).join(''),vs=L.v.map(vr).join('');
-    return `<div class="pz box${B?' bot':''}">${L.pre?xs+vs:vs+xs}</div>`}
+      xs=(L.x||[]).map(xr).join(''),ph=(L.ph||[]).map(([r,t,w])=>`<div class="pv ph" style="width:calc(${Math.round(80*w)}px*var(--z))"><b>${r}</b>🚧<br>${t}</div>`).join('')/* v8.1 : places vides (CN, CO1) */,vs=L.phr?L.v.map(vr).join('')+ph:ph+L.v.map(vr).join('');
+    return `<div class="pz box${B?' bot':''}${L.dn?' dn':''}">${L.pre?xs+vs:vs+xs}</div>`}
   const zone=(k,list)=>`<div class="zone-l z-${k}">${list.map(([r,ord])=>{const sd=sides(r);return `<div class="hk2${L.sh.includes(r)?' sh':''}"><h4 data-r="${r}">${r}</h4><div>${ord.map(o=>sd.find(s=>s.d===r+o)).filter(Boolean).map(s=>`<div class="hr"><small data-d="${s.d}">${s.d}</small>${(L.rev?[...s.ms].reverse():s.ms).map(cell).join('')}</div>`).join('')}</div></div>`}).join('')}</div>`;
   return `<div class="lgrid"><div></div>${zone('tr',L.L.tr)}${zone('bl',L.L.bl)}${zone('br',L.L.br)}</div>`}
 function tapIds(e,shop){const t=e.target.closest('[data-m],[data-d],[data-r]');if(!t)return null;const all=allMods(shop);
@@ -1966,9 +1976,12 @@ function tvData(inv,L0,P,now){now=now||Date.now();const E=new Map((inv.mods||[])
 window.__tvData=tvData;
 /* v7.21 : ligne « ou ? » sous le nom dans le classement live */
 function tvW(w,now,lm){if(!(w&&w.k==='enc')&&lm)return`<i class="tvw lm">✅ ${esc(lm)}${w&&w.k==='pause'?` <em>· ⏸ ${w.m} min</em>`:w&&w.k==='fin'?' <em>· 🏁</em>':''}</i>`;if(!w)return'';if(w.k==='enc')return`<i class="tvw enc">📍 ${esc(w.id)} · ${w.pre!=null&&w.pre!==''?w.pre+' boxes':'comptage…'}</i>`;return w.k==='fin'?'<i class="tvw fin">🏁 terminé</i>':w.k==='pause'?`<i class="tvw pz">⏸ inactif ${w.m} min</i>`:'<i class="tvw">🗺️ choisit son module…</i>'}
-function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now(),clk=`🕗 ${hm(now)}`,inv=TV.inv;
+function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now();let clk=`🕗 ${hm(now)}`,inv=TV.inv,tL=TV.L,tP=TV.P;
   if(!inv){e.innerHTML=`<div class="th"><span>📺 Inventaire Galia</span><span>${clk}</span></div><div class="tvnone">💤 Pas d'inventaire lancé en ce moment<br><small style="font-size:1.6vw">L'écran se met à jour tout seul dès qu'un inventaire est lancé.</small></div>`;return}
-  const d=tvData(inv,TV.L,TV.P,now),sc=v=>v==null?'—':v.toFixed(1).replace('.',',')+' s',pv=d.pv&&!d.pv.wait?d.pv:null,md=['🥇','🥈','🥉'];window.__tv=d;
+  /* v8.1 : écran par défaut = vue plant (plusieurs shopstocks) ou écran du stock (un seul) ; toucher → tvGo */
+  {const shs=inv.shops||[],v=TVV||(shs.length>1?'plant':shs[0]||'plant');if(v==='plant'){tvPlant(e,inv,now);return}
+   if(shs.length>1){const x=tvShop(inv,tL,tP,v);inv=x.inv;tL=x.L;tP=x.P}clk=`<button id="tv-back" class="tvbk">🏭 Vue plant</button>${clk}`}
+  const d=tvData(inv,tL,tP,now),sc=v=>v==null?'—':v.toFixed(1).replace('.',',')+' s',pv=d.pv&&!d.pv.wait?d.pv:null,md=['🥇','🥈','🥉'];window.__tv=d;
   const head=`<div class="th"><span><span class="tvlv${d.k==='closed'?' cl':''}">${d.k==='closed'?'🔒 CLÔTURÉ':'● LIVE'}</span>Inventaire ${esc((inv.shops||[]).join(' · '))} · ${esc(inv.no||'')}</span><span>${clk}</span></div>`;
   const fin=d.k==='closed'?`<div class="tvfin">${d.valid?'<b style="color:#4fd17a">✓ VALIDÉ</b>':'<b style="color:#ff7a70">✗ NON VALIDÉ</b>'}<br>⏱ ${d.end&&d.start?dur(d.end-d.start):'—'} (${hm(d.start)} → ${hm(d.end)})</div>`
     :d.k==='done'?`<div class="tvfin"><b style="color:#4fd17a">🎉 Terminé !</b><br>⏱ ${dur(d.end-d.start)}</div>`
@@ -1997,6 +2010,54 @@ window.__tvFrise=tvFrise;
 function tvFit(){const w=$('tv-pl');if(!w)return;const ps=[...w.querySelectorAll('.plan')];if(!ps.length)return;const W=w.clientWidth,H=Math.max(100,innerHeight*.27/ps.length);
   ps.forEach(p=>{p.style.transform='';const sw=p.scrollWidth||1,sh=p.scrollHeight||1,k=Math.min(W/sw,H/sh,2.2);p.style.transform=`scale(${k})`;p.style.height=sh*k+'px';p.style.width=sw+'px'})}
 addEventListener('resize',()=>{if(TVL)tvFit()});
+/* v8.1 : écran TV en 2 écrans : 🏭 vue plant (process + shopstocks, statut de chaque stock) → toucher un stock → l'écran TV de ce stock seul ; « 🏭 Vue plant » ou retour tout seul après 30 s.
+   Inventaire d'un seul stock : l'écran du stock s'ouvre directement. Plan dessiné d'après le layout de l'usine (coordonnées du plan papier → SVG). */
+let TVV=null,TVVt=0;/* TVV : null = écran par défaut, 'plant' ou un shopstock ; TVVt : minuterie du retour */
+const PL={X0:30,Y0:400,K:684/1410,SC:{'Découpe':'#3b82f6','AMS':'#a855f7','Glaçage':'#f472b6','ZUND':'#f97316','ABL':'#d4a373'},E:{'Découpe':'✂️','AMS':'🟣','Glaçage':'🔵','ZUND':'✂️','ABL':'🟤'},
+  C:{todo:'#64748b',run:'#eab308',ok:'#22c55e',ko:'#ef4444',out:'#475569'},ST:{todo:'⏸ Pas commencé',run:'⏳ En cours',ok:'✅ Validé',ko:'⚠️ Écart',out:'hors inventaire'},
+  proc:[['Coupe|Production Lectra',70,440,1076,350,22],['Atelier|Maintenance',1176,436,218,278,15,[[1176,436],[1394,436],[1394,714],[1258,714],[1258,790],[1176,790]]],['Coupe|Production Lectra',70,820,544,428,16],
+    ['Production|Glaçage',976,820,170,262,13],['Production|Perforeuse',1176,866,218,216,13],['Production|ABL',1288,744,106,118,11],['Production|ZUND',1220,1112,174,174,13],
+    ['Production|Animation',752,1300,194,360,15,[[644,1112],[946,1112],[946,1660],[752,1660],[752,1252],[644,1252]]],['Production|Animation',976,1112,214,392,15]],
+  corr:[[40,410,1380,22],[40,1748,1380,22],[40,410,22,1360],[1398,410,22,1360],[40,794,1244,22],[1262,718,22,98],[1262,718,158,22],[618,816,22,436],[950,816,22,932],[1150,410,22,676],[618,1086,780,22],[1194,1108,22,182]],
+  stk:{'Découpe':{x:70,y:1256,w:678,h:488},'AMS':{x:976,y:1290,w:418,h:454,poly:[[1194,1290],[1394,1290],[1394,1744],[976,1744],[976,1508],[1194,1508]]},'Glaçage':{x:696,y:820,w:250,h:262},'ZUND':{x:644,y:820,w:48,h:262,thin:1},'ABL':{x:1176,y:820,w:108,h:42,flat:1}}};
+const plP=(x,y,w,h)=>[(x-PL.X0)*PL.K,(y-PL.Y0)*PL.K,(w||0)*PL.K,(h||0)*PL.K].map(v=>+v.toFixed(1));
+/* un inventaire limité à un shopstock (modules, verrous, présence des opérateurs de ce stock) */
+function tvShop(inv,L,P,sh){const S=new Set(allMods(sh).map(m=>m.id)),mods=(inv.mods||[]).filter(id=>S.has(id)),L2=L.filter(x=>S.has(x.id)),nm=x=>String(x.nm||x.op||'?').trim().toLowerCase(),N=new Set(L2.map(nm));
+  return {inv:{...inv,shops:[sh],mods},L:L2,P:P.filter(p=>N.has(nm(p)))}}
+function tvStock(d){return d.k==='closed'?(d.valid?'ok':'ko'):d.N&&d.done===d.N?(d.ec?'ko':'ok'):d.done+d.enc?'run':'todo'}
+function tvStocks(inv,L,P,now){return Object.keys(PL.stk).map(sh=>{if(!(inv.shops||[]).includes(sh))return {sh,st:'out'};const x=tvShop(inv,L,P,sh),d=tvData(x.inv,x.L,x.P,now),pv=d.pv&&!d.pv.wait?d.pv:null;
+  return {sh,d,st:tvStock(d),ops:new Set(x.L.map(y=>String(y.nm||y.op||'').trim().toLowerCase()).filter(Boolean)).size,fin:d.N&&d.done===d.N&&d.end?'fini '+hm(d.end):pv?hm(pv.fin):'—'}})}
+function tvPlantSVG(S){let s='';const R=(x,y,w,h,f,k,rx)=>{const[a,b,c,d]=plP(x,y,w,h);return`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="${rx||6}" fill="${f}" stroke="${k}" stroke-width="2"/>`},pts=p=>p.map(([x,y])=>plP(x,y).slice(0,2).join(',')).join(' ');
+  s+=R(30,400,1400,1380,'#0b1428','#334155',12);
+  for(const[x,y,w,h]of PL.corr){const[a,b,c,d]=plP(x,y,w,h);s+=`<rect x="${a-1.5}" y="${b-1.5}" width="${c+3}" height="${d+3}" fill="#22d3ee"/>`}
+  for(const[x,y,w,h]of PL.corr){const[a,b,c,d]=plP(x,y,w,h);s+=`<rect x="${a+.5}" y="${b+.5}" width="${c-1}" height="${d-1}" fill="#0e4f63"/>`}
+  for(const[n,x,y,w,h,fs,poly]of PL.proc){s+=poly?`<polygon points="${pts(poly)}" fill="#16213a" stroke="#2a3a5c" stroke-width="2" stroke-linejoin="round"/>`:R(x,y,w,h,'#16213a','#2a3a5c');
+    const[a,b,c,d]=plP(x,y,w,poly?200:h),[l1,l2]=n.split('|');s+=`<text x="${a+c/2}" y="${b+d/2-fs*.15}" fill="#8ea3c7" font-size="${fs*.75}" font-weight="700" text-anchor="middle">${l1} :</text><text x="${a+c/2}" y="${b+d/2+fs*.95}" fill="#8ea3c7" font-size="${fs}" font-weight="800" text-anchor="middle">${l2}</text>`}
+  {const[a,b,c,d]=plP(762,1668,170,72);s+=`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="4" fill="#0284c7"/><text x="${a+c/2}" y="${b+d/2-3}" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">point départ</text><text x="${a+c/2}" y="${b+d/2+9}" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">d'alimentation</text>`}
+  for(const k of S){const g=PL.stk[k.sh],[a,b,c,d]=plP(g.x,g.y,g.w,g.h),out=k.st==='out',col=PL.C[k.st],th=out?'#475569':PL.SC[k.sh],gid='tvg'+k.sh.replace(/\W/g,''),p=out?0:k.d.pct;
+    s+=`<g class="tvst" data-tvs="${k.sh}"${out?' opacity=".55"':''}><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th}" stop-opacity=".5"/><stop offset="1" stop-color="${th}" stop-opacity=".22"/></linearGradient></defs>`;
+    s+=g.poly?`<polygon points="${pts(g.poly)}" fill="url(#${gid})" stroke="${th}" stroke-width="4" stroke-linejoin="round"/>`:`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="8" fill="url(#${gid})" stroke="${th}" stroke-width="4"/>`;
+    const cx=g.poly?plP(1185,0)[0]:a+c/2,cy=g.poly?plP(0,1610)[1]:b+d/2;
+    if(g.thin)s+=`<circle cx="${cx}" cy="${b+10}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${cy+6}" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(-90 ${cx} ${cy+6})" dominant-baseline="middle">ZUND ${out?'':p+'%'}</text>`;
+    else if(g.flat)s+=`<circle cx="${a+8}" cy="${cy}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${cx+5}" y="${cy+1}" fill="#fff" font-size="9" font-weight="900" text-anchor="middle" dominant-baseline="middle">ABL ${out?'':k.d.done+'/'+k.d.N}</text>`;
+    else{const big=c>150&&!g.poly,pw=big?96:74,px=g.poly?plP(986,0)[0]:a+6,py=g.poly?plP(0,1520)[1]:b+6;
+      s+=`<rect x="${px}" y="${py}" width="${pw}" height="${big?20:16}" rx="8" fill="${col}"/><text x="${px+pw/2}" y="${py+(big?14:11.5)}" fill="#0b1428" font-size="${big?11:9}" font-weight="900" text-anchor="middle">${PL.ST[k.st]}</text>`;
+      s+=`<text x="${cx}" y="${cy-(big?34:20)}" fill="#fff" font-size="${big?24:14}" font-weight="900" text-anchor="middle">${PL.E[k.sh]} ${k.sh}</text>`;
+      if(!out){s+=`<text x="${cx}" y="${cy+(big?8:2)}" fill="#fff" font-size="${big?38:20}" font-weight="900" text-anchor="middle">${p} %</text><text x="${cx}" y="${cy+(big?32:16)}" fill="#e2e8f0" font-size="${big?14:9}" font-weight="700" text-anchor="middle">${k.d.done} / ${k.d.N}${big?' mod.':''} · 👷 ${k.ops}${k.d.ec?' · ⚠️ '+k.d.ec:''}</text>`;
+        const bx=g.poly?plP(980,0)[0]:a+6,bw=g.poly?plP(1390,0)[0]-bx:c-12;s+=`<rect x="${bx}" y="${b+d-16}" width="${bw}" height="9" rx="4.5" fill="#0b1428aa"/><rect x="${bx}" y="${b+d-16}" width="${(bw*p/100).toFixed(1)}" height="9" rx="4.5" fill="${col}"/>`}}
+    s+='</g>'}
+  return `<svg class="tvsvg" viewBox="0 0 684 680" preserveAspectRatio="xMidYMid meet">${s}</svg>`}
+function tvPlant(e,inv,now){const d=tvData(inv,TV.L,TV.P,now),pv=d.pv&&!d.pv.wait?d.pv:null,S=tvStocks(inv,TV.L,TV.P,now),I=S.filter(k=>k.st!=='out');window.__tv=d;window.__tvS=S;
+  e.innerHTML=`<div class="th"><span><span class="tvlv${d.k==='closed'?' cl':''}">${d.k==='closed'?'🔒 CLÔTURÉ':'● LIVE'}</span>🏭 Plant · ${esc(inv.no||'')}</span><span>🕗 ${hm(now)}</span></div>
+   <div class="tb tvpb">${tvPlantSVG(S)}</div>
+   <div class="tb tvpr"><div class="tvpk"><div class="tvchr"><small>⏱ DURÉE</small><b id="tv-chr">00:00:00</b></div><div><small>${d.k==='run'?'⏳ Fin prévue':'🏁 Fin'}</small><b style="color:#ffb44d">${d.k==='run'?(pv?hm(pv.fin):'—'):d.end?hm(d.end):'—'}</b></div><div><small>Plant</small><b>${d.pct} %</b></div><div><small>Écarts</small><b style="color:${d.ec?'#ff7a70':'#4fd17a'}">${d.ec}</b></div></div>
+    <h3>📋 Statut par shopstock</h3>${I.map(k=>`<div class="tvsc" data-tvs="${k.sh}" style="--c:${PL.SC[k.sh]}"><div class="n" style="color:${PL.SC[k.sh]}">${k.sh}<br><span class="tvpill" style="background:${PL.C[k.st]}">${PL.ST[k.st]}</span></div>
+     <div class="mid"><div class="bar"><i style="width:${k.d.pct}%;background:${PL.C[k.st]}"></i></div><div class="meta">${k.d.done} / ${k.d.N} modules · 👷 ${k.ops} · ${k.d.ec?'⚠️ '+k.d.ec+' écart'+(k.d.ec>1?'s':''):'0 écart'} · 🏁 ${k.fin}</div></div><b style="color:${PL.C[k.st]}">${k.d.pct} %</b></div>`).join('')}
+    <div class="tvtip">👆 Toucher un stock (sur le plan ou sa carte) → son écran</div></div>`;
+  TVC={start:d.start,end:d.k==='run'?0:d.end||now};tvChr()}
+function tvGo(v){TVV=v;clearTimeout(TVVt);TVVt=setTimeout(()=>{TVV=null;tvDraw()},30e3);tvDraw()}
+window.__tvGo=tvGo;window.__tvSet=(inv,L,P)=>{TV={id:'test',inv,L:L||[],P:P||[],un:[]};tvDraw()};/* accès de test */
+document.addEventListener('click',ev=>{if(!TVL)return;const t=ev.target.closest('[data-tvs],#tv-back');if(!t)return;tvGo(t.id==='tv-back'?'plant':t.dataset.tvs)});
 /* v7.12 : ⑥ controle qualite (choix de Younes : % de modules fixe par l'admin) : modules valides tires au hasard (inv.qc.mods),
    rescannes par un AUTRE operateur ; scans de controle gardes a part (pas de doublon, rien dans g/), resultat dans q/{module} : {gl[], n, pre, st} */
 let QCM={},QCU=null,QCIU=null;
