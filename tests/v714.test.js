@@ -6,9 +6,9 @@ const rows=()=>JSON.stringify(JSON.parse(localStorage.getItem('inv_galia_v1')).a
 async function openOn(t,no){const tel=await adminLogin(t);
   assert.doesNotMatch(await tel.textContent('#a-inv'),new RegExp(no+'(?![\\d])'));/* v8.3 : n° sans stock = début du n° de brouillon (HHMMSS) */
   await tel.click('#a-hload');await tel.waitForSelector('#a-hres table',{timeout:20000});
-  await tel.click(`#a-hres tr[data-hi*="${no}"]`);await tel.waitForSelector('#a-hres [data-hopen]');
+  await tel.click(`#a-hres tr[data-hi^="${no}-"]:not([data-hi^="${no}-${"ZUND"}-"])`);/* v8.4 : id = n° + clé ; INV-…-HHMM ne doit pas prendre INV-…-HHMM-ZUND du test précédent */await tel.waitForSelector('#a-hres [data-hopen]');
   await tel.click('#a-hres [data-hopen]');
-  await tel.waitForFunction(no=>document.getElementById('a-inv').textContent.includes(no),no,{timeout:15000});
+  await tel.waitForFunction(no=>document.getElementById('a-inv').textContent.includes(no+' '),no,{timeout:15000});/* v8.4 : n° exact (pas le début du n° de brouillon) */
   return tel}
 for(const mode of ['libre','reparti'])test(`${mode} : créé sur le PC, ouvert ici sur le téléphone avec les commandes admin`,async t=>{
   const pc=await adminLogin(t);await pc.click(`#a-mode [data-v="${mode}"]`);
