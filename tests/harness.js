@@ -25,7 +25,8 @@ async function openApp({camera=false,storage=null,hash="",search="",admin=false,
   if(storage)await ctx.addInitScript(s=>{if(!sessionStorage.__init){localStorage.setItem('inv_galia_v1',s);sessionStorage.__init=1}},JSON.stringify(storage));
   if(admin)await ctx.addInitScript(()=>sessionStorage.setItem('inv_admin','1'));
   await ctx.addInitScript(l=>{if(!sessionStorage.__lang){localStorage.setItem('inv_lang',l);sessionStorage.__lang=1}},lang);
-  const page=await ctx.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await ctx.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);if(process.env.ERRLOG)require('fs').appendFileSync(process.env.ERRLOG,'PAGEERROR '+(process.env.NODE_TEST_CONTEXT?'':'')+e.message+' | '+(e.stack||'').split('\n').slice(1,3).join(' ')+'\n')});
+  if(process.env.ERRLOG)page.on('console',m=>{if(m.type()==='error')require('fs').appendFileSync(process.env.ERRLOG,'CONSOLE '+m.text().slice(0,300)+'\n')});/* v8.0 : relevé des erreurs JS de toute la suite (ERRLOG=fichier) */
   await page.goto(`http://localhost:${port}/index.html${search}${hash}`);await page.waitForFunction(()=>!!window.XLSX);
   return {page,browser,errors}}
 async function startInventory(page,{shop,rack='',demi='',mod=''}){await page.click(`#shops >> text=${shop}`);
