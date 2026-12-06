@@ -6,21 +6,21 @@ const txt=(p,sel,re,ms=20000)=>p.waitForFunction(([s,r])=>new RegExp(r).test((do
 
 test('calcul : 3 organisations, répartition min-max, ± opérateurs', async (t) => {
   const adm=await adminLogin(t);
-  const r=await adm.evaluate(()=>{const S=window.__simu;S.setA({});const sh=['Découpe','AMS','Glaçage','ABL','ZUND'],P={};for(const s of sh)P[s]=S.auto(s,30);
-    const o={sh,k:{},P,tm:30,mg:80,t0:0},R=S.props(o,20),m=x=>Math.round(x/60e3);
+  const r=await adm.evaluate(()=>{const S=window.__simu;S.setA({});const sh=['Découpe','AMS','Glaçage','ABL','ZUND'],P={};for(const s of sh)P[s]=S.auto(s,45);
+    const o={sh,k:{},P,tm:45,mg:80,t0:0},R=S.props(o,20),m=x=>Math.round(x/60e3);
     return {P:R.P.map(p=>[p.org,m(p.res.D),p.res.K]),par:R.P.find(p=>p.org==='par').k,pm:R.pm.map(x=>[x.n,m(x.D)]),few:S.props(o,3).P.map(p=>p.org),
       one:S.props({...o,sh:['AMS']},6).P.map(p=>[p.org,m(p.res.D)]),ser:m(S.calc({...o,k:{'Découpe':20,'AMS':20,'Glaçage':20,'ABL':1,'ZUND':7},org:'ser'}).D)}});
-  // 7 s / Galia + 30 s / module, +10 % contrôle +5 % écarts, capacité max
-  assert.deepEqual(r.P,[['mix',107,20],['par',114,20],['ser',142,20]],'⭐ mixte 1 h 47 · en même temps 1 h 54 · en série 2 h 22');
-  assert.deepEqual(r.par,{'Découpe':11,'AMS':5,'Glaçage':2,'ABL':1,'ZUND':1});
-  assert.deepEqual(r.pm,[[15,143],[20,107],[25,88]]);assert.deepEqual(r.few.sort(),['mix','ser'],'3 opérateurs < 5 shopstocks : pas de « en même temps »');
-  assert.equal(r.one.length,2,'un seul shopstock : en même temps = en série');assert.equal(r.ser,142);
+  // 6 s / Galia + 45 s / module (calage v8.0), +10 % contrôle +5 % écarts, capacité max
+  assert.deepEqual(r.P,[['mix',104,20],['par',111,20],['ser',133,20]],'⭐ mixte 1 h 44 · en même temps 1 h 51 · en série 2 h 13');
+  assert.deepEqual(r.par,{'Découpe':12,'AMS':4,'Glaçage':2,'ABL':1,'ZUND':1});
+  assert.deepEqual(r.pm,[[15,139],[20,104],[25,85]]);assert.deepEqual(r.few.sort(),['mix','ser'],'3 opérateurs < 5 shopstocks : pas de « en même temps »');
+  assert.equal(r.one.length,2,'un seul shopstock : en même temps = en série');assert.equal(r.ser,133);
 });
 
 test('écran : opérateurs au total, propositions, Utiliser', async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
   await adm.click('#a-simu>summary');await txt(adm,'#su-n',/^20$/);
-  await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte1 h 47[\s\S]*2 inventaires à suivre[\s\S]*2 · En même temps1 h 54[\s\S]*Découpe 11[\s\S]*3 · En série \(un par un\)2 h 22/);
+  await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte1 h 44[\s\S]*2 inventaires à suivre[\s\S]*2 · En même temps1 h 51[\s\S]*Découpe 12[\s\S]*3 · En série \(un par un\)2 h 13/);
   await txt(adm,'#su-prop',/⚠️ Firebase : écritures 95 %/);
   if(process.env.SHOT)await adm.locator('#a-simu').screenshot({path:process.env.SHOT+'/v80_simu.png'});
   await adm.click('#su-np');await txt(adm,'#su-n',/^21$/);await adm.click('#su-nm');await adm.click('#su-nm');await txt(adm,'#su-n',/^19$/);

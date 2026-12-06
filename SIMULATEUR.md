@@ -1,6 +1,6 @@
 # Bilan : 🧮 simulateur d'inventaire (06/12/2026)
 
-> **Version :** l'app est en **v7.30** : le mode **🤖 Auto / ✏️ Personnalisé** et le modèle détaillé (Galia du stock, s / Galia, s / module, % écart, % recomptage, marge) sont **codés** (section « Mode ✏️ Personnalisé »). Reste à coder : les **propositions automatiques** (⭐ mixte, série, parallèle, ± opérateurs) à partir d'un nombre total d'opérateurs, en **v7.31**. Règle (choix B de Younes) : la version augmente à chaque demande de fusion.
+> **Version :** l'app est en **v8.0** : simulateur **complet** = ⚙️ réglages 🤖 Auto / ✏️ Personnalisé (v7.30) + **👷 opérateurs au total → ⭐ propositions** Mixte / En même temps / En série + ± 5 opérateurs (v8.0), calé sur les 4 derniers grands inventaires (section « Rejeu »).
 
 > **À lire au début d'une nouvelle discussion consacrée au simulateur.** Ce fichier complète `CLAUDE.md` (règles, modes 💡 / 🛠️, branche, lien de fusion). Les images sont dans `docs/simulateur/`.
 >
@@ -196,6 +196,30 @@ En haut des réglages, un interrupteur **🤖 Auto (historique) | ✏️ Personn
 - Boutons **↩ Revenir à Auto** et **📦 Tout en capacité max** (pire cas).
 - Réglages gardés sur le téléphone (`localStorage`, comme `inv_simu`), aucune lecture Firebase en plus.
 - Toutes les propositions (⭐ mixte, série, parallèle, ± opérateurs) se recalculent à chaque changement.
+
+### Rejeu des 4 derniers grands inventaires (v8.0, image `14_rejeu_4_inventaires.png`)
+
+| Inventaire | Stock | Modules | Galia | 👷 | ⏱ Réel | 🧮 Prévu | Écart |
+|---|---|---|---|---|---|---|---|
+| INV-20261204-673 | Découpe | 88 | 1 240 | 7 | 27 min | 28 min | +3 % |
+| INV-20261205-IWR | Découpe | 256 (sur 379) | 3 662 | 9 | 61 min | 63 min | +3 % |
+| INV-20261205-FOY | AMS | 112 | 1 860 | 9 | 40 min | 31 min | −21 % |
+| INV-20261205-0J2 | AMS | 112 | 1 862 | 6 | 34 min | 46 min | +37 % |
+
+- Temps d'un module mesuré (phases des journaux) : compter 10–17 s, caméra 5–9 s, valider 3–6 s, entre 2 modules 15–24 s → **38 à 50 s** ; par Galia (lire + manipuler) **3,0 à 3,8 s**.
+- Défauts V8 : **6 s / Galia + 45 s / module** (même résultat que 7 s + 30 s à 14–17 Galia / module, plus juste pour ABL et quand les Galia / module changent).
+- Découpe : prévu à 3 % près. AMS dépend de l'équipe (6 opérateurs rapides = 34 min, 9 opérateurs = 40 min) : le mode 🤖 Auto prend le rythme des 5 derniers inventaires de chaque stock.
+- IWR complet (379 modules, 9 opérateurs) aurait pris ≈ 1 h 34.
+
+### Propositions V8 (tout le magasin, 20 opérateurs, 🤖 Auto sans historique : capacité max, 6 s, 45 s, 5 %, 10 %)
+
+| # | Organisation | Répartition | Durée | Inventaires à suivre |
+|---|---|---|---|---|
+| ⭐ 1 | Mixte | ABL 1 + 19 en série | 1 h 44 | 2 |
+| 2 | En même temps | Découpe 12 · AMS 4 · Glaçage 2 · ABL 1 · ZUND 1 | 1 h 51 | 5 |
+| 3 | En série | 20 ensemble | 2 h 13 | 1 |
+
+± opérateurs (meilleure organisation) : 15 → 2 h 19 · 20 → 1 h 44 · 25 → 1 h 25. Écritures ≈ 95 % (capacité max) : ⚠️ au-dessus de 80 %.
 
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 

@@ -37,7 +37,7 @@ test('🧮 simulateur : calcul, ➖ ➕, meilleure config, Préparer', async (t)
   await adm.click('#su-ops [data-d="1"][data-s="AMS"]');assert.match(await adm.textContent('#su-ops'),/AMS➖7➕/);
   await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte/);/* v8.0 : propositions pour le nombre total d'opérateurs, sans 🎯 */
   await adm.fill('#su-t0','08:00');await adm.dispatchEvent('#su-t0','change');await adm.fill('#su-t1','09:30');await adm.dispatchEvent('#su-t1','change');
-  await txt(adm,'#su-res',/Fin prévue[\s\S]*retard/);await txt(adm,'#su-prop',/🎯 Le moins d'opérateurs pour finir avant 09:30 : 24 opérateurs[\s\S]*Découpe 14/);/* v7.30 : 7 s / Galia + 30 s / module + 10 % contrôle + 5 % écarts → 24 (au lieu de 23) */
+  await txt(adm,'#su-res',/Fin prévue[\s\S]*retard/);await txt(adm,'#su-prop',/🎯 Le moins d'opérateurs pour finir avant 09:30 : 24 opérateurs[\s\S]*Découpe 14/);/* v8.0 : calage 6 s + 45 s / module *//* v7.30 : 7 s / Galia + 30 s / module + 10 % contrôle + 5 % écarts → 24 (au lieu de 23) */
   if(process.env.SHOT)await adm.locator('#a-simu').screenshot({path:process.env.SHOT+'/v727_simu.png'});
   await adm.click('#su-use');await txt(adm,'#su-res',/Résultat · 24 opérateurs[\s\S]*avance/);assert.match(await adm.textContent('#su-ops'),/Découpe➖14➕/);
   await adm.click('#su-best');await adm.click('#su-prop [data-prep="AMS"]');
