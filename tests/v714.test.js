@@ -14,7 +14,7 @@ for(const mode of ['libre','reparti'])test(`${mode} : créé sur le PC, ouvert i
   const pc=await adminLogin(t);await pc.click(`#a-mode [data-v="${mode}"]`);
   await pc.click('#a-shops >> text=ZUND');await pc.click('#a-add');
   if(mode==='reparti'){await pc.click('#a-shops >> text=AMS');await pc.click('#a-add')}
-  await publish(pc);const no=(await pc.textContent('#a-inv')).match(/INV-\d{8}-\w+/)[0];
+  await publish(pc);const no=(await pc.textContent('#a-inv')).match(/INV-\d{8}-[\w-]+/)[0];/* v8.2 : n° INV-AAAAMMJJ-HHMM-STOCK (réparti ZUND + AMS = 2 inventaires, le PC suit le 1er) */
   const tel=await openOn(t,no);
   assert.match(await tel.textContent('#a-hres'),/est ouvert sur ce téléphone/);
   // memes modules que sur le PC : la signature correspond -> « En ligne », pas « Modifications non publiées »
