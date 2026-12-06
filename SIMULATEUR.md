@@ -104,6 +104,21 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 | (ancien, refusé) | ~~Aujourd'hui sans AMS (72 %) + demain AMS~~ | — | « Pas de demain ! » |
 | Renfort (B) | Tout le magasin, 20 opérateurs | ≈ 1 h 30 | 96 % |
 
+## 5 bis. Les 4 façons d'organiser (demande de Younes : « un par un, en série ou une répartition ? », image `9_organisation_4modes.png`)
+
+Le simulateur doit **calculer et classer ces 4 organisations** pour le périmètre et le nombre d'opérateurs donnés (exemple : tout le magasin, 20 opérateurs, 9 s / Galia, estimations) :
+
+| Organisation | Comment | Durée | 📖 Lectures | ✍️ Écritures | Inventaires à suivre |
+|---|---|---|---|---|---|
+| ① Un par un | 1 shopstock à la fois, tous ensemble (ABL : 19 attendent 45 min) | 2 h 18 | ≈ 56 % | ≈ 96 % | 1 |
+| ② En parallèle | 1 inventaire par shopstock, en même temps, affectation fixe | 1 h 43 | ≈ 59 % | ≈ 96 % | 5 |
+| ③ **Mixte ⭐** | ABL à part (1 opérateur) + les autres un par un | 1 h 39 | ≈ 57 % | ≈ 96 % | 2 |
+| ④ Un seul gros inventaire | Tout le magasin en Libre, chacun prend un module libre (renfort naturel) | ≈ 1 h 30 | ≈ 79 % ⚠️ | ≈ 96 % | 1 (mais chaque téléphone suit 587 modules) |
+
+👉 L'organisation change la **durée** et les **lectures** (1 gros inventaire ≈ +20 points, car chaque téléphone suit tous les modules), **pas les écritures** (≈ 1,6 par Galia dans tous les cas). Pour passer sous 80 % d'écritures, il faut la solution **B** de la question n° 0.
+
+Calcul : ① = somme des durées avec min(N, modules) opérateurs par shopstock ; ② = glouton min-max ; ③ = shopstocks à 1 seul module (ABL) en parallèle sur 1 opérateur, le reste en ① avec N − 1 ; ④ ≈ max(travail total ÷ N, plus long module). Lectures : base v7.23 (≈ 38–40 % pour 8 200 Galia en ① / ②, ≈ 54 % en ④), mises à l'échelle de 12 000 Galia.
+
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
 | # | Question | Options | Recommandation |
