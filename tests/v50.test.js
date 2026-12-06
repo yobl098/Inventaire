@@ -24,5 +24,6 @@ test('message traduit, bouton FR → français après rechargement', async (t) =
 });
 test('admin reste en français même en arabe', async (t) => {
   const {page}=await app(t,{lang:'ar',admin:true});await page.click('#b-admin');
-  assert.match(await page.textContent('#v-admin'),/Préparer un inventaire/);assert.equal(await page.getAttribute('#v-admin','dir'),null);
+  // v7.26 : la carte s'appelle « 🆕 Nouvel inventaire »
+  assert.match(await page.textContent('#v-admin'),/Nouvel inventaire/);assert.equal(await page.getAttribute('#v-admin','dir'),null);
 });
