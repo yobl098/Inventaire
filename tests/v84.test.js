@@ -13,7 +13,7 @@ test('plusieurs shopstocks → layout plant, ajout des stocks entiers ; 1 stock 
     assert.deepEqual(await page.evaluate(()=>__AD().ms),['ZUND','ABL','Glaçage']);
     assert.ok(await page.isVisible('#a-pplant .tvsvg'),'plusieurs stocks : layout plant');assert.ok(await page.isHidden('#a-mplan'));
     assert.match(await page.textContent('#a-pplant'),/CHOISI/);
-    assert.match(await page.textContent('#a-add'),/Ajouter 3 shopstocks/);
+    assert.match(await page.textContent('#a-add'),/Ajouter 3/);/* v8.5 : texte court */
     // toucher un stock sur le plan = l'enlever
     await page.click('#a-pplant [data-tvs="ABL"]');assert.deepEqual(await page.evaluate(()=>__AD().ms),['ZUND','Glaçage']);
     if(process.env.SHOT)await page.locator('#a-prepc').screenshot({path:process.env.SHOT+'/v84_plant.png'});
@@ -26,7 +26,7 @@ test('plusieurs shopstocks → layout plant, ajout des stocks entiers ; 1 stock 
     // après un ajout simple, le choix suivant repart de zéro
     await page.click('#a-shops >> text=AMS');assert.deepEqual(await page.evaluate(()=>__AD().ms),['AMS']);
     // Nouvelle répartition : tout replié, layout compris
-    await page.evaluate(()=>{document.getElementById('a-simu').open=true});
+    await page.evaluate(()=>{window.__oldUI=0;document.getElementById('a-simu').open=true});/* v8.5 : comportement réel (pas de mode anciens tests) */
     await page.click('#a-new');
     assert.equal(await page.evaluate(()=>document.getElementById('a-simu').open),false);
     assert.equal(await page.evaluate(()=>document.getElementById('a-planw').open),false);
