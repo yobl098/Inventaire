@@ -337,7 +337,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card hide" id="a-hist"><h2 style="font-size:22px;margin-bottom:6px">📈 Historique des inventaires</h2>
     <p class="hint">Tous les inventaires publiés en ligne : modules, Galia, durée, opérateurs, écarts et rythme de l'équipe, jour après jour.</p>
     <button class="pri" id="a-hload" style="width:100%">📈 Charger l'historique</button>
-    <div id="a-hres" style="margin-top:10px"></div></div>
+    <div id="a-hres" style="margin-top:10px"></div><div id="a-mh" style="margin-top:12px"></div></div>
   <div class="row"><button id="a-back">↩ Retour</button><button class="dan" id="a-new">Nouvelle répartition</button></div>
 </section>
 <section id="v-rep" class="hide">
@@ -1305,9 +1305,51 @@ async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').di
     const HC=fqLoad('inv_hc')||{},flat=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&v.toMillis?v.toMillis():v}return r},ck=d=>d.open===false?String(tms(d.closedAt)||1):'';let hn=0;
     for(let i=0;i<docs.length;i+=6){const part=docs.slice(i,i+6);const ms=await Promise.all(part.map(d=>{const c=ck(d);if(c&&HC[d.id]&&HC[d.id].c===c){hn++;return HC[d.id].m}
         return within(F.getDocs(F.collection(db,'inv',d.id,'m')),30000).then(r=>{const m=r.docs.map(x=>({id:x.id,...flat(x.data())}));if(c)HC[d.id]={c,m};return m})}));
-      for(const d of part)await gtLoad(d.id);part.forEach((d,j)=>R.push(histOne(d,ms[j])));E.innerHTML=`<p class="hint">⏳ ${R.length} / ${docs.length} inventaires lus…</p>`}
+      for(const d of part)await gtLoad(d.id);part.forEach((d,j)=>{HM[d.id]={d,M:ms[j]};R.push(histOne(d,ms[j]))});E.innerHTML=`<p class="hint">⏳ ${R.length} / ${docs.length} inventaires lus…</p>`}
     {const keep={};for(const d of docs)if(HC[d.id])keep[d.id]=HC[d.id];try{localStorage.setItem('inv_hc',JSON.stringify(keep))}catch(e){try{localStorage.removeItem('inv_hc')}catch(_){}}}window.__hcHit=hn;
-    HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist()}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
+    HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist();drawModHist()}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
+/* v8.9 ⑩ panneaux à réimprimer + ⑱ historique par module (validés par Younes, 07/12/2026) : calculés à partir de l'historique déjà chargé (inventaires, verrous, copies des Galia), aucune lecture en plus.
+   ⑩ dérogations par module sur les 5 derniers inventaires du stock (🔴 4-5 · 🟠 3 · 🟡 2), à réimprimer dès 3, ✅ Reposé (inv_rpos) jusqu'à une nouvelle dérogation, 🖨️ panneaux A5 (nom + QR)
+   ⑱ carte des modules colorée par le s / Galia moyen (temps actif) des 5 derniers inventaires, top 3 à voir, détail jour par jour et conclusion module / personne */
+const HM={};let MHSH='',MHSEL='';
+function last5(sh){return Object.values(HM).filter(o=>(o.d.shops||[]).includes(sh)&&o.M.some(x=>modSh(x.id)===sh)).sort((a,b)=>tms(b.d.ct)-tms(a.d.ct)).slice(0,5)}
+function rpData(){const P=fqLoad('inv_rpos')||{},R=[];
+  for(const sh of Object.keys(SH)){const L=last5(sh);if(!L.length)continue;const c=new Map();
+    for(const o of L)for(const [m,x] of Object.entries(o.d.dgl||{})){if(modSh(m)!==sh)continue;if(P[m]&&(tms(x&&x.t)||0)<=P[m])continue;const e=c.get(m)||{m,sh,n:0,of:L.length};e.n++;c.set(m,e)}
+    for(const e of c.values())if(e.n>=2)R.push(e)}
+  return R.sort((a,b)=>b.n-a.n||a.m.localeCompare(b.m))}
+function mhData(sh){const A=new Map();
+  for(const o of last5(sh)){const T=GTM[o.d.id],dg=o.d.dgl||{};for(const x of o.M){if(modSh(x.id)!==sh||(x.st!=='ok'&&x.st!=='ecart')||!(x.n>0))continue;const a=modAct(x,T);if(!(a>0)||a>3*3600e3)continue;
+    const e=A.get(x.id)||{id:x.id,a:0,n:0,rf:0,dg:0,ea:0,D:[]},op=nmCap(x.nm||x.op),r={dt:tms(x.t0)||tms(o.d.ct),no:o.d.no,n:x.n,sg:a/1000/x.n,op,rf:!!x.rf,dg:!!dg[x.id],ea:!!x.ea||x.st==='ecart'};
+    e.a+=a;e.n+=x.n;e.rf+=r.rf;e.dg+=r.dg;e.ea+=r.ea;e.D.push(r);A.set(x.id,e)}}
+  return [...A.values()].map(e=>({...e,sg:e.a/1000/e.n}))}
+function mhConcl(e){const per=new Map();for(const r of e.D){const p=per.get(r.op)||[];p.push(r.sg);per.set(r.op,p)}const PO=[...per].map(([o,a])=>[o,a.reduce((x,y)=>x+y,0)/a.length]);
+  if(PO.length>=2&&PO.every(([,v])=>v>8))return '💡 Lent avec tous les opérateurs → le problème vient du module (rangement, étiquettes, éclairage).';
+  if(PO.length>=2&&PO.some(([,v])=>v>8)&&PO.some(([,v])=>v<=8))return `💡 Lent seulement avec ${PO.filter(([,v])=>v>8).map(x=>x[0]).join(', ')} → plutôt la personne (formation).`;
+  return e.sg>8?'💡 Lent : à revoir avec un autre opérateur pour conclure.':'✅ Pas de problème de rythme sur ce module.'}
+function drawModHist(){const E=$('a-mh');if(!E)return;if(!HIST||!HIST.length){E.innerHTML='';return}
+  const rp=rpData(),pr=rp.filter(r=>r.n>=3);window.__rp=rp;
+  let h=`<h3 style="margin:8px 0 2px">🏷️ Panneaux à réimprimer (${pr.length})</h3><p class="hint" style="margin:0 0 6px">Dérogations sur les 5 derniers inventaires de chaque stock · 🔴 4-5 · 🟠 3 · 🟡 2 · à réimprimer dès 3.</p>`+
+    (rp.length?`<table class="lblt"><tr><th>Module</th><th>Dérogations</th><th></th></tr>${rp.map(r=>`<tr><td><b>${esc(r.m)}</b> <span class="hint">${esc(r.sh)}</span></td><td>${r.n>=4?'🔴':r.n===3?'🟠':'🟡'} ${r.n} / ${r.of}</td><td><button class="sec" data-rpok="${esc(r.m)}" style="padding:4px 8px">✅ Reposé</button></td></tr>`).join('')}</table>`:'<p class="hint">✅ Aucun panneau ne pose problème plusieurs jours de suite.</p>')+
+    (pr.length?`<button class="pri" id="a-rpp" style="width:100%;margin-top:6px">🖨️ Panneaux A5 à imprimer (${pr.length})</button>`:'');
+  const shs=Object.keys(SH).filter(sh=>mhData(sh).length),sh=shs.includes(MHSH)?MHSH:shs[0];
+  if(sh){const D=mhData(sh),by=new Map(D.map(e=>[e.id,e])),cl=id=>{const e=by.get(id);return !e?'x':e.sg<5?'ok':e.sg<=8?'s':'ko'};window.__mh=D;
+    const t=(L,f,lab)=>L.length?`<div style="margin:3px 0"><b>${lab}</b> ${L.map(e=>`<a href="#" data-mhm="${esc(e.id)}">${esc(e.id)}</a> ${f(e)}`).join(' · ')}</div>`:'';
+    const slow=D.filter(e=>e.n>=10&&e.sg>5).sort((a,b)=>b.sg-a.sg).slice(0,3),rfd=D.filter(e=>e.rf).sort((a,b)=>b.rf-a.rf).slice(0,3),pb=D.filter(e=>e.dg+e.ea).sort((a,b)=>b.dg+b.ea-a.dg-a.ea).slice(0,3);
+    h+=`<h3 style="margin:14px 0 2px">🗺️ Historique par module</h3><div class="row" style="flex-wrap:wrap">${shs.map(x=>`<button class="${x===sh?'pri':'sec'}" data-mhsh="${esc(x)}" style="padding:6px 10px">${esc(x)}</button>`).join('')}</div>
+      <p class="hint" style="margin:4px 0">s / Galia moyen (temps actif) des 5 derniers inventaires · 🟩 moins de 5 s · 🟨 5 à 8 s · 🟥 plus de 8 s · touchez un module.</p><div class="plan" id="a-mhp">${planHTML(sh,cl)}</div>`+
+      (slow.length+rfd.length+pb.length?`<div style="margin-top:8px;padding:8px;border-radius:10px;background:light-dark(#fff3c4,#3a3110)"><b>⚠️ Top 3 à voir</b>${t(slow,e=>f1(e.sg)+' s','🐢 Plus lents :')}${t(rfd,e=>e.rf+'×','🔄 Plus refaits :')}${t(pb,e=>(e.dg+e.ea)+'×','📍 Dérogations / écarts :')}</div>`:'');
+    const e=by.get(MHSEL);if(e)h+=`<h3 style="margin:12px 0 4px" id="a-mhd">📜 ${esc(e.id)} · ${f1(e.sg)} s / Galia</h3><table class="lblt"><tr><th>Date</th><th>Galia</th><th>s / Galia</th><th>Opérateur</th><th></th></tr>${[...e.D].sort((a,b)=>b.dt-a.dt).map(r=>`<tr><td>${hdd(r.dt)}</td><td>${r.n}</td><td>${f1(r.sg)}</td><td>${esc(r.op)}</td><td>${r.rf?'🔄':''}${r.dg?'📍':''}${r.ea?'⚠️':''}</td></tr>`).join('')}</table><p style="margin:6px 0"><b>${mhConcl(e)}</b></p>`}
+  E.innerHTML=h}
+async function rpPrint(L){let q;try{q=await qrLib()}catch(e){alert('Générateur de QR indisponible (réseau ?).');return}const w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pour imprimer.');return}
+  const pg=m=>{const c=q(0,'M');c.addData(m);c.make();return `<section><div class="t">${esc(m)}</div>${c.createSvgTag({cellSize:10,margin:2,scalable:true})}<div class="s">${esc(modSh(m)||'')}</div></section>`};
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Panneaux à réimprimer</title><style>@page{size:A5 portrait;margin:10mm}body{margin:0;font-family:Arial,sans-serif}section{height:185mm;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always}.t{font-size:30mm;font-weight:900}svg{width:105mm;height:105mm}.s{font-size:8mm;color:#555;margin-top:4mm}</style>${L.map(r=>pg(r.m)).join('')}<script>setTimeout(()=>print(),400)<\/script>`);w.document.close()}
+$('a-mh').onclick=e=>{const b=e.target.closest('[data-rpok],#a-rpp,[data-mhsh],[data-mhm],#a-mhp [data-m]');if(!b)return;e.preventDefault();
+  if(b.dataset.rpok){const P=fqLoad('inv_rpos')||{};P[b.dataset.rpok]=Date.now();try{localStorage.setItem('inv_rpos',JSON.stringify(P))}catch(_){}drawModHist();return}
+  if(b.id==='a-rpp'){rpPrint(rpData().filter(r=>r.n>=3));return}
+  if(b.dataset.mhsh){MHSH=b.dataset.mhsh;MHSEL='';drawModHist();return}
+  MHSEL=b.dataset.mhm||b.dataset.m;drawModHist();const d=$('a-mhd');if(d)d.scrollIntoView({block:'nearest'})};
+window.__HM=HM;window.__drawModHist=drawModHist;window.__rpData=rpData;window.__mhData=mhData;window.__mhConcl=mhConcl;
 /* v6.13 : KPI (choix de Younes) : secondes par Galia de l'equipe (duree ÷ Galia) et par operateur (temps dans ses modules ÷ ses Galia), convergence, niveaux */
 const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' ');return NOMS[k]||k},nmCap=x=>nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
 const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',','),hdd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',hhh=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
