@@ -191,7 +191,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 #a-shops button[data-ck]::before{content:"✓\00a0";display:inline}#a-shops button[data-ck]{white-space:nowrap}.lays{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}#a-pplant .tvsvg{height:auto;background:#0b1428;border-radius:12px}#a-pplant .tvst{cursor:pointer}
 .grp{margin-bottom:10px}
 /* v8.5 : carte Nouvel inventaire compacte */
-#a-prepc .stp{display:none}#a-prepc>h2{font-size:21px!important;display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}#a-inv{font-size:12px}
+#a-hier{width:100%;min-height:44px;margin:0 0 8px;font-size:15px;background:#e6f0ff;border-color:#9bbcf0;color:#123a7a;font-weight:700}#a-prepc .stp{display:none}#a-prepc>h2{font-size:21px!important;display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}#a-inv{font-size:12px}
 #a-shops{grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}#a-shops button{min-height:46px;font-size:13px;padding:2px 0}
 .mrow{display:flex;gap:6px;align-items:stretch}.mrow .seg{flex:1;margin-bottom:0}.mrow .inf{flex:0 0 auto}#a-mode button{min-height:44px;font-size:15px}
 #a-opw label{margin-top:6px}.lrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.lrow>#a-planw{flex:1 1 55%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 10px}.lrow>#a-planw[open]{flex-basis:100%;order:2;padding-bottom:8px}
@@ -229,7 +229,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.5 · 07/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.6 · 07/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -262,6 +262,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="card" id="a-prepc">
     <h2 style="font-size:24px;margin-bottom:2px">🆕 Nouvel inventaire <span class="hint" id="a-inv" style="font-weight:700"></span></h2>
     <div class="stp"><i>1</i>Shopstock et mode</div>
+    <button type="button" id="a-hier" class="hide"></button>
     <div class="shops" id="a-shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
     <div id="a-modew" class="hide"><div class="mrow"><div class="shops seg" id="a-mode"><button data-v="libre">🔓 Libre</button><button data-v="reparti">📋 Réparti</button></div><button type="button" class="inf" id="a-modeq" aria-label="Explication">ⓘ</button></div><p class="hint hide" id="a-modei" style="margin:4px 0 0"></p></div>
     <div class="stp"><i>2</i><span id="a-listh">Périmètre</span></div>
@@ -642,7 +643,7 @@ function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<op
 const linkOf=row=>location.origin+location.pathname+(S.adm.on?'#o='+S.adm.on.id+(row.op===LIB?'':'~'+b64e(row.op)):'#a='+b64e({i:S.adm.i,dt:S.adm.dt,o:row.op,c:row.c}));
 function drawAdm(){if(!S.adm)newAdm();$("a-inv").textContent=`n° ${S.adm.i} · ${S.adm.dt}`;
   $('a-list').innerHTML=S.adm.rows.map((w,i)=>{const n=listMods(w.c).length;return `<div class="arow" data-op="${esc(w.op)}" data-link="${esc(linkOf(w))}"><div><b>✓ ${esc(w.op)}</b><b data-pres="${esc(w.op)}"></b> · ${n} module${n>1?'s':''}<span class="hint">${esc(w.c.map(scLabel).join(', '))}</span></div><button class="del" data-act="del" data-i="${i}" aria-label="Supprimer">🗑</button></div>`}).join('');
-  $('a-empty').classList.add('hide');/* v8.5 : « Aucun module ajouté » retiré */drawOn();drawPres();fillA()}
+  $('a-empty').classList.add('hide');hierDraw();/* v8.5 : « Aucun module ajouté » retiré */drawOn();drawPres();fillA()}
 /* v7.11 : plus de code admin (demande de Younes) : l'acces admin = le lien ?admin, la vraie protection = le compte Firebase admin (regles d'acces) ; inv_admin (sessionStorage) = mode admin ouvert dans cet onglet */
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
 function openAdmin(){adminOpen=true;fbase().then(()=>{if(adminOpen){drawOn();watchAdm()}}).catch(()=>{});$('a-err').textContent='';render();scrollTo(0,0)}
@@ -941,7 +942,7 @@ const netErr=e=>/timeout|unavailable|network|failed to fetch|import|offline/i.te
 let OPL=null,OPLB=0;
 async function openList(force){if(!$('a-open')||!isAdm())return;if(OPL&&!force){drawOpenL();return}if(OPLB)return;OPLB=1;$('a-open').innerHTML='<p class="hint">📂 Recherche des inventaires en cours…</p>';
   try{const {F,db}=FX,q=await within(F.getDocs(F.query(F.collection(db,'inv'),F.where('open','==',true))),15000),lim=Date.now()-7*864e5;
-    OPL=q.docs.map(d=>{const x=d.data();return {...x,id:d.id,ct:tms(x.ct)||tms(x.t)}}).filter(x=>!x.ct||x.ct>lim).sort((a,b)=>b.ct-a.ct).slice(0,10);drawOpenL()}
+    OPL=q.docs.map(d=>{const x=d.data();return {...x,id:d.id,ct:tms(x.ct)||tms(x.t)}}).filter(x=>!x.ct||x.ct>lim).sort((a,b)=>b.ct-a.ct).slice(0,10);drawOpenL();setTimeout(autoClose,0)}
   catch(e){OPL=null;$('a-open').innerHTML=`<p class="hint" style="color:var(--ko)">📂 Liste des inventaires indisponible (${netErr(e)?'réseau':esc(e.code||e.message)}). <button data-opr="1">🔄 Réessayer</button></p>`}finally{OPLB=0}}
 let OPLV=null;/* v7.27 : liste « 📂 en cours » ouverte d'office seulement s'il y a un autre inventaire à ouvrir ; sinon le bouton 📂 l'ouvre */
 function drawOpenL(){const B=$('a-open');if(!B)return;const L=OPL||[],cur=S.adm&&S.adm.on&&S.adm.on.id,today=new Date().toLocaleDateString('fr-FR');window.__opl=L;
@@ -1000,6 +1001,7 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
   try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp(),appr,...(ov?{obj:ov}:{})},{mergeFields:['no','dt','mode','mods','ops','shops','open','by','cb','ct','t','appr',...(ov?['obj']:[])]}),15000);
     if(first)await within(f.F.setDoc(D_(id,'p','s'),{s:{},k:''}),15000);/* v7.23 : résumé du plan (vide) */
     pubSet(id,{no:S.adm.i,shops,mode,cb,ct,n:mods.length,ops:mode==='libre'?[]:Object.keys(ops),u:{}});/* v8.3 : toujours sur l'accueil des opérateurs ; 🚪 décide seulement de l'accord */
+    try{localStorage.setItem('inv_last',JSON.stringify({mode,rows:S.adm.rows,sh:shops,om:OBJM,dur:$('a-dur').value,obj:$('a-obj').value,appr,t:ct}))}catch(e){}/* v8.6 : 🔁 Comme hier */
     S.adm.on={id,mode,sig:admSig(),ct};S.adm.prepOpen=false;save();OPL=null;openList();I.style.color='var(--ok)';I.textContent=`✓ Inventaire publié : il s'affiche sur l'accueil des opérateurs${shops.length>1?` (${shops.length} shopstocks, à valider stock par stock dans le Statut)`:''}.${appr?' Acceptez chaque opérateur dans les alertes du Suivi live.':' Les opérateurs entrent directement.'}`;drawAdm();watchAdm();fqDayLoad(1)}
   catch(e){I.textContent=netErr(e)?'Pas de réseau : publication impossible, réessayez.':'Publication refusée ('+(e.code||e.message)+'). Êtes-vous connecté avec le compte admin ?'}};
 let INVD=null,invUnsub=null;
@@ -1670,6 +1672,24 @@ function plRows(ok){return S.adm.rows.map((w,i)=>`<div class="plo"><b>${esc(w.op
 function plDraw(){if(!S.adm)return;const ok=!!(S.adm.on&&S.adm.on.sig===admSig()),lib=libre()&&S.adm.rows.length===1;$('a-plink').innerHTML=lib?plBtns(0,ok):'';$('a-plinks').innerHTML=lib?'':plRows(ok)}
 $('a-appri').onclick=e=>{e.preventDefault();$('a-apprh').classList.toggle('hide')};
 if(window.__oldUI)$('a-planw').open=true;/* tests anciens : layout ouvert */
+/* v8.6 : 🔁 « Comme hier » = dernière répartition publiée (shopstocks, mode, affectations, 🎯) en 1 touche */
+function hierGet(){try{const L=JSON.parse(localStorage.getItem('inv_last')||'null');return L&&Array.isArray(L.rows)&&L.rows.length?L:null}catch(e){return null}}
+function hierDraw(){const b=$('a-hier');if(!b)return;const L=hierGet(),on=!!(L&&S.adm&&!S.adm.on&&!S.adm.rows.length);b.classList.toggle('hide',!on);if(!on)return;
+  const m=+L.dur;b.textContent=`🔁 Comme hier : ${L.sh.join('+')} · ${L.mode==='libre'?'Libre':'Réparti'}${L.om==='d'&&m?` · ${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:L.obj?` · 🎯 ${L.obj}`:''}`}
+$('a-hier').onclick=()=>{const L=hierGet();if(!L)return;S.adm.mode=L.mode;S.adm.rows=JSON.parse(JSON.stringify(L.rows));save();
+  OBJM=L.om==='d'?'d':'h';$('a-dur').value=L.dur||'';$('a-obj').value=L.om==='d'?'':(L.obj||'');if(typeof L.appr==='boolean')$('a-appr').checked=L.appr;
+  drawAdm();objmDraw();$('a-err').style.color='var(--ok)';$('a-err').textContent='🔁 Répartition reprise : vérifiez puis ☁️ Publier.'};
+/* v8.6 : ⏏ clôture automatique d'un inventaire ouvert sans scan depuis 1 h (dernière activité = publication ou début / fin d'un module dans le résumé p/s) */
+const AUTOC=60*60e3;let ACB=0;
+function psLast(s){let m=0;for(const k in s||{}){const v=s[k]||{};m=Math.max(m,+v.a||0,+v.b||0)}return m}
+async function autoClose(){if(ACB||window.__noAuto||!isAdm()||!FX||!OPL)return;ACB=1;const done=[];
+  try{const {F,db}=FX,now=Date.now();for(const x of OPL.slice()){let last=x.ct||0;if(!last||now-last<AUTOC)continue;
+      let s=S.adm.on&&S.adm.on.id===x.id&&APS?APS:null;if(!s){try{const d=await within(F.getDoc(D_(x.id,'p','s')),10000);s=d.exists()?((d.data()||{}).s||{}):{}}catch(e){continue}}
+      last=Math.max(last,psLast(s));if(now-last<AUTOC)continue;
+      try{await within(F.updateDoc(D_(x.id),{open:false,closedAt:F.serverTimestamp(),auto:last}),15000);pubSet(x.id,null);done.push(x.no||x.id);OPL=OPL.filter(o=>o.id!==x.id)}catch(e){}}}
+  finally{ACB=0}
+  if(done.length){drawOpenL();const e=$('a-err');if(e){e.style.color='var(--ok)';e.textContent=`⏏ Clôturé automatiquement (1 h sans scan) : ${done.join(', ')}. ↩ Rouvrir possible dans le Statut.`}}}
+setInterval(()=>{if(OPL)autoClose()},5*60e3);window.__autoClose=autoClose;window.__openList=openList;
 $('a-modeq').onclick=()=>$('a-modei').classList.toggle('hide');
 /* v8.5 : 🎯 objectif = « Finir avant » (heure) ou « Durée » comptée depuis ☁️ Publier (option A) */
 {const s=$('a-dur');s.innerHTML='<option value="">—</option>'+Array.from({length:32},(_,i)=>(i+1)*15).map(m=>`<option value="${m}">${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}</option>`).join('')}
@@ -1792,7 +1812,8 @@ $('su-best').onclick=()=>{SUP=1;drawSimu();const p=$('su-prop');if(p.firstChild)
 $('su-prop').onclick=e=>{if(e.target.closest('#su-use')){const b=window.__suBest;if(!b)return;Object.assign(SU.k,b.k);SU.org='par';suSave();SUP=null;drawSimu();return}
   const u=e.target.closest('[data-use]');if(u){const p=(window.__suProps||{P:[]}).P[+u.dataset.use];if(!p)return;Object.assign(SU.k,p.k);SU.org=p.org;suSave();SUP=null;drawSimu();$('su-res').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const p=e.target.closest('[data-prep]');if(!p)return;const s=p.dataset.prep,sb=[...$('a-shops').children].find(x=>x.textContent===s);AD.done=true;if(sb)sb.click();
-  if(SU.t1)$('a-obj').value=SU.t1;$('a-prepc').scrollIntoView({behavior:'smooth',block:'start'})};
+  {const b=window.__suBest,x=b&&b.res.L.find(z=>z.s===s);/* v8.6 : ⏱ durée proposée par le simulateur (arrondie au 1/4 h au-dessus) */
+    if(x&&x.d>0){OBJM='d';$('a-dur').value=String(Math.min(480,Math.max(15,Math.ceil(x.d/60e3/15)*15)));objmDraw()}else if(SU.t1)$('a-obj').value=SU.t1}$('a-prepc').scrollIntoView({behavior:'smooth',block:'start'})};
 $('a-prept').onclick=()=>{S.adm.prepOpen=!S.adm.prepOpen;save();prepFold();if(S.adm.prepOpen)$('a-prepc').scrollIntoView({block:'start'})};
 $('a-mlist').onclick=async e=>{if(e.target.closest('[data-opx]')){OPSEL=null;drawSuivi(ML||[]);$('a-ops').scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-rel]');if(!b)return;const mod=b.dataset.rel,x=(ML||[]).find(z=>z.id===mod)||{},p=PRES.find(z=>z.uid===x.uid),la=p?Math.max(tms(p.la),tms(p.t)):0,ago=la?Date.now()-la:Infinity;
   const warn=x.st==='encours'&&ago<2*60e3?`⚠️ ATTENTION : ${x.nm||x.op} est en train de scanner ce module (dernière activité il y a ${Math.max(1,Math.round(ago/1000))} s).\n\n`:'';
