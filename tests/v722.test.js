@@ -28,9 +28,10 @@ test('réservation sans lecture, compteur Firebase du jour, alertes, historique 
   // 70 % → alerte orange (son), 90 % → rouge
   const day=r=>({d:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()),inv:[{id:'x',no:'INV-X',shops:['AMS'],fbq:{r,w:1000}}],dev:{}});
   const al=()=>adm.evaluate(()=>window.__alOff(0).filter(a=>/^fbq/.test(a.k)).map(a=>a.k+':'+a.id+':'+a.t.replace(/<[^>]+>/g,'')));
-  await adm.evaluate(d=>window.__fqSet({FQDAY:d}),day(36000));let A=await al();
+  // v8.8 : les lectures mesurées sont recalées × 0,8 (FQK) → 45 000 = 72 %, 57 500 = 92 %
+  await adm.evaluate(d=>window.__fqSet({FQDAY:d}),day(45000));let A=await al();
   assert.equal(A.length,1);assert.match(A[0],/^fbq:70:.*Firebase aujourd'hui : \d+ % de la limite gratuite/);await txt(adm,'#a-fbqb',/Attention.*plus que/s);
-  await adm.evaluate(d=>window.__fqSet({FQDAY:d}),day(46000));A=await al();assert.match(A[0],/^fbq:90:.*Ne lancez plus de nouvel inventaire/);
+  await adm.evaluate(d=>window.__fqSet({FQDAY:d}),day(57500));A=await al();assert.match(A[0],/^fbq:90:.*Ne lancez plus de nouvel inventaire/);
   if(process.env.SHOT)await adm.locator('#a-fbq').screenshot({path:process.env.SHOT+'/fbq90.png'});
   // ⑤ 2 opérateurs n'arrivent plus à réserver → « Base saturée ? »
   await adm.evaluate(d=>window.__fqSet({FQDAY:d}),day(1000));
