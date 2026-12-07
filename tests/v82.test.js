@@ -37,8 +37,8 @@ test('Publier 2 shopstocks → 1 inventaire général (v8.3 : plus de découpage
     window.__fqSet({FQDAY:{d,inv:[{id:'X1',no:'N1',mods:Array.from({length:100},(_,i)=>'m'+i),mode:'libre',open:true},{id:'X2',no:'N2',mods:['a','b'],mode:'libre',open:false}],dev:{},iq:{}}});
     const T=window.__fqTot();return {L:T.L.map(x=>[x.k,x.r,x.fr]),f:T.f.r,pill:document.getElementById('fbpill').textContent}});
   assert.deepEqual(T.L[0],['m',0,3520],'ouvert : 0 réel, 3 520 lectures à venir (3 opérateurs en Libre)');
-  assert.equal(T.L[1][0],'e','clôturé sans compteur : estimation comptée');assert.equal(T.f,3520);
-  assert.match(T.pill,/📉 Firebase \d %\+1[01] %/,"à venir = max(lectures 7 %, écritures 11 %)");
+  assert.equal(T.L[1][0],'e','clôturé sans compteur : estimation comptée');assert.equal(Math.round(T.f),2816);/* v8.8 : × 0,8 */
+  assert.match(T.pill,/📉 Firebase 📖 \d % · ✍️ \d %\+1[12] %/,"v8.8 : recalé (×0,8 lectures, ×1,12 écritures) : à venir = max(lectures 6 %, écritures 12 %)");
 });
 
 test('écran TV : plusieurs inventaires en cours → vue plant de tous, toucher un stock → son inventaire', async () => {

@@ -71,7 +71,7 @@ test('tableau de bord : chrono, objectif de fin, s / Galia équipe vs inventaire
   assert.ok(await adm.isHidden('#a-sim'));await adm.click('#a-simo');await adm.waitForSelector('#a-sim:not(.hide)');
   // 📉 pastille Firebase dans l'en-tête
   await adm.evaluate(()=>{window.__noFq=false;const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());window.__fqSet({FQDAY:{d,inv:[],dev:{},iq:{}}});window.__st().drawStatut()});
-  await txt(adm,'#fbpill',/📉 Firebase \d+ %/);
+  await txt(adm,'#fbpill',/📉 Firebase 📖 \d+ % · ✍️ \d+ %/);/* v8.8 : lectures + écritures */
   if(process.env.SHOT){await adm.evaluate(()=>scrollTo(0,0));await adm.screenshot({path:process.env.SHOT+'/v725_dash.png',fullPage:true})}
 });
 

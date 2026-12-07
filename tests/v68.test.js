@@ -10,8 +10,8 @@ test('écart 3 scannés / 2 comptés → Refaire tout le module → scans effac�
   await a.click('#b-end');await a.waitForSelector('#clo:not(.hide)');
   assert.match(await a.textContent('#i-clo'),/refaites-le en entier/);
   if(process.env.SHOT)await a.locator('#clo').screenshot({path:process.env.SHOT+'/refait.png'});
-  let w='';a.once('dialog',d=>{w=d.message();d.accept()});await a.click('#b-clo-rec');
-  assert.match(w,/Refaire tout le module ZZ-Z01 \? Les 3 Galia scannés/);
+  /* v8.8 ⑯c : plus de confirm() : carte « Pourquoi refaire ? » (raison obligatoire) */await a.click('#b-clo-rec');await a.waitForSelector('#rfc:not(.hide)');
+  assert.match(await a.textContent('#rf-go'),/Effacer les 3 scans/);await a.click('#rf-o [data-rf="comptage"]');await a.click('#rf-go');
   await a.waitForSelector('#pre:not(.hide)');
   assert.equal(await a.evaluate(()=>__on.S().scans.length),0);
   assert.match(await a.textContent('#fb'),/ZZ-Z01 remis à zéro/);
