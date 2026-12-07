@@ -11,7 +11,7 @@ async function mod(p,m,n){await p.click(`#pick-plan [data-m="${m}"]`);await coun
   for(let i=0;i<n;i++){await typeScan(p,'S'+(g++));await nG(p,++c)}await p.click('#b-end');await p.waitForSelector('#pick:not(.hide)')}
 
 test('tableau de bord : chrono, objectif de fin, s / Galia équipe vs inventaires précédents, lignes opérateurs, aide « Autre », cartes repliées', async (t) => {
-  const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());await adm.evaluate(()=>{window.__allOpen=false;window.__oldUI=0});/* v8.5 : comportement réel des cartes repliées */
+  const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());await adm.evaluate(()=>{window.__allOpen=false;window.__oldUI=0;window.__noAuto=1});/* v8.6 : pas de clôture auto de l'ancien inventaire créé ouvert par le test *//* v8.5 : comportement réel des cartes repliées */
   // un ancien inventaire ZUND clôturé (120 Galia en 120 s = 1,0 s / Galia) pour la moyenne des 5 derniers
   await adm.evaluate(async()=>{const {F,db}=__on.fx(),id='INV-20261201-OLD-abcdefabcdef',t0=Date.now()-86400e3;
     // (règles : un verrou se crée « en cours » dans un inventaire ouvert, puis l'admin le passe validé et clôture)

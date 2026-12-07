@@ -42,5 +42,5 @@ test('🧮 simulateur : calcul, ➖ ➕, meilleure config, Préparer', async (t)
   await adm.click('#su-use');await txt(adm,'#su-res',/Résultat · 23 opérateurs[\s\S]*avance/);assert.match(await adm.textContent('#su-ops'),/Découpe➖13➕/);
   await adm.click('#su-best');await adm.click('#su-prop [data-prep="AMS"]');
   assert.ok(await adm.evaluate(()=>[...document.querySelectorAll('#a-shops button')].find(b=>b.textContent==='AMS').classList.contains('on')));
-  assert.equal(await adm.inputValue('#a-obj'),'09:30');
+  assert.match(await adm.inputValue('#a-dur'),/^\d+$/);assert.ok(await adm.isVisible('#a-dur'));/* v8.6 : « Préparer » met la ⏱ durée simulée (au lieu de l'heure 🎯) */
 });
