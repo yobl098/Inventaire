@@ -276,7 +276,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div id="a-pubc" class="hide"><div class="stp"><i>3</i>Lancer</div>
       <div class="seg2" id="a-objm"><button type="button" data-o="h" class="on">🕗 Finir avant</button><button type="button" data-o="d">⏱ Durée</button></div>
       <div class="pub2"><div><label for="a-by">Créé par</label><input type="text" id="a-by" placeholder="Votre nom" maxlength="40"></div><div id="a-objh"><label for="a-obj">🎯 Finir avant</label><input type="time" id="a-obj"></div><div id="a-objd" class="hide"><label for="a-dur">⏱ Durée</label><select id="a-dur"></select></div>
-        <label class="apr apr2"><span>🚪 Accord</span><input type="checkbox" id="a-appr" checked><button type="button" class="inf" id="a-appri" aria-label="Explication">ⓘ</button></label><label class="apr apr2" title="Départ groupé : le plan s'ouvre chez tous les opérateurs au signal de l'admin"><span>🚦 Top</span><input type="checkbox" id="a-go"></label></div>
+        <label class="apr apr2"><span>🚪 Accord</span><input type="checkbox" id="a-appr" checked><button type="button" class="inf" id="a-appri" aria-label="Explication">ⓘ</button></label><label class="apr apr2" title="Départ groupé : le plan s'ouvre chez tous les opérateurs au signal de l'admin"><span>🚦 Top</span><input type="checkbox" id="a-go"></label><label class="apr apr2" title="Contrôle qualité d'office : modules à risque + % tiré au sort, rescannés par un autre opérateur"><span>🔎 CQ</span><input type="checkbox" id="a-cqo"><input type="number" id="a-cqop" min="1" max="100" value="5" inputmode="numeric" style="width:52px;padding:4px;margin-left:4px" aria-label="% tiré au sort">%</label></div>
       <p class="hint" id="a-durf" style="margin:2px 0 0"></p>
       <p class="hint hide" id="a-apprh" style="margin:2px 0 6px">L'inventaire s'affiche toujours sur l'accueil des opérateurs. Case cochée : chaque opérateur attend votre accord avant de scanner. Décochée : il entre directement.</p>
       <div class="plr"><button class="pri" id="a-pub">☁️ Publier</button><span id="a-plink"></span></div>
@@ -315,7 +315,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <a class="btn hide" id="a-tvl" target="_blank" rel="noopener" style="margin-top:8px">📺 Ouvrir l'écran TV du magasin</a><div id="a-rankw" class="hide" style="margin-top:10px"><img id="a-rimg" alt="Classement" style="width:100%;border-radius:12px;border:1px solid var(--line)"><button class="pri" id="a-rshare" style="width:100%;margin-top:8px">📤 Partager l'image (WhatsApp…)</button></div></div>
   <div class="card hide" id="a-qc"><h2 style="font-size:20px;margin-bottom:2px">🔁 Contrôle qualité</h2><p class="hint" style="margin:0 0 6px">Des modules validés tirés au hasard sont rescannés par un <b>autre</b> opérateur (mode Libre) → % de fiabilité.</p>
     <div id="a-qcf" class="simh" style="margin:0 0 6px">Contrôler <input type="number" id="a-qcp" min="1" max="100" step="1" inputmode="numeric" style="width:80px" aria-label="Pourcentage de modules à contrôler"> % des modules validés <span id="a-qcn" class="hint"></span></div>
-    <button class="pri" id="a-qcgo" style="width:100%">🎲 Tirer les modules au hasard</button><div id="a-qcr" style="margin-top:8px"></div></div>
+    <button class="pri" id="a-qcgo" style="width:100%">🎲 Tirer les modules au hasard</button><button class="sec" id="a-qco" style="width:100%;margin-top:6px">🔁 D'office : éteint</button><div id="a-qcor" class="hint" style="margin-top:4px"></div><div id="a-qcr" style="margin-top:8px"></div></div>
   <div class="card hide" id="a-lbl"><h2 style="font-size:20px;margin-bottom:2px">🏷️ Étiquettes à réimprimer <span id="a-lbln"></span></h2><p class="hint" style="margin:0 0 6px">QR du Galia illisible : numéro lu sur le texte ou tapé à la main.</p>
     <div id="a-lbll"></div><p class="hint" id="a-lbli" style="margin:6px 0"></p>
     <div class="row"><button class="sec" id="a-lblh">🔎 Comparer avec les inventaires précédents</button><button class="pri" id="a-lblx">⬇ Excel pour réimpression</button></div><div id="a-pnl"></div></div>
@@ -1030,10 +1030,10 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
   const ov=OBJM==='d'?(+$('a-dur').value?(S.adm.on&&S.adm.on.ct||Date.now())+$('a-dur').value*6e4:null):objMs($('a-obj').value);/* v7.26 : une heure déjà passée est refusée (iPhone : le champ vide affiche l'heure actuelle) */
   if(OBJM==='h'&&ov&&ov<Date.now()&&ov!==objT()){I.textContent=`🎯 ${$('a-obj').value} est déjà passé : choisissez une heure plus tard (ou videz le champ).`;$('a-obj').classList.add('objk');$('a-obj').focus();return}$('a-obj').classList.remove('objk');/* v7.25 : 🎯 objectif de fin (facultatif) ; pas envoyé s'il est vide (garde celui modifié pendant l'inventaire) */
   /* v7.8 : mergeFields = on garde ok / ko (operateurs acceptes / refuses) et hok a la mise a jour */
-  const first=!S.adm.on,go=first&&$('a-go').checked&&mode==='libre';/* v8.8 ② : départ groupé (facultatif, à la 1re publication) */
+  const first=!S.adm.on,go=first&&$('a-go').checked&&mode==='libre',cqo=first&&$('a-cqo').checked&&mode==='libre'?{p:Math.min(100,Math.max(1,parseInt($('a-cqop').value)||5))}:null;/* v8.9 ⑬ *//* v8.8 ② : départ groupé (facultatif, à la 1re publication) */
   /* v8.3 : plusieurs shopstocks = UN inventaire général (n° sans stock), validé stock par stock */
   if(first)S.adm.i=invNo(ct,shops.length>1?[]:shops);const id=S.adm.on?S.adm.on.id:S.adm.i+'-'+key12();I.textContent='Publication…';
-  try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp(),appr,...(ov?{obj:ov}:{}),...(go?{go:true}:{})},{mergeFields:['no','dt','mode','mods','ops','shops','open','by','cb','ct','t','appr',...(ov?['obj']:[]),...(go?['go']:[])]}),15000);
+  try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp(),appr,...(ov?{obj:ov}:{}),...(go?{go:true}:{}),...(cqo?{qco:cqo}:{})},{mergeFields:['no','dt','mode','mods','ops','shops','open','by','cb','ct','t','appr',...(ov?['obj']:[]),...(go?['go']:[]),...(cqo?['qco']:[])]}),15000);
     if(first)await within(f.F.setDoc(D_(id,'p','s'),{s:{},k:''}),15000);/* v7.23 : résumé du plan (vide) */
     pubSet(id,{no:S.adm.i,shops,mode,cb,ct,n:mods.length,ops:mode==='libre'?[]:Object.keys(ops),u:{}});/* v8.3 : toujours sur l'accueil des opérateurs ; 🚪 décide seulement de l'accord */
     try{localStorage.setItem('inv_last',JSON.stringify({mode,rows:S.adm.rows,sh:shops,om:OBJM,dur:$('a-dur').value,obj:$('a-obj').value,appr,t:ct}))}catch(e){}/* v8.6 : 🔁 Comme hier */
@@ -1500,10 +1500,27 @@ async function qcOrig(id,n){const k=id+'|'+n;if(QCO.has(k))return QCO.get(k);con
 function qcRes(orig,gl){const O=new Set(orig.map(keyG)),C=new Set(gl.map(keyG));return {ok:[...O].filter(k=>C.has(k)).length,miss:orig.filter(g=>!C.has(keyG(g))),extra:gl.filter(g=>!O.has(keyG(g)))}}
 window.__qcRes=qcRes;window.__qcNb=qcNb;
 let QCRT=0;
+/* v8.9 ⑬ contrôle qualité d'office (validé par Younes, 07/12/2026, % choisi par l'admin au début) : l'appareil admin ouvert choisit tout seul les modules à recontrôler :
+   ⚠️ écart autorisé · 📍 confirmé par dérogation · ⚡ fait trop vite (< 3 s / Galia, temps actif) · 🎲 tirage stable de p % des autres. Écrit dans inv.qc (mods + raison r) seulement quand la liste change */
+const QCR={ea:'⚠️ écart autorisé',dg:'📍 dérogation',fast:'⚡ trop vite',rnd:'🎲 tirage'};
+const qcHash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%10000/100};
+function qcAutoList(I,V,T){const p=(I.qco&&I.qco.p)||0,dg=I.dgl||{},R={};
+  for(const x of V){const n=x.n||0,a=modAct(x,T);let r=x.ea?'ea':dg[x.id]?'dg':n>=5&&a>0&&a/1000/n<3?'fast':qcHash((I.no||'')+x.id)<p?'rnd':'';if(r)R[x.id]=r}
+  return R}
+let QCAW='';
+async function qcAuto(){const I=INVD;if(!I||!I.qco||I.open===false||I.mode!=='libre'||!isAdm()||!S.adm||!S.adm.on)return;
+  const V=qcVal(),R=qcAutoList(I,V,GTM[S.adm.on.id]),old=(I.qc&&I.qc.mods)||[],or=(I.qc&&I.qc.r)||{},done=new Set(Object.keys(QCA));
+  const mods=[...new Set([...old.filter(id=>done.has(id)||R[id]||!or[id]),...Object.keys(R)])],r={...or,...R},k=JSON.stringify([mods,r]);
+  if(k===QCAW||JSON.stringify([old,or])===k)return;QCAW=k;try{await within(FX.F.updateDoc(D_(S.adm.on.id),{qc:{p:I.qco.p,mods,r,t:Date.now(),auto:1}}),15000)}catch(e){QCAW=''}}
+$('a-qco').onclick=async()=>{const I=INVD;if(!I||!S.adm||!S.adm.on)return;const on=!I.qco,p=Math.min(100,Math.max(1,qcP()||parseInt($('a-cqop').value)||5));
+  if(on&&!confirm(`Allumer le contrôle qualité d'office ? L'app choisira les modules à risque + ${p} % tirés au sort.`))return;
+  try{await within(FX.F.updateDoc(D_(S.adm.on.id),{qco:on?{p}:null}),10000)}catch(e){alert('Réseau indisponible : réessayez.')}};
+window.__qcAutoList=qcAutoList;window.__qcHash=qcHash;
 async function drawQc(){const c=$('a-qc');if(!c)return;const vis=!!(S.adm&&S.adm.on&&isAdm()&&(ML||[]).length);c.classList.toggle('hide',!vis);if(!vis)return;
   const V=qcVal(),p=qcP(),qc=INVD&&INVD.qc,cl=INVD&&INVD.open===false,lib=(INVD&&INVD.mode)==='libre';
   $('a-qcn').textContent=p?`→ ${qcNb(p,V.length)} module${qcNb(p,V.length)>1?'s':''} sur ${V.length} validé${V.length>1?'s':''}`:'';
-  $('a-qcgo').classList.toggle('hide',cl||!lib);$('a-qcf').classList.toggle('hide',cl||!lib);$('a-qcgo').disabled=!V.length;$('a-qcgo').textContent=qc?'🎲 Tirer d\'autres modules':'🎲 Tirer les modules au hasard';
+  $('a-qcgo').classList.toggle('hide',cl||!lib);{const o=$('a-qco'),on=!!(INVD&&INVD.qco);o.classList.toggle('hide',cl||!lib);o.textContent=on?`🔁 D'office : allumé (${INVD.qco.p} %)`:'🔁 D\'office : éteint';o.style.background=on?'var(--ok)':'';o.style.color=on?'#fff':'';
+    const r=(INVD&&INVD.qc&&INVD.qc.r)||{},c={};for(const k of Object.values(r))c[k]=(c[k]||0)+1;$('a-qcor').innerHTML=on&&Object.keys(c).length?'Choisis : '+Object.entries(c).map(([k,n])=>`${QCR[k]||k} ${n}`).join(' · '):on?'Les modules seront choisis dès qu\'ils seront validés.':'';if(on&&!cl&&lib)qcAuto()}$('a-qcf').classList.toggle('hide',cl||!lib);$('a-qcgo').disabled=!V.length;$('a-qcgo').textContent=qc?'🎲 Tirer d\'autres modules':'🎲 Tirer les modules au hasard';
   if(!lib){$('a-qcr').innerHTML='<p class="hint">Disponible en mode 🔓 Libre seulement (l\'opérateur choisit le contrôle sur son plan).</p>';return}
   if(!qc||!(qc.mods||[]).length){$('a-qcr').innerHTML=V.length?'':'<p class="hint">Le contrôle se lance une fois des modules validés.</p>';return}
   const M=new Map((ML||[]).map(x=>[x.id,x])),nm=x=>x?(x.nm&&x.nm!==x.op?x.nm:(x.op||'?')):'',tk=++QCRT;let OK=0,MI=0,EX=0;const rows=[],miss=[],ext=[];
@@ -1511,7 +1528,7 @@ async function drawQc(){const c=$('a-qc');if(!c)return;const vis=!!(S.adm&&S.adm
     if(q&&q.st==='ok'){try{const og=await qcOrig(id,o?o.n||0:0);if(tk!==QCRT)return;const R=qcRes(og,q.gl||[]);OK+=R.ok;MI+=R.miss.length;EX+=R.extra.length;R.miss.forEach(g=>miss.push([g,id]));R.extra.forEach(g=>ext.push([g,id]));
       const good=!R.miss.length&&!R.extra.length;r=`<span class="lblc" style="background:${good?'light-dark(#dff3e5,#163a22)':'light-dark(#fde3e1,#3a1a18)'};color:${good?'var(--ok)':'var(--ko)'}">${R.ok}/${og.length} ${good?'✓':'✗'}${R.extra.length?` +${R.extra.length}`:''}</span>`}catch(e){r='<span class="lblc">…</span>'}}
     else if(q)r='<span class="lblc">⏳ en cours</span>';
-    rows.push(`<tr><td><b>${esc(id)}</b></td><td>${esc(nm(o))}</td><td>${q?esc(q.nm||q.op):'…'}</td><td>${r}</td></tr>`)}
+    rows.push(`<tr><td><b>${esc(id)}</b>${qc.r&&qc.r[id]?`<br><span class="hint">${QCR[qc.r[id]]||''}</span>`:''}</td><td>${esc(nm(o))}</td><td>${q?esc(q.nm||q.op):'…'}</td><td>${r}</td></tr>`)}
   const T=OK+MI+EX,f=T?Math.round(1000*OK/T)/10:null;window.__qcf={f,OK,MI,EX,miss,ext};
   $('a-qcr').innerHTML=`<table class="lblt"><tr><th>Module</th><th>Fait par</th><th>Contrôlé par</th><th>Résultat</th></tr>${rows.join('')}</table>`+
     (f==null?'<p class="hint">Les opérateurs voient « 🔁 Contrôle qualité » sur leur plan de choix.</p>':`<div style="margin-top:8px;font:800 24px 'Barlow Condensed',sans-serif;color:${f>=99?'var(--ok)':f>=95?'var(--wa)':'var(--ko)'}">🎯 Fiabilité ${String(f).replace('.',',')} %</div>
@@ -2314,9 +2331,10 @@ function qcWatch(f,id){if(QCU)return;try{QCU=f.F.onSnapshot(f.F.collection(f.db,
 function qcStop(){if(QCU){QCU();QCU=null}if(QCIU){QCIU();QCIU=null}QCM={}}
 function qcSync(){const s=S.sess;if(s&&s.on&&s.cur<0&&!s.end)drawPick()}
 function qcList(){const s=S.sess,inv=ONINV,me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;if(!s||!s.on||s.on.mode!=='libre'||s.end||!inv||!inv.qc||inv.open===false||!me)return [];
-  return (inv.qc.mods||[]).filter(id=>{const x=OPM[id],q=QCM[id];if(!x||x.st==='encours'||x.uid===me)return false;if(q&&(q.st==='ok'||q.uid!==me))return false;return true})}
+  const L=(inv.qc.mods||[]).filter(id=>{const x=OPM[id],q=QCM[id];if(!x||x.st==='encours'||x.uid===me)return false;if(q&&(q.st==='ok'||q.uid!==me))return false;return true});
+  /* v8.9 ⑬ : le plus proche du dernier module d'abord */const lm=s.mods&&s.mods.length?s.mods[s.mods.length-1].id:'',P=modPos(lm),d=id=>{const q=modPos(id);return P&&q?(q.sh===P.sh?0:1e6)+Math.abs(q.ri-P.ri)*100+Math.abs(q.d-P.d)*50+Math.abs(q.n-P.n):1e9};return L.sort((a,b)=>d(a)-d(b))}
 function qcDraw(){const e=$('pick-qc');if(!e)return;const L=qcList();window.__qcl=L;e.classList.toggle('hide',!L.length||S.sess.qcx===L.join());if(!L.length)return;const id=L[0],x=OPM[id]||{},mine=QCM[id];
-  e.innerHTML=`<b>🔁 Contrôle qualité</b><p style="margin:2px 0">Rescannez le module</p><div class="big">${esc(id)}</div><p class="hint" style="margin:0">Fait par ${esc(x.nm||x.op||'?')}. Comptez les boxes puis scannez-les toutes, comme d'habitude. Vos scans ne comptent pas en doublon.${L.length>1?` · ${L.length} modules à contrôler`:''}</p><button class="pri" id="pick-qcok" style="background:var(--vi);border-color:var(--vi);color:#fff">▶ ${mine?'Reprendre':'Commencer'} le contrôle</button><button id="pick-qcno">Plus tard</button>`}
+  e.innerHTML=`<b>🔎 Il reste ${L.length} module${L.length>1?'s':''} à contrôler</b><p style="margin:2px 0">Rescannez le module</p><div class="big">${esc(id)}</div><p class="hint" style="margin:0">Fait par ${esc(x.nm||x.op||'?')}. Comptez les boxes puis scannez-les toutes, comme d'habitude. Vos scans ne comptent pas en doublon.</p><button class="pri" id="pick-qcok" style="background:var(--vi);border-color:var(--vi);color:#fff">▶ ${mine?'Reprendre':'Commencer'} le contrôle</button><button id="pick-qcno">Plus tard</button>`}
 $('pick-qc').onclick=e=>{if(e.target.closest('#pick-qcok')){const L=qcList();if(L[0])qcStart(L[0]);return}if(e.target.closest('#pick-qcno')){S.sess.qcx=qcList().join();save();drawPick()}};
 async function qcStart(id){const s=S.sess;fb(`Réservation du contrôle ${id}…`,'');
   try{const f=await fbase(),uid=await within(fbUid(),10000),r=D_(s.on.id,'q',id);
@@ -2865,6 +2883,7 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+[/^🔎 Il reste (\d+) modules? à contrôler$/,'🔎 باقي $1 موديلات خاصهم كونترول'],/* v8.9 ⑬ */
 [/^🏁 Renfort demandé (.+)$/,'🏁 خاصهم العاونة ف $1'],[/^🏁 Renfort demandé en (.+)$/,'🏁 خاصهم العاونة ف $1'],[/^➡️ Aller en (.+)$/,'➡️ سير ل $1'],[/^(\d+) modules? libres? · (.+)$/,'$1 موديلات خاوين · $2'],[/^🏁 Renfort en (.+) : prenez le module proposé\.$/,'🏁 عاونة ف $1 : خود الموديل المقترح.'],
 [/^Module (\S+) (validé|validé avec écart) → scannez le panneau du module suivant$/,(m,a,b)=>`الموديل ${a} ${b==='validé'?'تأكد':'تأكد مع الفرق'} → سكاني البانو ديال الموديل الجاي`],[/^📍 Module (\S+) pris$/,'📍 خديتي الموديل $1'],
 [/^📶 (\d+) envois? en attente$/,'📶 $1 حاجة باقي ما تصيفطاتش'],[/^⚠️ (\d+) envois? pas encore partis? : approchez-vous d'une zone avec réseau d'abord\.$/,'⚠️ $1 حاجة باقي ما تصيفطاتش : قرب لبلاصة فيها الريزو قبل.'],
