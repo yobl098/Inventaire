@@ -132,7 +132,7 @@ button.lnk{min-height:0;padding:0;border:0;background:none;color:light-dark(#1d4
 .cam .ovl.show{opacity:.95}.cam .ovl.ok{background:#1f7a3a}.cam .ovl.ko{background:#b3261e}.cam .ovl.du{background:#5b3cc4}
 .cam.rk .aim{inset:36% 4%}.cam.rk .aim::after{content:var(--rkt,'Étiquette ici');position:absolute;top:-26px;left:0;font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px}.cam.r-ok .aim{border:8px solid #4fd17a}.cam.r-ko .aim{border:8px solid #ff5a4f}.cam.r-du .aim{border:8px solid #b9a4ff}
 #b-cam{width:100%;font-size:19px;min-height:60px}
-#topact.hide{display:none}.tvgo{background:#b58f00;color:#fff;font-size:3vw;font-weight:900;text-align:center;padding:1vw;border-radius:1vw;margin:.6vw 0}.rfc2{background:#fff3c4;border:2px solid #f6c400;border-radius:12px;padding:10px;margin-top:8px;font-size:16px;color:var(--ink)}.gow{background:#fff3c4;border:2px solid #f6c400;border-radius:12px;padding:10px;margin:6px 0}#pick.gow2>*:not(#pick-go){display:none}#pick-go .gob{font-size:28px;font-weight:900;text-align:center;margin:10px 0}#pick-go .gon{font-size:90px;font-weight:900;text-align:center;line-height:1.1}.nxcam{background:#e8f0ff;border:2px solid #2f6fb5;border-radius:10px;padding:8px;margin:6px 0;font-size:16px}.rfo{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rfo button{text-align:left;min-height:44px}.rfo button.on{background:var(--y);border-color:#b58f00;font-weight:800}#rf-x{margin-top:6px}#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
+#topact.hide{display:none}.tval{position:fixed;left:0;right:0;bottom:0;background:#b3261e;color:#fff;font-size:2.1vw;font-weight:800;padding:.7vw 1.2vw;z-index:5;line-height:1.35}.tval span{opacity:.6;margin:0 .8vw}.tvrc{margin-top:1vw;background:#1d2a24;border-radius:1vw;padding:.6vw 1vw;font-size:1.5vw}.tvrc h3{margin:.2vw 0 .4vw}.tvrc div{margin:.2vw 0}.tvhot{color:#ffb020;font-weight:900;font-size:1.7vw}.tvrec{position:fixed;inset:8vh 8vw;background:#f6c400;color:#141414;border-radius:2vw;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3.5vw;font-weight:900;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.tvrec b{font-size:6vw}.tvrec small{font-size:1.8vw;font-weight:600;margin-top:1vw}.tvgo{background:#b58f00;color:#fff;font-size:3vw;font-weight:900;text-align:center;padding:1vw;border-radius:1vw;margin:.6vw 0}.rfc2{background:#fff3c4;border:2px solid #f6c400;border-radius:12px;padding:10px;margin-top:8px;font-size:16px;color:var(--ink)}.gow{background:#fff3c4;border:2px solid #f6c400;border-radius:12px;padding:10px;margin:6px 0}#pick.gow2>*:not(#pick-go){display:none}#pick-go .gob{font-size:28px;font-weight:900;text-align:center;margin:10px 0}#pick-go .gon{font-size:90px;font-weight:900;text-align:center;line-height:1.1}.nxcam{background:#e8f0ff;border:2px solid #2f6fb5;border-radius:10px;padding:8px;margin:6px 0;font-size:16px}.rfo{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rfo button{text-align:left;min-height:44px}.rfo button.on{background:var(--y);border-color:#b58f00;font-weight:800}#rf-x{margin-top:6px}#topact{grid-template-columns:1fr 1fr;margin-top:4px}#topact button{font-size:19px;min-height:60px}
 #b-end{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
 .cnt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .cnt4>div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
@@ -1610,17 +1610,28 @@ const objT=()=>{const o=INVD&&INVD.obj;return typeof o==='number'&&o>0?o:null};
 function dashAct(){const now=Date.now(),a=new Set((ML||[]).filter(x=>x.st==='encours').map(x=>nmk(x.nm||x.op)));for(const p of presV()){const la=Math.max(tms(p.la),tms(p.t));if(la&&now-la<PAUSE_MS&&!(p.fin&&tms(p.fin)>=la-60e3))a.add(nmk(p.nm||p.op))}return a.size}
 function teamKpi(){const E=expMods(),M=(ML||[]).filter(x=>E.has(x.id)),V=M.filter(x=>x.st==='ok'||x.st==='ecart'),t0=Math.min(...M.map(x=>tms(x.t0)).filter(Boolean)),t1=Math.max(...V.map(x=>tms(x.t1)).filter(Boolean));
   const g=V.reduce((a,x)=>a+(x.n||0),0),du=isFinite(t0)&&isFinite(t1)&&t1>t0?t1-t0:0,pers=new Set(V.filter(x=>x.n>0).map(x=>nmk(x.nm||x.op))).size,da=du?Math.min(du,teamAct(V,GTM[S.adm&&S.adm.on&&S.adm.on.id])):0;return {sg:g&&da?da/1000/g:null,g,du,da,pers}}/* v8.9 ⑮ : s / Galia sur le temps actif */
+/* v8.9 ⑯ records du stock (validé par Younes, 07/12/2026), calculés sur le temps actif à partir des inventaires clôturés du même stock gardés sur l'appareil admin, écrits dans inv.rec pour l'écran TV :
+   t = meilleur s / Galia équipe · o = meilleur opérateur (300 Galia ou plus, aucun écart) · f = inventaire complet le plus rapide */
+const REC_MIN=300;
+function recOf(HH){const r2=v=>Math.round(v*100)/100;let t=null,o=null,f=null;
+  for(const h of HH||[]){const sg=h.g>=KPI_MIN&&h.du?sgt(h):null;if(sg&&(!t||sg<t.v))t={v:r2(sg),no:h.no,d:h.t0||h.ct};
+    for(const p of h.ops||[])if(p.g>=REC_MIN&&!p.ec&&p.d){const v=p.d/1000/p.g;if(!o||v<o.v)o={v:r2(v),nm:nmCap(p.nm),no:h.no,d:h.t0||h.ct}}
+    if(h.val&&h.du&&(!f||h.du<f.v))f={v:h.du,no:h.no,d:h.t0||h.ct}}
+  return t||o||f?{t,o,f}:null}
+window.__recOf=recOf;
 let KREF={};
 async function kpiRef(){const id=S.adm&&S.adm.on&&S.adm.on.id;if(!id||!isAdm()||!INVD||KREF.busy||!FX)return;if(KREF.id===id&&Date.now()-KREF.at<30*60e3)return;KREF={busy:1,id:KREF.id,at:KREF.at,v:KREF.v,n:KREF.n};
   try{const {F,db}=FX,key=x=>JSON.stringify([...(x||[])].sort()),sh=key(INVD.shops),HC=fqLoad('inv_hc')||{},flat=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&v.toMillis?v.toMillis():v}return r};
-    const C=(await invList()).filter(d=>d.id!==id&&d.open===false&&key(d.shops)===sh).sort((a,b)=>tms(b.ct)-tms(a.ct)).slice(0,10),V=[];
-    for(const d of C){if(V.length>=5)break;const c=String(tms(d.closedAt)||1);let M=HC[d.id]&&HC[d.id].c===c?HC[d.id].m:null;
+    const C=(await invList()).filter(d=>d.id!==id&&d.open===false&&key(d.shops)===sh).sort((a,b)=>tms(b.ct)-tms(a.ct)),V=[],HH=[];
+    for(const d of C.slice(0,10)){if(V.length>=5)break;const c=String(tms(d.closedAt)||1);let M=HC[d.id]&&HC[d.id].c===c?HC[d.id].m:null;
       if(!M){M=(await within(F.getDocs(F.collection(db,'inv',d.id,'m')),30000)).docs.map(x=>({id:x.id,...flat(x.data())}));HC[d.id]={c,m:M}}
-      await gtLoad(d.id);const h=histOne(d,M);if(h.g>=KPI_MIN&&h.du)V.push(sgt(h))}
+      await gtLoad(d.id);const h=histOne(d,M);HH.push(h);if(h.g>=KPI_MIN&&h.du)V.push(sgt(h))}
+    for(const d of C.slice(10)){const c=String(tms(d.closedAt)||1);if(HC[d.id]&&HC[d.id].c===c){await gtLoad(d.id);HH.push(histOne(d,HC[d.id].m))}}/* v8.9 ⑯ : inventaires plus anciens seulement s'ils sont déjà sur l'appareil */
     try{localStorage.setItem('inv_hc',JSON.stringify(HC))}catch(e){}
     KREF={id,at:Date.now(),v:V.length?V.reduce((a,b)=>a+b,0)/V.length:null,n:V.length};
     /* v7.26 : reference ecrite dans l'inventaire pour l'ecran TV (qui ne peut pas lire les autres inventaires), seulement si elle change */
-    if(KREF.v){const kr={v:Math.round(KREF.v*100)/100,n:KREF.n},o=INVD.kr||{};if(o.v!==kr.v||o.n!==kr.n)within(F.updateDoc(D_(id),{kr}),10000).catch(()=>{})}}catch(e){KREF={id,at:Date.now()-25*60e3,v:KREF.v,n:KREF.n}}
+    if(KREF.v){const kr={v:Math.round(KREF.v*100)/100,n:KREF.n},o=INVD.kr||{};if(o.v!==kr.v||o.n!==kr.n)within(F.updateDoc(D_(id),{kr}),10000).catch(()=>{})}
+    {const rec=recOf(HH);if(rec&&JSON.stringify(rec)!==JSON.stringify(INVD.rec||null))within(F.updateDoc(D_(id),{rec}),10000).catch(()=>{})}}catch(e){KREF={id,at:Date.now()-25*60e3,v:KREF.v,n:KREF.n}}
   drawStatut()}
 window.__kref=()=>KREF;window.__kpiRef=()=>{KREF={};return kpiRef()};
 let DST=null;
@@ -2195,12 +2206,30 @@ function tvDraw(){const e=$('v-tv');if(!e||!TVL)return;const now=Date.now();let 
   {const shs=inv.shops||[],v=TVV||(shs.length>1?'plant':shs[0]||'plant');if(v==='plant'){tvPlant(e,inv,now);return}
    if(shs.length>1){const x=tvShop(inv,tL,tP,v);inv=x.inv;tL=x.L;tP=x.P}clk=`<button id="tv-back" class="tvbk">🏭 Vue plant</button>${clk}`}
   tvScreen(e,inv,tL,tP,clk,now)}
+/* v8.9 ③ alertes sur l'écran TV (choix A de Younes : bandeau rouge en bas, prénoms affichés ; disparaît sans alerte) */
+function tvAlerts(inv,L,P){const A=[],who=x=>String(x.nm||x.op||'?').trim();if(!inv||inv.open===false)return A;
+  for(const x of L||[]){if(x.st!=='encours')continue;if(x.help&&x.help.k)A.push(x.help.k==='derog'?`🙋 ${esc(who(x))} · ${esc(x.id)} — dérogation`:`🆘 ${esc(who(x))} · ${esc(x.id)} — ${esc(String(HELPL[x.help.k]||'aide').replace(/^\S+\s/,'').split(' : ')[0].toLowerCase())}`);
+    else if(x.ec>=2)A.push(`⚠️ ${esc(who(x))} · ${esc(x.id)} — ${x.ec} écarts au comptage`)}
+  if(inv.appr)for(const p of P||[]){if(!p.jr||(inv.ok||{})[p.uid])continue;const kt=tms((inv.ko||{})[p.uid]);if(kt&&kt>=tms(p.jr))continue;A.push(`🚪 ${esc(p.nm||p.op||'?')} — demande d'entrée`)}
+  for(const p of (P||[]).filter(p=>presOk(inv,p)))if(p.slow)A.push(`🐢 ${esc(p.nm||p.op||'?')} — téléphone lent`);
+  return A}
+/* v8.9 ⑯ carte des records + « record en vue » + grand écran « NOUVEAU RECORD » 30 s */
+const TVREC={};let TVRECT=null;
+function tvRec(inv,d,now){const R=inv.rec,sc=v=>f1(v)+' s';if(!R)return {card:'',big:''};const sh=(inv.shops||[]).join(' · ');let big='',hot='';
+  const nb=[];if(R.t&&d.sgE!=null&&d.G>=KPI_MIN){if(d.sgE<R.t.v&&(d.k==='done'||d.k==='closed'))nb.push({k:'t:'+inv.no,who:'👥 L\'équipe',v:d.sgE,old:R.t});else if(d.k==='run'&&d.sgE<R.t.v*1.1)hot=`<div class="tvhot">🔥 Record en vue ! ${sc(d.sgE)} pour ${sc(R.t.v)}</div>`}
+  if(R.o)for(const r of d.rank||[])if(r.sg!=null&&r.n>=REC_MIN&&r.sg<R.o.v&&!r.ec)nb.push({k:'o:'+inv.no+':'+r.nm,who:'👤 '+esc(r.nm),v:r.sg,old:R.o});
+  for(const n of nb)if(!TVREC[n.k]){TVREC[n.k]=now;TVRECT=n}
+  if(TVRECT&&now-TVREC[TVRECT.k]<30e3){const n=TVRECT;big=`<div class="tvrec"><div>🎉 NOUVEAU RECORD</div><b>${n.who}</b><div>${sc(n.v)} / Galia</div><small>Ancien record : ${sc(n.old.v)}${n.old.nm?' · '+esc(n.old.nm):''} (${esc(n.old.no||'')})</small></div>`}
+  const card=`<div class="tvrc"><h3>🏆 Records ${esc(sh)}</h3>${R.t?`<div>👥 Équipe <b>${sc(R.t.v)} / Galia</b> <span class="tvsub">${hdd(R.t.d)}</span></div>`:''}${R.o?`<div>👤 ${esc(R.o.nm)} <b>${sc(R.o.v)} / Galia</b> <span class="tvsub">${hdd(R.o.d)}</span></div>`:''}${R.f?`<div>⏱ Plus rapide <b>${dur(R.f.v)}</b> <span class="tvsub">${hdd(R.f.d)}</span></div>`:''}${hot}</div>`;
+  return {card,big}}
+window.__tvAlerts=tvAlerts;window.__tvRec=tvRec;window.__TVREC=TVREC;
 function tvScreen(e,inv,tL,tP,clk,now){
   const d=tvData(inv,tL,tP,now),sc=v=>v==null?'—':v.toFixed(1).replace('.',',')+' s',pv=d.pv&&!d.pv.wait?d.pv:null,md=['🥇','🥈','🥉'];window.__tv=d;
   const head=`<div class="th"><span><span class="tvlv${d.k==='closed'?' cl':''}">${d.k==='closed'?'🔒 CLÔTURÉ':'● LIVE'}</span>Inventaire ${esc((inv.shops||[]).join(' · '))} · ${esc(inv.no||'')}</span><span>${clk}</span></div>`;
   const fin=d.k==='closed'?`<div class="tvfin">${d.valid?'<b style="color:#4fd17a">✓ VALIDÉ</b>':'<b style="color:#ff7a70">✗ NON VALIDÉ</b>'}<br>⏱ ${d.end&&d.start?dur(d.end-d.start):'—'} (${hm(d.start)} → ${hm(d.end)})</div>`
     :d.k==='done'?`<div class="tvfin"><b style="color:#4fd17a">🎉 Terminé !</b><br>⏱ ${dur(d.end-d.start)}</div>`
     :pv?`<div class="tvfin">⏳ Fin prévue <b>${hm(pv.fin)}</b><br>encore ≈ ${Math.max(1,Math.round(pv.rest/60e3))} min</div>`:`<div class="tvfin">⏳ Fin prévue<br><span class="tvsub">calcul après 3 modules validés</span></div>`;
+  const al=tvAlerts(inv,tL,tP),rc=tvRec(inv,d,now);/* v8.9 ③ ⑯ */
   const gob=inv.go&&!inv.gt&&inv.open!==false?`<div class="tvgo">🚦 En attente du top départ · 👷 ${new Set((tP||[]).filter(p=>presOk(inv,p)).map(p=>p.nm||p.op)).size} prêts</div>`:inv.go&&tms(inv.gt)&&now-tms(inv.gt)<15e3?'<div class="tvgo" style="background:#1f7a3a">🟢 GO !</div>':'';/* v8.8 ② */
   e.innerHTML=head+gob+`<div class="tb"><div style="display:flex;gap:3vw;align-items:flex-end"><div><div class="tvbig">${d.pct} %</div><div class="tvsub">${d.done} / ${d.N} modules</div></div>${fin}</div>
     <div class="tvbar"><i style="width:${d.pct}%"></i></div>
@@ -2210,7 +2239,7 @@ function tvScreen(e,inv,tL,tP,clk,now){
     <div style="margin-top:1vw;font-size:1.6vw">${d.start?`<span class="tvdur">🕒 Durée <b>${dur((d.k==='run'?now:d.end||now)-d.start)}</b> ${d.k==='run'?`depuis le début (${hm(d.start)})`:`(${hm(d.start)} → ${hm(d.end)})`}</span> · `:''}📦 <b>${d.G}</b> Galia · 👥 <b>${d.act}</b> opérateur${d.act>1?'s':''} actif${d.act>1?'s':''}</div></div>
    <div class="tb tvr"><div class="tvchr"><small id="tv-chrl">${d.start?(d.k==='run'?`⏱ DURÉE · depuis ${hm(d.start)}`:`⏱ DURÉE · ${hm(d.start)} → ${hm(d.end)}`):'⏱ DURÉE'}</small><b id="tv-chr">00:00:00</b></div>
     <div class="tvspd${d.sgE!=null&&d.sgE>KPI_OBJ?' off':''}"><small>⚡ Vitesse de l'équipe</small><b>${d.sgE!=null?sc(d.sgE)+' / Galia':'—'}</b><small>${d.sgE==null?'après le 1er module validé':`${d.kr?`${d.sgE<=d.kr.v?'▼':'▲'}${f1(Math.abs(d.sgE-d.kr.v))} vs ${d.kr.n} dernier${d.kr.n>1?'s':''} · `:''}🎯 ${f1(KPI_OBJ)} s`}</small></div>
-    <h3>🏆 Classement ${d.k==='run'?'live':'final'} <span class="tvsub">· s / Galia</span></h3>${d.rank.length?d.rank.slice(0,10).map((r,i)=>`<div class="tvop${i<3&&!r.nw?' top':''}"><span class="rk">${r.nw?'·':md[i]||i+1}</span><span class="nm">${esc(r.nm)}</span><span class="md">${tvW(r.w,now,r.lm)}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}</div>`;
+    <h3>🏆 Classement ${d.k==='run'?'live':'final'} <span class="tvsub">· s / Galia</span></h3>${d.rank.length?d.rank.slice(0,10).map((r,i)=>`<div class="tvop${i<3&&!r.nw?' top':''}"><span class="rk">${r.nw?'·':md[i]||i+1}</span><span class="nm">${esc(r.nm)}</span><span class="md">${tvW(r.w,now,r.lm)}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}${rc.card}</div>`+(al.length?`<div class="tval" id="tv-al">${al.join('<span>·</span>')}</div>`:'')+rc.big;
   TVC={start:d.start,end:d.k==='run'?0:d.end||now};tvChr();
   tvFit()}
 /* v7.26 : chrono de l'ecran TV (chaque seconde) et frise depart → maintenant → arrivee prevue → 🎯 target */
