@@ -22,6 +22,6 @@ test('niveau « À former » et textes en arabe', async (t) => {
   await typeScan(p,'S400615003');await p.click('#b-end');await p.waitForSelector('#score:not(.hide)');
   await p.waitForTimeout(300);
   assert.match(await p.textContent('#score-t'),/الريتم ديالك : \d+,\d ث \/ Galia/);
-  assert.match(await p.textContent('#score-b'),/خاصك تكوين · باقي \d+,\d ث باش تولي ✅ Confirmé/);
+  assert.match(await p.textContent('#score-b'),/خاصك تكوين · باقي \d+,\d ث باش تولي ✅ متمكّن/);/* v8.15 : niveaux en arabe */
   if(process.env.SHOT)await p.locator('#score').screenshot({path:process.env.SHOT+'/score_ar.png'});
 });

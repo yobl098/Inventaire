@@ -8,7 +8,7 @@ const txt=(p,sel,re,ms=15000)=>p.waitForFunction(([s,r])=>new RegExp(r).test((do
 
 test('simulation, étiquettes à réimprimer, Firebase, contrôle qualité (% admin), écran TV', async (t) => {
   await wipe();
-  const adm=await adminLogin(t);await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
+  const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
   const said=await operator(t,await linkOf(adm,'Libre (tous)'),'Said');
   const G={'ZZ-Z01':'400712001','ZZ-Z02':'400712002','ZZ-Z03':'400712003'};
   for(const [i,[m,g]] of Object.entries(G).entries()){await said.click(`#pick-plan [data-m="${m}"]`);await count(said,1);
@@ -24,15 +24,19 @@ test('simulation, étiquettes à réimprimer, Firebase, contrôle qualité (% ad
   // ⑧ consommation Firebase : v7.22 → carte « Firebase aujourd'hui » (compteur du jour, testé dans v722 ; désactivé dans les anciens tests)
   assert.match(await adm.textContent('#a-fbq'),/Firebase aujourd'hui/);
   // ⑥ contrôle qualité : % rempli par l'admin
-  await adm.fill('#a-qcp','60');await txt(adm,'#a-qcn',/2 modules sur 3 validés/);
-  await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);
+  // v8.15 : contrôle À LA FIN : 🔒 1re validation du stock, contrôleurs proposés (Omar, présent), répartition, 🔎 Lancer
+  const omar=await operator(t,await linkOf(adm,'Libre (tous)'),'Omar');
+  await adm.evaluate(async()=>{const FX=__on.fx(),S=__on.S();await FX.F.updateDoc(FX.F.doc(FX.db,'inv',S.adm.on.id),{vs:{ZUND:Date.now()}})});/* 3 modules sur 7 : 1re validation écrite directement */
+  await txt(adm,'#a-stks',/Validé sans contrôle/);
+  await adm.waitForSelector('#a-qc:not(.hide)');await adm.fill('#a-qcp','60');await txt(adm,'#a-qcn',/2 modules sur 3/);
+  await txt(adm,'#a-qcc',/Omar/);assert.equal(await adm.locator('#a-qcc input:checked').count(),1,'Omar seul coché (Said a compté les modules)');
+  await adm.waitForSelector('#a-qcgo:not([disabled])');await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);
   let qm=null;for(let i=0;i<30&&!qm;i++){qm=await said.evaluate(async()=>{const FX=__on.fx(),S=__on.S();const d=await FX.F.getDocFromServer(FX.F.doc(FX.db,'inv',S.sess.on.id));return (d.data().qc||{}).mods||null});if(!qm)await said.waitForTimeout(500)}
   assert.equal(qm.length,2);
   // Said ne peut pas contrôler ses propres modules (règles) et ne voit pas la carte
   const err=await said.evaluate(async m=>{const FX=__on.fx(),S=__on.S();try{await FX.F.setDoc(FX.F.doc(FX.db,'inv',S.sess.on.id,'q',m),{op:'Libre (tous)',nm:'Said',uid:FX.auth.currentUser.uid,st:'encours'});return 'ok'}catch(e){return e.code}},qm[0]);
   assert.equal(err,'permission-denied');assert.ok(await said.isHidden('#pick-qc'));
   // Omar contrôle les 2 modules : le 1er juste, le 2e avec un Galia faux
-  const omar=await operator(t,await linkOf(adm,'Libre (tous)'),'Omar');
   await omar.waitForSelector('#pick-qc:not(.hide)');const m1=(await omar.textContent('#pick-qc .big')).trim();assert.ok(qm.includes(m1));
   if(process.env.SHOT)await omar.locator('#pick-qc').screenshot({path:process.env.SHOT+'/qc-op.png'});
   await omar.click('#pick-qcok');await omar.waitForSelector('#pre:not(.hide)');assert.match(await omar.textContent('#locbox'),/Contrôle qualité/);

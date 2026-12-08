@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v7.23).
+// Règles d'accès Firestore de l'app Inventaire Galia (v8.15).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
@@ -63,7 +63,9 @@ service cloud.firestore {
         allow read: if signed();
         allow create: if signed() && isOpen() && mine() && okUser() && request.resource.data.st == 'encours'
           && mod in inv().get('qc', {}).get('mods', [])
-          && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid;
+          && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid
+          // v8.15 : contrôle affecté par l'admin (qc.as{module: uid}) → seulement par le contrôleur choisi
+          && inv().get('qc', {}).get('as', {}).get(mod, request.auth.uid) == request.auth.uid;
         allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine());
         allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
       }

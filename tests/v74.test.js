@@ -27,6 +27,6 @@ test('rapport : performance, convergence, où part le temps ; détails repliés'
 test('premier inventaire : pas de courbe, message ; textes en arabe', async (t) => {
   const p=await go(t,'ar',null);const tx=await p.textContent('#rsum');
   assert.match(tx,/⏱ الأداء ديالك/);assert.match(tx,/أول لانفونتير محسوب/);assert.equal(await p.locator('#rsum svg').count(),0);
-  assert.match(tx,/💡 خاصك تحسن/);
+  assert.match(tx,/💡 خاصك تحسّن/);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/rep74_ar.png',fullPage:true});
 });

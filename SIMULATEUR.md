@@ -180,6 +180,9 @@ Même équipe (20 opérateurs), même charge Galia : **seule la façon de répar
 | ④ 📍 **Temps par module** (compter les bacs, panneau, valider) | **30 s** (estimation, à mesurer dans les journaux : `p/s` a → b et 1er scan) | modules × 30 s | ≈ **5 écritures par module** (verrou `m/` + résumé `p/s`) |
 | ⑤ ⚡ **Temps par Galia** | **7 s** | Galia × 7 s | — |
 
+> v8.15 : le contrôle qualité se fait **à la fin**, après la 🔒 1re validation du stock (l'admin choisit le %, les contrôleurs et la répartition). Il s'ajoute donc **après** la fin du comptage, il ne se chevauche plus avec lui.
+
+
 - **Lecture des modules : oui, elle était déjà comptée**, mais elle était mélangée dans la moyenne. Les 9 s / Galia mesurés = 7 s × 14 Galia + 30 s par module. Les 1,6 écriture / Galia mesurés = 1,2 par Galia + 5 par module ÷ 14. Désormais elle est **comptée à part**, pour rester juste quand on change le nombre de Galia par module.
 - Lectures du plan : le plan `p/s` n'est suivi que sur l'écran de choix (v7.14), donc ≈ 1 à 2 lectures par module et par opérateur (dans les 360 par opérateur).
 

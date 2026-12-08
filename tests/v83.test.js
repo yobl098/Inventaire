@@ -34,7 +34,7 @@ test('inventaire général ZUND + ABL : 1 inventaire, accueil, choix du stock, v
   // admin : 🔒 Valider ABL
   await adm.waitForSelector('#a-stks [data-skv="ABL"]');assert.equal(await adm.locator('#a-stks [data-skv="ZUND"]').count(),0,'ZUND pas fini');
   if(process.env.SHOT)await adm.locator('#a-stks').screenshot({path:process.env.SHOT+'/adm_val1.png'});
-  await adm.click('#a-stks [data-skv="ABL"]');await txt(adm,'#a-stks',/VALIDÉ/);
+  await adm.click('#a-stks [data-skv="ABL"]');await txt(adm,'#a-stks',/Validé sans contrôle/);/* v8.15 : 1re validation = « 🔒 Validé sans contrôle » */
   if(process.env.SHOT)await adm.locator('#a-stks').screenshot({path:process.env.SHOT+'/adm_val2.png'});
   assert.ok(await adm.evaluate(async id=>{const {F,db}=window.__on.fx();return !!(await F.getDoc(F.doc(db,'inv',id))).data().vs.ABL},I.id));
   // opérateur : ABL fermé (✅), passe à ZUND
