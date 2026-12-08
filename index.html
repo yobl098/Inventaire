@@ -239,13 +239,30 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .opl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.oph{display:flex;justify-content:space-between;align-items:center;gap:8px}.oph button{min-height:34px;padding:2px 10px}.opi{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0 2px;margin-top:8px}.opi small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.opi button{white-space:nowrap;flex:none}.opok{color:var(--ok);font-weight:800;white-space:nowrap}
 .qrc{border:2px solid var(--y);border-radius:12px;padding:12px;text-align:center;margin-bottom:8px;background:#fff;color:#141414}.qrc img,.qrc svg{width:min(260px,80vw);height:auto;display:block;margin:8px auto}
 .hello{font-size:26px;font-weight:800;text-align:center;margin:6px 0}
+/* v9.0 : nouvelle interface opérateur */
+.lng.hm{font-size:20px}.lng.hm.on{background:var(--y);border-color:var(--y)}
+body.ui9.ses #live{display:none}
+body.ui9[data-stp="1"] #topact{display:none!important}.stp9.hide,.ring9.hide,.hm9.hide{display:none}.stp9{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}.stp9 div{flex:1;text-align:center;padding:8px 2px;font-size:13px;color:#999;border-bottom:4px solid transparent;white-space:nowrap}.stp9 .on{color:inherit;font-weight:800;border-color:var(--y)}.stp9 .dn{color:var(--ok)}
+body.ui9 #locw{display:none!important}
+.ring9{display:flex;align-items:center;gap:14px;margin:0 0 10px}.ring9 .rg{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ring9 .rg b{width:70px;height:70px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px}.ring9 .rgm{font-size:30px;font-weight:900;line-height:1.1}.ring9 .rgn{font-size:20px;font-weight:700}
+body.ui9 #topact{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;background:var(--bg,#f4f1ea);padding:8px 0;margin:0 0 6px}body.ui9 #topact button{flex:1;min-height:60px;font-size:18px}body.ui9 #topact .sq9{flex:0 0 56px;font-size:22px;padding:0}
+body.ui9 #pick-qr,body.ui9 #pre-ok{position:sticky;bottom:8px;z-index:20;min-height:60px;font-size:20px;box-shadow:0 4px 14px #0003}
+body.ui9 #setd:not([open]){display:none}body.ui9 #setd>summary{display:none}body.ui9 #setd>:not(summary):not(label[for=scan]):not(#scan):not(#dbg){display:none}
+body.ui9 .cnt4{display:flex;flex-wrap:wrap;gap:6px}body.ui9 .cnt4>div{flex:0 0 auto;padding:4px 10px;border-radius:10px;display:flex;gap:6px;align-items:baseline}body.ui9 .cnt4 b{font-size:16px}body.ui9 .cnt4 span{font-size:12px}
+body.ui9 #b-help{min-height:40px;font-size:15px}
+.pm9{display:flex;align-items:center;gap:12px;margin:8px 0}.pm9 .pmb{width:64px;height:64px;border-radius:50%;font-size:30px;flex:none;padding:0}.pm9 input{flex:1;min-width:0;text-align:center;font-size:44px;font-weight:900;height:72px}
+.hm9{display:block;border-radius:16px;padding:14px;margin:0 0 10px;background:var(--ok);color:#fff}.hm9 b{display:block;font-size:19px}.hm9 small{display:block;opacity:.9;margin-top:2px}.hm9 button{width:100%;margin-top:10px;background:#fff;color:#141414;border:0;min-height:52px;font-size:18px;font-weight:800}
+.hm9.pz{background:var(--y);color:#141414}.hm9.qc{background:light-dark(#e3edf8,#16263a);color:inherit}.hm9.qc button{background:var(--y)}
+.tl9{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;min-height:64px}.tl9 i{font-style:normal;font-size:28px;width:40px;text-align:center}.tl9 b{display:block;font-size:18px}.tl9 small{display:block;color:var(--mut,#777);font-weight:500;font-size:13px}
+.idl.hide{display:none}.idl{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.idl>div{background:var(--card);border-radius:20px;padding:20px;text-align:center;max-width:340px;width:100%}
 </style>
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.16 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.0 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
+<section id="v-home" class="hide"></section>
 <section id="v-start" class="hide">
   <div id="lv" class="hide"></div>
   <div class="card">
@@ -365,6 +382,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </section>
 <section id="v-rep" class="hide">
   <div class="verdict" id="verd"></div>
+  <div id="r-qc" class="hm9 qc hide"><b>🔎 Contrôle qualité</b><small>Après votre inventaire : contrôlez les modules choisis par l'admin (jamais les vôtres).</small><button id="b-rqc">🔎 Passer au contrôle qualité</button></div>
   <p class="hint hide" id="r-on" style="font-weight:700;color:var(--ok);margin:8px 0 0">☁️ Vos scans sont déjà dans la base de l'admin : l'envoi du rapport est facultatif.</p>
   <div id="rsum"></div>
   <details class="card" id="rdet"><summary style="font-weight:700">📋 Détails (modules, horaires, diagnostic caméra…)</summary><table class="rtab" style="margin-top:8px"><tbody id="rtab"></tbody></table></details>
@@ -373,8 +391,10 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <button class="dan" id="b-new" style="width:100%;margin-top:12px">Nouvel inventaire</button>
   <div class="modal hide" id="m-new"><b>Démarrer un nouvel inventaire ?</b><p class="hint">Les scans de cet inventaire seront effacés de l'iPhone. Envoyez d'abord le rapport.</p><div class="row"><button class="dan" id="b-new-ok">Oui, nouvel inventaire</button><button id="b-new-no">Annuler</button></div></div>
 </section>
+<div class="idl hide" id="m-idle"><div><div style="font-size:44px">⏰</div><b style="font-size:22px">Toujours là ?</b><p id="i-idle"></p><button class="pri" id="b-idle" style="width:100%">👍 Je continue</button></div></div>
 <div class="card hide sent" id="m-sent" style="margin-top:12px;border:2px solid var(--ok)"><b>✅ Rapport enregistré dans <u>Téléchargements</u></b><p class="hint" id="i-sent"></p><ol class="hint" style="margin:6px 0 10px 18px;padding:0"><li>Touchez Gmail ou WhatsApp : le message est déjà écrit.</li><li>📎 Joindre → Fichiers → <b>Téléchargements</b> → choisissez le fichier.</li><li>Envoyez à l'admin.</li></ol><div class="row"><a class="btn" id="b-mail" href="#">📧 Ouvrir Gmail / Mail</a><a class="btn" id="b-wa" href="#" target="_blank" rel="noopener">💬 Ouvrir WhatsApp</a></div><div class="row" style="margin-top:8px"><button id="b-redl">⬇ Enregistrer à nouveau</button><button id="b-sent-ok">Fermer</button></div></div>
 <section id="v-scan">
+  <div id="stp" class="stp9 hide"></div>
   <div class="sess"><span><b id="s-shop">—</b> · <b id="s-rack">—</b></span><span>Module <b id="s-prog">—</b> <span id="s-op"></span> <span id="s-sync"></span></span></div>
   <div class="card hide" id="score"><button id="score-x" class="scx" aria-label="Fermer">✖</button><div id="score-t" class="sct"></div><div id="score-b"></div><div id="score-r"></div></div>
   <div id="help" class="hide"><button id="b-help" class="hlp">🙋 J'ai besoin d'aide</button>
@@ -383,12 +403,12 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
       <div id="help-o" class="hide" style="margin-top:6px"><input type="text" id="help-x" maxlength="80" placeholder="Écrivez le problème en quelques mots"><button class="pri" id="help-xs" style="width:100%;margin-top:6px">📤 Envoyer à l'admin</button></div>
       <button id="b-help-x" style="width:100%;margin-top:6px">Fermer</button></div>
     <div id="help-s" class="hide hlps"><span id="help-t"></span><button id="b-help-c">✖ Annuler la demande</button></div></div>
-  <div class="card hide" id="pick" style="margin-bottom:12px;border:2px solid var(--y)"><h2 style="font-size:22px;margin-bottom:4px">Choisissez un module libre</h2><p class="hint" id="pick-i"></p><div id="pick-go" class="hide"></div><div id="pick-stk" class="stk hide"></div><div id="pick-f5" class="f5 hide"></div><div id="pick-qc" class="nx qcc hide"></div><div id="pick-nx" class="nx hide"></div>
+  <div class="card hide" id="pick" style="margin-bottom:12px;border:2px solid var(--y)"><h2 style="font-size:22px;margin-bottom:4px">Choisissez un module libre</h2><p class="hint" id="pick-i"></p><div id="pick-go" class="hide"></div><div id="pick-stk" class="stk hide"></div><div id="pick-f5" class="f5 hide"></div><div id="pick-qw" class="hm9 qc hide"><b>⏳ Contrôle qualité pas encore lancé</b><small>L'admin choisit les modules à contrôler : la liste s'ouvrira ici toute seule.</small></div><div id="pick-qc" class="nx qcc hide"></div><div id="pick-nx" class="nx hide"></div>
     <div class="pbar"><b>Touchez un module gris</b><button id="kpz-out" aria-label="Dézoomer">➖</button><button id="kpz-in" aria-label="Zoomer">➕</button></div><div id="pick-plan"></div><div id="pick-mine" class="pmn hide"></div>
     <button class="pri" id="pick-qr" style="width:100%;margin-top:10px">📷 Scanner le panneau du module</button><p class="hint" id="pick-qrh" style="margin:4px 0 0">💡 Conseillé : scannez le panneau QR du module devant vous pour ne pas vous tromper de module.</p><div id="pick-qrr" class="qrr hide"></div>
     <div class="plg"><span><i style="background:#e9e7df"></i>libre</span><span><i style="background:#f6c400"></i>à vous</span><span><i style="background:#9fc5e8"></i>pris</span><span><i style="background:#1f7a3a"></i>validé</span><span><i style="background:#b3261e"></i>écart</span></div>
     <button class="dan" id="pick-end" style="width:100%;margin-top:10px">🏁 Terminer mon inventaire</button><div id="pick-fw" class="fw hide"></div></div>
-  <div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
+  <div id="ring9" class="ring9 hide"></div><div class="loc" id="locw" style="margin-bottom:12px"><div id="locbox"><small>Emplacement actif</small><div class="big" id="locv">—</div></div><div><small id="locl">Bacs sur cet emplacement</small><div class="big" id="locn">0</div></div></div>
   <div class="card hide" id="pre" style="margin-bottom:12px;border:2px solid var(--y)"><div id="pcf" class="cfb hide"></div><div id="pcfo" class="cfo hide"></div><label for="precnt" id="l-pre">Avant de scanner : comptez les boxes du module</label><input type="text" id="precnt" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 48"><p class="hint" id="i-pre">Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.</p><button class="pri" id="pre-ok" style="width:100%">▶ Commencer le module</button><button id="pre-qr" class="hide" style="width:100%;margin-top:8px">📷 Scanner l'étiquette du module</button><p class="hint hide" id="i-preqr">Hors ligne : scannez l'étiquette d'un autre module de votre liste pour le faire maintenant.</p></div>
   <button id="b-chg" class="hide" style="width:100%;margin-bottom:10px">↩ Changer de module (retour au plan)</button>
 <div class="act" id="topact"><button class="pri" id="b-cam">📷 Démarrer le scan</button><button class="pri" id="b-end">✅ Valider le module</button></div>
@@ -408,7 +428,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
   <div class="cnt4"><div class="k-ok"><b id="c-g">0</b><span>Galia OK</span></div><div class="k-ko"><b id="c-nok">0</b><span>NOK</span></div><div class="k-du"><b id="c-d">0</b><span>Doublons</span></div><div class="k-y"><b id="chrono">0:00</b><span>Durée</span></div></div>
     <button class="dan" id="b-quit" style="width:100%;margin-top:10px">✖ Quitter l'inventaire</button>
   <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">📤 Envoyer le rapport d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
-  <details class="card"><summary>⚙️ Réglages et outils</summary><p class="hint hide" id="swok" style="font-weight:700;color:var(--ok);margin:6px 0">📴 Disponible hors ligne ✓</p>
+  <details class="card" id="setd"><summary>⚙️ Réglages et outils</summary><p class="hint hide" id="swok" style="font-weight:700;color:var(--ok);margin:6px 0">📴 Disponible hors ligne ✓</p>
     <div class="row">
       <select id="wl" class="hide" aria-hidden="true"><option value="0">Sans emplacement</option><option value="1">Avec emplacement</option></select>
     </div>
@@ -494,7 +514,8 @@ const hhmm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-d
 
 const fmtD=ms=>{const t=Math.round(ms/1000),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p=n=>String(n).padStart(2,'0');return hh?`${hh} h ${p(m)} min ${p(s)} s`:m?`${m} min ${p(s)} s`:`${s} s`};
 const chr=ms=>{const t=Math.max(0,ms/1000|0),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p=n=>String(n).padStart(2,'0');return hh?`${hh}:${p(m)}:${p(s)}`:`${m}:${p(s)}`};
-function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':'scan';$('v-start').classList.toggle('hide',v!=='start');$('v-admin').classList.toggle('hide',v!=='admin');if(v==='admin')drawAdm();if(v==='start')drawAssign();$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();if(v!=='admin')$('fbpill').classList.add('hide');return v}
+var UI9=!window.__oldUI,HOME=0,LAST=Date.now();
+function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':UI9&&HOME?'home':'scan';$('v-home').classList.toggle('hide',v!=='home');if(v==='home')drawHome();ui9View(v);$('v-start').classList.toggle('hide',v!=='start');$('v-admin').classList.toggle('hide',v!=='admin');if(v==='admin')drawAdm();if(v==='start')drawAssign();$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();if(v!=='admin')$('fbpill').classList.add('hide');return v}
 function render(){
   const v=view();drawLive();if(OPID)opSync();
   $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
@@ -537,7 +558,7 @@ const smallQR=()=>D.lt&&performance.now()-D.lt<2500&&D.lw&&D.lq/D.lw<0.10;
 function addDup(g,by,e0){const s=S.sess,m=s&&smods()[s.cur];if(!m)return;m.dl=m.dl||[];if(!m.dl.some(x=>keyG(x.g)===keyG(g)))m.dl.push({g,by,e:e0||''});save()}
 function wrongMod(d){const s=S.sess,m=s&&smods()[s.cur];if(!m||!d.e||d.e===m.id)return;m.xd=m.xd||{};const k=d.e;s.xdc=s.xdc||{};s.xdc[k]=(s.xdc[k]||0)+1;m.xd[k]=Math.max((m.xd[k]||0)+1,s.xdc[k]);save();/* v7.7 : compteur gardé pour l'inventaire (Said rendait le module après chaque doublon → compteur remis à 0, jamais d'alerte) */const th=d.self?3:2;if(s.on&&m.xd[k]>=th)alPut(m.id,{xd:m.xd});
   if(m.xd[k]===th||m.xd[k]%5===0){ev('wrongmod',{e0:k,n:m.xd[k],self:d.self?1:0});setTimeout(()=>signal('ko',d.self?`⚠️ ${m.xd[k]} boxes ici sont déjà dans VOTRE module ${k} : vous avez sans doute scanné ${m.id} en étant sur ${k}. Demandez à l'admin de libérer ${k}, puis refaites ${m.id} et ${k}.`:`⚠️ ${m.xd[k]} boxes ici sont déjà dans ${k} (${d.nm||d.op}) : êtes-vous bien devant ${m.id} ?`),900)}}
-function handle(raw,ref,manual,chk){
+function handle(raw,ref,manual,chk){LAST=Date.now();
   const v=String(raw).trim(); if(!v) return;
   if(!S.sess||S.sess.end){fb('Commencez un inventaire (rack + shopstock) avant de scanner.','wa');return}
   {const rm=rackMod(v);if(rm){rackSeen(rm,v,0,HSRC);return}}
@@ -890,10 +911,10 @@ $('b-resume').onclick=()=>{const ms=smods();let i=ms.findIndex(m=>m.st==='ecart'
 $('b-new').onclick=()=>$('m-new').classList.remove('hide');
 $('b-new-no').onclick=()=>$('m-new').classList.add('hide');
 $('b-new-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();$('m-new').classList.add('hide');render();scrollTo(0,0)}
-$('b-quit').onclick=()=>{$('i-quit').innerHTML=esc(`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`)+(S.sess&&S.sess.on&&PEND?`<br><b style="color:var(--ko)">${esc(`⚠️ ${PEND} envoi${PEND>1?'s':''} pas encore parti${PEND>1?'s':''} : approchez-vous d'une zone avec réseau d'abord.`)}</b>`:'');/* v8.8 ⑲ */$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
+$('b-quit').onclick=()=>{$('i-quit').innerHTML=esc(`Les ${S.scans.length} Galia scannés seront effacés de ce téléphone.`)+(S.sess&&S.sess.on&&PEND?`<br><b style="color:var(--ko)">${esc(`⚠️ ${PEND} envoi${PEND>1?'s':''} pas encore parti${PEND>1?'s':''} : approchez-vous d'une zone avec réseau d'abord.`)}</b>`:'');/* v8.8 ⑲ */{const m=UI9&&S.sess&&S.sess.on&&S.sess.on.mode==='libre'?ui9Busy():null;if(m)$('i-quit').innerHTML+=`<br><b>${esc(`${m.id} n'est pas fini : il sera libéré tout seul (ses ${inMod(m.id)} Galia retirés). Vos modules validés sont gardés.`)}</b>`}$('m-quit').classList.remove('hide');$('m-quit').scrollIntoView({block:'center'})};
 $('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
 $('b-quit-xls').onclick=()=>exportXls();
-$('b-quit-ok').onclick=()=>{$('m-sent').classList.add('hide');lastDl=null;if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
+$('b-quit-ok').onclick=async()=>{if(UI9)await relCur('quit');HOME=0;$('m-sent').classList.add('hide');lastDl=null;if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';
@@ -2772,6 +2793,71 @@ $('b-chg').onclick=async()=>{const s=S.sess,m=smods()[s.cur];if(!m)return;if(m.q
 async function onDel(g){if(S.sess&&S.sess.cur>=0&&(smods()[S.sess.cur]||{}).qc)return;try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
 async function onMod(m,st){const id=S.sess.on.id,a=lkA(m.id)||tms((OPM[m.id]||{}).t0)||m.ts||Date.now();pPut(m.id,st==='encours'?{s:'e',a}:{s:PSC[st]||'o',n:inMod(m.id),a,b:Date.now()});try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
 if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
+/* v9.0 (demande de Younes, 08/12/2026 : « je veux refaire l'interface op » ; choix A A A + A + A) : nouvelle interface opérateur (body.ui9) :
+   🏠 Home toujours en haut (pause du module en cours), barre ① Module ② Compter ③ Scanner ④ Valider, gros bouton en bas, comptage − / +, anneau « n / N boxes »,
+   module libéré tout seul (✖ Quitter, ⏏ 30 min sans activité avec « Toujours là ? » à 25 min), 🏁 Terminer → 🔎 contrôle qualité, 📊 Mon résultat + 🎓 Ma fiche de formation,
+   ⚙️ Réglages retirés (lecture auto toujours, saisie ⌨️, langue ع). Les anciens tests gardent l'ancienne interface (window.__oldUI). */
+const AR9=()=>LANG==='ar';
+const T9=(fr,ar)=>AR9()?ar:fr;
+function ui9Busy(){const s=S.sess;if(!s||s.end||s.cur<0)return null;const m=smods()[s.cur];return m&&m.st==='todo'&&!m.qc?m:null}
+function ui9View(v){if(!UI9)return;document.body.classList.toggle('ses',!!(S.sess&&!S.sess.end));const h=$('b-home');h.classList.toggle('hide',!(S.sess&&!S.sess.end&&!adminOpen));h.classList.toggle('on',v==='home');
+  if(v==='start'){const r=$('rkw'),b=$('b-rank');if(r.parentNode!==b.parentNode)b.after(r)}setTimeout(ui9Draw,0)}
+function ui9Draw(){if(!UI9||!S.sess)return;const s=S.sess,on=s.on&&s.on.mode==='libre';$('r-qc').classList.toggle('hide',!(s.end&&on));if(s.end)return;stpDraw();ringDraw();
+  $('pick-qw').classList.toggle('hide',!(s.qw&&on&&!qcList().length));if(s.qw&&qcList().length)s.qw=0}
+function stpDraw(){const e=$('stp');if(!UI9||!e)return;const s=S.sess,vis=id=>!$(id).classList.contains('hide');if(!s||s.end||$('v-scan').classList.contains('hide')){e.classList.add('hide');return}
+  const k=vis('pick')?0:vis('pre')?1:vis('clo')?3:2,L=AR9()?['موديل','حساب','سكان','تأكيد']:['Module','Compter','Scanner','Valider'];
+  e.classList.remove('hide');e.dataset.k=k;document.body.dataset.stp=k;e.innerHTML=L.map((x,i)=>`<div class="${i<k?'dn':i===k?'on':''}">${i<k?'✔':'①②③④'[i]} ${x}</div>`).join('')}
+function ringDraw(){const e=$('ring9');if(!UI9||!e)return;const s=S.sess,m=s&&!s.end&&s.cur>=0?smods()[s.cur]:null;if(!m||!$('pick').classList.contains('hide')){e.classList.add('hide');return}
+  const n=inMod(m.id),pre=m.pre!=null&&m.pre!==''?+m.pre:null,p=pre?Math.min(1,n/pre):0,rest=pre!=null?Math.max(0,pre-n):null;e.classList.remove('hide');
+  e.innerHTML=`<div class="rg" style="background:conic-gradient(${pre!=null&&n>pre?'#b3261e':'#1f8a4c'} 0 ${Math.round(p*100)}%,var(--line) 0)"><b>${n}</b></div><div><div class="rgm">${esc(m.id)}</div>`+
+    `<div class="rgn">${pre!=null?`${n} / ${pre} ${T9('boxes','بوكسات')}`:`${n} Galia`}</div>`+(rest!=null?`<div class="hint">${rest?T9(`encore ${rest}`,`باقي ${rest}`):T9('✔ tout est scanné','✔ كلشي تسكانا')}</div>`:'')+`</div>`}
+function drawHome(){const e=$('v-home'),s=S.sess;if(!s)return;const m=ui9Busy(),p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length;let o='';
+  if(m){const n=inMod(m.id);o+=`<div class="hm9 pz"><b>⏸ ${esc(m.id)} ${T9('en pause','واقف')}</b><small>${m.pre!=null?`${n} / ${m.pre} ${T9('boxes','بوكسات')}`:`${n} Galia`} · ${T9('gardé à votre nom','محفوظ باسمك')}</small><button id="hm-go">▶ ${T9('Reprendre','كمّل')} ${esc(m.id)}</button></div>`+
+    `<p class="hint" style="text-align:center">${T9('Pas revenu après 30 min → libéré tout seul','إلا ما رجعتيش ف 30 دقيقة → كيتحرّر بوحدو')}</p>`}
+  else o+=`<div class="hm9 lv"><b>🟢 ${s.on?'LIVE · '+esc(s.inv||''):esc(s.shop||'')}</b><small>${esc([s.nm||s.op,s.shop].filter(Boolean).join(' · '))}</small><button id="hm-go">▶ ${T9("Continuer l'inventaire",'كمّل لانفونتير')}</button></div>`;
+  const tl=(id,ic,t,sm)=>`<button class="tl9" id="${id}"><i>${ic}</i><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span></button>`;
+  o+=tl('hm-plan','🗺️',T9('Plan des modules','بلان ديال الموديلات'),T9(`${dn} validé${dn>1?'s':''} par vous`,`${dn} مأكّد من عندك`));
+  if(q.length)o+=tl('hm-qc','🔎',T9('Contrôle qualité','كونترول ديال الجودة'),T9(`${q.length} module${q.length>1?'s':''} pour vous`,`${q.length} موديل ليك`));
+  o+=tl('hm-res','📊',T9('Mon résultat','النتيجة ديالي'),(p?`${sc1(p.avg)} s/Galia · `:'')+T9('🎓 ma fiche de formation','🎓 فيش التكوين ديالي'));
+  o+=tl('hm-rk','🏆',T9('Classement des inventoristes','الترتيب ديال لانفونتوريست'),'');
+  o+=`<div id="hm-out"></div>`;e.innerHTML=o}
+async function myRes(){const o=$('hm-out');if(!o)return;const p=myPerf();if(!p){o.innerHTML=`<p class="hint">${T9('Pas encore de module validé.','باقي ما أكّدتي حتى موديل.')}</p>`;return}
+  repSum();o.innerHTML=$('rsum').innerHTML+`<button class="pri" id="hm-fiche" style="width:100%">🎓 ${T9('Ma fiche de formation','فيش التكوين ديالي')}</button><div id="hm-fo"></div>`;o.scrollIntoView({behavior:'smooth',block:'start'})}
+/* 🎓 fiche de formation sur le téléphone : même image que chez l'admin (fichePNG) avec ses chiffres ; équipe = classement publié (pub/rank) */
+async function myFiche(){const s=S.sess,p=myPerf(),w=$('hm-fo');if(!p||!w)return;w.innerHTML=`<p class="hint">⏳ …</p>`;if(!RKO||RKO.err)await rkLoad();
+  const R=RKO&&RKO.L||[],tg=R.reduce((a,x)=>a+(x.g||0),0),team=tg?R.reduce((a,x)=>a+x.s*x.g,0)/tg:p.avg,who=String(s.nm||s.op||'?').trim().toLowerCase(),inv=s.inv||String(s.start);
+  const h=((scoreHist()[who]||{}).h||[]).filter(x=>x.inv!==inv).concat([{inv,s:p.avg,d:s.start}]).slice(-12);
+  const o={nm:nmCap(s.nm||s.op||'?'),s:p.avg,g:p.G,m:p.M,ec:smods().filter(x=>x.st==='ecart').length,L:h.map(x=>({s:x.s,g:p.G,h:{t0:x.d}}))};
+  try{const cv=fichePNG(o,team,null,null,AR9()),b=await new Promise(ok=>cv.toBlob(ok,'image/png'));window.__myF={w:cv.width,h:cv.height};
+    w.innerHTML=`<img src="${cv.toDataURL('image/png')}" alt="" style="width:100%;border-radius:12px;margin-top:8px"><button id="hm-fs" style="width:100%;margin-top:6px">📤 ${T9('Partager','بارتاجي')}</button><p class="hint" id="hm-fi"></p>`;
+    $('hm-fs').onclick=()=>shareXlsx(`fiche_formation_${o.nm}.png`,b,m=>{$('hm-fi').textContent=m})}catch(x){w.innerHTML=`<p class="hint">${T9('Fiche impossible.','ما تقدرش تخرج الفيش.')}</p>`}}
+/* libération du module en cours (mode Libre en ligne) : comme « Rendre le module » sans question ; ses Galia sont retirés, les modules validés restent */
+async function relCur(why){const s=S.sess,m=ui9Busy();if(!m||!s.on||s.on.mode!=='libre')return null;const n=inMod(m.id);if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n,why});
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
+  s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();return m.id}
+window.__relCur=relCur;
+/* ⏏ 30 min sans activité (scan, toucher, touche) avec un module en cours : « Toujours là ? » à 25 min, puis libéré et retour au Home */
+const IDLE=()=>window.__idleMs||30*60e3,IDLW=()=>IDLE()*5/6;
+function idleTick(){if(!UI9)return;const m=ui9Busy(),e=$('m-idle');if(!m||!S.sess.on||S.sess.on.mode!=='libre'){e.classList.add('hide');return}const d=Date.now()-LAST;
+  if(d>=IDLE()){e.classList.add('hide');relCur('idle').then(id=>{if(!id)return;HOME=1;render();scrollTo(0,0);fb(T9(`⏏ ${id} libéré : aucune activité depuis ${Math.round(IDLE()/60e3)} min.`,`⏏ ${id} تحرّر : ما كاين حتى نشاط من ${Math.round(IDLE()/60e3)} دقيقة.`),'wa')});return}
+  if(d>=IDLW()){const r=Math.max(0,Math.ceil((IDLE()-d)/1000));e.classList.remove('hide');$('i-idle').innerHTML=T9(`Aucun scan depuis <b>${Math.round(d/60e3)} min</b>.<br>${esc(m.id)} libéré dans <b style="color:var(--ko)">${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}</b>`,`ما كاين حتى سكان من <b>${Math.round(d/60e3)} دقيقة</b>.<br>${esc(m.id)} غادي يتحرّر من دابا <b style="color:var(--ko)">${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}</b>`)}else e.classList.add('hide')}
+if(UI9){document.body.classList.add('ui9');
+  const act=()=>{LAST=Date.now();if(!$('m-idle').classList.contains('hide'))idleTick()};document.addEventListener('pointerdown',act,true);document.addEventListener('keydown',act,true);
+  setInterval(idleTick,window.__idleMs?250:5000);$('b-idle').onclick=()=>{LAST=Date.now();idleTick()};
+  $('b-home').onclick=()=>{if(!S.sess||S.sess.end)return;HOME=HOME?0:1;render();scrollTo(0,0)};
+  $('v-home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='hm-go'||b.id==='hm-plan'){HOME=0;render();scrollTo(0,0);return}
+    if(b.id==='hm-qc'){HOME=0;render();setTimeout(()=>{const q=$('pick-qc');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+    if(b.id==='hm-res'){myRes();return}if(b.id==='hm-fiche'){myFiche();return}
+    if(b.id==='hm-rk'){const r=$('rkw');$('hm-out').innerHTML='';$('hm-out').appendChild(r);r.classList.remove('hide');rkDraw();rkLoad();r.scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('b-rqc').onclick=()=>{const s=S.sess;if(!s)return;s.end=null;s.man=null;s.cur=-1;s.qw=1;ev('reprise',{qc:1});HOME=0;save();render();setTimeout(()=>{const q=$('pick-qc').classList.contains('hide')?$('pick-qw'):$('pick-qc');q.scrollIntoView({behavior:'smooth',block:'center'})},50)};
+  $('autoocr').checked=true;$('autoocr').dispatchEvent(new Event('change'));
+  /* comptage − / + autour du champ (toucher le chiffre = clavier) */
+  {const c=$('precnt'),w=document.createElement('div');w.className='pm9';c.before(w);const mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className='pmb';b.onclick=()=>{const v=Math.max(0,(parseInt(c.value,10)||0)+d);c.value=v;c.dispatchEvent(new Event('input'))};return b};w.append(mk('−',-1),c,mk('+',1))}
+  /* barre du bas : ⌨️ ↩ 📷 ✅ */
+  {const t=$('topact'),m=$('b-man'),u=$('b-undo');m.textContent='⌨️';m.title=m.ariaLabel='Saisir le n° à la main';u.textContent='↩';u.title=u.ariaLabel='Annuler';m.classList.add('sq9');u.classList.add('sq9');t.prepend(m,u)}
+  for(const id of ['pick','pre','clo'])new MutationObserver(stpDraw).observe($(id),{attributes:true,attributeFilter:['class']});
+  {const r0=render;render=function(){const x=r0.apply(this,arguments);ui9Draw();return x}}}
 window.__on={fx:()=>FX,S:()=>S};window.__nx=nearest;window.__fiche=nm=>{const c=PH&&PH.R.find(x=>x.nm===nm);return ficheTips(c,PH&&PH.T).map(x=>x.k)};Object.defineProperty(window,"__D",{get:()=>D});window.__handle=(v)=>handle(v);window.__rack=v=>rackMod(v);window.__rocr=v=>ocrRack(v);window.__st=()=>({drawStatut,invState,rankData,rankPNG});/* acces pour les tests automatiques */
 
 /* ---- Export Excel ---- */
@@ -3087,6 +3173,7 @@ const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){retur
 const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
 let LANG=LG.get();
 const AR_X={
+/* v9.0 */'🔎 Contrôle qualité':'🔎 كونترول ديال الجودة',"Après votre inventaire : contrôlez les modules choisis par l'admin (jamais les vôtres).":'من بعد لانفونتير ديالك : كونترولي الموديلات اللي ختار الأدمين (ماشي ديالك).','🔎 Passer au contrôle qualité':'🔎 دوز للكونترول ديال الجودة','⏳ Contrôle qualité pas encore lancé':'⏳ الكونترول ديال الجودة مازال ما بدا',"L'admin choisit les modules à contrôler : la liste s'ouvrira ici toute seule.":'الأدمين كيختار الموديلات اللي غادي تكونترولي : الليستة غادي تحل هنا بوحدها.','Toujours là ?':'مازال هنا؟','👍 Je continue':'👍 نكمّل',
 /* v8.15 ⑤ arabe complet */"Aucun code lu sur la photo : rapprochez-vous ou évitez le reflet.":"ما تقرا حتى كود فالتصويرة : قرّب ولا بعّد الضو اللي كيلمع.","Aucun scan à envoyer.":"ما كاين حتى سكان باش يتصيفط.","Caméra indisponible.":"الكاميرا ما خدامةش.","Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l'appli installée.":"الكاميرا ترفضات ولا ما خدامةش هنا. خدم بزر التصويرة، ولا حل الأبليكاسيون المثبّتة.","Commencez un inventaire (rack + shopstock) avant de scanner.":"بدا لانفونتير (راك + شوبستوك) قبل ما تسكاني.","Démarrez d'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.":"شغّل الكاميرا الأول، صوّب على الرقم المطبوع، ومن بعد ضغط على الزر.","Excel indisponible (connexion ?). Utilisez l'export CSV dans Réglages.":"Excel ما خدامش (الريزو؟). خدم بـ CSV فالريغلاج.","Lecteur non chargé : vérifiez la connexion internet.":"القارئ ما تشارجاش : شوف الأنترنيت.","Lecteur non chargé.":"القارئ ما تشارجاش.","Lecture de la photo…":"كنقرا التصويرة…","Recherche de l'objectif avec mise au point automatique…":"كنقلب على الكاميرا اللي كتدير النيشان بوحدها…","Tous les scans ont été effacés.":"السكانات كاملين تمسحو.","Tous vos modules sont validés : rien à reprendre. Pour refaire un module, demandez à l'admin de le libérer.":"الموديلات ديالك كاملين تأكدو : ما كاين ما تعاود. باش تعاود موديل، طلب من الأدمين يحررو.",'Diagnostic caméra':'التشخيص ديال الكاميرا','non mesuré':'ما تقاسش','non mesuré (caméra non utilisée)':'ما تقاسش (الكاميرا ما تخدماتش)','mode libre':'مود ليبر','⚙️ Réglages et outils':'⚙️ الريغلاج والأدوات','Lecture auto du numéro si le QR Galia ne passe pas':'قراية الرقم أوتوماتيك إلا ما دازش QR ديال Galia',
 'Saisie manuelle (envoi automatique dès que le n° est complet)':'الكتابة باليد (كيتصيفط بوحدو ملي يكمل الرقم)','Scanner une photo (plusieurs QR possibles) :':'سكاني تصويرة (تقدر تكون فيها بزاف ديال QR) :',
 'Exporter le CSV':'صيفط CSV','Copier le CSV':'كوبي CSV','Tout effacer':'مسح كلشي','Scannez ou tapez un n° Galia':'سكاني ولا كتب رقم Galia',
@@ -3155,6 +3242,7 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+/* v9.0 */[/^(\S+) n'est pas fini : il sera libéré tout seul \(ses (\d+) Galia retirés\)\. Vos modules validés sont gardés\.$/,'$1 ما كملش : غادي يتحرّر بوحدو ($2 Galia ديالو يتحيّدو). الموديلات اللي صادقتي عليهم كيبقاو.'],
 /* v8.15 ⑤ */[/^(\d+) Galia ajoutés depuis la photo \((\d+) codes lus\)\.$/,'$1 Galia تزادو من التصويرة ($2 كودات تقراو).'],[/^(\S+) ne fait pas partie de cet inventaire\.$/,'$1 ماشي من هاد لانفونتير.'],
 [/^Envoi de (\S+) refusé : inventaire clôturé \?$/,'الإرسال ديال $1 ترفض : لانفونتير تسدّ؟'],[/^Fichier enregistré à nouveau : (.+)$/,'الفيشي تسجّل عاوتاني : $1'],[/^Rapport enregistré : (.+)$/,'الرابور تسجّل : $1'],[/^Rapport envoyé : (.+)$/,'الرابور تصيفط : $1'],[/^Contrôle de (\S+) refusé\.$/,'الكونترول ديال $1 ترفض.'],[/^(\d+) modules? · (.+)$/,'$1 موديلات · $2'],[/^Dernier code lu : (.*)$/,'آخر كود تقرا : $1'],[/^(\d\d:\d\d(?::\d\d)?) · (Saisi|Texte|QR)$/,(m,h,k)=>`${h} · ${k==='Saisi'?'باليد':k==='Texte'?'النص':'QR'}`],
 [/^(\S+) n'est pas dans votre liste de contrôle\.$/,'$1 ماشي فالليستة ديال الكونترول ديالك.'],[/^🔎 Contrôle qualité : (\d+) modules? pour vous$/,'🔎 كونترول الجودة : $1 موديلات ليك'],[/^Votre liste : (.+)$/,'الليستة ديالك : $1'],
@@ -3306,7 +3394,7 @@ const AR_W=[['⭐ Expert','⭐ خبير'],['✅ Confirmé','✅ متمكّن'],[
 const arW=s=>{for(const [a,b] of AR_W)if(s.includes(a))s=s.split(a).join(b);return s};
 function arT(s){const t=String(s).trim();if(!t)return s;if(Object.prototype.hasOwnProperty.call(AR_X,t))return arW(String(s).replace(t,AR_X[t]));
   for(const [re,f] of AR_R){if(re.test(t))return arW(String(s).replace(t,t.replace(re,f)))}return arW(String(s))}
-const AR_ROOTS=['v-start','v-scan','v-rep','m-sent','live'],AR_SKIP='#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
+const AR_ROOTS=['v-start','v-scan','v-rep','m-sent','live','v-home','m-idle'],AR_SKIP='#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
 /* v8.15 ⑤ : relevé du français restant (tests : window.__arAudit = Set) ; gardés tels quels : noms, modules, n° Galia, QR, Galia, OK / NOK, shopstocks */
 const AR_KEEP=/INV-[\w-]+|\b[A-Z]{1,3}\d?-[A-Z]\d{1,3}(-N\d+)?\b|\b(QR|Galia|OK|NOK|ZUND|AMS|ABL|Découpe|Glaçage|Excel|Firebase|SAP|PN|LIVE|CSV|DataWedge|Zebra|iPhone|Android|FR)\b/g;
 function arFr(t,nm){let u=String(t).replace(AR_KEEP,' ');for(const n of nm||[])if(n)u=u.split(n).join(' ');return /[A-Za-zÀ-ÿ]{3,}/.test(u)}window.__arFr=arFr;
