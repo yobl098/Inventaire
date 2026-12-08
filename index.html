@@ -117,6 +117,8 @@ button.lnk{min-height:0;padding:0;border:0;background:none;color:light-dark(#1d4
 .rkpod{display:flex;gap:6px;margin:6px 0 10px}.rkpod div{flex:1;border-radius:12px;color:#fff;text-align:center;padding:8px 4px;font-size:13px}.rkpod b{display:block;font-size:15px}.rkpod i{display:block;font-style:normal;color:#F4A300;font-weight:800;font-size:18px}
 .rkt{width:100%;border-collapse:collapse;font-size:14px}.rkt th{font-size:11px;color:var(--mut,#777);text-align:left;padding:4px}.rkt td{padding:6px 4px;border-bottom:1px solid var(--line)}.rkt tr.rkme td{background:light-dark(#fff3c4,#3a3110);font-weight:700}.rkt .ko{color:var(--ko);font-weight:700}
 .rkk{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:8px}.rkk div{background:light-dark(#eef4f4,#1b2a2a);border-radius:10px;padding:6px;text-align:center;font-size:12px}.rkk b{display:block;font-size:20px;color:light-dark(#0F3D3E,#9fd)}
+.rkc{display:flex;align-items:center;gap:10px;background:light-dark(#fff,#24262a);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0}.rkc.me{background:light-dark(#fff3c4,#3a3110);border-color:#e0b000}.rkn{font-size:22px;font-weight:900;color:#888;min-width:28px;text-align:center}.rkm{flex:1;min-width:0}.rkm b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkm small{font-size:13px}.rkv b{font-size:26px;font-weight:900;color:light-dark(#0F3D3E,#f6c400)}.rkv small{font-size:12px;color:var(--mut,#777)}.rkdots{text-align:center;color:#999;letter-spacing:6px}
+.rkpub{background:light-dark(#e3f4ec,#13261a);border-radius:10px;padding:8px;margin:0 0 8px;font-size:14px}.rkpub button{padding:4px 10px;margin-left:6px}.rksim{margin:0 0 8px}.rksq{background:light-dark(#fff3c4,#3a3110);border-radius:10px;padding:8px;margin:4px 0;font-size:14px}.rksq div{display:flex;gap:6px;margin-top:6px}.rksq button{flex:1;padding:8px;font-size:14px}.rkun{padding:0 6px;font-size:12px}
 .rkgap{background:light-dark(#e3f4ec,#13261a);border-radius:10px;padding:8px;margin:8px 0;font-size:15px}.rkb{font-weight:700}.lv.l0{background:#eee;color:#666}.phl{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin:2px 0 6px}.phl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.phr{border-top:1px solid var(--line);padding:7px 0;cursor:pointer}.phr.pht{cursor:default;border-top:0}.phn{display:flex;justify-content:space-between;font-size:14px}.phn span{font-weight:700}.phb{display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--line);margin:3px 0}.phb i{display:block;height:100%}.phc{font-size:12.5px;line-height:1.35;opacity:.9}.phd{margin-top:6px;width:100%}.mgl{list-style:none;margin:6px 0 0;padding:0;max-height:320px;overflow:auto}.mgl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:700}.mgl li small{font-weight:400;opacity:.7}.mgl button{min-height:38px;min-width:46px;padding:0 10px;color:var(--ko)}.htab tr.hdet td{white-space:normal;background:rgba(47,111,181,.07);line-height:1.6}
 .rs h3{margin:0 0 8px;font:700 20px "Barlow Condensed",sans-serif}.rst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rst div{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center}.rst b{font-size:22px;display:block}.rst span{font-size:12px;color:var(--mute)}.rs .rl{margin-top:8px;font-weight:700}.rs .rk{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.rs .rk1{font-size:18px;font-weight:700}.rs .up{color:var(--ok);font-weight:700}.rs .dn{color:var(--ko);font-weight:700}.rph{display:flex;height:16px;border-radius:6px;overflow:hidden;margin:6px 0}.rph i{display:block}.rpl{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px}.rpl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px}.rtip{background:light-dark(#fff7e0,#3a3020);border-radius:8px;padding:8px;font-size:14px;margin-top:6px}
 .ocf{border:3px solid #d0701c;margin:10px 0}.ocfg{font:800 34px "Barlow Condensed",sans-serif;letter-spacing:2px;text-align:center;margin:6px 0}#ocf-i{display:block;max-width:100%;max-height:90px;margin:0 auto;border-radius:6px;border:1px solid var(--line)}#ocf-i[src=""]{display:none}
@@ -241,7 +243,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.15 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.16 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -1385,28 +1387,55 @@ $('a-mh').onclick=e=>{const b=e.target.closest('[data-rpok],#a-rpp,[data-mhsh],[
 window.__HM=HM;window.__drawModHist=drawModHist;window.__rpData=rpData;window.__mhData=mhData;window.__mhConcl=mhConcl;
 /* v8.13 : 🏆 Classement des inventoristes (demande de Younes, 08/12/2026 ; choix B) : calculé par l'admin depuis l'historique (30 derniers jours, temps actif ÷ Galia, ≥ 100 Galia),
    publié dans pub/rank (1 écriture, seulement s'il a changé) et lu sans connexion par les inventoristes (REST) : podium, top 10 + « votre place » ; 📤 partage en image */
-const RK_D=30,RK_TOP=10,RKSE={'Découpe':'✂️','AMS':'⚙️','ABL':'🟤','ZUND':'🔪','Glaçage':'🧊'};let RK=null,RKO=null,RKW=0,RKM='';
+const RK_D=30,RK_TOP=10,RKSE={'Découpe':'✂️','AMS':'⚙️','ABL':'🟤','ZUND':'🔪','Glaçage':'🧊'};let RK=null,RKO=null,RKW=0,RKM='',RKP=null;
+/* v8.16 ⑤ : noms fusionnés par l'admin (« même personne ? » → 🔗), pub/noms {m:{nom: nom gardé}, no:[paires refusées]} ; aussi envoyés aux inventoristes dans pub/rank.al */
+var NOMX={},NOMN=[],NOML=0;
 const f2=v=>v==null||!isFinite(v)?'—':(+v).toFixed(2).replace('.',','),rkSt=L=>(L||[]).map(x=>RKSE[x]||'').join('');
 function rkCalc(H,now){const lim=(now||Date.now())-RK_D*864e5,K=(H||[]).filter(h=>h.done&&h.g>=KPI_MIN&&h.du&&(h.t0||h.ct)>=lim);
   const L=kpiOps(K).filter(o=>o.g>=KPI_MIN).map(o=>{const v=o.L.filter(x=>x.g>=30),st=[...new Set(o.L.flatMap(x=>String(x.h.sh||'').split(' + ')))].filter(x=>RKSE[x]);
     return {n:o.nm,s:+o.s.toFixed(2),b:+(v.length?Math.min(...v.map(x=>x.s)):o.s).toFixed(2),g:o.g,m:o.m,i:o.L.length,e:o.ec,st}}).sort((a,b)=>a.s-b.s);
-  return {t:now||Date.now(),j:RK_D,n:K.length,G:L.reduce((a,o)=>a+o.g,0),L}}
+  return {t:now||Date.now(),j:RK_D,n:K.length,G:L.reduce((a,o)=>a+o.g,0),L,lt:K.reduce((a,h)=>Math.max(a,h.t0||h.ct||0),0),al:{...NOMX}}}
 const rkPod=R=>{const p=R.L.filter(o=>o.i>=2);return (p.length>=3?p:R.L).slice(0,3)};
 const rkLv=R=>[0,1,2].map(k=>R.L.filter(o=>lvl(o.s)[0]==='l'+(k+1)).length);
 function rkPodHTML(R){const C=['#0F3D3E','#1F8A70','#2F6690'];return `<div class="rkpod">${rkPod(R).map((o,k)=>`<div style="background:${C[k]}">${['🥇','🥈','🥉'][k]}<b>${esc(o.n)}</b><i>${f2(o.s)} s</i></div>`).join('')}</div>`}
-function rkRow(o,k,full,me){const [c,t]=lvl(o.s);return `<tr${me?' class="rkme"':''}><td><b>${k+1}</b></td><td><b>${esc(o.n)}</b>${me?' 👈':''} <span class="hint" style="white-space:nowrap">${rkSt(o.st)}${o.i<2?' · 1 inv.':''}</span></td><td><span class="lv ${c}">${t}</span></td><td><b>${f2(o.s)}</b></td>`+
+function rkRow(o,k,full,me){const [c,t]=lvl(o.s);return `<tr${me?' class="rkme"':''}><td><b>${k+1}</b></td><td><b>${esc(o.n)}</b>${me?' 👈':''}</td><td><span class="lv ${c}">${t}</span></td><td><b>${f2(o.s)}</b></td>`+
   (full?`<td>${f2(o.b)}</td><td>${o.g}</td><td>${o.m}</td><td>${o.i}</td><td${o.e?' class="ko"':''}>${o.e}</td>`:'')+'</tr>'}
 const rkHd=R=>`${RK_D} derniers jours · ${R.n} inventaires · mis à jour le ${hdd(R.t)} à ${hhh(R.t)}`;
 function rkAdmHTML(R){if(!R.L.length)return `<p class="hint">Pas encore assez de données sur les ${RK_D} derniers jours (au moins ${KPI_MIN} Galia par inventoriste).</p>`;const v=rkLv(R);
-  return `<div class="rkk"><div><b>${R.L.length}</b>inventoristes</div><div><b>${R.G.toLocaleString('fr-FR')}</b>Galia</div><div><b>${v[0]}</b>⭐ Experts</div><div><b>${v[1]}</b>✅ Confirmés</div><div><b>${v[2]}</b>🎓 À former</div></div>`+
+  return `<p class="rkpub" id="a-rki">${RKM}</p>${rkSimHTML(R)}<div class="rkk"><div><b>${R.L.length}</b>inventoristes</div><div><b>${R.G.toLocaleString('fr-FR')}</b>Galia</div><div><b>${v[0]}</b>⭐ Experts</div><div><b>${v[1]}</b>✅ Confirmés</div><div><b>${v[2]}</b>🎓 À former</div></div>`+
     `<p class="hint" style="margin:0">${rkHd(R)} · podium = au moins 2 inventaires</p>${rkPodHTML(R)}<div style="overflow-x:auto"><table class="rkt"><tr><th>#</th><th>Inventoriste</th><th>Niveau</th><th>s/Galia</th><th>Meilleur</th><th>Galia</th><th>Modules</th><th>Inv.</th><th>Écarts</th></tr>${R.L.map((o,k)=>rkRow(o,k,1)).join('')}</table></div>`+
     `<p class="hint">Plus le s / Galia est bas, plus c'est rapide · ⭐ Expert &lt; ${KPI_LV[0]} s · ✅ Confirmé ${KPI_LV[0]} à ${KPI_LV[1]} s · 🎓 À former &gt; ${KPI_LV[1]} s</p>`+
-    `<button class="pri" id="a-rks" style="width:100%">📤 Partager le classement (image)</button><p class="hint" id="a-rki">${esc(RKM)}</p>`}
-async function rkPub(R){if(!isAdm()||!FX)return;const k=JSON.stringify(R.L);let o='';try{o=localStorage.getItem('inv_rkp')||''}catch(e){}if(k===o)return;
-  try{await within(FX.F.setDoc(FX.F.doc(FX.db,'pub','rank'),R),15000);try{localStorage.setItem('inv_rkp',k)}catch(e){}RKM='☁️ Publié pour les inventoristes.'}catch(e){RKM='⚠️ Publication impossible (réseau ?) : réessayez plus tard.'}const i=$('a-rki');if(i)i.textContent=RKM}
-function rkShow(){if(!HIST)return;RK=rkCalc(HIST);window.__RK=RK;$('a-rkr').innerHTML=rkAdmHTML(RK);if(RK.L.length)rkPub(RK)}
+    `<button class="pri" id="a-rks" style="width:100%">📤 Partager le classement (image)</button>`}
+/* v8.16 ① : même classement pour l'admin et les inventoristes : l'admin relit pub/rank (1 lecture) ; il republie si sa version est différente et calculée sur autant ou plus de données
+   (dernier inventaire lt, nombre n, Galia G) ; sinon il le dit (version plus récente faite sur un autre appareil). Plus de copie locale inv_rkp (cause du décalage 19:46 / 20:32). */
+const rkKey=R=>JSON.stringify([(R&&R.L||[]).map(o=>[o.n,o.s,o.b,o.g,o.m,o.i,o.e]),Object.entries(R&&R.al||{}).sort()]);
+const rkOk=t=>`☁️ Publié aux inventoristes à <b>${hhh(t)}</b>${hdd(t)!==hdd(Date.now())?' le '+hdd(t):''} ✅ à jour`;
+async function rkPub(R){if(!isAdm()||!FX)return;const {F,db}=FX,ref=F.doc(db,'pub','rank');let P=null;
+  try{const d=await within(F.getDoc(ref),15000);P=d.exists()?d.data():null}catch(e){RKM='⚠️ Lecture de la version des inventoristes impossible (réseau ?). <button id="a-rkp">↻ Réessayer</button>';return rkMsg()}
+  RKP=P;if(P&&rkKey(P)===rkKey(R)){RKM=rkOk(P.t);return rkMsg()}
+  if(P&&((P.lt||0)>R.lt||((P.lt||0)===R.lt&&((P.n||0)>R.n||(P.G||0)>R.G)))){RKM=`⚠️ Les inventoristes voient une version plus récente (${hdd(P.t)} à ${hhh(P.t)}, calculée sur un autre appareil). Rechargez l'historique ici.`;return rkMsg()}
+  try{await within(F.setDoc(ref,R),15000);RKP=R;RKM=rkOk(R.t)}catch(e){RKM='⚠️ Publication impossible (réseau ?). <button id="a-rkp">↻ Réessayer</button>'}rkMsg()}
+function rkMsg(){const i=$('a-rki');if(i)i.innerHTML=RKM}
+async function nomsLoad(f){if(!isAdm()||!FX||(NOML&&!f))return;try{const d=await within(FX.F.getDoc(FX.F.doc(FX.db,'pub','noms')),10000),x=d.exists()?d.data():{};NOMX=x.m||{};NOMN=x.no||[];NOML=1}catch(e){}}
+async function nomsSave(){await within(FX.F.setDoc(FX.F.doc(FX.db,'pub','noms'),{m:NOMX,no:NOMN,t:Date.now()}),15000)}
+/* v8.16 ⑤ : noms qui se ressemblent (même personne tapée autrement) : sans accents / espaces / lettres doublées, ou à 1 lettre près (≥ 5 lettres), ou même 1er mot */
+const nomSq=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'').replace(/ou/g,'u').replace(/(.)\1+/g,'$1');
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(b.length-j)<=1}
+function nomSim(a,b){if(a===b)return false;const x=nomSq(a),y=nomSq(b);if(x&&x===y)return true;if(Math.min(x.length,y.length)>=5&&lev1(x,y))return true;const p=a.split(' '),q=b.split(' ');return (p.length===1||q.length===1)&&p[0]===q[0]&&p[0].length>=3}
+function rkSims(R){const K=(HIST||[]).filter(h=>h.done&&h.du&&(h.t0||h.ct)>=(R.t-RK_D*864e5)),O=kpiOps(K),out=[];
+  for(let i=0;i<O.length;i++)for(let j=i+1;j<O.length;j++){const a=nmk(O[i].nm),b=nmk(O[j].nm);if(!nomSim(a,b)||NOMN.includes([a,b].sort().join('|')))continue;
+    const [k,g]=O[i].g>=O[j].g?[O[i],O[j]]:[O[j],O[i]];out.push({keep:nmk(k.nm),drop:nmk(g.nm),kn:k.nm,dn:g.nm,ki:k.L.length,di:g.L.length})}return out}
+const nmUp=x=>String(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+function rkSimHTML(R){const S2=rkSims(R),M=Object.entries(NOMX);if(!S2.length&&!M.length)return '';
+  return `<div class="rksim">${S2.map(x=>`<div class="rksq">✍️ Même personne ? <b>« ${esc(x.dn)} »</b> (${x.di} inv.) et <b>« ${esc(x.kn)} »</b> (${x.ki} inv.)<div><button class="pri" data-nmj="${esc(x.drop)}" data-nmk="${esc(x.keep)}">🔗 Fusionner dans ${esc(x.kn)}</button><button data-nmn="${esc([x.drop,x.keep].sort().join('|'))}">✖ 2 personnes</button></div></div>`).join('')}`+
+    (M.length?`<p class="hint" style="margin:4px 0">🔗 Noms fusionnés : ${M.map(([a,b])=>`${esc(nmUp(a))} → ${esc(nmUp(b))} <button class="rkun" data-nmu="${esc(a)}" title="Séparer">✖</button>`).join(' · ')}</p>`:'')+'</div>'}
+async function rkNom(e){const j=e.target.closest('[data-nmj],[data-nmn],[data-nmu]');if(!j)return false;const d=j.dataset;
+  if(d.nmj){if(!confirm(`Fusionner « ${nmUp(d.nmj)} » dans « ${nmUp(d.nmk)} » ? Ses inventaires seront comptés pour ${nmUp(d.nmk)} (classement, historique).`))return true;for(const k in NOMX)if(NOMX[k]===d.nmj)NOMX[k]=d.nmk;NOMX[d.nmj]=d.nmk}
+  else if(d.nmn)NOMN.push(d.nmn);else delete NOMX[d.nmu];
+  try{await nomsSave()}catch(x){alert('Enregistrement impossible (réseau ?).');await nomsLoad(1);return true}rkShow();try{drawHist()}catch(x){}return true}
+async function rkShow(){if(!HIST)return;await nomsLoad();RK=rkCalc(HIST);window.__RK=RK;RKM='⏳ Comparaison avec la version des inventoristes…';$('a-rkr').innerHTML=rkAdmHTML(RK);if(RK.L.length)await rkPub(RK);else{RKM='';rkMsg()}}
 $('a-rkb').onclick=async()=>{if(!HIST){$('a-rkr').innerHTML='<p class="hint">⏳ Lecture de l\'historique…</p>';await loadHist()}else rkShow()};
-$('a-rkr').onclick=e=>{if(e.target.closest('#a-rks')&&RK)rkShare(RK,'',m=>{$('a-rki').textContent=m})};
+$('a-rkr').onclick=async e=>{if(await rkNom(e))return;if(e.target.closest('#a-rkp')&&RK){RKM='⏳ …';rkMsg();rkPub(RK);return}if(e.target.closest('#a-rks')&&RK)rkShare(RK,'',m=>{$('a-rki').textContent=m})};
 /* image à partager : admin = tout le classement ; inventoriste = podium + top 10 + sa place */
 function rkPNG(R,me){const op=me!=null,mi=op?R.L.findIndex(o=>nmk(o.n)===nmk(me)):-1,rows=op?R.L.slice(0,RK_TOP).map((o,k)=>[o,k]):R.L.map((o,k)=>[o,k]);if(op&&mi>=RK_TOP)rows.push(null,[R.L[mi],mi]);
   const W=900,RH=46,top=op?300:400,H=top+60+rows.length*RH+110,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -1418,7 +1447,7 @@ function rkPNG(R,me){const op=me!=null,mi=op?R.L.findIndex(o=>nmk(o.n)===nmk(me)
   y=top;const X=op?[30,80,420,640,800]:[30,74,330,500,600,690,760,830];const hd=op?['#','Inventoriste','Niveau','s / Galia']:['#','Inventoriste','Niveau','s/Galia','Meilleur','Galia','Inv.','Écarts'];
   hd.forEach((h,i)=>T(h,X[i],y+30,16,'#777','700'));y+=44;const LC={l1:['#d9f0df','#1f7a3a'],l2:['#e3edf8','#2f6fb5'],l3:['#fdecd6','#b5502f']};
   for(const r of rows){if(!r){T('· · ·',W/2,y+30,22,'#999','700','center');y+=RH;continue}const [o,k]=r,isMe=op&&k===mi,[c,t]=lvl(o.s);B(20,y+3,W-40,RH-6,isMe?'#FFF3CD':(k%2?'#fff':'#F8FAF9'),8);
-    T(String(k+1),X[0],y+30,19,'#0F3D3E','800');T(o.n+(isMe?' (vous)':'')+(o.i<2?'  · 1 inv.':''),X[1],y+30,19,'#141414','700');g.font=`700 15px ${F}`;const tw=g.measureText(t).width+16;B(X[2],y+11,tw,26,LC[c][0],8);T(t,X[2]+8,y+30,15,LC[c][1],'700');
+    T(String(k+1),X[0],y+30,19,'#0F3D3E','800');T(o.n+(isMe?' (vous)':''),X[1],y+30,19,'#141414','700');g.font=`700 15px ${F}`;const tw=g.measureText(t).width+16;B(X[2],y+11,tw,26,LC[c][0],8);T(t,X[2]+8,y+30,15,LC[c][1],'700');
     T(f2(o.s),X[3],y+30,20,'#0F3D3E','800');if(!op){T(f2(o.b),X[4],y+30,18,'#333');T(String(o.g),X[5],y+30,18,'#333');T(String(o.i),X[6],y+30,18,'#333');T(String(o.e),X[7],y+30,18,o.e?'#b91c1c':'#333',o.e?'800':'400')}y+=RH}
   if(op&&mi>=RK_TOP){y+=8;T(`🎯 Encore ${f2(R.L[mi].s-R.L[RK_TOP-1].s)} s par Galia pour entrer dans le top ${RK_TOP}`,30,y+26,20,'#1F8A70','800');y+=36}
   T(`Plus le s / Galia est bas, plus c'est rapide · ⭐ Expert < ${KPI_LV[0]} s · ✅ Confirmé ${KPI_LV[0]} à ${KPI_LV[1]} s · 🎓 À former > ${KPI_LV[1]} s`,30,H-50,16,'#555','600');T('Inventaire Galia · FORVIA Salé',30,H-24,15,'#999','600');
@@ -1426,11 +1455,23 @@ function rkPNG(R,me){const op=me!=null,mi=op?R.L.findIndex(o=>nmk(o.n)===nmk(me)
 function rkShare(R,me,done){const cv=rkPNG(R,me||null);cv.toBlob(b=>{if(b)shareXlsx(`classement_inventoristes_${new Date(R.t).toISOString().slice(0,10)}.png`,b,done);else done('Image indisponible.')},'image/png')}
 /* côté inventoristes : accueil → 🏆 Classement des inventoristes (lu par l'API REST, sans connexion) */
 async function rkLoad(){if(RKW)return;RKW=1;try{const r=await within(fetch(fsDoc('pub/rank'),{cache:'no-store'}),10000);RKO=r.status===404?{L:[]}:r.ok?fv({mapValue:await r.json()}):RKO;if(RKO&&!Array.isArray(RKO.L))RKO.L=[]}catch(e){if(!RKO)RKO={err:1}}RKW=0;rkDraw()}
+/* v8.16 : ma place (noms fusionnés par l'admin compris : R.al) */
+function rkMe(R,me){if(!me)return -1;const k=nmk(me),al=R.al||{},m=al[k]||k;return R.L.findIndex(o=>{const n=nmk(o.n);return n===m||(al[n]||n)===m})}
+/* v8.16 ③ : classement en arabe = cartes (rang, nom, niveau, chiffre en gros), écrit directement en arabe (aucun mot français), nombres et noms isolés (<bdi>) */
+const AR_LV={l1:'⭐ خبير',l2:'✅ متمكّن',l3:'🎓 خاصو تكوين'};
+function rkCard(o,k,me){const [c]=lvl(o.s);return `<div class="rkc${me?' me':''}"><span class="rkn">${k+1}</span><span class="rkm"><b><bdi>${esc(o.n)}</bdi>${me?' (نتا)':''}</b><small>${AR_LV[c]||''}</small></span><span class="rkv"><bdi dir="ltr"><b>${f2(o.s)}</b> <small>ثانية / Galia</small></bdi></span></div>`}
+function rkArHTML(R,mi){const o=R.L[mi],top=R.L.slice(0,RK_TOP);
+  return `<h2 style="font-size:22px;margin-bottom:2px">🏆 الترتيب ديال لانفونتوريست</h2><p class="hint" style="margin:0">☁️ تحدّث نهار <bdi dir="ltr">${hdd(R.t)}</bdi> مع <bdi dir="ltr">${hhh(R.t)}</bdi> · آخر <bdi>${R.j||RK_D}</bdi> يوم</p>`+
+    `<div class="rkcs">${top.map((p,k)=>rkCard(p,k,k===mi)).join('')}${mi>=RK_TOP?`<div class="rkdots">· · ·</div>${rkCard(o,mi,1)}`:''}</div>`+
+    (mi>=RK_TOP?`<div class="rkgap">🎯 نتا رقم <bdi>${mi+1}</bdi> من <bdi>${R.L.length}</bdi> : باقي <bdi dir="ltr">${f2(o.s-R.L[RK_TOP-1].s)}</bdi> ثانية ف كل Galia باش تدخل للتوب <bdi>${RK_TOP}</bdi>.</div>`:mi>=0?`<div class="rkgap">🎉 برافو : نتا رقم <bdi>${mi+1}</bdi> من <bdi>${R.L.length}</bdi>.</div>`:
+      `<p class="hint">${S.op?`باقي ما دخلتيش للترتيب : خاصك <bdi>${KPI_MIN}</bdi> Galia على الأقل ف <bdi>${RK_D}</bdi> يوم.`:'كتب سميتك الفوق باش تشوف البلاصة ديالك.'}</p>`)+
+    `<p class="hint">ملي كيكون الرقم صغير، كتكون أسرع.</p><button class="pri" id="rk-s" style="width:100%">📤 بارتاجي</button><p class="hint" id="rk-i"></p>`}
 function rkDraw(){const e=$('rkw');if(e.classList.contains('hide'))return;const x='<button id="rk-x" style="width:100%;margin-top:8px">✖ Fermer</button>';
   if(!RKO){e.innerHTML='<p class="hint">⏳ Chargement du classement…</p>'+x;return}
   if(RKO.err){e.innerHTML='<p>📶 Classement indisponible : pas de réseau.</p><button id="rk-r" style="width:100%">↻ Réessayer</button>'+x;return}
   if(!RKO.L.length){e.innerHTML='<h2 style="font-size:22px">🏆 Classement des inventoristes</h2><p>Pas encore de classement.</p>'+x;return}
-  const R=RKO,me=S.op||'',mi=me?R.L.findIndex(o=>nmk(o.n)===nmk(me)):-1,o=R.L[mi];
+  const R=RKO,me=S.op||'',mi=rkMe(R,me),o=R.L[mi];
+  if(LANG==='ar'){e.innerHTML=rkArHTML(R,mi)+x;return}
   e.innerHTML=`<h2 style="font-size:22px;margin-bottom:2px">🏆 Classement des inventoristes</h2><p class="hint" style="margin:0">${rkHd(R)}</p>${rkPodHTML(R)}`+
     `<table class="rkt"><tr><th>#</th><th>Inventoriste</th><th>Niveau</th><th>s/Galia</th></tr>${R.L.slice(0,RK_TOP).map((p,k)=>rkRow(p,k,0,k===mi)).join('')}${mi>=RK_TOP?`<tr><td colspan="4" style="text-align:center">· · ·</td></tr>${rkRow(o,mi,0,1)}`:''}</table>`+
     (mi>=RK_TOP?`<div class="rkgap">🎯 Vous êtes ${mi+1}e sur ${R.L.length} : encore ${f2(o.s-R.L[RK_TOP-1].s)} s par Galia pour entrer dans le top ${RK_TOP}.</div>`:mi>=0?`<div class="rkgap">🎉 Bravo : vous êtes ${mi+1}e sur ${R.L.length}.</div>`:
@@ -1439,9 +1480,9 @@ function rkDraw(){const e=$('rkw');if(e.classList.contains('hide'))return;const 
 $('b-rank').onclick=()=>{const e=$('rkw');if(!e.classList.contains('hide')){e.classList.add('hide');return}e.classList.remove('hide');rkDraw();rkLoad();e.scrollIntoView({behavior:'smooth',block:'start'})};
 $('rkw').onclick=e=>{if(e.target.closest('#rk-x')){$('rkw').classList.add('hide');return}if(e.target.closest('#rk-r')){RKO=null;rkDraw();rkLoad();return}
   if(e.target.closest('#rk-s')&&RKO&&RKO.L)rkShare(RKO,S.op||'',m=>{$('rk-i').textContent=m})};
-window.__rkAdm=rkAdmHTML;window.__rk={rkCalc,rkPNG,rkDraw,rkLoad,rkShow,rkPub,me(v){S.op=v},get RK(){return RK},set RKO(v){RKO=v},get RKO(){return RKO}};
+window.__rkAdm=rkAdmHTML;window.__rk={rkCalc,rkPNG,rkDraw,rkLoad,rkShow,rkPub,me(v){S.op=v},get RK(){return RK},set RKO(v){RKO=v},get RKO(){return RKO},set HIST(v){HIST=v},nomSim,rkSims,rkKey,get NOMX(){return NOMX},get RKM(){return RKM}};
 /* v6.13 : KPI (choix de Younes) : secondes par Galia de l'equipe (duree ÷ Galia) et par operateur (temps dans ses modules ÷ ses Galia), convergence, niveaux */
-const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' ');return NOMS[k]||k},nmCap=x=>nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+const KPI_OBJ=1.5,KPI_LV=[5,7],KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' '),j=NOMS[k]||k;return (typeof NOMX!=='undefined'&&NOMX[j])||j},nmCap=x=>nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
 const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',','),hdd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',hhh=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
 const lvl=s=>s<KPI_LV[0]?['l1','⭐ Expert']:s<=KPI_LV[1]?['l2','✅ Confirmé']:['l3','🎓 À former'];
 function kpiOps(K){const by=new Map();
