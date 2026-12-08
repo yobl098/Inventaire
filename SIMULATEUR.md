@@ -1,4 +1,4 @@
-# Bilan : 🧮 simulateur d'inventaire (06/12/2026)
+# Bilan : 🧮 simulateur d'inventaire (06/12/2026, entrées mises à jour le 08/12/2026)
 
 > **Version :** l'app est en **v8.0** : simulateur **complet** = ⚙️ réglages 🤖 Auto / ✏️ Personnalisé (v7.30) + **👷 opérateurs au total → ⭐ propositions** Mixte / En même temps / En série + ± 5 opérateurs (v8.0), calé sur les 4 derniers grands inventaires (section « Rejeu »).
 
@@ -34,20 +34,36 @@ Il **n'a pas aimé le réglage manuel** (➖ ➕ par shopstock, début / 🎯 à
 | 06/12 | « Simulateur où je choisis toutes les configs + l'app dit la meilleure » → maquette, **choix A** (meilleure = finir avant 🎯 avec le moins d'opérateurs) | `4_simulateur_v727_manuel.png` |
 | 06/12 | « A et A go » → **v7.27 codée** (simulateur manuel + connexion sur 1 ligne + plus de Brouillon) | `7_capture_v727.png` |
 | 06/12 | « C'est quoi l'entrée de l'équation ? » → schéma entrées / calcul / sorties ; A (3 blocs) / B (1 tableau) proposé | `5_equation.png` |
+| 08/12 | **Entrées mises à jour** : Découpe 379, ABL 18 PN × 17 Galia, défauts V8 (6 s + 45 s), propositions recalculées (En série ⭐ 1 h 35) | — |
 | 06/12 | **Nouvelle logique** (section 1) → maquette des plans automatiques + question renfort A / B | `6_cible_auto_renfort_AB.png` |
 
 ## 3. Données
 
-### Galia par module (donné par Younes)
+### Galia par module : entrées à jour (08/12/2026, app v8.11)
 
-| Shopstock | Modules (`SH` dans `index.html`) | Galia / module | Galia au total | Temps d'un module à 9 s |
+| Shopstock | Modules (`SH` / `ABLF` dans `index.html`) | Galia / module (capacité max, `GPM`) | Galia au total | Temps d'un module (6 s / Galia + 45 s) |
 |---|---|---|---|---|
-| Découpe | 409 | 18 | 7 362 | 2 min 42 |
-| AMS | 112 | 27 | 3 024 | 4 min 03 |
-| Glaçage | 58 | 21 | 1 218 | 3 min 09 |
-| ABL | **1** | 300 | 300 | **45 min** (1 seul opérateur possible) |
+| Découpe | **379** (v8.1 : rack CN retiré) | 18 | 6 822 | 2 min 33 |
+| AMS | 112 | 27 | 3 024 | 3 min 27 |
+| Glaçage | 58 | 21 | 1 218 | 2 min 51 |
+| ABL | **18 PN** (v8.10 : 1 module par PN, familles 🟨 14 · ⬜ 2 · 🟦 2) | **17** (≈ 300 ÷ 18) | 306 | 2 min 27 (ABL entier à 1 opérateur ≈ 44 min) |
 | ZUND | 7 | 15 | 105 | 2 min 15 |
-| **Magasin** | **587** | | **12 009** | |
+| **Magasin** | **574** | | **11 475** | |
+
+Autres entrées par défaut (🤖 Auto sans historique, `SU_DEF`, `SU_TM`, `SU_MG`) : **6 s / Galia**, **45 s / module**, écarts **5 %**, contrôle **10 %**, marge Firebase **80 %** ; quota Spark `FBQ` = 50 000 lectures · 20 000 écritures / jour.
+
+<details><summary>Ancienne table (06/12, avant v8.1 et v8.10)</summary>
+
+| Shopstock | Modules | Galia / module | Galia au total |
+|---|---|---|---|
+| Découpe | 409 | 18 | 7 362 |
+| AMS | 112 | 27 | 3 024 |
+| Glaçage | 58 | 21 | 1 218 |
+| ABL | 1 | 300 | 300 |
+| ZUND | 7 | 15 | 105 |
+| Magasin | 587 | | 12 009 |
+
+</details>
 
 ### Rythme mesuré par shopstock (inventaires réels, image `10_rythme_stocks.png`)
 
@@ -59,7 +75,9 @@ Rythme par opérateur = s / Galia équipe × nombre d'opérateurs (déplacements
 | Découpe · INV-20261205-IWR | 3 662 | 9 | 61 min | 1,00 | **9,0** | 14,3 |
 | AMS · INV-20261205-FOY | 1 860 | 9 | 40 min | 1,28 | **11,5** | 16,6 |
 | AMS · INV-20261205-0J2 | 1 862 | 6 | 34 min | 1,08 | **6,5** | 16,6 |
-| Glaçage · ABL · ZUND | — | — | — | — | 9 (défaut) | pas encore d'inventaire réel (essais seulement) |
+| Glaçage · ABL · ZUND | — | — | — | — | 6 s + 45 s / module (défaut V8) | pas encore d'inventaire réel (essais seulement) ; ABL en PN depuis la v8.10 |
+
+➕ À compléter avec les prochains 🧪 fichiers d'analyse (le mode 🤖 Auto prend déjà les 5 derniers inventaires de chaque stock).
 
 - À utiliser : **Découpe ≈ 9 s, AMS ≈ 9 s** (6,5 à 11,5 selon l'équipe), autres = 9 s par défaut, à remplacer par l'historique dès qu'il existe.
 - ⚠️ **Galia / module mesurés plus bas** que les chiffres donnés par Younes (Découpe 14 au lieu de 18, AMS 16,6 au lieu de 27) : à confirmer avec lui (bacs vides ? capacité maximale ?). Avec les valeurs mesurées, tout le magasin ferait ≈ 9 300 Galia au lieu de 12 000, soit ≈ 74 % d’écritures au lieu de 96 % (sous la marge de 80 %).
@@ -76,19 +94,17 @@ Rythme par opérateur = s / Galia équipe × nombre d'opérateurs (déplacements
 | Déjà utilisé aujourd'hui | `fqDayTot()` → `{r, w}` (compteur `pub/q`) | v7.22 / v7.24 |
 | Incident de référence | 05/12 : 57 000 lectures > 50 000 → réservations bloquées (inventaire IWR incomplet) | `BILAN.md` |
 
-👉 **Conséquence clé :** tout le magasin = 12 009 × 1,6 ≈ **19 200 écritures = 96 %** → au-dessus de la marge de 80 % en un jour. **Couper sur 2 jours est refusé** (« Pas de demain ! ») : il faut soit lever la marge (A), soit réduire les écritures par Galia (B), voir section 6.
+👉 **Conséquence clé (08/12, 11 475 Galia) :** tout le magasin ≈ **91 % des écritures** avec le modèle V8 (avant : 12 009 × 1,6 ≈ 19 200 = 96 %) → au-dessus de la marge de 80 % en un jour. **Couper sur 2 jours est refusé** (« Pas de demain ! ») : il faut soit lever la marge (A), soit réduire les écritures par Galia (B), voir section 6.
 
-## 4. État du code (branche `v7.27`, pas encore fusionnée)
+## 4. État du code (08/12/2026 : `main` = v8.11)
 
 | Élément | État |
 |---|---|
-| Branche | `v7.27`, poussée sur GitHub ; **demande de fusion pas encore créée** au moment de ce bilan (suite complète des tests en cours, aucun échec à 114 tests) |
-| Contenu v7.27 | ① connexion admin sur 1 ligne (`#a-oncard .onln`, `#a-opn`, `OPLV`), ② plus de Statut « Brouillon » (`drawStatut` exige `S.adm.on`, fin du double numéro), ③ **simulateur manuel** |
-| Simulateur manuel (à remplacer) | `<details id="a-simu">` sous Nouvel inventaire ; `GPM`, `SUO`, `SU_W` = 1,6, `SU_R` = 2,4, `SU_RO` = 360 ; `simuCalc(o)`, `simuBest(o)` (le moins d'opérateurs pour 🎯), `drawSimu`, `drawSuProp`, état `SU` dans `localStorage` `inv_simu` ; éléments `#su-sh`, `#su-ops`, `#su-r`, `#su-t0`, `#su-t1`, `#su-res`, `#su-best`, `#su-prop` ; « 🆕 Préparer » clique le shopstock dans `#a-shops` et remplit `#a-obj` ; accès de test `window.__simu` |
-| Test | `tests/v727.test.js` (2 tests : connexion / Brouillon, simulateur) ; `tests/v47.test.js` adapté |
-| Modèle actuel | 1 inventaire par shopstock **en parallèle** ; durée d'un shopstock = ⌈modules ÷ opérateurs⌉ × Galia / module × rythme ; fin = début + la plus longue |
-
-**Choix pour la suite :** soit Younes fusionne la v7.27 telle quelle et le nouveau simulateur arrive en **v7.28**, soit on remplace le simulateur **dans la v7.27** avant la fusion (renommer la branche si la version change). À lui demander.
+| Simulateur | `<details id="a-simu">` sous Nouvel inventaire : 🤖 Auto / ✏️ Personnalisé par stock (v7.30), 👷 opérateurs au total → ⭐ propositions Mixte / En même temps / En série (v8.0), durée ⏱ (v8.6) |
+| Calcul | `simuCalc(o)`, `simuBest(o)`, `suAlloc(o,N,org)`, `simuProps(o,N)`, `suAuto` ; accès de test `window.__simu` |
+| Entrées | `GPM` (Galia / module max), `SU_DEF` = {s: 6, e: 5, q: 10}, `SU_TM` = 45 s / module, `SU_MG` = 80 %, `SU_WG` = 1,2 · `SU_WM` = 5 · `SU_WQ` = 2 (écritures), `SU_R` = 2,4 · `SU_RO` = 360 (lectures) |
+| ABL (v8.10) | 18 modules PN ; `GPM.ABL` = 17 ; ABL reste « à part » (1 opérateur) en Mixte (`SOLO`) |
+| Tests | `v727`, `v730`, `v80`, `v86`, `v810` |
 
 ## 5. Cible : simulateur automatique (maquette `6_cible_auto_renfort_AB.png`)
 
@@ -220,6 +236,17 @@ En haut des réglages, un interrupteur **🤖 Auto (historique) | ✏️ Personn
 | 3 | En série | 20 ensemble | 2 h 13 | 1 |
 
 ± opérateurs (meilleure organisation) : 15 → 2 h 19 · 20 → 1 h 44 · 25 → 1 h 25. Écritures ≈ 95 % (capacité max) : ⚠️ au-dessus de 80 %.
+
+### Propositions à jour (08/12, v8.11 : Découpe 379, ABL 18 PN ; tout le magasin, 20 opérateurs, mêmes réglages)
+
+| # | Organisation | Répartition | Durée | Inventaires à suivre |
+|---|---|---|---|---|
+| ⭐ 1 | **En série** | 20 ensemble, un stock après l'autre (ABL : 18 opérateurs, ZUND : 7) | **1 h 35** | 1 |
+| 2 | Mixte | ABL 1 + 19 en série | 1 h 38 | 2 |
+| 3 | En même temps | Découpe 11 · AMS 5 · Glaçage 2 · ABL 1 · ZUND 1 | 1 h 43 | 5 |
+
+± opérateurs : 15 → 2 h 09 · 20 → 1 h 35 · 25 → 1 h 19. Galia 11 475 · écritures ≈ **91 %** ⚠️ (au-dessus de 80 %) · lectures ≈ 78 %.
+👉 Depuis la v8.10, ABL n'est plus un bloc de 45 min : **En série devient la meilleure organisation** (avant : Mixte).
 
 ## 6. Questions ouvertes (à poser en maquettes A / B, très peu de texte)
 
