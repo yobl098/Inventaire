@@ -65,8 +65,8 @@ test('tableau de bord : chrono, objectif de fin, s / Galia équipe vs inventaire
   assert.match(await card.textContent(),/Allez le voir/);assert.ok(await card.locator('[data-rel="ZZ-Z04"]').count()===1,'🔓 Libérer le module toujours proposé');
   assert.ok(await card.locator('[data-hok="ZZ-Z04"]').count()===1);
   // cartes secondaires repliées après publication, ouvertes au toucher du titre
+  /* v8.15 : carte 🔎 Contrôle qualité cachée tant qu'aucun stock n'est validé (contrôle à la fin) ; repli testé avec 🔥 Firebase */
   assert.ok(await adm.evaluate(()=>document.getElementById('a-qc').classList.contains('shut')));assert.equal(await adm.isVisible('#a-qcp'),false);
-  await adm.click('#a-qc > h2');assert.ok(await adm.isVisible('#a-qcp'));
   // 🧮 simulation repliée, ouverte par « et si… »
   assert.ok(await adm.isHidden('#a-sim'));await adm.click('#a-simo');await adm.waitForSelector('#a-sim:not(.hide)');
   // 📉 pastille Firebase dans l'en-tête
