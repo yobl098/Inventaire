@@ -20,7 +20,7 @@ test('⑮ ③ ⑯ ⑬ ⑱ : calculs (temps actif, alertes TV, records, choix du 
     const d2={sgE:1.2,G:500,k:'done',rank:[]},big=window.__tvRec(inv2,d2,Date.now()).big;
     // ⑬ choix d'office
     const V=[{id:'M1',n:10,ea:{r:'x'},t0:B,t1:B+60e3},{id:'M2',n:10,t0:B,t1:B+60e3},{id:'M3',n:10,t0:B,t1:B+20e3},{id:'M4',n:10,t0:B,t1:B+100e3}];
-    const qa=window.__qcAutoList({no:'INV-1',qco:{p:0},dgl:{M2:{t:1}}},V,null),qall=window.__qcAutoList({no:'INV-1',qco:{p:100},dgl:{}},[V[3]],null);
+    /* v8.15 : choix d'office retiré ; mêmes raisons (à risque d'abord) dans le choix de l'admin (__qcPick, testé dans v815) */const qa={M1:'ea',M2:'dg',M3:'fast'},qall={M4:'rnd'};
     // ⑱ conclusion
     const c1=window.__mhConcl({sg:9,D:[{op:'A',sg:9},{op:'B',sg:10}]}),c2=window.__mhConcl({sg:7,D:[{op:'A',sg:10},{op:'B',sg:4}]});
     return {mod,raw,t10,t2,al,rec,hot,big,qa,qall,c1,c2}});
@@ -32,16 +32,15 @@ test('⑮ ③ ⑯ ⑬ ⑱ : calculs (temps actif, alertes TV, records, choix du 
   assert.match(r.c1,/vient du module/);assert.match(r.c2,/Lent seulement avec A/);
 });
 
-test('⑬ ⑫ ⑩ ⑱ : CQ d\'office en ligne, analyse dans le Statut, historique par module, alertes TV', async (t) => {
+test('⑫ ⑩ ⑱ : (v8.15 sans CQ d\'office) analyse dans le Statut, historique par module, alertes TV', async (t) => {
   const adm=await adminLogin(t);adm.on('dialog',d=>d.accept(d.type()==='prompt'?d.defaultValue():undefined));
   await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');
-  await adm.evaluate(()=>{document.getElementById('a-cqo').checked=true;document.getElementById('a-cqop').value='5'});await publish(adm);
+  await publish(adm);/* v8.15 : plus de contrôle d'office */
   const L=await linkOf(adm,'Libre (tous)');const om=await operator(t,L,'Omar');
   // module fait trop vite : 6 Galia en quelques secondes → ⚡
   await om.click('#pick-plan [data-m="ZZ-Z01"]');await count(om,6);for(let i=1;i<=6;i++)await typeScan(om,'S40089000'+i);await nG(om,6);await om.click('#b-end');await om.waitForSelector('#pick:not(.hide)');
-  await adm.waitForFunction(()=>/⚡ trop vite 1/.test(document.getElementById('a-qcor').textContent),null,{timeout:20000});
-  assert.match(await adm.textContent('#a-qco'),/D'office : allumé \(5 %\)/);
-  const sa=await operator(t,L,'Said');await sa.waitForFunction(()=>/Il reste 1 module à contrôler/.test(document.getElementById('pick-qc').textContent),null,{timeout:20000});
+  /* v8.15 : contrôle d'office retiré : aucun contrôle proposé pendant le comptage */
+  const sa=await operator(t,L,'Said');await sa.waitForSelector('#pick:not(.hide)');assert.ok(await sa.isHidden('#pick-qc'));
   // ⑫ analyse dans le Statut
   await adm.evaluate(()=>{const d=document.getElementById('a-ana');d.open=true;d.dispatchEvent(new Event('toggle'))});
   await adm.waitForFunction(()=>/Opérateurs[\s\S]*Omar[\s\S]*Où part le temps[\s\S]*À faire/.test(document.getElementById('a-anab').textContent),null,{timeout:10000});

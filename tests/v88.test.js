@@ -47,8 +47,8 @@ test('⑧ heure du téléphone décalée d\'1 h → corrigée + message ; ⑨ �
   await a.fill('#op','Selouk');await a.click('#b-start');await a.waitForSelector('#pick:not(.hide)');
   await a.waitForFunction(()=>Math.abs(window.__skew()-3600e3)<60e3,null,{timeout:20000});
   assert.ok(Math.abs(await a.evaluate(()=>Date.now()-Date.prototype.getTime.call(new Date())))<60e3,'Date.now() = heure du serveur');
-  await a.waitForFunction(()=>/décalée de 1 h/.test(document.getElementById('fb').textContent),null,{timeout:5000}).catch(()=>{});
-  await adm.waitForFunction(()=>/🕐 −1 h corrigé/.test(document.getElementById('a-ops').textContent),null,{timeout:20000});
+  // v8.15 ② : plus de message (opérateur ni admin), heure corrigée en silence
+  assert.ok(!/décalée/.test(await a.textContent('#fb')),'aucun message d\'heure');
   // ⑨ téléphone lent (seuil forcé)
   await a.click('#pick-plan [data-m="ZZ-Z02"]');await count(a,1);
   await a.evaluate(()=>{window.__slowMs=1500;window.__slowDur=200});await a.click('#b-cam');

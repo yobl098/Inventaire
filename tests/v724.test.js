@@ -27,7 +27,8 @@ test('exports : copie locale exacte (nouveaux seulement, relecture complète si 
   // l'admin libère ZZ-Z01 (2 Galia effacés) → le nombre ne correspond plus → relecture complète, résultat exact
   await adm.waitForFunction(()=>document.querySelector('#a-mlist [data-rel="ZZ-Z01"]'));adm.once('dialog',d=>d.accept());await adm.click('#a-mlist [data-rel="ZZ-Z01"]');
   for(let i=0;i<30&&(r=await cs('g')).n!==1;i++)await adm.waitForTimeout(500);
-  assert.deepEqual([r.how,r.n,r.g],['full',1,['400724003']]);
+  // v8.15 ④ : seul le module libéré est relu (avant : relecture complète)
+  assert.deepEqual([r.how,r.n,r.g],['inc',1,['400724003']]);assert.ok((await adm.evaluate(()=>window.__csR)).includes('ZZ-Z01'));
   r=await cs('g');assert.deepEqual([r.how,r.nw,r.n],['inc',0,1]);
   // fichier d'analyse : Galia depuis la copie, modules / opérateurs depuis le suivi live
   const j=JSON.parse(fs.readFileSync(await downloadTo(adm,'#a-ojson','analyse_v724.json'),'utf8'));
