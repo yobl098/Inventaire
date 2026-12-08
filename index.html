@@ -162,6 +162,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .plan .pz.bot{align-items:stretch}.plan .pv.bot .cols{flex:1}.plan .pv.bot .col small{margin-top:auto}.plan .pv.bot h4{margin:4px 0 0}
 .plan .pz.dn{align-items:stretch}.plan .pz.dn .cols{flex:1}.plan .pz.dn .col small{margin-bottom:auto}
 .plan .pv.ph{align-self:stretch;justify-content:center;border:2.5px dashed #94a3b8;border-radius:10px;color:var(--mute);font-weight:800;font-size:calc(12px*var(--z));text-align:center;line-height:1.25;background:repeating-linear-gradient(45deg,light-dark(#f1f5f9,#1d1d1d) 0 6px,transparent 6px 12px);cursor:default}.plan .pv.ph b{display:block}
+.plan .pz.abl{display:flex;flex-direction:column;align-items:flex-start;width:max-content}.plan .abf{margin-bottom:calc(8px*var(--z))}.plan .abf h4{display:inline-block}.plan .abt{display:flex;flex-wrap:wrap;gap:4px;max-width:calc(290px*var(--z))}.plan .m.pn{width:auto;min-width:calc(78px*var(--z));padding:0 calc(5px*var(--z));box-sizing:border-box;border-left:calc(6px*var(--z)) solid var(--fc)}
 .plan .box{border:3px solid var(--ink);border-radius:6px;padding:calc(12px*var(--z)) calc(14px*var(--z))}
 .plan .lgrid{display:grid;grid-template-columns:max-content max-content;width:max-content}
 .plan .zone-l{padding:calc(12px*var(--z)) calc(14px*var(--z));border-color:var(--ink);border-style:solid;border-width:0}
@@ -230,7 +231,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.9 · 07/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.10 · 07/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -269,7 +270,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
     <div class="stp"><i>2</i><span id="a-listh">Périmètre</span></div>
     <div id="a-opw"><label for="a-op">Opérateur</label><input type="text" id="a-op" placeholder="Nom de l'opérateur" style="margin-bottom:10px"></div>
     <div class="row" id="a-scope"><div><label for="a-rk">Rack</label><select id="a-rk"></select></div><div><label for="a-dr">Demi-rack</label><select id="a-dr"></select></div><div><label for="a-md">Module</label><select id="a-md"></select></div></div>
-    <div class="lrow"><details id="a-planw" class="hide"><summary class="lays">🗺️ Layout ▸ <span id="a-n"></span></summary><div id="a-pplant" class="hide"></div><div id="a-mplan"><div class="pbar"><b>Plan</b><button id="apz-out" aria-label="Dézoomer">➖</button><button id="apz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="a-plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#9fc5e8"></i>déjà affecté</span><span><i style="background:#e9e7df"></i>libre</span></div></div></details>
+    <div class="lrow"><details id="a-planw" class="hide"><summary class="lays">🗺️ Layout ▸ <span id="a-n"></span></summary><div id="a-pplant" class="hide"></div><div id="a-mplan"><div class="pbar"><b>Plan</b><button id="apz-out" aria-label="Dézoomer">➖</button><button id="apz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="a-plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#9fc5e8"></i>déjà affecté</span><span><i style="background:#e9e7df"></i>libre</span></div><button id="a-ablp" class="hide" style="margin-top:6px">🖨️ Imprimer les panneaux PN ABL (A5)</button></div></details>
     <button class="pri" id="a-add">➕ Affecter à cet opérateur</button></div>
     <p class="hint" id="a-err" style="font-weight:700"></p>
     <div id="a-list"></div><p class="hint hide" id="a-empty">Aucun module ajouté pour l'instant.</p>
@@ -557,7 +558,10 @@ const SH={'Glaçage':{GA:[4,0],GB:[5,5],GC:[5,5],GD:[5,5],GE:[6,6],GF:[6,6]},'ZU
   'AMS':{AA:[5,5],AB:[5,5],AC:[5,5],AD:[5,5],AE:[5,5],AF:[5,5],AG:[5,5],AH:[5,5],AI:[4,4],AJ:[4,4],AK:[4,4],AL:[4,4]},
   'Découpe':{CA:[15,15],CB:[15,15],CC:[15,15],CD:[13,13],CE:[15,15],CF:[15,15],CG:[15,15],CH:[15,13],CI:[15,15],CJ:[15,15],CK:[15,15],CL:[14,13],CM:[13,15]}}/* v8.1 : rack CN retiré (pas encore construit) → place vide 🚧 sur le plan (LAY ph) */;
 const pad2=n=>String(n).padStart(2,'0');
-function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];const R=SH[shop]||{},out=[];
+/* v8.10 : ABL = 1 module par PN (demande de Younes), groupés en 3 familles (couleurs de son tableau) ; window.__abl1 = ancien module unique « ABL » (anciens tests) */
+const ABLF={'Jaune':['292185302','292185503','292185602','292185703','292185802','292185903','292186002','292186203','292186602','292186702','365377502','365377602','365377902','365378002'],'Grise':['417335104ABL','417335204ABL'],'Bleue':['91D2537408X08ABL','91D2537407X07ABL']},
+  ABLC={'Jaune':'#FFD966','Grise':'#C8C8C8','Bleue':'#9DB8E3'},ABLE={'Jaune':'🟨','Grise':'⬜','Bleue':'🟦'},abl1=()=>!!window.__abl1;
+function allMods(shop){if(shop==='ABL'){if(abl1())return [{rk:'ABL',dr:'ABL',id:'ABL'}];const o=[];for(const f in ABLF)for(const id of ABLF[f])o.push({rk:f,dr:f,id});return o}const R=SH[shop]||{},out=[];
   for(const rk in R){if(rk==='ZZ'){for(let n=1;n<=R[rk][0];n++)out.push({rk,dr:'ZZ',id:'ZZ-Z'+pad2(n)});continue}
     R[rk].forEach((c,i)=>{const dr=rk+(i+1);for(let n=1;n<=c;n++)out.push({rk,dr,id:`${dr}-${rk[1]}${pad2(n)}`})})}return out}
 /* ---- v3.1 : plan interactif des shopstocks (selection au toucher, zoom) ---- */
@@ -566,7 +570,9 @@ function allMods(shop){if(shop==='ABL')return [{rk:'ABL',dr:'ABL',id:'ABL'}];con
 const GZ_O={GD:1,GC:1,GB:1,GA:1};
 const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1,desc:1,sr:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1,desc:1,sr:1},'Découpe':{v:Object.keys(SH['Découpe']),desc:1,dn:1,phr:1/* v8.1 : plan tourné de 180° : CA1 à l'extrême gauche → CM, puis places vides CN et CO1 à droite ; 01 en bas (colonnes calées en bas) */,ph:[['CN','pas<br>encore<br>construit',1],['CO1','futur<br>demi-<br>rack',.55]]}/* v5.5 : CN à gauche → CA à droite, demi-rack 2 à gauche, 1 à droite */,'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[2,1]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[2,1]],['AF',[2,1]],['AE',[2,1]]]},sh:['AL','AK','AJ','AI']}};
 function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
-function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL')return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
+function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL'){if(abl1())return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
+    /* v8.10 : familles de PN ; toucher le titre = toute la famille, toucher un PN = ce module */
+    return `<div class="pz box abl">${Object.keys(ABLF).map(f=>`<div class="abf"><h4 data-r="${f}" style="background:${ABLC[f]};color:#141414">${ABLE[f]} Famille ${f.toLowerCase()} · ${ABLF[f].length}</h4><div class="abt">${ABLF[f].map(id=>`<div class="m pn ${cls(id)}" data-m="${id}" style="--fc:${ABLC[f]}">${id}</div>`).join('')}</div></div>`).join('')}</div>`}
   const L=LAY[shop],lab=m=>m.rk==='ZZ'?'Z'+m.id.slice(-2):m.rk[1]+m.id.slice(-2),cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${lab(m)}</div>`,
     sides=r=>{const ms=rackMods(r);return [...new Set(ms.map(m=>m.dr))].map(d=>({d,ms:ms.filter(m=>m.dr===d)}))};
   if(L.v){const gap=r=>'<div class="gap"></div>'.repeat((L.o||{})[r]||0),
@@ -598,7 +604,7 @@ $('plan').onclick=e=>{const ids=tapIds(e,S.shop);if(!ids)return;const base=S.sel
   const c=canon(S.shop,toggleIds(base,ids));S.srk=c.r;S.sdr=c.d;S.smd=c.m;S.sel=c.sel;save();fillScope()};
 function scopeMods(){if(S.sel){const s=new Set(S.sel);return allMods(S.shop).filter(m=>s.has(m.id))}return allMods(S.shop).filter(m=>(!S.srk||m.rk===S.srk)&&(!S.sdr||m.dr===S.sdr)&&(!S.smd||m.id===S.smd))}
 function fillScope(){const all=allMods(S.shop),uniq=a=>[...new Set(a)];const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  $('scope').classList.toggle('hide',!S.shop||S.shop==='ABL');
+  $('scope').classList.toggle('hide',!S.shop||(S.shop==='ABL'&&abl1()));
   const pv=plvOf(S.sel,S.srk,S.sdr),pn=S.sel?S.sel.length:0;
   $('s-rk').innerHTML=opt('','Tous les racks')+uniq(all.map(m=>m.rk)).map(v=>opt(v,v)).join('')+(pv==='rk'?PLO(pn):'');$('s-rk').value=pv==='rk'?'__plan':S.srk||'';
   $('s-dr').innerHTML=opt('','Tous')+(S.srk?uniq(all.filter(m=>m.rk===S.srk).map(m=>m.dr)).map(v=>opt(v,v)).join(''):'')+(pv==='dr'?PLO(pn):'');$('s-dr').value=pv==='dr'?'__plan':S.sdr||'';
@@ -611,7 +617,7 @@ $('s-md').onchange=e=>{if(e.target.value==='__plan')return;S.smd=e.target.value;
 fillScope();
 /* ---- v2.8 : mode admin (repartition) et inventaire assigne par lien ---- */
 const scMods=sc=>allMods(sc.s).filter(m=>(!sc.r||m.rk===sc.r)&&(!sc.d||m.dr===sc.d)&&(!sc.m||m.id===sc.m));
-const scLabel=sc=>sc.s==='ABL'?'ABL':(sc.m||sc.d||sc.r||('Tout '+sc.s));
+const scLabel=sc=>sc.s==='ABL'&&abl1()?'ABL':(sc.m||(sc.s==='ABL'&&(sc.d||sc.r)?'ABL '+(sc.d||sc.r).toLowerCase():'')||sc.d||sc.r||('Tout '+sc.s));
 const listMods=cs=>{const seen=new Set(),out=[];for(const c of cs)for(const m of scMods(c))if(!seen.has(m.id)){seen.add(m.id);out.push(m)}return out};
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -628,23 +634,26 @@ const adAll=()=>AD.sel?allMods(AD.s).filter(m=>AD.sel.includes(m.id)):scMods(AD)
 const adMods=()=>{const as=assignedMap();return adAll().filter(m=>!as.has(m.id))};
 function assignedMap(){const o=new Map();if(S.adm)for(const w of S.adm.rows)for(const m of listMods(w.c))o.set(m.id,w.op);return o}
 function compress(shop,ids){const set=new Set(ids),all=allMods(shop),out=[],done=new Set();for(const m of all){if(!set.has(m.id)||done.has(m.id))continue;const rk=all.filter(x=>x.rk===m.rk),dr=all.filter(x=>x.dr===m.dr);
-  if(shop==='ABL'){out.push({s:shop,r:'',d:'',m:''});done.add(m.id);continue}
+  if(shop==='ABL'&&abl1()){out.push({s:shop,r:'',d:'',m:''});done.add(m.id);continue}
   if(rk.every(x=>set.has(x.id))){out.push({s:shop,r:m.rk,d:'',m:''});rk.forEach(x=>done.add(x.id))}else if(dr.every(x=>set.has(x.id))){out.push({s:shop,r:'',d:m.dr,m:''});dr.forEach(x=>done.add(x.id))}else{out.push({s:shop,r:'',d:'',m:m.id});done.add(m.id)}}return out}
 function drawAPlan(){const mu=AD.ms.length>1;$('a-planw').classList.toggle('hide',!AD.s&&!mu);$('a-pplant').classList.toggle('hide',!mu);$('a-mplan').classList.toggle('hide',mu);
   if(mu){/* v8.4 : plusieurs shopstocks → le layout plant de l'écran TV, stocks choisis en couleur */const as=assignedMap();$('a-pplant').innerHTML=tvPlantSVG(Object.keys(PL.stk).map(sh=>AD.ms.includes(sh)?{sh,st:'sel',ops:0,fr:allMods(sh).filter(m=>!as.has(m.id)).length,d:{done:0,N:allMods(sh).length,ec:0,pct:0}}:{sh,st:'out'}));return}
+  $('a-ablp').classList.toggle('hide',AD.s!=='ABL'||abl1());/* v8.10 */
   if(!AD.s)return;const sel=new Set(adMods().map(m=>m.id)),as=assignedMap(),op=$('a-op').value.trim().toLowerCase();
   $('a-plan').innerHTML=planHTML(AD.s,id=>as.has(id)?'a':sel.has(id)?'s':'');applyZoom()}
 $('a-plan').onclick=e=>{let ids=tapIds(e,AD.s);if(!ids)return;const as=assignedMap(),free=ids.filter(i=>!as.has(i));
   if(!free.length){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ ${ids.length>1?'Ces modules sont déjà affectés':`Le module ${ids[0]} est déjà affecté à ${as.get(ids[0])}`}.`;return}ids=free;
   const base=AD.sel?AD.sel.filter(i=>!as.has(i)):(AD.r||AD.d||AD.m)?adMods().map(m=>m.id):[];const c=canon(AD.s,toggleIds(base,ids));AD.r=c.r;AD.d=c.d;AD.m=c.m;AD.sel=c.sel;$('a-err').textContent='';fillA()};
 $('a-op').addEventListener('input',()=>drawAPlan());
+$('a-ablp').onclick=()=>rpPrint(allMods('ABL').map(m=>({m:m.id})));/* v8.10 : panneaux A5 des PN ABL (nom + QR) */
+window.__abl={scLabel,compress,ABLF,AD,drawAPlan,modPos:id=>modPos(id)};
 /* v8.2 : n° lisible = date + heure de création + shopstock (demande de Younes) : INV-AAAAMMJJ-HHMM-DECOUPE ; avant la publication : INV-AAAAMMJJ-HHMMSS */
 const shC=sh=>String(sh).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const invNo=(t,shops)=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${(shops||[]).map(s=>'-'+shC(s)).join('')}`};window.__invNo=invNo;
 function newAdm(){const d=new Date(),o=S.adm&&S.adm.i;let i=invNo(d)+String(d.getSeconds()).padStart(2,'0');/* brouillon (pas encore publié, ou Excel par mail) : + secondes, pour qu'un nouvel inventaire n'ait jamais le n° du précédent */
   if(i===o)i+='-'+Math.random().toString(36).slice(2,4).toUpperCase();S.adm={i,dt:d.toLocaleDateString('fr-FR'),rows:[]};save()}
 function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  [...$('a-shops').children].forEach(b=>{const on=AD.ms.includes(b.textContent);b.classList.toggle('on',on);b.textContent=b.textContent.replace(/^✓ /,'');if(on&&AD.ms.length>1)b.dataset.ck='1';else delete b.dataset.ck});$('a-scope').classList.toggle('hide',!AD.s||AD.s==='ABL');
+  [...$('a-shops').children].forEach(b=>{const on=AD.ms.includes(b.textContent);b.classList.toggle('on',on);b.textContent=b.textContent.replace(/^✓ /,'');if(on&&AD.ms.length>1)b.dataset.ck='1';else delete b.dataset.ck});$('a-scope').classList.toggle('hide',!AD.s||(AD.s==='ABL'&&abl1()));
   if(AD.ms.length>1){const as=assignedMap(),n=AD.ms.reduce((a,sh)=>a+allMods(sh).filter(m=>!as.has(m.id)).length,0);$('a-n').textContent=`· ${n} mod.`;addTxt();drawAPlan();return}
   addTxt();
   const pv=plvOf(AD.sel,AD.r,AD.d),pn=AD.sel?AD.sel.length:0;
@@ -1343,7 +1352,7 @@ function drawModHist(){const E=$('a-mh');if(!E)return;if(!HIST||!HIST.length){E.
     const e=by.get(MHSEL);if(e)h+=`<h3 style="margin:12px 0 4px" id="a-mhd">📜 ${esc(e.id)} · ${f1(e.sg)} s / Galia</h3><table class="lblt"><tr><th>Date</th><th>Galia</th><th>s / Galia</th><th>Opérateur</th><th></th></tr>${[...e.D].sort((a,b)=>b.dt-a.dt).map(r=>`<tr><td>${hdd(r.dt)}</td><td>${r.n}</td><td>${f1(r.sg)}</td><td>${esc(r.op)}</td><td>${r.rf?'🔄':''}${r.dg?'📍':''}${r.ea?'⚠️':''}</td></tr>`).join('')}</table><p style="margin:6px 0"><b>${mhConcl(e)}</b></p>`}
   E.innerHTML=h}
 async function rpPrint(L){let q;try{q=await qrLib()}catch(e){alert('Générateur de QR indisponible (réseau ?).');return}const w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pour imprimer.');return}
-  const pg=m=>{const c=q(0,'M');c.addData(m);c.make();return `<section><div class="t">${esc(m)}</div>${c.createSvgTag({cellSize:10,margin:2,scalable:true})}<div class="s">${esc(modSh(m)||'')}</div></section>`};
+  const pg=m=>{const c=q(0,'M');c.addData(m);c.make();return `<section><div class="t" style="font-size:${Math.min(30,Math.floor(210/String(m).length))}mm">${esc(m)}</div>${c.createSvgTag({cellSize:10,margin:2,scalable:true})}<div class="s">${esc(modSh(m)||'')}</div></section>`};
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Panneaux à réimprimer</title><style>@page{size:A5 portrait;margin:10mm}body{margin:0;font-family:Arial,sans-serif}section{height:185mm;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always}.t{font-size:30mm;font-weight:900}svg{width:105mm;height:105mm}.s{font-size:8mm;color:#555;margin-top:4mm}</style>${L.map(r=>pg(r.m)).join('')}<script>setTimeout(()=>print(),400)<\/script>`);w.document.close()}
 $('a-mh').onclick=e=>{const b=e.target.closest('[data-rpok],#a-rpp,[data-mhsh],[data-mhm],#a-mhp [data-m]');if(!b)return;e.preventDefault();
   if(b.dataset.rpok){const P=fqLoad('inv_rpos')||{};P[b.dataset.rpok]=Date.now();try{localStorage.setItem('inv_rpos',JSON.stringify(P))}catch(_){}drawModHist();return}
@@ -1880,15 +1889,17 @@ function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prep
 /* v7.27 : 🧮 simulateur d'inventaire (choix de Younes : tout réglable à la main + ⭐ meilleure config = finir avant 🎯 avec le moins d'opérateurs)
    modèle : inventaires en parallèle (1 par shopstock) ; 1 module = 1 opérateur, donc durée d'un shopstock = ceil(modules / opérateurs) × Galia par module × rythme ;
    Firebase estimé : ≈ 1,6 écriture et ≈ 2,4 lectures par Galia + ≈ 360 lectures par opérateur (mesures v7.22–v7.23) */
-const GPM={'Découpe':18,'AMS':27,'Glaçage':21,'ZUND':15,'ABL':300},SUO=['Découpe','AMS','Glaçage','ABL','ZUND'],SU_W=1.6,SU_R=2.4,SU_RO=360;
+const GPM={'Découpe':18,'AMS':27,'Glaçage':21,'ZUND':15,'ABL':window.__abl1?300:17/* v8.10 : ≈ 300 Galia / 18 PN */},SUO=['Découpe','AMS','Glaçage','ABL','ZUND'],SU_W=1.6,SU_R=2.4,SU_RO=360;
 /* v7.30 : modèle détaillé (demandes de Younes, 06/12/2026) : temps = Galia × s/Galia + modules × s/module ; + % recomptage contrôle et % modules en écart (libérer + relire) ;
    écritures = 1,2 / Galia + 5 / module + 2 / module contrôlé + module refait (Galia effacés + relus + 5). Sans o.P : ancien calcul v7.27 (rythme o.r tout compris). */
 const SU_WG=1.2,SU_WM=5,SU_WQ=2,SU_DEF={s:6,e:5,q:10},SU_TM=45,SU_MG=80;/* v8.0 : calé sur les 4 derniers grands inventaires (673, IWR, FOY, 0J2) : 38 à 50 s par module (compter, caméra, valider, se déplacer), 3,0 à 3,8 s par Galia + attentes */
 function suPar(o,s,m){const P=o.P&&o.P[s];if(!P)return {g:m*GPM[s],s:o.r,e:0,q:0,tm:0};return {g:Math.max(0,+P.g||0),s:Math.max(.5,+P.s||SU_DEF.s),e:Math.max(0,+P.e||0),q:Math.max(0,+P.q||0),tm:o.P?Math.max(0,o.tm??SU_TM):0}}
+/* v8.10 : « à part » en Mixte = ABL (1 opérateur, même découpé en PN) ou tout stock d'un seul module */
+const SOLO=(s,m)=>s==='ABL'||m===1;
 function simuCalc(o){const L=o.sh.map(s=>{const m=allMods(s).length,p=suPar(o,s,m),gm=m?p.g/m:0,tmod=gm*p.s+p.tm,f=1+(p.e+p.q)/100,k=Math.max(1,Math.min(m,Math.round(o.k[s]||1))),d=Math.ceil(m/k)*tmod*f*1000;
     const me=m*p.e/100,mq=m*p.q/100,w=o.P?p.g*SU_WG+m*SU_WM+mq*SU_WQ+me*(gm*(1+SU_WG)+SU_WM):p.g*SU_W,rg=p.g+me*gm+mq*gm;return {s,m,g:Math.round(p.g),gm,tmod,f,k,d,mx:k>=m,w,rg}});
   /* v8.0 : organisation : par = 1 inventaire par shopstock en même temps ; ser = tous ensemble, un shopstock après l'autre ; mix = shopstocks d'un seul module (ABL) à part + le reste en série */
-  const org=o.org||'par',one=L.filter(x=>x.m===1),rest=L.filter(x=>x.m>1),sum=A=>A.reduce((a,x)=>a+x.d,0),mxd=A=>A.reduce((a,x)=>Math.max(a,x.d),0),mxk=A=>A.reduce((a,x)=>Math.max(a,x.k),0);
+  const org=o.org||'par',one=L.filter(x=>SOLO(x.s,x.m)),rest=L.filter(x=>!SOLO(x.s,x.m)),sum=A=>A.reduce((a,x)=>a+x.d,0),mxd=A=>A.reduce((a,x)=>Math.max(a,x.d),0),mxk=A=>A.reduce((a,x)=>Math.max(a,x.k),0);
   const G=L.reduce((a,x)=>a+x.g,0),K=org==='ser'?mxk(L):org==='mix'?one.length+mxk(rest):L.reduce((a,x)=>a+x.k,0),D=org==='ser'?sum(L):org==='mix'?Math.max(mxd(one),sum(rest)):mxd(L),fin=o.t0+D,w=Math.round(L.reduce((a,x)=>a+x.w,0)),rd=Math.round(L.reduce((a,x)=>a+x.rg,0)*SU_R+SU_RO*K),u=o.used||{r:0,w:0};
   return {L,G,K,D,org,fin,late:o.t1?fin-o.t1:null,w,rd,wp:(w+u.w)/FBQ.w,rp:(rd+u.r)/FBQ.r,uw:u.w/FBQ.w,ur:u.r/FBQ.r,mg:(o.mg??(o.P?SU_MG:80))/100}}
 function simuBest(o){if(!o.t1)return null;const T=(o.t1-o.t0)/1000;if(T<=0)return {past:1};const k={},imp=[];
@@ -1907,7 +1918,7 @@ function suAuto(s,tm){const m=allMods(s).length,a=SUA[s];if(!a)return {g:m*GPM[s
 const SU_ORG={mix:'⭐ Mixte',par:'En même temps',ser:'En série (un par un)'};
 function suAlloc(o,N,org){const M=s=>allMods(s).length,k={},sh=o.sh;if(!sh.length||N<1)return null;
   if(org==='ser'){for(const s of sh)k[s]=Math.min(N,M(s));return k}
-  if(org==='mix'){const one=sh.filter(s=>M(s)===1),rest=sh.filter(s=>M(s)>1);if(!one.length||!rest.length||N-one.length<1)return null;for(const s of one)k[s]=1;for(const s of rest)k[s]=Math.min(N-one.length,M(s));return k}
+  if(org==='mix'){const one=sh.filter(s=>SOLO(s,M(s))),rest=sh.filter(s=>!SOLO(s,M(s)));if(!one.length||!rest.length||N-one.length<1)return null;for(const s of one)k[s]=1;for(const s of rest)k[s]=Math.min(N-one.length,M(s));return k}
   if(N<sh.length)return null;for(const s of sh)k[s]=1;const d=s=>simuCalc({...o,sh:[s],k:{[s]:k[s]},org:'par'}).D;
   for(let i=sh.length;i<N;i++){let b=null,bd=-1;for(const s of sh){if(k[s]>=M(s))continue;const x=d(s);if(x>bd){bd=x;b=s}}if(!b)break;k[b]++}return k}
 function simuProps(o,N){const P=[];for(const org of ['mix','par','ser']){const k=suAlloc(o,N,org);if(!k)continue;const r=simuCalc({...o,k,org});P.push({org,k,res:r,inv:org==='ser'?1:org==='mix'?2:o.sh.length})}
@@ -2140,6 +2151,7 @@ function rackMod(raw){const t=String(raw).toUpperCase();if(normG(t)||isRef(raw))
   for(const m of t.matchAll(/([A-Z]{2})[^A-Z0-9]*([12]?)[^A-Z0-9]*([A-Z])[^A-Z0-9]*(\d{1,2})(?!\d)/g)){const nn=m[4].padStart(2,'0');
     const id=m[1]==='ZZ'?`ZZ-${m[3]}${nn}`:`${m[1]}${m[2]}-${m[3]}${nn}`;if(ALLM.has(id))return id}
   for(let i=0;i<t.length-1;i++){const u=t.slice(i);const m=u.match(/^([A-Z]{2})([12])[^A-Z0-9]*([A-Z])[^A-Z0-9]*(\d{2})/);if(m){const id=`${m[1]}${m[2]}-${m[3]}${m[4]}`;if(ALLM.has(id))return id}}
+  for(const w of t.split(/[^A-Z0-9]+/))if(w.length>=9&&ALLM.has(w))return w;/* v8.10 : panneau d'un PN ABL (le QR contient exactement le PN) */
   if(/(^|[^A-Z])ABL([^A-Z]|$)/.test(t)&&ALLM.has('ABL'))return 'ABL';/* v7.2 : panneau du module unique ABL */
   return ''}
 /* v5.7 : les QR des barres de rack sont coupés à l'impression (carré du bas tronqué) → lecture du TEXTE imprimé « GC2-C04-N02 » par OCR,
@@ -2441,7 +2453,7 @@ function stkPick(){const inv=ONINV,s=S.sess,C={'Découpe':'#3b82f6','AMS':'#a855
 $('pick-i').onclick=e=>{const g=e.target.closest('[data-rfgo]');if(g){S.sess.sh=g.dataset.rfgo;S.sess.nxx=null;S.sess.lm=null;save();ev('stock',{sh:S.sess.sh,renfort:1});drawPick();scrollTo(0,0);fb(`🏁 Renfort en ${S.sess.sh} : prenez le module proposé.`,'ok');return}const n=e.target.closest('[data-rfno]');if(n){S.sess.rfno=n.dataset.rfno;save();ev('renfort',{non:1});drawPick()}};
 $('pick-stk').onclick=e=>{const b=e.target.closest('[data-stk]');if(b&&!b.disabled){S.sess.sh=b.dataset.stk;S.sess.nxx=null;save();ev('stock',{sh:S.sess.sh});drawPick();scrollTo(0,0);fb(`🏭 Shopstock ${S.sess.sh} : choisissez un module libre.`,'ok');return}
   if(e.target.closest('#stk-chg')){S.sess.sh=null;save();drawPick();scrollTo(0,0)}};
-function modPos(id){const m=/^([A-Z]{2})([12])?-[A-Z](\d\d)$/.exec(id||'');if(!m)return null;const rk=m[1];for(const sh in SH)if(SH[sh][rk]){const v=(LAY[sh]&&LAY[sh].v)||Object.keys(SH[sh]);return {sh,rk,ri:Math.max(0,v.indexOf(rk)),d:+(m[2]||1),n:+m[3]}}return null}
+function modPos(id){for(const f in ABLF){const i=ABLF[f].indexOf(id);if(i>=0)return {sh:'ABL',rk:f,ri:Object.keys(ABLF).indexOf(f),d:1,n:i+1}}/* v8.10 : PN ABL */const m=/^([A-Z]{2})([12])?-[A-Z](\d\d)$/.exec(id||'');if(!m)return null;const rk=m[1];for(const sh in SH)if(SH[sh][rk]){const v=(LAY[sh]&&LAY[sh].v)||Object.keys(SH[sh]);return {sh,rk,ri:Math.max(0,v.indexOf(rk)),d:+(m[2]||1),n:+m[3]}}return null}
 function nextMod(){const s=S.sess;if(!s||!s.on||s.on.mode!=='libre'||s.cur>=0||s.end||!s.lm||s.nxx===s.lm)return null;return nearest(s.lm,freeMods())}
 function nearest(lm,fr){const L=modPos(lm);if(!L||!fr.length)return null;
   const sc=id=>{const p=modPos(id);if(!p)return [9,9,9,99,1];return [p.sh===L.sh?0:1,Math.abs(p.ri-L.ri),p.rk===L.rk&&p.d===L.d?0:1,Math.abs(p.n-L.n),p.n>L.n?0:1]};

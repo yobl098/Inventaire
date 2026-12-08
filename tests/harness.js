@@ -19,7 +19,7 @@ async function openApp({camera=false,storage=null,hash="",search="",admin=false,
   await ctx.route(/fonts\.googleapis|fonts\.gstatic|zxing-wasm|tesseract/,r=>r.abort());
   await ctx.route(/www\.gstatic\.com\/firebasejs\/[^/]+\/firebase-(app|auth|firestore)\.js/,r=>{const n=r.request().url().match(/firebase-(app|auth|firestore)\.js/)[0];r.fulfill({path:path.join(NM,'firebase',n),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}})});
   if(!lgt)await ctx.addInitScript(()=>{window.__LGT=0});
-  await ctx.addInitScript(()=>{window.__oldUI=1;window.__oldEcart=1;window.__noKeep=1});/* v8.8 : anciens tests = « Valider avec écart » encore possible *//* v8.5 : admin replié par défaut (layout compris) ; anciens tests = ouvert (v85 remet 0) */
+  await ctx.addInitScript(()=>{window.__oldUI=1;window.__oldEcart=1;window.__noKeep=1;window.__abl1=1});/* v8.8 : anciens tests = « Valider avec écart » encore possible *//* v8.5 : admin replié par défaut (layout compris) ; anciens tests = ouvert (v85 remet 0) */
   if(!fq)await ctx.addInitScript(()=>{window.__noFq=1});/* v7.22 : pas d'alerte « Firebase aujourd'hui » dans les anciens tests (inventaires de test cumulés) *//* v7.22 : journal envoyé tout de suite dans les anciens tests (l'app attend 4 min entre deux lots) */
   if(emu)await ctx.addInitScript(()=>{window.__EMU__={auth:'http://127.0.0.1:9099',host:'127.0.0.1',port:8080}});
   else await ctx.addInitScript(()=>{window.__NOLIVE__=1});/* v7.8 : pas de lecture de pub/live (base reelle) hors emulateur */
