@@ -113,6 +113,7 @@ button.lnk{min-height:0;padding:0;border:0;background:none;color:light-dark(#1d4
 @keyframes alfl{0%,100%{box-shadow:0 0 0 0 rgba(200,40,40,0)}50%{box-shadow:0 0 0 6px rgba(200,40,40,.45)}}#a-alerts.alnew{animation:alfl .6s ease 4}.alsnd{width:100%;min-height:38px;margin-bottom:8px;font-size:14px}.alsnd.off{opacity:.6}
 #a-alerts{border:2px solid var(--ko);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:rgba(200,40,40,.08)}.alhd{font-weight:800;color:var(--ko);font-size:17px;margin-bottom:4px}.alrow{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.alrow:first-of-type{border-top:0}.alrow.hc{background:light-dark(#fff,#1d1d1b);border:2px solid var(--ko);border-radius:12px;padding:8px 10px;margin:6px 0}.hcw{font-size:13px;color:var(--mute)}.hct{font-size:20px;font-weight:900;line-height:1.2;margin:2px 0}.hcd{font-size:14px}.hcp{font-size:13px;background:light-dark(#fef9c3,#3a3410);border-radius:8px;padding:4px 8px;margin-top:5px}.albt{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.albt button{min-height:38px;padding:4px 10px;font-size:13px}
 .hchart{display:flex;flex-direction:column;gap:4px}.hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:6px;font-size:13px}.hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb{background:var(--line);border-radius:6px;height:14px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px}.hbar b{text-align:right}.htab td,.htab th{font-size:13px;white-space:nowrap;padding:6px 4px}.htab tr[data-hi],.htab tr[data-hop]{cursor:pointer}.kup{color:var(--ok)}.kdn{color:var(--ko)}.stt.kt{grid-template-columns:repeat(3,1fr)}.kt span{white-space:normal;display:block}.kt i{display:block;width:auto;height:auto;border-radius:0;margin:3px 0 0;font-style:normal;font-size:11px;font-weight:700}.ktab td:first-child{white-space:normal;min-width:70px}.kchart{display:block;margin:6px 0 2px}.kbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}.kbar.l1{background:var(--ok)}.kbar.l2{background:#2f6fb5}.kbar.l3{background:#d0701c}.lv{display:inline-block;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700}.lv.l1{background:#d9f0df;color:#1f7a3a}.lv.l2{background:#e3edf8;color:#2f6fb5}.lv.l3{background:#fdecd6;color:#b5502f}
+.susrc{display:block;font-size:10.5px;color:#1F8A70;font-weight:700;white-space:nowrap}.susrc.sudef{color:#b5502f}
 .rkpod{display:flex;gap:6px;margin:6px 0 10px}.rkpod div{flex:1;border-radius:12px;color:#fff;text-align:center;padding:8px 4px;font-size:13px}.rkpod b{display:block;font-size:15px}.rkpod i{display:block;font-style:normal;color:#F4A300;font-weight:800;font-size:18px}
 .rkt{width:100%;border-collapse:collapse;font-size:14px}.rkt th{font-size:11px;color:var(--mut,#777);text-align:left;padding:4px}.rkt td{padding:6px 4px;border-bottom:1px solid var(--line)}.rkt tr.rkme td{background:light-dark(#fff3c4,#3a3110);font-weight:700}.rkt .ko{color:var(--ko);font-weight:700}
 .rkk{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:8px}.rkk div{background:light-dark(#eef4f4,#1b2a2a);border-radius:10px;padding:6px;text-align:center;font-size:12px}.rkk b{display:block;font-size:20px;color:light-dark(#0F3D3E,#9fd)}
@@ -236,7 +237,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><h1>Inventaire Galia <span class="ver" id="ver">v8.13 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><h1>Inventaire Galia <span class="ver" id="ver">v8.14 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-start" class="hide">
@@ -1169,7 +1170,7 @@ const CSB={};async function colSync(id,sub){const k=sub+':'+id;while(CSB[k])awai
     const docs=Object.entries(D).map(([i,v])=>{const o=kvDec(v);return {id:i,data:()=>o}});if(sub==='g')gtSet(id,docs);const r={docs,size:docs.length,forEach:f=>docs.forEach(f),how,nw};window.__cs=window.__cs||[];window.__cs.push({k,how,nw,n:docs.length});return r}
   finally{delete CSB[k];done()}}
 const csMsg=r=>r.how==='inc'?`${r.size} lus · ${r.nw} nouveau${r.nw>1?'x':''} depuis la base, le reste gardé sur cet appareil`:`${r.size} lus dans la base (gardés sur cet appareil pour la prochaine fois)`;
-window.__colSync=colSync;window.__kv={get:kvGet,mem:KVM};window.__invList=()=>invList();
+window.__colSync=colSync;window.__kv={get:kvGet,set:kvSet,mem:KVM};window.__invList=()=>invList();
 /* v7.24 : liste des inventaires gardée sur l'appareil : seuls les inventaires ouverts, publiés depuis 2 jours ou encore ouverts la dernière fois sont relus ; tout est relu une fois par semaine */
 async function invList(){const {F,db}=FX,col=F.collection(db,'inv'),C=await kvGet('invl'),now=Date.now();let D,how='full';
   if(C&&C.d&&now-(C.full||0)<7*864e5){D={...C.d};how='inc';const [a,b]=await Promise.all([within(F.getDocs(F.query(col,F.where('open','==',true))),30000),within(F.getDocs(F.query(col,F.where('ct','>=',(C.at||0)-2*864e5))),30000)]);
@@ -1978,12 +1979,16 @@ function simuBest(o){if(!o.t1)return null;const T=(o.t1-o.t0)/1000;if(T<=0)retur
 /* v7.30 : valeurs 🤖 Auto = 5 derniers inventaires clôturés d'UN seul shopstock gardés sur ce téléphone (IndexedDB invl + inv_hc), aucune lecture Firebase ; sinon capacité max, 7 s, 5 %, 10 % */
 let SUA={};
 async function suAutoLoad(){const A={};try{const C=await kvGet('invl'),HC=fqLoad('inv_hc')||{},D=C&&C.d||{},T=x=>x&&x.__t||tms(x)||0,by={};
-  for(const [id,d] of Object.entries(D)){if(d.open!==false||!d.shops||d.shops.length!==1||!HC[id])continue;(by[d.shops[0]]=by[d.shops[0]]||[]).push({ct:T(d.ct),M:HC[id].m||[]})}
+  /* v8.14 : les inventaires généraux (plusieurs shopstocks) sont découpés par stock : chaque module compte pour son propre shopstock */
+  for(const [id,d] of Object.entries(D)){if(d.open!==false||!d.shops||!d.shops.length||!HC[id])continue;const M=HC[id].m||[];
+    for(const sh of d.shops){const Ms=d.shops.length===1?M:M.filter(z=>modSh(z.id)===sh);if(Ms.length)(by[sh]=by[sh]||[]).push({ct:T(d.ct),M:Ms})}}
   for(const s of SUO){const V=[];for(const x of (by[s]||[]).sort((a,b)=>b.ct-a.ct)){if(V.length>=5)break;const L=x.M.filter(z=>z.st==='ok'||z.st==='ecart'),g=L.reduce((a,z)=>a+(z.n||0),0),t0=Math.min(...x.M.map(z=>tms(z.t0)).filter(Boolean)),t1=Math.max(...L.map(z=>tms(z.t1)).filter(Boolean)),du=isFinite(t0)&&isFinite(t1)&&t1>t0?t1-t0:0,pers=new Set(L.filter(z=>z.n>0).map(z=>nmk(z.nm||z.op))).size;
-      if(g>=KPI_MIN&&du&&pers)V.push({gm:g/L.length,r:du/1000/g*pers,e:L.filter(z=>z.st==='ecart').length/L.length*100})}
-    if(V.length){const av=f=>V.reduce((a,v)=>a+f(v),0)/V.length;A[s]={gm:av(v=>v.gm),r:av(v=>v.r),e:av(v=>v.e),n:V.length}}}}catch(e){}SUA=A;return A}
+      if(g>=KPI_MIN&&du&&pers)V.push({ct:x.ct,gm:g/L.length,r:du/1000/g*pers,e:L.filter(z=>z.st==='ecart').length/L.length*100})}
+    if(V.length){const av=f=>V.reduce((a,v)=>a+f(v),0)/V.length;A[s]={gm:av(v=>v.gm),r:av(v=>v.r),e:av(v=>v.e),n:V.length,d:V[0].ct}}}}catch(e){}SUA=A;return A}
+/* v8.14 (choix A de Younes) : à l'ouverture du simulateur, l'historique est relu tout seul une fois par session (seuls les inventaires nouveaux sont lus dans Firebase, le reste est gardé sur l'appareil) */
+let SUH=0;async function suHist(){if(SUH||!isAdm()||!FX)return;SUH=1;drawSimu();try{if(!HIST)await loadHist()}catch(e){}SUH=2;await suAutoLoad();drawSimu()}
 function suAuto(s,tm){const m=allMods(s).length,a=SUA[s];if(!a)return {g:m*GPM[s],s:SU_DEF.s,e:SU_DEF.e,q:SU_DEF.q,n:0};
-  return {g:Math.round(m*a.gm),s:Math.max(1,Math.round((a.r-tm/a.gm)*2)/2),e:Math.round(a.e),q:SU_DEF.q,n:a.n}}
+  return {g:Math.round(m*a.gm),s:Math.max(1,Math.round((a.r-tm/a.gm)*2)/2),e:Math.round(a.e),q:SU_DEF.q,n:a.n,...(a.d?{d:a.d}:{})}}
 /* v8.0 : propositions à partir du nombre TOTAL d'opérateurs (demande de Younes, 06/12/2026) : ⭐ la plus rapide d'abord, puis le nombre d'inventaires à suivre */
 const SU_ORG={mix:'⭐ Mixte',par:'En même temps',ser:'En série (un par un)'};
 function suAlloc(o,N,org){const M=s=>allMods(s).length,k={},sh=o.sh;if(!sh.length||N<1)return null;
@@ -1994,7 +1999,7 @@ function suAlloc(o,N,org){const M=s=>allMods(s).length,k={},sh=o.sh;if(!sh.lengt
 function simuProps(o,N){const P=[];for(const org of ['mix','par','ser']){const k=suAlloc(o,N,org);if(!k)continue;const r=simuCalc({...o,k,org});P.push({org,k,res:r,inv:org==='ser'?1:org==='mix'?2:o.sh.length})}
   P.sort((a,b)=>a.res.D-b.res.D||a.inv-b.inv);const best=n=>{let m=null;for(const org of ['mix','par','ser']){const k=suAlloc(o,n,org);if(!k)continue;const D=simuCalc({...o,k,org}).D;if(m==null||D<m)m=D}return m};
   const pm=[...new Set([Math.max(1,N-5),N,N+5])].map(n=>({n,D:best(n)}));return {P,pm}}
-window.__simu={props:simuProps,alloc:suAlloc,calc:simuCalc,best:simuBest,GPM,auto:suAuto,load:suAutoLoad,setA:A=>{SUA=A||{}}};
+window.__simuMods=sh=>allMods(sh).map(m=>m.id);window.__simu={props:simuProps,alloc:suAlloc,calc:simuCalc,best:simuBest,GPM,auto:suAuto,load:suAutoLoad,setA:A=>{SUA=A||{}}};
 let SU=(()=>{try{return JSON.parse(localStorage.getItem('inv_simu'))||null}catch(e){return null}})()||{sh:SUO.slice(),k:{'Découpe':10,'AMS':6,'Glaçage':3,'ABL':1,'ZUND':1},r:9,t0:'',t1:''},SUP=null;
 SU.md=SU.md||'auto';SU.n=SU.n||20;SU.org=SU.org||'par';SU.P=SU.P||{};SU.tm=SU.tm??SU_TM;SU.mg=SU.mg??SU_MG;
 const suSave=()=>{try{localStorage.setItem('inv_simu',JSON.stringify(SU))}catch(e){}};
@@ -2026,9 +2031,9 @@ function drawSuPar(o,c){const pe=SU.md==='perso',f=v=>Math.round(v*10)/10;
   if(!o.sh.length){$('su-par').innerHTML='';return}const ae=document.activeElement,fid=ae&&ae.closest&&ae.closest('#su-par')?ae.dataset.s+'|'+ae.dataset.f:null;
   const inp=(s,k,v,a,st)=>`<input type="number" inputmode="decimal" min="0" step="${st}" data-s="${s}" data-f="${k}" value="${v}"${pe?'':' disabled'}${pe&&+v!==+a?' class="ch"':''}>`;
   $('su-par').innerHTML=`<table class="sutb"><colgroup><col class="c0"><col class="c1"><col><col><col></colgroup><tr><th></th><th>📦 Galia du stock</th><th>⚡ s / Galia</th><th>❌ % écart</th><th>🔁 % recompt.</th></tr>${c.L.map(x=>{const P=o.P[x.s],A=suAuto(x.s,o.tm),sub=(k,t)=>pe&&+P[k]!==+A[k]?`<small>auto ${A[k].toLocaleString('fr-FR')}</small>`:t?`<small>${t}</small>`:'';
-    return `<tr><td>${x.s}</td><td>${inp(x.s,'g',Math.round(P.g),A.g,1)}<small>${x.m>1?`÷ ${x.m} mod. =<br><b>${f(x.gm).toLocaleString('fr-FR')}</b> / mod.`:'1 module'}</small>${sub('g','')}</td><td>${inp(x.s,'s',P.s,A.s,.5)}${sub('s','')}</td><td>${inp(x.s,'e',P.e,A.e,1)}${sub('e','')}</td><td>${inp(x.s,'q',P.q,A.q,1)}${sub('q','')}</td></tr>`}).join('')}</table>
+    return `<tr><td>${x.s}${(()=>{const a=suAuto(x.s,o.tm);return a.n?`<small class="susrc">🤖 ${a.n} inv. · ${hdd(a.d)}</small>`:'<small class="susrc sudef">⚠️ défaut</small>'})()}</td><td>${inp(x.s,'g',Math.round(P.g),A.g,1)}<small>${x.m>1?`÷ ${x.m} mod. =<br><b>${f(x.gm).toLocaleString('fr-FR')}</b> / mod.`:'1 module'}</small>${sub('g','')}</td><td>${inp(x.s,'s',P.s,A.s,.5)}${sub('s','')}</td><td>${inp(x.s,'e',P.e,A.e,1)}${sub('e','')}</td><td>${inp(x.s,'q',P.q,A.q,1)}${sub('q','')}</td></tr>`}).join('')}</table>
     <div class="sugl"><label>📍 s / module <input type="number" inputmode="decimal" min="0" id="su-tm" value="${o.tm}"${+o.tm!==SU_TM?' class="ch"':''}></label><label>🛡️ Marge Firebase <input type="number" inputmode="decimal" min="10" max="100" id="su-mg" value="${o.mg}"${+o.mg!==SU_MG?' class="ch"':''}> %</label></div>
-    <p class="hint" style="margin:4px 0 0">${pe?'🟧 = valeur changée par vous · gardé sur ce téléphone':(()=>{const H=o.sh.filter(s=>suAuto(s,o.tm).n),N=o.sh.filter(s=>!suAuto(s,o.tm).n);return '🤖 '+[H.length?H.map(s=>s+' : '+suAuto(s,o.tm).n+' dernier'+(suAuto(s,o.tm).n>1?'s':'')+' inventaire'+(suAuto(s,o.tm).n>1?'s':'')).join(' · '):'',N.length?(H.length?N.join(', ')+' : ':'')+'pas encore d\'historique sur ce téléphone → capacité max, 6 s, 5 % d\'écart, 10 % de recomptage':''].filter(Boolean).join(' · ')})()}<br>📍 = compter les bacs + panneau + valider · ⚡ = temps de lecture d'un Galia (déplacements compris)</p>
+    ${SUH===1?'<p class="hint" id="su-hl" style="margin:4px 0 0;font-weight:700">⏳ Lecture de l\'historique pour le mode Auto…</p>':''}<p class="hint" style="margin:4px 0 0">${pe?'🟧 = valeur changée par vous · gardé sur ce téléphone':(()=>{const H=o.sh.filter(s=>suAuto(s,o.tm).n),N=o.sh.filter(s=>!suAuto(s,o.tm).n);return '🤖 '+[H.length?H.map(s=>s+' : '+suAuto(s,o.tm).n+' dernier'+(suAuto(s,o.tm).n>1?'s':'')+' inventaire'+(suAuto(s,o.tm).n>1?'s':'')).join(' · '):'',N.length?(H.length?N.join(', ')+' : ':'')+'pas encore d\'historique sur ce téléphone → capacité max, 6 s, 5 % d\'écart, 10 % de recomptage':''].filter(Boolean).join(' · ')})()}<br>📍 = compter les bacs + panneau + valider · ⚡ = temps de lecture d'un Galia (déplacements compris)</p>
     <div class="subt">${pe?'<button id="su-auto">↩ Revenir à Auto</button>':''}<button id="su-max">📦 Tout en capacité max</button></div>`;
   if(fid){const [a,b]=fid.split('|'),e=$('su-par').querySelector(`[data-s="${a}"][data-f="${b}"]`);if(e)e.focus()}}
 /* v8.0 : ⭐ propositions classées pour le nombre total d'opérateurs + ± opérateurs ; si 🎯 : le moins d'opérateurs pour finir avant (v7.27, 1 inventaire par shopstock) */
@@ -2048,7 +2053,7 @@ function drawSuProp(o){const E=$('su-prop');if(!SUP||!o.sh.length){E.innerHTML='
     <p class="hint" style="margin:4px 0 0">1 inventaire par shopstock, lancés en même temps. 🆕 Préparer : choisit le shopstock et le 🎯 dans « Nouvel inventaire ».</p></div>`}
   else if(b&&b.past)h+='<p class="hint" style="font-weight:700;color:var(--ko)">🎯 L\'heure visée est avant le début.</p>';
   E.innerHTML=h}
-$('a-simu').addEventListener('toggle',()=>{if($('a-simu').open){drawSimu();suAutoLoad().then(drawSimu)}});
+$('a-simu').addEventListener('toggle',()=>{if($('a-simu').open){drawSimu();suAutoLoad().then(()=>{drawSimu();suHist()})}});
 $('su-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;SU.md=b.dataset.m;if(SU.md==='perso'){const tm=Math.max(0,+SU.tm||0);for(const s of SUO)SU.P[s]={...suAuto(s,tm),...(SU.P[s]||{})}}suSave();drawSimu()};
 $('su-par').addEventListener('change',e=>{const t=e.target;if(t.id==='su-tm'||t.id==='su-mg'){const v=+t.value;if(t.value!==''&&v>=0)SU[t.id==='su-tm'?'tm':'mg']=t.id==='su-mg'?Math.min(100,Math.max(10,v)):Math.min(600,v)}
   else if(t.dataset.f){const v=+t.value;if(t.value!==''&&v>=0){const P=SU.P[t.dataset.s]=SU.P[t.dataset.s]||{...suAuto(t.dataset.s,+SU.tm||0)};P[t.dataset.f]=t.dataset.f==='s'?Math.max(.5,Math.min(120,v)):t.dataset.f==='g'?Math.round(v):Math.min(100,v)}}suSave();drawSimu()});
