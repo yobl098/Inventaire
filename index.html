@@ -201,7 +201,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .tvfr .fc i{display:inline-block;margin-left:.6vw;font-style:normal;font-size:1vw;color:#8b93a1}
 .tvfin{font-size:1.7vw}.tvfin b{font:800 3.4vw "Barlow Condensed",sans-serif;color:#ffb44d}.tvbar{height:1.4vw;border-radius:.7vw;background:#333;overflow:hidden;margin:1vw 0}.tvbar i{display:block;height:100%;background:#4fd17a}
 .tvk{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw}.tvk div{background:#262626;border-radius:.8vw;padding:.6vw;text-align:center;font-size:1.2vw}.tvk b{display:block;font:800 2.8vw "Barlow Condensed",sans-serif}
-.tvpl{margin-top:1vw;overflow:hidden}.tvpl .plan{--z:1;max-height:none;overflow:visible;background:transparent;border:0;padding:0;transform-origin:0 0}.tvpl .plan .m{cursor:default;color:#141414}.tvpl .plan .m.x{background:#262626;color:#555}.tvpl .plan .m:not(.s):not(.ok):not(.ko):not(.x){background:#444;color:#ccc}
+.tvpl{margin-top:1vw;overflow:hidden}.tvpl .plan{--z:1;max-height:none;overflow:visible;background:transparent;border:0;padding:0;transform-origin:0 0}.tvpl .plan .m{cursor:default;color:#141414}.tvpl .plan .m.x{background:#262626;color:#555}.tvpl .plan .m:not(.s):not(.ok):not(.ko):not(.x):not(.qc){background:#444;color:#ccc}.tvpl .plan .m.qc{background:#7c4dff;color:#fff}.tvpl .plan .m.qd{outline:.22vw solid #b69cff;outline-offset:-.22vw}.tvqh{color:#b69cff;font-weight:800;font-size:1.9vw;margin-top:.8vw}.tvqc{background:#221c33;border-radius:.8vw;padding:.4vw .8vw;margin-bottom:.8vw}.tvr .tvqc{display:block!important;border:0}.tvr .tvqc h3{color:#b69cff}.tvr .tvqo{border-left:.35vw solid #7c4dff;border-bottom:1px solid #3a3150;padding-left:.6vw;font-size:1.7vw}.tvlv.dn{background:#1f7a3a;color:#fff}.tvbell{position:relative;background:#21262d;border:0;border-radius:50%;width:3.6vw;height:3.6vw;font-size:1.9vw;margin-right:1vw;opacity:.45;cursor:pointer;color:#fff}.tvbell.on{opacity:1}.tvbell i{position:absolute;top:-.4vw;right:-.4vw;background:#e5534b;color:#fff;font-style:normal;font-size:1.2vw;font-weight:800;border-radius:1vw;padding:.05vw .5vw}.tvbp{position:fixed;top:5vw;right:2vw;width:38vw;background:#161b22;border:1px solid #30363d;border-radius:1vw;padding:.8vw 1.2vw;z-index:8;font-size:1.7vw;font-weight:600;text-align:left}.tvbp h3{margin:0 0 .4vw;font-size:2vw}.tvbp div{padding:.5vw 0;border-bottom:1px solid #30363d}.tvbp small{color:#8b949e;font-size:1.2vw}.tvg{color:#a9a9a3;font-size:1.3vw;white-space:nowrap}.tvop>b{white-space:nowrap}.tvmore{color:#a9a9a3;font-size:1.5vw!important;justify-content:center!important}
 .tvr div{display:flex;justify-content:space-between;font-size:1.9vw;padding:.55vw .2vw;border-bottom:1px solid #333}.tvr h3{font-size:2vw;margin:0 0 .4vw}.tvr .sm{font-size:1.45vw}.tvr .ok{color:#4fd17a}.tvr .ko{color:#ff7a70}
 .stp{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:14px 0 8px}.stp i{font-style:normal;background:var(--ok);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px}
 .shops.seg{display:flex;gap:0;margin-top:8px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}.shops.seg button{flex:1;border:0;border-radius:0;margin:0}
@@ -212,7 +212,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 #pick.chs>*:not(h2):not(#pick-stk):not(#pick-end):not(#pick-fw){display:none}.stk{margin:6px 0}.stk .sth{display:flex;justify-content:space-between;align-items:center;gap:8px;background:light-dark(#fff8d6,#2a2410);border-radius:12px;padding:8px 12px;font-size:17px}.stk .sth button{width:auto;min-height:40px;padding:2px 12px}.stb{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin-top:8px;min-height:64px;border-left:8px solid var(--c)}.stb b{font-size:19px;flex:1}.stb small{display:block;color:var(--mute);font-size:13px}.stb i{font-style:normal;font-weight:700}.stb:disabled{opacity:.75}.stb .pb{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.stb .pb>span{display:block;height:100%;background:var(--ok)}
 .qcst{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qcst button{flex:0 0 auto;min-height:38px;padding:4px 12px;border-radius:19px;font-weight:700}.qcst button.on{background:var(--vi);border-color:var(--vi);color:#fff}
 .qcl{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line,#ddd)}.qcl input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}.qcl.busy{opacity:.6}
-.qcb{min-height:34px;padding:2px 8px;margin:4px 4px 0 0;font-size:14px}#a-qc select{min-height:36px;font-size:15px;max-width:150px}
+.qcb{min-height:34px;padding:2px 8px;margin:4px 4px 0 0;font-size:14px}.qch{font-size:14px;margin:2px 0}#a-qcr td{overflow-wrap:anywhere}#a-qcr table{table-layout:fixed;width:100%}#a-qcr th:nth-child(1){width:24%}#a-qcr th:nth-child(2){width:17%}#a-qcr th:nth-child(3){width:22%}#a-qcr .qcb{white-space:normal;display:block;width:100%;margin:4px 0 0}#a-qcr .lblc{white-space:normal;display:inline-block}.qcfast{color:#c2410c}.qcpk>b{display:block;overflow-wrap:anywhere}.qcpk{border:2px solid var(--vi);border-radius:10px;padding:8px;margin-top:6px}.qcpx{font-size:14px;padding:6px;background:light-dark(#f1f1f1,#2a2a2a);border-radius:8px;margin:4px 0;color:light-dark(#888,#999)}.qcpo{display:block;width:100%;text-align:left;margin:4px 0;min-height:40px}.qcpo.st{border:2px solid var(--ok)}#a-qc select{min-height:36px;font-size:15px;max-width:150px}
 .qcin{display:flex;gap:6px;margin-top:8px}#pick-qc .qcin input{flex:1 1 auto;min-width:0;width:auto;min-height:48px;font-size:17px;text-transform:uppercase;padding:0 10px;border:2px solid var(--vi);border-radius:10px}#pick-qc .qcin button{flex:0 0 76px;width:76px;min-height:48px;margin:0;padding:0}
 .skr{border:1px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:8px 10px;margin-top:6px}.skr .skh{display:flex;justify-content:space-between;align-items:center;gap:8px}.skr .skh small{display:block;color:var(--mute);font-size:13px}.skr .skb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.skr .skb button{flex:1;min-height:42px;width:auto}.skr.ok{background:light-dark(#f0fdf4,#12261a)}.skv{font-weight:800;color:var(--ok);white-space:nowrap}
 #a-shops button[data-ck]::before{content:"✓\00a0";display:inline}#a-shops button[data-ck]{white-space:nowrap}.lays{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}#a-pplant .tvsvg{height:auto;background:#0b1428;border-radius:12px}#a-pplant .tvst{cursor:pointer}
@@ -231,7 +231,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .arow{display:flex;align-items:center;gap:8px;background:light-dark(#eef8f0,#16261b);border-radius:8px;margin-top:6px;padding:8px 10px}.arow>div{flex:1;min-width:0}.arow .hint{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}.arow .del{min-height:36px;background:transparent;border:0;font-size:20px;padding:0 6px}
 .pbsum{width:100%;text-align:left;background:light-dark(#e6f4ea,#16261b);color:var(--ok);font-weight:800;border:0;margin-bottom:8px}
 #a-qlinks .plr{margin-top:0}.plr button.pri.off,#a-pub.off{opacity:.45}
-.tvop{align-items:center}.tvr .tvop{display:grid!important;grid-template-columns:3vw minmax(0,auto) 1fr auto;gap:.8vw;font-size:1.7vw;padding:.4vw .3vw}.tvop .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvop .md .tvw{margin:0;white-space:nowrap}.tvop .md{min-width:0;overflow:hidden}
+.tvop{align-items:center}.tvr .tvop{display:grid!important;grid-template-columns:3vw minmax(0,auto) minmax(0,1fr) auto auto;gap:.8vw;font-size:1.7vw;padding:.4vw .3vw}.tvop .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvop .md .tvw{margin:0;white-space:nowrap}.tvop .md{min-width:0;overflow:hidden}
 .tvr .tvop.top{font-size:2.5vw;background:#262a33;border-left:.35vw solid #f6c400;border-radius:.4vw}.tvop.top .md .tvw{font-size:1.5vw}.tvop.top>b{color:#f6c400;font-size:2.7vw}.tvw.lm{color:#8fd3a5}.tvw em{font-style:normal;color:#ffb44d}
 .tvchr{background:#f6c400;color:#000;border-radius:.8vw;text-align:center;padding:.2vw;display:block!important;border:0!important}.tvchr small{display:block;font-size:1.1vw;font-weight:800}.tvchr b{font:900 5vw/1.05 "Barlow Condensed",sans-serif}
 .tvspd{background:#2e7d32;border-radius:.8vw;text-align:center;padding:.3vw;margin:.7vw 0;display:block!important;border:0!important}.tvspd.off{background:#8a5a00}.tvspd small{display:block;font-size:1.1vw}.tvspd b{font:900 3vw/1.1 "Barlow Condensed",sans-serif}
@@ -273,7 +273,7 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.3 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.4 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -1150,6 +1150,11 @@ async function oxls(sh,b){const E0=$('a-err');E0.style.color='var(--ko)';if(!win
   try{const {F,db}=FX,id=S.adm.on.id,q=await colSync(id,'g'),E=sh?new Map([...expMods()].filter(([m])=>modSh(m)===sh)):expMods(),SHS=sh?[sh]:(INVD&&INVD.shops||[]),multi=SHS.length>1||!!sh,VS=(INVD&&INVD.vs)||{},M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';E0.textContent='📦 Galia : '+csMsg(q);
     const nm=x=>x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op,ts=t=>t&&t.toDate?t.toDate():null;
     const gal=q.docs.filter(d=>!sh||modSh(d.data().e)===sh).map(d=>{const x=d.data(),t=ts(x.t);return {g:String(x.g),m:x.e,op:nm(x),src:x.src||'',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):''}}).sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g));
+    /* v9.4 ⑤ choix A : module confirmé par recomptage → la liste confirmée remplace celle de l'inventaire (Source « Recomptage ») */
+    {const qc=(INVD&&INVD.qc)||{},CF=qc.cf||{};for(const [mid,gl] of Object.entries(CF)){if(!E.has(mid))continue;const k=gal.filter(x=>x.m===mid).length,qq=QCA[mid]||{},who=qq.nm||qq.op||'',t=ts(qq.t1);
+      for(let i=gal.length-1;i>=0;i--)if(gal[i].m===mid)gal.splice(i,1);for(const g of gl)gal.push({g:String(g),m:mid,op:who,src:'Recomptage',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:''});
+      an.push(['Corrigé par recomptage',`Module ${mid} : ${k} Galia à l'inventaire → ${gl.length} confirmés après ${((qc.h||{})[mid]||[]).length+1} contrôles`])}
+     gal.sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g))}
     const cnt=new Map();gal.forEach(x=>cnt.set(x.m,(cnt.get(x.m)||0)+1));let okN=0,ecN=0,enc=0,todo=0;
     for(const [mid,op] of E){const m=M.get(mid),who=lib?'':` (${opName(op)})`;if(!m){todo++;an.push(['Module non commencé',`Module ${mid}${who}`]);continue}
       if(m.st==='ok')okN++;else if(m.st==='ecart'&&!(m.n>0)&&m.pre>0&&!(m.nd>0)){todo++;an.push(['Module non scanné',`Module ${mid} (${nm(m)}) : validé sans aucun scan (${m.pre} comptés) → à refaire`])}else if(m.st==='ecart'){ecN++;an.push(['Écart',`Module ${mid} (${nm(m)}) : ${m.n||0} scannés / ${m.pre} comptés${m.nd?` · ${m.nd} doublon${m.nd>1?'s':''} (box déjà scannée dans un autre module)`:''}`])}else{enc++;an.push(['Module non validé',`Module ${mid} (${nm(m)}) : en cours`])}}
@@ -1166,7 +1171,7 @@ async function oxls(sh,b){const E0=$('a-err');E0.style.color='var(--ko)';if(!win
     const STF={ok:'validé',ecart:'validé avec écart',encours:'en cours'};
     add('Modules',[['Module','Opérateur prévu','Scanné par','Statut','Scannés','Comptés','Écart','Doublons','Refait (raison)','Écart autorisé (raison)'],...[...E].map(([mid,op])=>{const m=M.get(mid),sc=cnt.get(mid)||0;return m?[mid,lib?'':opName(op),nm(m),m.st==='ecart'&&m.ea?'écart autorisé (admin)':STF[m.st]||m.st,sc,m.pre??'',m.pre==null?'':sc-m.pre,m.nd||'',m.rf?`${m.rf} × ${(m.rfr||[]).filter(Boolean).join(' · ')}`:'',m.ea?(m.ea.r||''):'']:[mid,lib?'':opName(op),'','à faire','','','','','','']})],[12,22,22,18,9,9,7,9,30,26]);/* v8.8 ⑯b ⑯c */
     if(!multi)add('Galia',[GH,...gal.map(gr)],GW);
-    {const q=window.__qcf;if(!sh&&q&&q.f!=null)add('Contrôle qualité',[['Fiabilité (%)',q.f],['Galia retrouvés',q.OK],['Manquants au contrôle',q.MI],['En trop au contrôle',q.EX],['Modules contrôlés',Object.values(QCA).filter(x=>x.st==='ok').length],[],['N° Galia','Module','Constat'],...q.miss.map(([g,m])=>[g,m,'manquant au contrôle']),...q.ext.map(([g,m])=>[g,m,'en trop au contrôle'])],[22,12,22])}
+    {const q=window.__qcf;if(!sh&&q&&q.f!=null)add('Contrôle qualité',[['Fiabilité (%)',q.f],['Galia retrouvés',q.OK],['Manquants au contrôle',q.MI],['En trop au contrôle',q.EX],['Modules contrôlés',Object.values(QCA).filter(x=>x.st==='ok').length],[],['N° Galia','Module','Constat'],...q.miss.map(([g,m])=>[g,m,'manquant au contrôle']),...q.ext.map(([g,m])=>[g,m,'en trop au contrôle']),...qcXlsH()],[22,12,22])}
     add('Anomalies',[['Type','Détail'],...an,...(!an.length?[['—','Aucune anomalie']]:[])],[22,70]);
     const cm='📦 Galia : '+csMsg(q);E0.textContent='';shareXlsx(sh?`inventaire_${S.adm.i}_${shC(sh)}.xlsx`:`inventaire_consolide_${S.adm.i}.xlsx`,wbBlob(wb),m=>{E0.style.color='var(--ok)';E0.textContent=m+(valid?' · VALIDÉ':' · NON VALIDÉ')+' · '+cm})}
   catch(x){E0.style.color='var(--ko)';E0.textContent='Lecture de la base impossible ('+(netErr(x)?'réseau':x.code||x.message)+').'}finally{b.disabled=false}}
@@ -1702,6 +1707,14 @@ async function qcOrig(id,n){const k=id+'|'+n;if(QCO.has(k))return QCO.get(k);con
 function qcRes(orig,gl){const O=new Set(orig.map(keyG)),C=new Set(gl.map(keyG));return {ok:[...O].filter(k=>C.has(k)).length,miss:orig.filter(g=>!C.has(keyG(g))),extra:gl.filter(g=>!O.has(keyG(g)))}}
 window.__qcRes=qcRes;window.__qcNb=qcNb;
 let QCRT=0;
+/* v9.4 ⑤ recomptages (règle de Younes, 09/12/2026) : OK = la MÊME liste de Galia que la référence, Galia par Galia ; NOK → ce comptage devient la nouvelle référence et l'admin
+   fait recompter par une AUTRE personne (⑥ jamais l'auteur du module ni un contrôleur d'avant). Historique qc.h{module: [{u, nm, gl, n, pre, t0, t1}]} (contrôles NOK, dans l'ordre) ;
+   confirmé (2 comptages de suite identiques) → qc.cf{module: [Galia]} remplace la liste de l'inventaire (choix A : Excel « corrigé par recomptage ») ; qc.rs{module: o / x} = couleur de la TV. */
+const QCN='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳',qcNo=k=>QCN[k-1]||'('+k+')';
+const QCFAST=2;/* v9.4 ⑧ : contrôle trop rapide = moins de 2 s par Galia (avertissement 🟠 seulement) */
+const qcFast=x=>{const d=tms(x.t1)-tms(x.t0),n=x.n??(x.gl||[]).length;return n>=3&&d>0&&d/1000/n<QCFAST};
+const qcSame=(a,b)=>{const R=qcRes(a,b);return !R.miss.length&&!R.extra.length};
+window.__qcNo=qcNo;window.__qcFast=qcFast;let QCRP='';const QCW=new Set();
 /* v8.15 ① contrôle qualité À LA FIN, piloté par l'admin (validé par Younes, 08/12/2026) : 🔒 1re validation du stock (inv.vs) → % → l'app choisit les modules (à risque d'abord)
    et propose les contrôleurs (libres, fiables, rapides, peu de modules à contrôler faits par eux) → l'admin coche / décoche, ✏️ change un contrôleur → 🔎 Lancer :
    inv.qc = {p, t, mods[], as{module: uid}, cn{uid: nom}, r{module: raison}, sh{stock: {p, t, n}}, ac{module: 1} (écart accepté), vf{stock: {t, f}} (✅ validation finale)}.
@@ -1749,25 +1762,52 @@ async function drawQc(){const c=$('a-qc');if(!c)return;const VS=(INVD&&INVD.vs)|
   /* résultats du stock */
   const mods=(qc.mods||[]).filter(id=>modSh(id)===sh),M=new Map((ML||[]).map(x=>[x.id,x])),nm=x=>x?(x.nm&&x.nm!==x.op?x.nm:(x.op||'?')):'',cn=qc.cn||{},as=qc.as||{},ac=qc.ac||{},vf=(qc.vf||{})[sh],tk=++QCRT;
   const cands=Object.entries(cn);let OK=0,MI=0,EX=0,nd=0,red=0;const rows=[],miss=[],ext=[];
-  for(const id of [...mods].sort()){const o=M.get(id),q=QCA[id];let r='<span class="lblc">⏳ à faire</span>',act='';
-    if(q&&q.st==='ok'){nd++;try{const og=await qcOrig(id,o?o.n||0:0);if(tk!==QCRT)return;const R=qcRes(og,q.gl||[]);OK+=R.ok;MI+=R.miss.length;EX+=R.extra.length;R.miss.forEach(g=>miss.push([g,id]));R.extra.forEach(g=>ext.push([g,id]));
-      const good=!R.miss.length&&!R.extra.length;if(!good&&!ac[id])red++;
-      r=`<span class="lblc" style="background:${good?'light-dark(#dff3e5,#163a22)':'light-dark(#fde3e1,#3a1a18)'};color:${good?'var(--ok)':'var(--ko)'}">${good?'🟢 conforme':'🔴 différence'} ${R.ok}/${og.length}${R.extra.length?` +${R.extra.length}`:''}</span>`;
-      if(!good&&!vf)act=ac[id]?'<br><span class="hint">✔ accepté</span>':`<br><button type="button" class="sec qcb" data-qcac="${esc(id)}">✔ Accepter</button><button type="button" class="sec qcb" data-qcrc="${esc(id)}">🔄 Recompter</button>`;
-      else if(!good&&ac[id])act='<br><span class="hint">✔ accepté</span>'}catch(e){r='<span class="lblc">…</span>'}}
-    else if(q)r='<span class="lblc">⏳ en cours</span>';
-    const who=q?esc(q.nm||q.op):!vf&&!cl&&cands.length?`<select data-qcr="${esc(id)}">${cands.filter(([u])=>u!==(o||{}).uid).map(([u,n])=>`<option value="${esc(u)}"${as[id]===u?' selected':''}>✏️ ${esc(n)}</option>`).join('')}</select>`:esc(cn[as[id]]||'…');
-    rows.push(`<tr><td><b>${esc(id)}</b>${qc.r&&qc.r[id]?`<br><span class="hint">${QCR[qc.r[id]]||''}</span>`:''}</td><td>${esc(nm(o))}</td><td>${who}</td><td>${r}${act}</td></tr>`)}
+  const H=qc.h||{},rs=qc.rs||{},cf=qc.cf||{},fl=(ok,t)=>`<span class="lblc" style="background:${ok?'light-dark(#dff3e5,#163a22)':'light-dark(#fde3e1,#3a1a18)'};color:${ok?'var(--ok)':'var(--ko)'}">${t}</span>`,fst=x=>qcFast(x)?' <b class="qcfast">🟠 trop rapide</b>':'';let fast=0;
+  for(const id of [...mods].sort()){const o=M.get(id),q=QCA[id],h=H[id]||[];let r='<span class="lblc">⏳ à faire</span>',act='',hl='',pk='';
+    try{if(h.length||(q&&q.st==='ok')){const og=await qcOrig(id,o?o.n||0:0);if(tk!==QCRT)return;
+      /* historique : chaque comptage comparé à la référence d'avant (inventaire, puis le comptage NOK précédent) */
+      h.forEach((x,i)=>{const rf=i?h[i-1].gl||[]:og,R=qcRes(rf,x.gl||[]);hl+=`<div class="qch">${qcNo(i+1)} ${esc(x.nm||'?')} · ${(x.gl||[]).length} / ${rf.length} ${fl(0,'NOK')}${R.miss.length?` <span class="hint">−${R.miss.length}</span>`:''}${R.extra.length?` <span class="hint">+${R.extra.length}</span>`:''}${fst(x)}</div>`;if(qcFast(x))fast++});
+      if(q&&q.st==='ok'){nd++;const first=h.length?h[0]:q,R0=qcRes(og,first.gl||[]);OK+=R0.ok;MI+=R0.miss.length;EX+=R0.extra.length;R0.miss.forEach(g=>miss.push([g,id]));R0.extra.forEach(g=>ext.push([g,id]));/* fiabilité = 1er contrôle vs inventaire */
+        const rf=h.length?h[h.length-1].gl||[]:og,R=qcRes(rf,q.gl||[]),good=!R.miss.length&&!R.extra.length,k=h.length+1;if(!good&&!ac[id])red++;if(qcFast(q))fast++;
+        if(h.length)hl+=`<div class="qch">${qcNo(k)} ${esc(q.nm||q.op||'?')} · ${(q.gl||[]).length} / ${rf.length} ${fl(good,good?'OK':'NOK')}${R.miss.length?` <span class="hint">−${R.miss.length}</span>`:''}${R.extra.length?` <span class="hint">+${R.extra.length}</span>`:''}${fst(q)}</div>`;
+        r=h.length?(good?fl(1,`✅ confirmé au ${k}e · ${(q.gl||[]).length} Galia`)+'<br><span class="hint">liste confirmée = inventaire corrigé</span>':fl(0,`⛔ ${k}× NOK`)):fl(good,`${good?'🟢 conforme':'🔴 différence'} ${R.ok}/${og.length}${R.extra.length?` +${R.extra.length}`:''}`)+fst(q);
+        const want=good?'o':'x';if(!vf&&!cl){if(rs[id]!==want&&!QCW.has('rs'+id+want)){QCW.add('rs'+id+want);qcSet(['rs',id],want)}if(good&&h.length&&!cf[id]&&!QCW.has('cf'+id)){QCW.add('cf'+id);qcSet(['cf',id],q.gl||[])}}
+        if(!good&&!vf&&!cl)act=ac[id]?'<br><span class="hint">✔ accepté</span>':`<br><button type="button" class="sec qcb" data-qcac="${esc(id)}">✔ Accepter</button><button type="button" class="sec qcb" data-qcrc="${esc(id)}">🔄 Recompter ${qcNo(k+1)}</button>`;
+        else if(!good&&ac[id])act='<br><span class="hint">✔ accepté</span>';
+        if(QCRP===id&&!good&&!vf&&!cl)pk=`<tr><td colspan="4">${qcPicker(id,o,h,q)}</td></tr>`}
+      else if(q)r='<span class="lblc">⏳ en cours</span>'+(h.length?` <span class="hint">recomptage ${qcNo(h.length+1)}</span>`:'');
+      else r=`<span class="lblc">⏳ recomptage ${qcNo(h.length+1)} à faire</span>`}
+    else if(q)r='<span class="lblc">⏳ en cours</span>'}catch(e){r='<span class="lblc">…</span>'}
+    const who=q?esc(q.nm||q.op):!vf&&!cl&&cands.length?`<select data-qcr="${esc(id)}">${cands.filter(([u])=>u!==(o||{}).uid&&!h.some(x=>x.u===u)).map(([u,n])=>`<option value="${esc(u)}"${as[id]===u?' selected':''}>✏️ ${esc(n)}</option>`).join('')}</select>`:esc(cn[as[id]]||'…');
+    rows.push(`<tr><td><b>${esc(id)}</b>${qc.r&&qc.r[id]?`<br><span class="hint">${QCR[qc.r[id]]||''}</span>`:''}</td><td>${esc(nm(o))}</td><td>${who}</td><td>${hl}${r}${act}</td></tr>`+pk)}
   const T=OK+MI+EX,f=T?Math.round(1000*OK/T)/10:null;
-  window.__qcf={f,OK,MI,EX,miss,ext,sh,nd,N:mods.length,red};
+  window.__qcf={f,OK,MI,EX,miss,ext,sh,nd,N:mods.length,red,fast};
   const can=!vf&&!cl&&mods.length&&nd===mods.length&&!red;
   $('a-qcr').innerHTML=`<p class="hint" style="margin:6px 0">${(qc.sh||{})[sh]?`Contrôle lancé à ${hm((qc.sh[sh]||{}).t)} · ${(qc.sh[sh]||{}).p} %`:''} · ${nd} / ${mods.length} contrôlé${nd>1?'s':''}</p><table class="lblt"><tr><th>Module</th><th>Fait par</th><th>Contrôleur</th><th>Résultat</th></tr>${rows.join('')}</table>`+
     (f==null?'<p class="hint">Les contrôleurs voient « 🔎 Contrôle qualité » avec leur liste sur leur plan de choix.</p>':`<div style="margin-top:8px;font:800 24px 'Barlow Condensed',sans-serif;color:${f>=99?'var(--ok)':f>=95?'var(--wa)':'var(--ko)'}">🎯 Fiabilité ${String(f).replace('.',',')} %</div>
-    <p class="hint" style="margin:0">${OK} Galia retrouvés sur ${OK+MI} · ${MI} manquant${MI>1?'s':''}${EX?` · ${EX} en trop`:''}</p>`+
+    <p class="hint" style="margin:0">${OK} Galia retrouvés sur ${OK+MI} · ${MI} manquant${MI>1?'s':''}${EX?` · ${EX} en trop`:''} <span class="hint">(1er contrôle)</span></p>`+(fast?`<p class="hint" style="margin:4px 0 0"><b class="qcfast">🟠 ${fast} contrôle${fast>1?'s':''} trop rapide${fast>1?'s':''}</b> (moins de ${QCFAST} s par Galia) : 🔄 faites recompter en cas de doute.</p>`:'')+
     (miss.length?`<p class="hint" style="margin:4px 0 0">❌ Manquants au contrôle : ${miss.slice(0,12).map(([g,id])=>`${esc(g)} (${esc(id)})`).join(', ')}</p>`:'')+
     (ext.length?`<p class="hint" style="margin:4px 0 0">➕ En trop au contrôle (pas scannés dans ce module) : ${ext.slice(0,12).map(([g,id])=>`${esc(g)} (${esc(id)})`).join(', ')}</p>`:''))+
     (vf?`<div class="skv" style="display:block;text-align:center;margin-top:8px;font-size:18px;white-space:normal">✅ ${esc(sh)} VALIDÉ · fiabilité ${String(vf.f??'—').replace('.',',')} % · ${hm(vf.t)}</div>`
       :cl?'':`<button type="button" class="pri${can?' pulse':''}" id="a-qcvf" style="width:100%;margin-top:10px;background:var(--ok);border-color:var(--ok);color:#fff"${can?'':' disabled'}>✅ Valider définitivement ${esc(sh)}${f!=null?` · ${String(f).replace('.',',')} %`:''}</button>${!can&&red?`<p class="hint">🔴 ${red} différence${red>1?'s':''} : ✔ acceptez ou 🔄 faites recompter.</p>`:''}`)}
+/* v9.4 ⑥ : choix du contrôleur du recomptage ; exclus (grisés) : l'auteur du module et tous les contrôleurs d'avant ; ⭐ = le premier libre et fiable (ordre de qcCands) */
+function qcPickList(id,o,h,q){const ex=new Map();if(o&&o.uid)ex.set(o.uid,'a fait le module');h.forEach((x,i)=>{if(x.u)ex.set(x.u,`a fait ${qcNo(i+1)}`)});if(q&&q.uid)ex.set(q.uid,`a fait ${qcNo(h.length+1)}`);
+  const C=qcCands([]),cn=(INVD&&INVD.qc&&INVD.qc.cn)||{};for(const [u,n] of Object.entries(cn))if(!C.some(c=>c.uid===u))C.push({uid:u,nm:n,busy:0,why:''});
+  const L=C.map(c=>({...c,ex:ex.get(c.uid)||''}));for(const [u,w] of ex)if(!L.some(c=>c.uid===u))L.push({uid:u,nm:(u===(o||{}).uid?(o.nm&&o.nm!==o.op?o.nm:o.op):(h.find(x=>x.u===u)||q||{}).nm)||'?',ex:w});
+  const ok=L.filter(c=>!c.ex),st=ok.find(c=>!c.busy)||ok[0];if(st)st.star=1;return [...L.filter(c=>c.ex),...ok.filter(c=>c.star),...ok.filter(c=>!c.star)]}
+function qcPicker(id,o,h,q){const L=qcPickList(id,o,h,q);window.__qcpl=L;return `<div class="qcpk"><b>🔄 Recompter ${qcNo(h.length+2)} ${esc(id)} : choisir le contrôleur</b>`+L.map(c=>c.ex?`<div class="qcpx">🚫 <s>${esc(c.nm)}</s> <span class="hint">${esc(c.ex)}</span></div>`
+  :`<button type="button" class="sec qcpo${c.star?' st':''}" data-qcrp="${esc(c.uid)}">${c.star?'⭐ ':''}<b>${esc(c.nm)}</b> <span class="hint">${c.busy?'⏳ compte encore':'libre'}</span></button>`).join('')+(L.some(c=>!c.ex)?'':'<p class="hint">Personne d\'autre de disponible : ajoutez un opérateur à l\'inventaire.</p>')+`<button type="button" class="sec" data-qcrx="1">Annuler</button></div>`}
+async function qcRecount(id,uid){const qc=(INVD&&INVD.qc)||{},q=QCA[id],h=(qc.h||{})[id]||[],c=(window.__qcpl||[]).find(x=>x.uid===uid);if(!q||q.st!=='ok'||!c||c.ex)return;
+  if(!confirm(`🔄 Recomptage ${qcNo(h.length+2)} de ${id} par ${c.nm} ?\nLe contrôle de ${q.nm||q.op} est gardé dans l'historique (NOK).`))return;
+  const e={u:q.uid||'',nm:q.nm||q.op||'?',gl:q.gl||[],n:(q.gl||[]).length,pre:q.pre??null,t0:tms(q.t0)||0,t1:tms(q.t1)||0},{F}=FX,P=(...a)=>new F.FieldPath('qc',...a);
+  try{await within(F.updateDoc(D_(S.adm.on.id),P('h',id),[...h,e],P('as',id),uid,P('cn',uid),c.nm,P('rs',id),F.deleteField(),P('ac',id),F.deleteField()),15000);await within(F.deleteDoc(D_(S.adm.on.id,'q',id)),15000);QCRP='';QCO.clear();QCW.clear()}
+  catch(x){alert('Réseau indisponible : réessayez.')}}
+/* v9.4 ⑤ Excel : historique des contrôles (1 ligne par comptage) */
+function qcXlsH(){const qc=(INVD&&INVD.qc)||{},H=qc.h||{},cf=qc.cf||{},L=[];for(const id of Object.keys(H).sort()){const h=H[id],q=QCA[id];
+    h.forEach((x,i)=>L.push([id,i+1,x.nm||'',(x.gl||[]).length,'NOK',qcFast(x)?'oui':'']));if(q&&q.st==='ok')L.push([id,h.length+1,q.nm||q.op||'',(q.gl||[]).length,cf[id]?'OK (confirmé)':'',qcFast(q)?'oui':''])}
+  const F=Object.entries(QCA).filter(([id,q])=>!H[id]&&q.st==='ok'&&qcFast(q)).map(([id,q])=>[id,1,q.nm||q.op||'',(q.gl||[]).length,'',`oui`]);
+  return L.length||F.length?[[],['Recomptages','Comptage n°','Contrôleur','Galia','Résultat',`Trop rapide (< ${QCFAST} s / Galia)`],...L,...F]:[]}
+window.__qcXlsH=qcXlsH;window.__qcRecount=qcRecount;window.__qcPickList=qcPickList;
 async function qcLaunch(){const d=window.__qcd;if(!d||!d.P.length||!QCD)return;const sh=d.sh,p=qcP(),qc={...((INVD&&INVD.qc)||{})};delete qc.auto;
   if(d.P.some(x=>!d.AS[x.id]))return;try{localStorage.setItem('inv_qcp',String(p))}catch(e){}
   const as={...(qc.as||{})},r={...(qc.r||{})},cn={...(qc.cn||{})},U=new Set(Object.values(d.AS));d.P.forEach(x=>{as[x.id]=d.AS[x.id];r[x.id]=x.r});d.C.forEach(o=>{if(U.has(o.uid))cn[o.uid]=o.nm});
@@ -1777,7 +1817,9 @@ async function qcSet(path,v){const {F}=FX;try{await within(F.updateDoc(D_(S.adm.
 $('a-qc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.qcs){QCS=d.qcs;QCD=null;drawQc()}
   else if(d.qcac)qcSet(['ac',d.qcac],1);
-  else if(d.qcrc){if(!confirm(`🔄 Faire recompter ${d.qcrc} ?\nLe contrôle est effacé : le contrôleur le refait.`))return;try{await within(FX.F.deleteDoc(D_(S.adm.on.id,'q',d.qcrc)),15000);QCO.clear()}catch(x){alert('Réseau indisponible : réessayez.')}}
+  else if(d.qcrc){QCRP=QCRP===d.qcrc?'':d.qcrc;drawQc()}/* v9.4 ⑥ : choix du contrôleur, l'historique est gardé */
+  else if(d.qcrx){QCRP='';drawQc()}
+  else if(d.qcrp)qcRecount(QCRP,d.qcrp);
   else if(b.id==='a-qcvf'){const f=(window.__qcf||{}).f;if(!confirm(`✅ Valider définitivement ${QCS} ?\nFiabilité du contrôle : ${f==null?'—':String(f).replace('.',',')} %.`))return;qcSet(['vf',QCS],{t:Date.now(),f:f??null})}});
 $('a-qc').addEventListener('change',e=>{const t=e.target;if(t.dataset.qcu&&QCD){t.checked?QCD.cs.add(t.dataset.qcu):QCD.cs.delete(t.dataset.qcu);drawQc()}
   else if(t.dataset.qcm&&QCD){QCD.ov[t.dataset.qcm]=t.value;drawQc()}
@@ -2466,7 +2508,7 @@ function drawPick(){qrBtn();const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<
 function swReg(){if(!('serviceWorker' in navigator)||window.__NOSW__)return;navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{['swok','swok2'].forEach(i=>$(i).classList.remove('hide'));window.__sw=1}).catch(()=>{})}
 addEventListener('load',swReg);
 /* v7.12 : ④ ecran TV du magasin (lien ?tv ou ?tv=<inventaire>) : lecture seule, mise a jour toute seule (inventaire, verrous m/, presence u/) */
-const TVP=new URLSearchParams(location.search),TVL=TVP.has('tv');let TV={id:null,inv:null,L:[],P:[],un:[]};
+const TVP=new URLSearchParams(location.search),TVL=TVP.has('tv');let TV={id:null,inv:null,L:[],P:[],Q:[],un:[]};
 async function tvInit(){document.body.classList.add('tvm');document.documentElement.dataset.theme='dark';document.title='📺 Écran TV · Inventaire Galia';$('v-tv').classList.remove('hide');tvDraw();await tvFind();setInterval(tvFind,20000);setInterval(tvDraw,15000)}
 async function tvFind(){let id=TVP.get('tv')||'';if(!id&&window.__NOLIVE__)return;if(!id){try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.ok?fv({mapValue:await r.json()}):{},now=Date.now();
     const L=Object.entries((d&&d.l)||{}).map(([k,x])=>({...x,id:k})).filter(x=>x.no&&(!x.ct||now-x.ct<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0));
@@ -2484,10 +2526,11 @@ const tvSumL=s=>Object.entries(s||{}).map(([id,v])=>({id,st:PST[v.s]||'encours',
 function tvMOn(){return Object.keys(TVM).length>1}
 function tvMList(){return Object.values(TVM).filter(m=>m.inv).sort((a,b)=>(b.ct||0)-(a.ct||0))}
 window.__tvSetM=A=>{for(const id in TVM)TVM[id].un.forEach(u=>u());TVM={};(A||[]).forEach((a,i)=>TVM[a.id]={id:a.id,ct:a.ct||1e3-i,inv:a.inv,s:a.s||{},un:[]});tvDraw()};/* accès de test */
-async function tvWatch(id){TV.un.forEach(u=>u());TV={id,inv:null,L:[],P:[],un:[]};try{const f=await fbase();await within(fbUid(),15000);if(TV.id!==id)return;
+async function tvWatch(id){TV.un.forEach(u=>u());TV={id,inv:null,L:[],P:[],Q:[],un:[]};try{const f=await fbase();await within(fbUid(),15000);if(TV.id!==id)return;
   TV.un.push(f.F.onSnapshot(D_(id),d=>{if(TV.id===id){TV.inv=d.exists()?d.data():null;tvDraw()}},()=>{}),
     f.F.onSnapshot(f.F.collection(f.db,'inv',id,'m'),q=>{if(TV.id===id){TV.L=q.docs.map(d=>({id:d.id,...d.data()}));tvDraw()}},()=>{}),
-    f.F.onSnapshot(f.F.collection(f.db,'inv',id,'u'),q=>{if(TV.id===id){TV.P=q.docs.map(d=>({uid:d.id,...d.data()}));tvDraw()}},()=>{}))}catch(e){TV.id=null}}
+    f.F.onSnapshot(f.F.collection(f.db,'inv',id,'u'),q=>{if(TV.id===id){TV.P=q.docs.map(d=>({uid:d.id,...d.data()}));tvDraw()}},()=>{}),
+    /* v9.4 ④ : contrôle qualité visible sur la TV */f.F.onSnapshot(f.F.collection(f.db,'inv',id,'q'),q=>{if(TV.id===id){TV.Q=q.docs.map(d=>({id:d.id,...d.data()}));tvDraw()}},()=>{}))}catch(e){TV.id=null}}
 function tvData(inv,L0,P,now){now=now||Date.now();P=(P||[]).filter(p=>presOk(inv,p));/* v8.8 ⑥ */const E=new Map((inv.mods||[]).map(id=>[id,1])),L=L0.filter(x=>E.has(x.id)),V=L.filter(x=>x.st==='ok'||x.st==='ecart');
   const N=E.size,ok=L.filter(x=>x.st==='ok').length,ec=V.length-ok,enc=L.length-V.length,done=V.length,todo=Math.max(0,N-done-enc),t0s=L.map(x=>tms(x.t0)).filter(Boolean),start=t0s.length?Math.min(...t0s):0;
   const G=V.reduce((a,x)=>a+(x.n||0),0),t1s=V.map(x=>tms(x.t1)).filter(Boolean),end=t1s.length?Math.max(...t1s):0;
@@ -2536,27 +2579,39 @@ function tvRec(inv,d,now){const R=inv.rec,sc=v=>f1(v)+' s';if(!R)return {card:''
   const card=`<div class="tvrc"><h3>🏆 Records ${esc(sh)}</h3>${R.t?`<div>👥 Équipe <b>${sc(R.t.v)} / Galia</b> <span class="tvsub">${hdd(R.t.d)}</span></div>`:''}${R.o?`<div>👤 ${esc(R.o.nm)} <b>${sc(R.o.v)} / Galia</b> <span class="tvsub">${hdd(R.o.d)}</span></div>`:''}${R.f?`<div>⏱ Plus rapide <b>${dur(R.f.v)}</b> <span class="tvsub">${hdd(R.f.d)}</span></div>`:''}${hot}</div>`;
   return {card,big}}
 window.__tvAlerts=tvAlerts;window.__tvRec=tvRec;window.__TVREC=TVREC;
+/* v9.4 ② pastille : ● LIVE / ✅ TERMINÉ hh:mm / 🔒 CLÔTURÉ ; ③ 🔔 cloche des alertes (plus de bandeau rouge) : touchée → liste, fermée seule après 15 s */
+let TVBO=0;
+const tvPill=d=>d.k==='closed'?'<span class="tvlv cl">🔒 CLÔTURÉ</span>':d.k==='done'?`<span class="tvlv dn">✅ TERMINÉ ${hm(d.end)}</span>`:'<span class="tvlv">● LIVE</span>';
+function tvBell(al){const o=al.length&&Date.now()<TVBO;return `<button type="button" id="tv-bell" class="tvbell${al.length?' on':''}">🔔${al.length?`<i>${al.length}</i>`:''}</button>`+(o?`<div class="tvbp" id="tv-bp"><h3>🔔 Alertes (${al.length})</h3>${al.map(a=>`<div>${a}</div>`).join('')}<small>toucher ailleurs pour fermer</small></div>`:'')}
+/* v9.4 ④ contrôle qualité sur la TV : modules à contrôler en violet, contrôlé conforme = vert contour violet, différence = rouge ; bloc 🔎 Contrôleurs */
+function tvQc(inv,Q){const qc=inv&&inv.qc;if(!qc||!qc.mods)return null;const E=new Set(inv.mods||[]),sh=qc.sh||{},vf=qc.vf||{},M=qc.mods.filter(id=>E.has(id)&&sh[modSh(id)]&&!vf[modSh(id)]);if(!M.length)return null;
+  const QM=new Map((Q||[]).map(x=>[x.id,x])),rs=qc.rs||{},as=qc.as||{},cn=qc.cn||{},cls={},C=new Map();let dn=0;
+  for(const id of M){const q=QM.get(id),u=q?q.uid:as[id];if(q&&q.st==='ok'){dn++;cls[id]=rs[id]==='x'?'ko':'ok qd'}else cls[id]='qc';
+    if(!u)continue;const c=C.get(u)||{nm:cn[u]||(q&&(q.nm||q.op))||'?',cur:'',d:0,n:0};C.set(u,c);c.n++;if(q&&q.st==='ok'&&q.uid===u)c.d++;if(q&&q.st==='encours')c.cur=id}
+  return {N:M.length,dn,cls,C:[...C.values()].sort((a,b)=>(b.cur?1:0)-(a.cur?1:0)||a.nm.localeCompare(b.nm))}}
+window.__tvQc=tvQc;
 function tvScreen(e,inv,tL,tP,clk,now){
   const d=tvData(inv,tL,tP,now),sc=v=>v==null?'—':v.toFixed(1).replace('.',',')+' s',pv=d.pv&&!d.pv.wait?d.pv:null,md=['🥇','🥈','🥉'];window.__tv=d;
-  const head=`<div class="th"><span><span class="tvlv${d.k==='closed'?' cl':''}">${d.k==='closed'?'🔒 CLÔTURÉ':'● LIVE'}</span>Inventaire ${esc((inv.shops||[]).join(' · '))} · ${esc(inv.no||'')}</span><span>${clk}</span></div>`;
+  const al=d.k==='run'?tvAlerts(inv,tL,tP):[],rc=tvRec(inv,d,now),qv=tvQc(inv,TV.inv&&TV.inv.no===inv.no?TV.Q:[]);window.__tvq=qv;/* v8.9 ③ ⑯ ; v9.4 : alertes seulement pendant l'inventaire */
+  const head=`<div class="th"><span>${tvPill(d)}Inventaire ${esc((inv.shops||[]).join(' · '))} · ${esc(inv.no||'')}</span><span>${tvBell(al)}${clk}</span></div>`;
   const fin=d.k==='closed'?`<div class="tvfin">${d.valid?'<b style="color:#4fd17a">✓ VALIDÉ</b>':'<b style="color:#ff7a70">✗ NON VALIDÉ</b>'}<br>⏱ ${d.end&&d.start?dur(d.end-d.start):'—'} (${hm(d.start)} → ${hm(d.end)})</div>`
     :d.k==='done'?`<div class="tvfin"><b style="color:#4fd17a">🎉 Terminé !</b><br>⏱ ${dur(d.end-d.start)}</div>`
     :pv?`<div class="tvfin">⏳ Fin prévue <b>${hm(pv.fin)}</b><br>encore ≈ ${Math.max(1,Math.round(pv.rest/60e3))} min</div>`:`<div class="tvfin">⏳ Fin prévue<br><span class="tvsub">calcul après 3 modules validés</span></div>`;
-  const al=tvAlerts(inv,tL,tP),rc=tvRec(inv,d,now);/* v8.9 ③ ⑯ */
   const gob=inv.go&&!inv.gt&&inv.open!==false?`<div class="tvgo">🚦 En attente du top départ · 👷 ${new Set((tP||[]).filter(p=>presOk(inv,p)).map(p=>p.nm||p.op)).size} prêts</div>`:inv.go&&tms(inv.gt)&&now-tms(inv.gt)<15e3?'<div class="tvgo" style="background:#1f7a3a">🟢 GO !</div>':'';/* v8.8 ② */
   e.innerHTML=head+gob+`<div class="tb"><div style="display:flex;gap:3vw;align-items:flex-end"><div><div class="tvbig">${d.pct} %</div><div class="tvsub">${d.done} / ${d.N} modules</div></div>${fin}</div>
     <div class="tvbar"><i style="width:${d.pct}%"></i></div>
     <div class="tvk"><div><b style="color:#a9a9a3">${d.todo}</b>à faire</div><div><b style="color:#f6c400">${d.enc}</b>en cours</div><div><b style="color:#4fd17a">${d.ok}</b>validés</div><div><b style="color:#ff7a70">${d.ec}</b>écart${d.ec>1?'s':''}</div></div>
-    <div class="tvpl" id="tv-pl">${(inv.shops||[]).map(sh=>`<div class="plan">${planHTML(sh,id=>!d.E.has(id)?'x':({encours:'s',ok:'ok',ecart:'ko'})[d.M.get(id)]||'')}</div>`).join('')}</div>
+    ${qv?`<div class="tvqh">🔎 Contrôle qualité ${esc((inv.shops||[]).join(' · '))} · ${qv.dn} / ${qv.N}</div>`:''}<div class="tvpl${qv?' tvq':''}" id="tv-pl">${(inv.shops||[]).map(sh=>`<div class="plan">${planHTML(sh,id=>!d.E.has(id)?'x':qv&&qv.cls[id]||({encours:'s',ok:'ok',ecart:'ko'})[d.M.get(id)]||'')}</div>`).join('')}</div>
     ${tvFrise(d,pv,now)}
     <div style="margin-top:1vw;font-size:1.6vw">${d.start?`<span class="tvdur">🕒 Durée <b>${dur((d.k==='run'?now:d.end||now)-d.start)}</b> ${d.k==='run'?`depuis le début (${hm(d.start)})`:`(${hm(d.start)} → ${hm(d.end)})`}</span> · `:''}📦 <b>${d.G}</b> Galia · 👥 <b>${d.act}</b> opérateur${d.act>1?'s':''} actif${d.act>1?'s':''}</div></div>
    <div class="tb tvr"><div class="tvchr"><small id="tv-chrl">${d.start?(d.k==='run'?`⏱ DURÉE · depuis ${hm(d.start)}`:`⏱ DURÉE · ${hm(d.start)} → ${hm(d.end)}`):'⏱ DURÉE'}</small><b id="tv-chr">00:00:00</b></div>
     <div class="tvspd${d.sgE!=null&&d.sgE>KPI_OBJ?' off':''}"><small>⚡ Vitesse de l'équipe</small><b>${d.sgE!=null?sc(d.sgE)+' / Galia':'—'}</b><small>${d.sgE==null?'après le 1er module validé':`${d.kr?`${d.sgE<=d.kr.v?'▼':'▲'}${f1(Math.abs(d.sgE-d.kr.v))} vs ${d.kr.n} dernier${d.kr.n>1?'s':''} · `:''}🎯 ${f1(KPI_OBJ)} s`}</small></div>
-    <h3>🏆 Classement ${d.k==='run'?'live':'final'} <span class="tvsub">· s / Galia</span></h3>${d.rank.length?d.rank.slice(0,10).map((r,i)=>`<div class="tvop${i<3&&!r.nw?' top':''}"><span class="rk">${r.nw?'·':md[i]||i+1}</span><span class="nm">${esc(r.nm)}</span><span class="md">${tvW(r.w,now,r.lm)}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join(''):'<p class="tvsub">Après le 1er module validé.</p>'}${rc.card}</div>`+(al.length?`<div class="tval" id="tv-al">${al.join('<span>·</span>')}</div>`:'')+rc.big;
+    ${qv&&qv.C.length?`<div class="tvqc"><h3>🔎 Contrôleurs</h3>${qv.C.map(c=>`<div class="tvqo"><span><b>${esc(c.nm)}</b> · ${c.cur?esc(c.cur):'—'}</span> <b>${c.d} / ${c.n}</b></div>`).join('')}</div>`:''}
+    <h3>🏆 Classement ${d.k==='run'?'live':'final'} <span class="tvsub">· s / Galia</span></h3>${d.rank.length?d.rank.slice(0,TVTOP).map((r,i)=>`<div class="tvop${i<3&&!r.nw?' top':''}"><span class="rk">${r.nw?'·':md[i]||i+1}</span><span class="nm">${esc(r.nm)}</span><span class="md">${tvW(r.w,now,r.lm)}</span><span class="tvg">${r.nw?'':`${r.n} Galia`}</span><b${r.nw?' class="tvnw"':''}>${r.nw?'1er module':sc(r.sg)}</b></div>`).join('')+(d.rank.length>TVTOP?`<div class="tvmore">+ ${d.rank.length-TVTOP} autre${d.rank.length-TVTOP>1?'s':''}</div>`:''):'<p class="tvsub">Après le 1er module validé.</p>'}${rc.card}</div>`+rc.big;
   TVC={start:d.start,end:d.k==='run'?0:d.end||now};tvChr();
   tvFit()}
 /* v7.26 : chrono de l'ecran TV (chaque seconde) et frise depart → maintenant → arrivee prevue → 🎯 target */
-let TVC=null;
+let TVC=null;const TVTOP=5;/* v9.4 ① : top 5 en entier (+ N autres) */
 function tvChr(){const e=$('tv-chr');if(!e||!TVC||!TVC.start)return;const s=Math.floor(Math.max(0,(TVC.end||Date.now())-TVC.start)/1000);e.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
 setInterval(()=>{if(TVL&&TVC&&!TVC.end)tvChr()},1000);
 /* v9.2 : frise pro (thème A) : barre fine + cartes Départ / Target / Arrivée en dessous (jamais de texte sur la barre, plus de chevauchement), badge retard / avance ; plus d'heure « Maintenant » (point blanc seulement) */
@@ -2614,7 +2669,7 @@ function tvPlantSVG(S){let s='';const R=(x,y,w,h,f,k,rx)=>{const[a,b,c,d]=plP(x,
     s+='</g>'}
   return `<svg class="tvsvg" viewBox="0 0 684 680" preserveAspectRatio="xMidYMid meet">${s}</svg>`}
 function tvPlant(e,inv,now,L,P,NO,nI){L=L||TV.L;P=P||TV.P;const d=tvData(inv,L,P,now),pv=d.pv&&!d.pv.wait?d.pv:null,S=tvStocks(inv,L,P,now),I=S.filter(k=>k.st!=='out');window.__tv=d;window.__tvS=S;
-  e.innerHTML=`<div class="th"><span><span class="tvlv${d.k==='closed'?' cl':''}">${d.k==='closed'?'🔒 CLÔTURÉ':'● LIVE'}</span>🏭 Plant · ${esc(inv.no||'')}</span><span>🕗 ${hm(now)}</span></div>
+  e.innerHTML=`<div class="th"><span>${tvPill(d)}🏭 Plant · ${esc(inv.no||'')}</span><span>🕗 ${hm(now)}</span></div>
    <div class="tb tvpb">${tvPlantSVG(S)}</div>
    <div class="tb tvpr"><div class="tvpk"><div class="tvchr"><small>⏱ DURÉE</small><b id="tv-chr">00:00:00</b></div><div><small>${d.k==='run'?'⏳ Fin prévue':'🏁 Fin'}</small><b style="color:#ffb44d">${d.k==='run'?(pv?hm(pv.fin):'—'):d.end?hm(d.end):'—'}</b></div><div><small>Plant</small><b>${d.pct} %</b></div><div><small>Écarts</small><b style="color:${d.ec?'#ff7a70':'#4fd17a'}">${d.ec}</b></div></div>
     <h3>📋 Statut par shopstock</h3>${I.map(k=>`<div class="tvsc" data-tvs="${k.sh}" style="--c:${PL.SC[k.sh]}"><div class="n" style="color:${PL.SC[k.sh]}">${k.sh}<br><span class="tvpill" style="background:${PL.C[k.st]}">${k.st==='val'?'✅ VALIDÉ '+hm(k.v):PL.ST[k.st]}</span></div>
@@ -2623,9 +2678,9 @@ function tvPlant(e,inv,now,L,P,NO,nI){L=L||TV.L;P=P||TV.P;const d=tvData(inv,L,P
   TVC={start:d.start,end:d.k==='run'?0:d.end||now};tvChr()}
 function tvGo(v){TVV=v;clearTimeout(TVVt);TVVt=setTimeout(()=>{TVV=null;tvDraw()},30e3);if(v==='plant'&&tvMOn())tvStop();tvDraw()}
 /* v8.2 : retour sur la vue plant (plusieurs inventaires) → on arrête le suivi détaillé du stock touché (moins de lectures) */
-function tvStop(){TV.un.forEach(u=>u());TV={id:null,inv:null,L:[],P:[],un:[]}}
-window.__tvGo=tvGo;window.__tvSet=(inv,L,P)=>{TV={id:'test',inv,L:L||[],P:P||[],un:[]};tvDraw()};/* accès de test */
-document.addEventListener('click',ev=>{if(!TVL)return;const t=ev.target.closest('[data-tvs],#tv-back');if(!t)return;tvGo(t.id==='tv-back'?'plant':t.dataset.tvs)});
+function tvStop(){TV.un.forEach(u=>u());TV={id:null,inv:null,L:[],P:[],Q:[],un:[]}}
+window.__tvGo=tvGo;window.__tvSet=(inv,L,P,Q)=>{TV={id:'test',inv,L:L||[],P:P||[],Q:Q||[],un:[]};tvDraw()};/* accès de test */
+document.addEventListener('click',ev=>{if(!TVL)return;/* v9.4 ③ cloche */if(ev.target.closest('#tv-bell')){TVBO=TVBO>Date.now()?0:Date.now()+15e3;tvDraw();setTimeout(tvDraw,15100);return}if(TVBO&&!ev.target.closest('#tv-bp')){TVBO=0;tvDraw()}const t=ev.target.closest('[data-tvs],#tv-back');if(!t)return;tvGo(t.id==='tv-back'?'plant':t.dataset.tvs)});
 /* v7.12 : ⑥ controle qualite (choix de Younes : % de modules fixe par l'admin) : modules valides tires au hasard (inv.qc.mods),
    rescannes par un AUTRE operateur ; scans de controle gardes a part (pas de doublon, rien dans g/), resultat dans q/{module} : {gl[], n, pre, st} */
 let QCM={},QCU=null,QCIU=null;
@@ -2637,9 +2692,10 @@ function qcList(){const s=S.sess,inv=ONINV,me=FX&&FX.auth.currentUser&&FX.auth.c
   /* v8.15 ① : modules affectés par l'admin (qc.as) ; anciens inventaires sans affectation : comme avant (mode Libre) */
   const as=inv.qc.as,vf=inv.qc.vf||{};if(!as&&s.on.mode!=='libre')return [];
   const L=(inv.qc.mods||[]).filter(id=>{const q=QCM[id];if(q&&(q.st==='ok'||q.uid!==me))return false;if(as)return as[id]===me&&!vf[modSh(id)];const x=OPM[id];return !!x&&x.st!=='encours'&&x.uid!==me});
-  /* v8.9 ⑬ : le plus proche du dernier module d'abord */const lm=s.mods&&s.mods.length?s.mods[s.mods.length-1].id:'',P=modPos(lm),d=id=>{const q=modPos(id);return P&&q?(q.sh===P.sh?0:1e6)+Math.abs(q.ri-P.ri)*100+Math.abs(q.d-P.d)*50+Math.abs(q.n-P.n):1e9};return L.sort((a,b)=>d(a)-d(b))}
+  /* v8.9 ⑬ : le plus proche du dernier module d'abord */const lm=s.mods&&s.mods.length?s.mods[s.mods.length-1].id:'',P=modPos(lm),d=id=>{const q=modPos(id);return P&&q?(q.sh===P.sh?0:1e6)+Math.abs(q.ri-P.ri)*100+Math.abs(q.d-P.d)*50+Math.abs(q.n-P.n):1e9},rc=id=>((inv.qc.h||{})[id]||[]).length?1:0;/* v9.4 : recomptages d'abord */return L.sort((a,b)=>rc(b)-rc(a)||d(a)-d(b))}
 function qcDraw(){const e=$('pick-qc');if(!e)return;const L=qcList();window.__qcl=L;e.classList.toggle('hide',!L.length||S.sess.qcx===L.join());if(!L.length)return;const id=L[0],x=OPM[id]||(PSM&&PSM[id])||{},mine=QCM[id];
-  const h=`<b>🔎 Contrôle qualité : ${L.length} module${L.length>1?'s':''} pour vous</b><p style="margin:2px 0">Rescannez le module</p><div class="big">${esc(id)}</div><p class="hint" style="margin:0">${x.nm||x.op?`Fait par ${esc(x.nm||x.op)}. `:''}Comptez les boxes puis scannez-les toutes, comme d'habitude. Vos scans ne comptent pas en doublon.</p><button class="pri" id="pick-qcok" style="background:var(--vi);border-color:var(--vi);color:#fff">▶ ${mine?'Reprendre':'Commencer'} le contrôle</button>`+
+  const rk=((ONINV&&ONINV.qc&&ONINV.qc.h||{})[id]||[]).length;/* v9.4 ⑤ : recomptage à l'aveugle (le résultat d'avant n'est pas montré) */
+  const h=`<b>🔎 Contrôle qualité : ${L.length} module${L.length>1?'s':''} pour vous</b>${rk?`<p style="margin:2px 0;font-weight:800">🔁 Recomptage ${qcNo(rk+1)}</p>`:''}<p style="margin:2px 0">Rescannez le module</p><div class="big">${esc(id)}</div><p class="hint" style="margin:0">${x.nm||x.op?`Fait par ${esc(x.nm||x.op)}. `:''}Comptez les boxes puis scannez-les toutes, comme d'habitude. Vos scans ne comptent pas en doublon.</p><button class="pri" id="pick-qcok" style="background:var(--vi);border-color:var(--vi);color:#fff">▶ ${mine?'Reprendre':'Commencer'} le contrôle</button>`+
     (L.length>1?`<p class="hint" style="margin:6px 0 0">Votre liste : ${L.map(esc).join(' · ')}</p>`:'')+`<div class="qcin"><input id="pick-qci" autocomplete="off" autocapitalize="characters" placeholder="Ou tapez un module de votre liste"><button id="pick-qcm">OK</button></div><p class="hint" style="margin:2px 0 0">📷 Vous pouvez aussi scanner le panneau d'un module de votre liste.</p><button id="pick-qcno">Plus tard</button>`;
   if(e.dataset.h!==h){const v=$('pick-qci')?$('pick-qci').value:'';e.innerHTML=h;e.dataset.h=h;if(v)$('pick-qci').value=v}}
 /* v8.15 ① : le contrôleur peut taper (ou scanner) un module de SA liste, sans l'admin ; refusé s'il n'est pas dans sa liste */
@@ -2658,6 +2714,7 @@ function qcScan(g,manual){const id=curId();lastRef=null;clearTimeout(refT);seenA
   const sc={g,r:'',e:id,t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0,q:1};S.scans.push(sc);ev('qcscan',{g,src:src(sc)});save();render();signal('ok',`✓ ${g} (contrôle)`)}
 function qcOut(id){const s=S.sess;S.scans=S.scans.filter(z=>!(z.q&&z.e===id));const j=s.mods.findIndex(m=>m.id===id&&m.qc);if(j>=0)s.mods.splice(j,1);s.cur=-1}
 async function qcFinish(){const s=S.sess,m=smods()[s.cur],id=m.id,gl=S.scans.filter(z=>z.q&&z.e===id).map(z=>z.g);
+  if(!gl.length&&(+m.pre||0)>0){signal('ko','⛔ Aucun Galia scanné : scannez les boxes avant de terminer.');return}/* v9.4 ⑧ contrôle vide interdit */
   if(!gl.length&&!confirm(`Aucun Galia scanné dans le contrôle de ${id}. Valider quand même (module vide) ?`))return;
   if(stream)stopCam(1);ocfHide();
   try{const f=await fbase();track(f.F.updateDoc(D_(s.on.id,'q',id),{st:'ok',gl,n:gl.length,pre:m.pre??null,t1:f.F.serverTimestamp()})).catch(()=>{})}catch(e){}
@@ -3218,6 +3275,7 @@ const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){re
 let LANG=LG.get();
 const AR_X={
 /* v9.3 */'🔎 Contrôle qualité : vous pouvez taper le code écrit sur le panneau.':'🔎 كونترول ديال الجودة : تقدر تكتب الكود اللي على البانو.',
+/* v9.4 */'⛔ Aucun Galia scanné : scannez les boxes avant de terminer.':'⛔ ما تسكانا حتى Galia : سكاني البوكسات قبل ما تسالي.',
 /* v9.0 */'🔎 Contrôle qualité':'🔎 كونترول ديال الجودة',"Après votre inventaire : contrôlez les modules choisis par l'admin (jamais les vôtres).":'من بعد لانفونتير ديالك : كونترولي الموديلات اللي ختار الأدمين (ماشي ديالك).','🔎 Passer au contrôle qualité':'🔎 دوز للكونترول ديال الجودة','⏳ Contrôle qualité pas encore lancé':'⏳ الكونترول ديال الجودة مازال ما بدا',"L'admin choisit les modules à contrôler : la liste s'ouvrira ici toute seule.":'الأدمين كيختار الموديلات اللي غادي تكونترولي : الليستة غادي تحل هنا بوحدها.','Toujours là ?':'مازال هنا؟','👍 Je continue':'👍 نكمّل',
 /* v8.15 ⑤ arabe complet */"Aucun code lu sur la photo : rapprochez-vous ou évitez le reflet.":"ما تقرا حتى كود فالتصويرة : قرّب ولا بعّد الضو اللي كيلمع.","Aucun scan à envoyer.":"ما كاين حتى سكان باش يتصيفط.","Caméra indisponible.":"الكاميرا ما خدامةش.","Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l'appli installée.":"الكاميرا ترفضات ولا ما خدامةش هنا. خدم بزر التصويرة، ولا حل الأبليكاسيون المثبّتة.","Commencez un inventaire (rack + shopstock) avant de scanner.":"بدا لانفونتير (راك + شوبستوك) قبل ما تسكاني.","Démarrez d'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.":"شغّل الكاميرا الأول، صوّب على الرقم المطبوع، ومن بعد ضغط على الزر.","Excel indisponible (connexion ?). Utilisez l'export CSV dans Réglages.":"Excel ما خدامش (الريزو؟). خدم بـ CSV فالريغلاج.","Lecteur non chargé : vérifiez la connexion internet.":"القارئ ما تشارجاش : شوف الأنترنيت.","Lecteur non chargé.":"القارئ ما تشارجاش.","Lecture de la photo…":"كنقرا التصويرة…","Recherche de l'objectif avec mise au point automatique…":"كنقلب على الكاميرا اللي كتدير النيشان بوحدها…","Tous les scans ont été effacés.":"السكانات كاملين تمسحو.","Tous vos modules sont validés : rien à reprendre. Pour refaire un module, demandez à l'admin de le libérer.":"الموديلات ديالك كاملين تأكدو : ما كاين ما تعاود. باش تعاود موديل، طلب من الأدمين يحررو.",'Diagnostic caméra':'التشخيص ديال الكاميرا','non mesuré':'ما تقاسش','non mesuré (caméra non utilisée)':'ما تقاسش (الكاميرا ما تخدماتش)','mode libre':'مود ليبر','⚙️ Réglages et outils':'⚙️ الريغلاج والأدوات','Lecture auto du numéro si le QR Galia ne passe pas':'قراية الرقم أوتوماتيك إلا ما دازش QR ديال Galia',
 'Saisie manuelle (envoi automatique dès que le n° est complet)':'الكتابة باليد (كيتصيفط بوحدو ملي يكمل الرقم)','Scanner une photo (plusieurs QR possibles) :':'سكاني تصويرة (تقدر تكون فيها بزاف ديال QR) :',
@@ -3287,7 +3345,7 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
-/* v9.3 */[/^Refaire le contrôle de (\S+) \? Les (\d+) Galia scannés seront effacés\.$/,'تعاود الكونترول ديال $1؟ $2 Galia اللي تسكانيو غادي يتمسحو.'],[/^Contrôle de (\S+) remis à zéro : recomptez les boxes, puis rescannez tout\.$/,'الكونترول ديال $1 رجع من الصفر : عاود حسب البوكسات، ومن بعد عاود سكاني كلشي.'],[/^\(saisi \(contrôle\) · (\S+)\)$/,'(تكتب (كونترول) · $1)'],
+/* v9.4 */[/^🔁 Recomptage (\S+)$/,'🔁 عاودة الحساب $1'],/* v9.3 */[/^Refaire le contrôle de (\S+) \? Les (\d+) Galia scannés seront effacés\.$/,'تعاود الكونترول ديال $1؟ $2 Galia اللي تسكانيو غادي يتمسحو.'],[/^Contrôle de (\S+) remis à zéro : recomptez les boxes, puis rescannez tout\.$/,'الكونترول ديال $1 رجع من الصفر : عاود حسب البوكسات، ومن بعد عاود سكاني كلشي.'],[/^\(saisi \(contrôle\) · (\S+)\)$/,'(تكتب (كونترول) · $1)'],
 /* v9.0 */[/^(\S+) n'est pas fini : il sera libéré tout seul \(ses (\d+) Galia retirés\)\. Vos modules validés sont gardés\.$/,'$1 ما كملش : غادي يتحرّر بوحدو ($2 Galia ديالو يتحيّدو). الموديلات اللي صادقتي عليهم كيبقاو.'],
 /* v8.15 ⑤ */[/^(\d+) Galia ajoutés depuis la photo \((\d+) codes lus\)\.$/,'$1 Galia تزادو من التصويرة ($2 كودات تقراو).'],[/^(\S+) ne fait pas partie de cet inventaire\.$/,'$1 ماشي من هاد لانفونتير.'],
 [/^Envoi de (\S+) refusé : inventaire clôturé \?$/,'الإرسال ديال $1 ترفض : لانفونتير تسدّ؟'],[/^Fichier enregistré à nouveau : (.+)$/,'الفيشي تسجّل عاوتاني : $1'],[/^Rapport enregistré : (.+)$/,'الرابور تسجّل : $1'],[/^Rapport envoyé : (.+)$/,'الرابور تصيفط : $1'],[/^Contrôle de (\S+) refusé\.$/,'الكونترول ديال $1 ترفض.'],[/^(\d+) modules? · (.+)$/,'$1 موديلات · $2'],[/^Dernier code lu : (.*)$/,'آخر كود تقرا : $1'],[/^(\d\d:\d\d(?::\d\d)?) · (Saisi|Texte|QR)$/,(m,h,k)=>`${h} · ${k==='Saisi'?'باليد':k==='Texte'?'النص':'QR'}`],
