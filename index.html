@@ -273,7 +273,7 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.2 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.3 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -538,7 +538,7 @@ function render(){
   mglDraw();
   if(S.sess&&$('score').dataset.s&&$('score').dataset.s!==String(S.sess.start))$('score').classList.add('hide');
   if(S.sess){const ms=smods(),id=curId();$('locv').textContent=id;$('locl').textContent='Galia dans ce module';$('locn').textContent=inMod(id);$('s-prog').textContent=`${S.sess.cur+1} / ${ms.length}`;$('locbox').querySelector('small').textContent=(smods()[S.sess.cur]||{}).qc?'🔁 Contrôle qualité':'Module en cours'}
-  {const m=S.sess&&!S.sess.end?smods()[S.sess.cur]:null,need=!!m&&m.pre==null;$('pre').classList.toggle('hide',!need);{const off=need&&!S.sess.on&&smods().length>1;$('pre-qr').classList.toggle('hide',!off);$('i-preqr').classList.toggle('hide',!off)}$('topact').classList.toggle('hide',need);$('rfrow').classList.toggle('hide',need||!m||m.st!=='todo'||!!m.qc||!S.sess.on&&!m);/* v8.8 ⑯c */if(need)$('l-pre').textContent=`Avant de scanner : comptez les boxes du module ${m.id}`;cfDraw(m,need);
+  {const m=S.sess&&!S.sess.end?smods()[S.sess.cur]:null,need=!!m&&m.pre==null;$('pre').classList.toggle('hide',!need);{const off=need&&!S.sess.on&&smods().length>1;$('pre-qr').classList.toggle('hide',!off);$('i-preqr').classList.toggle('hide',!off)}$('topact').classList.toggle('hide',need);$('rfrow').classList.toggle('hide',need||!m||m.st!=='todo'||!S.sess.on&&!m);/* v9.3 : 🔄 aussi en contrôle qualité *//* v8.8 ⑯c */if(need)$('l-pre').textContent=`Avant de scanner : comptez les boxes du module ${m.id}`;cfDraw(m,need);
    {const sm=S.sess,mm=sm&&!sm.end&&sm.on&&sm.on.mode==='libre'&&sm.cur>=0?smods()[sm.cur]:null;$('b-chg').classList.toggle('hide',!(mm&&mm.st==='todo'))}
    helpDraw();
    const pk=!!S.sess&&!S.sess.end&&!!S.sess.on&&S.sess.cur<0;$('pick').classList.toggle('hide',!pk);if(pk){$('topact').classList.add('hide');$('rfrow').classList.add('hide');$('rfc').classList.add('hide');$('clo').classList.add('hide');$('locv').textContent='—';$('s-prog').textContent=`${smods().filter(x=>x.st!=='todo').length} validé(s)`;drawPick()}syncUI()}
@@ -837,7 +837,7 @@ $('b-clo-no').onclick=()=>$('clo').classList.add('hide');
 /* v6.10 : en cas d'ecart, refaire TOUT le module (choix de Younes, a la place du recomptage v6.8) : scans du module effaces (telephone + base), nouveau comptage, nouveau scan */
 /* v8.8 ⑯c : 🔄 Refaire toujours visible pendant le module (plus besoin d'appeler l'admin), avec une raison à choisir (Excel, analyse, ligne de l'opérateur) */
 const RFL={comptage:'🔢 Erreur de comptage',boxe:'📦 Boxe oubliée ou en trop',autremod:'🔁 Boxe d\'un autre module scannée',module:'📍 Je ne suis pas au bon module',autre:'✏️ Autre'};let RFK='';
-function rfOpen(){const id=curId(),m=smods()[S.sess.cur];if(!m||m.st!=='todo')return;RFK='';[...$('rf-o').children].forEach(b=>b.classList.remove('on'));$('rf-x').value='';$('rf-x').classList.add('hide');const n=S.scans.filter(x=>x.e===id).length;$('rf-go').textContent=n?`🔄 Effacer les ${n} scans et recompter`:'🔄 Recompter le module';$('rf-go').disabled=true;$('rfc').classList.remove('hide');try{$('rfc').scrollIntoView({block:'nearest'})}catch(e){}}
+function rfOpen(){const id=curId(),m=smods()[S.sess.cur];if(!m||m.st!=='todo')return;if(m.qc){qcRedo();return}RFK='';[...$('rf-o').children].forEach(b=>b.classList.remove('on'));$('rf-x').value='';$('rf-x').classList.add('hide');const n=S.scans.filter(x=>x.e===id).length;$('rf-go').textContent=n?`🔄 Effacer les ${n} scans et recompter`:'🔄 Recompter le module';$('rf-go').disabled=true;$('rfc').classList.remove('hide');try{$('rfc').scrollIntoView({block:'nearest'})}catch(e){}}
 $('b-redo').onclick=rfOpen;$('b-clo-rec').onclick=rfOpen;$('rf-no').onclick=()=>$('rfc').classList.add('hide');
 $('rf-o').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b)return;RFK=b.dataset.rf;[...$('rf-o').children].forEach(x=>x.classList.toggle('on',x===b));$('rf-x').classList.toggle('hide',RFK!=='autre');if(RFK==='autre')$('rf-x').focus();$('rf-go').disabled=RFK==='autre'&&!$('rf-x').value.trim()};
 $('rf-x').oninput=()=>{$('rf-go').disabled=!RFK||RFK==='autre'&&!$('rf-x').value.trim()};
@@ -2388,12 +2388,13 @@ function rackCrop(){const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return nul
   const sx=(vw-sw)>>1,sy=(vh-sh)>>1;return prep2(vid,sx+sw*.04|0,sy+sh*.34|0,sw*.92|0,sh*.32|0)}
 /* v7.19 : confirmation du module OBLIGATOIRE (demande de Younes) : scanner le panneau QR / l'etiquette du module avant de compter,
    meme quand le systeme propose le module ; saisie du code a la main seulement sur derogation de l'admin (en ligne) */
-const CFL={qr:'panneau QR',ocr:'texte de l\'étiquette',zebra:'Zebra',derog:'dérogation admin'};
+const CFL={qr:'panneau QR',ocr:'texte de l\'étiquette',zebra:'Zebra',derog:'dérogation admin',qcman:'saisi (contrôle)'};
 function cfNeed(m){const s=S.sess;m=m||(s&&s.cur>=0?smods()[s.cur]:null);return !!s&&!!s.on&&!s.end&&!!m&&m.st==='todo'&&m.pre==null&&!m.cf&&!inMod(m.id)}
 function cfSet(m,how){m.cf={s:how,t:Date.now()};m.cfx=null;ev('cf',{e:m.id,s:how});save()}
 function cfSeen(id,how){const s=S.sess,m=smods()[s.cur];if(!m)return;
-  if(how==='main'&&!m.dg){ev('cfmain',{vu:id});signal('ko','⌨️ Saisie à la main refusée : scannez le panneau du module (ou demandez une dérogation à l\'admin).');return}
-  if(id===m.id){cfSet(m,how==='main'?'derog':how);if(stream)stopCam();render();signal('ok',`✅ Module ${id} confirmé : comptez les boxes puis tapez le nombre.`);$('pre').scrollIntoView({block:'center'});return}
+  /* v9.3 : en contrôle qualité, saisie du code du panneau sans dérogation (demande de Younes, 09/12/2026 : panneaux illisibles, contrôle bloqué) */
+  if(how==='main'&&!m.dg&&!m.qc){ev('cfmain',{vu:id});signal('ko','⌨️ Saisie à la main refusée : scannez le panneau du module (ou demandez une dérogation à l\'admin).');return}
+  if(id===m.id){cfSet(m,how==='main'?(m.qc&&!m.dg?'qcman':'derog'):how);if(stream)stopCam();render();signal('ok',`✅ Module ${id} confirmé : comptez les boxes puis tapez le nombre.`);$('pre').scrollIntoView({block:'center'});return}
   m.cfx=id;ev('cfko',{vu:id});save();render();signal('ko',`❌ Vous êtes devant ${id}, pas ${m.id}.`)}
 function cfAlt(m,id){const s=S.sess;if(!s||!s.on||m.qc||!id||id===m.id)return false;if(s.on.mode==='libre'){const inv=ONINV;return !!inv&&inv.mods.includes(id)&&!OPM[id]}const x=smods().find(z=>z.id===id);return !!x&&x.st==='todo'&&!x.qc}
 async function cfSwap(m,id){const s=S.sess;if(!cfAlt(m,id))return;if(stream)stopCam();ev('cfswap',{de:m.id,vers:id});
@@ -2405,9 +2406,9 @@ function cfDraw(m,need){const s=S.sess,on=need&&cfNeed(m),P=$('pcf'),O=$('pcfo')
   const H=`<b class="cft">📍 Confirmez que vous êtes devant ce module</b><div class="big">${esc(m.id)}</div>`+
    (x?`<div class="cfx"><b>❌ Vous êtes devant ${esc(x)}, pas ${esc(m.id)}</b>${sd?`<br>Attention au côté : ${esc(x.slice(0,3))} ≠ ${esc(m.id.slice(0,3))}`:''}<br>${alt?`Allez devant ${esc(m.id)}, ou prenez ${esc(x)}.`:`Allez devant ${esc(m.id)}.`}</div>`:'')+
    `<button class="pri" id="cf-cam">${stream?'⏹ Arrêter la caméra':'📷 Scanner le panneau du module'}</button>`+(alt?`<button id="cf-sw">🔁 Prendre ${esc(x)} à la place</button>`:'')+
-   (m.dg?`<p class="hint" style="margin:8px 0 0">✅ Dérogation de l'admin : tapez le code écrit sur le panneau.</p><input id="cf-in" type="text" autocapitalize="characters" autocomplete="off" placeholder="Ex. ${esc(m.id)}"><button id="cf-ok">✅ Confirmer le code</button>`
+   (m.dg||m.qc?`<p class="hint" style="margin:8px 0 0">${m.qc&&!m.dg?'🔎 Contrôle qualité : vous pouvez taper le code écrit sur le panneau.':'✅ Dérogation de l\'admin : tapez le code écrit sur le panneau.'}</p><input id="cf-in" type="text" autocapitalize="characters" autocomplete="off" placeholder="Ex. ${esc(m.id)}"><button id="cf-ok">✅ Confirmer le code</button>`
      :dq?`<p class="hint" style="margin:8px 0 0">⏳ Dérogation demandée à l'admin pour ${esc(m.id)}… attendez sa réponse.</p>`:`<button id="cf-dg">🙋 Panneau illisible : demander une dérogation</button>`)+
-   `<p class="hint" style="margin:8px 0 0">🔒 Comptage bloqué tant que le module n'est pas confirmé. Pas de saisie à la main sans l'accord de l'admin.</p>`;
+   (m.qc?'':`<p class="hint" style="margin:8px 0 0">🔒 Comptage bloqué tant que le module n'est pas confirmé. Pas de saisie à la main sans l'accord de l'admin.</p>`);
   if(P.dataset.h!==H){P.innerHTML=H;P.dataset.h=H}}
 $('pcf').onclick=async e=>{const s=S.sess,m=s&&s.cur>=0?smods()[s.cur]:null;if(!m)return;
   if(e.target.closest('#cf-cam')){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb(`Scannez le panneau QR de ${m.id} (ou mettez le texte de l'étiquette dans le cadre jaune).`,'')}return}
@@ -2661,6 +2662,10 @@ async function qcFinish(){const s=S.sess,m=smods()[s.cur],id=m.id,gl=S.scans.fil
   if(stream)stopCam(1);ocfHide();
   try{const f=await fbase();track(f.F.updateDoc(D_(s.on.id,'q',id),{st:'ok',gl,n:gl.length,pre:m.pre??null,t1:f.F.serverTimestamp()})).catch(()=>{})}catch(e){}
   ev('qcfin',{e:id,n:gl.length,pre:m.pre??null});flushLog(1);qcOut(id);save();render();scrollTo(0,0);signal('ok',`✅ Contrôle de ${id} envoyé : ${gl.length} Galia. Merci !`)}
+/* v9.3 : 🔄 Refaire un contrôle : sans raison ni admin ; Galia du contrôle effacés (téléphone seulement, rien n'est encore envoyé), nouveau comptage */
+function qcRedo(){const s=S.sess,m=smods()[s.cur],id=m.id,n=S.scans.filter(z=>z.q&&z.e===id).length;if(n&&!confirm(`Refaire le contrôle de ${id} ? Les ${n} Galia scannés seront effacés.`))return;
+  if(stream)stopCam(1);clearTimeout(refT);lastRef=null;S.scans=S.scans.filter(z=>!(z.q&&z.e===id));m.pre=null;m.dl=[];m.man=null;pendMan=null;$('clo').classList.add('hide');ev('qcredo',{e:id,n});save();render();scrollTo(0,0);fb(`Contrôle de ${id} remis à zéro : recomptez les boxes, puis rescannez tout.`,'wa')}
+window.__qcRedo=qcRedo;
 async function qcCancel(){const s=S.sess,id=curId();if(!confirm(`Abandonner le contrôle de ${id} ? Il redeviendra disponible pour un autre opérateur.`))return;if(stream)stopCam();
   try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'q',id))).catch(()=>{})}catch(e){}ev('qcx',{e:id});qcOut(id);save();render();scrollTo(0,0);fb(`Contrôle de ${id} abandonné.`,'wa')}
 /* v7.8 : ① module suivant propose = le module libre le plus proche du dernier valide (meme demi-rack, puis l'autre cote du rack, puis le rack voisin) ; ② fin d'inventaire (≤ FIN5 modules libres) */
@@ -3212,6 +3217,7 @@ const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){retur
 const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
 let LANG=LG.get();
 const AR_X={
+/* v9.3 */'🔎 Contrôle qualité : vous pouvez taper le code écrit sur le panneau.':'🔎 كونترول ديال الجودة : تقدر تكتب الكود اللي على البانو.',
 /* v9.0 */'🔎 Contrôle qualité':'🔎 كونترول ديال الجودة',"Après votre inventaire : contrôlez les modules choisis par l'admin (jamais les vôtres).":'من بعد لانفونتير ديالك : كونترولي الموديلات اللي ختار الأدمين (ماشي ديالك).','🔎 Passer au contrôle qualité':'🔎 دوز للكونترول ديال الجودة','⏳ Contrôle qualité pas encore lancé':'⏳ الكونترول ديال الجودة مازال ما بدا',"L'admin choisit les modules à contrôler : la liste s'ouvrira ici toute seule.":'الأدمين كيختار الموديلات اللي غادي تكونترولي : الليستة غادي تحل هنا بوحدها.','Toujours là ?':'مازال هنا؟','👍 Je continue':'👍 نكمّل',
 /* v8.15 ⑤ arabe complet */"Aucun code lu sur la photo : rapprochez-vous ou évitez le reflet.":"ما تقرا حتى كود فالتصويرة : قرّب ولا بعّد الضو اللي كيلمع.","Aucun scan à envoyer.":"ما كاين حتى سكان باش يتصيفط.","Caméra indisponible.":"الكاميرا ما خدامةش.","Caméra refusée ou indisponible ici. Utilisez le bouton photo, ou ouvrez l'appli installée.":"الكاميرا ترفضات ولا ما خدامةش هنا. خدم بزر التصويرة، ولا حل الأبليكاسيون المثبّتة.","Commencez un inventaire (rack + shopstock) avant de scanner.":"بدا لانفونتير (راك + شوبستوك) قبل ما تسكاني.","Démarrez d'abord la caméra, visez le numéro imprimé, puis appuyez sur le bouton.":"شغّل الكاميرا الأول، صوّب على الرقم المطبوع، ومن بعد ضغط على الزر.","Excel indisponible (connexion ?). Utilisez l'export CSV dans Réglages.":"Excel ما خدامش (الريزو؟). خدم بـ CSV فالريغلاج.","Lecteur non chargé : vérifiez la connexion internet.":"القارئ ما تشارجاش : شوف الأنترنيت.","Lecteur non chargé.":"القارئ ما تشارجاش.","Lecture de la photo…":"كنقرا التصويرة…","Recherche de l'objectif avec mise au point automatique…":"كنقلب على الكاميرا اللي كتدير النيشان بوحدها…","Tous les scans ont été effacés.":"السكانات كاملين تمسحو.","Tous vos modules sont validés : rien à reprendre. Pour refaire un module, demandez à l'admin de le libérer.":"الموديلات ديالك كاملين تأكدو : ما كاين ما تعاود. باش تعاود موديل، طلب من الأدمين يحررو.",'Diagnostic caméra':'التشخيص ديال الكاميرا','non mesuré':'ما تقاسش','non mesuré (caméra non utilisée)':'ما تقاسش (الكاميرا ما تخدماتش)','mode libre':'مود ليبر','⚙️ Réglages et outils':'⚙️ الريغلاج والأدوات','Lecture auto du numéro si le QR Galia ne passe pas':'قراية الرقم أوتوماتيك إلا ما دازش QR ديال Galia',
 'Saisie manuelle (envoi automatique dès que le n° est complet)':'الكتابة باليد (كيتصيفط بوحدو ملي يكمل الرقم)','Scanner une photo (plusieurs QR possibles) :':'سكاني تصويرة (تقدر تكون فيها بزاف ديال QR) :',
@@ -3281,6 +3287,7 @@ const AR_X={
 'Temps de lecture moyen / max':'وقت القراية (المعدل / الأقصى)','— Détail par module —':'— التفاصيل حسب الموديل —','💬 Ouvrir WhatsApp':'💬 حل واتساب','↩ Changer de module (retour au plan)':'↩ بدّل الموديل (رجوع للبلان)'};
 const ST_AR={'validé':'مأكّد','validé avec écart':'مأكّد مع فرق','à faire':'مازال'};
 const AR_R=[
+/* v9.3 */[/^Refaire le contrôle de (\S+) \? Les (\d+) Galia scannés seront effacés\.$/,'تعاود الكونترول ديال $1؟ $2 Galia اللي تسكانيو غادي يتمسحو.'],[/^Contrôle de (\S+) remis à zéro : recomptez les boxes, puis rescannez tout\.$/,'الكونترول ديال $1 رجع من الصفر : عاود حسب البوكسات، ومن بعد عاود سكاني كلشي.'],[/^\(saisi \(contrôle\) · (\S+)\)$/,'(تكتب (كونترول) · $1)'],
 /* v9.0 */[/^(\S+) n'est pas fini : il sera libéré tout seul \(ses (\d+) Galia retirés\)\. Vos modules validés sont gardés\.$/,'$1 ما كملش : غادي يتحرّر بوحدو ($2 Galia ديالو يتحيّدو). الموديلات اللي صادقتي عليهم كيبقاو.'],
 /* v8.15 ⑤ */[/^(\d+) Galia ajoutés depuis la photo \((\d+) codes lus\)\.$/,'$1 Galia تزادو من التصويرة ($2 كودات تقراو).'],[/^(\S+) ne fait pas partie de cet inventaire\.$/,'$1 ماشي من هاد لانفونتير.'],
 [/^Envoi de (\S+) refusé : inventaire clôturé \?$/,'الإرسال ديال $1 ترفض : لانفونتير تسدّ؟'],[/^Fichier enregistré à nouveau : (.+)$/,'الفيشي تسجّل عاوتاني : $1'],[/^Rapport enregistré : (.+)$/,'الرابور تسجّل : $1'],[/^Rapport envoyé : (.+)$/,'الرابور تصيفط : $1'],[/^Contrôle de (\S+) refusé\.$/,'الكونترول ديال $1 ترفض.'],[/^(\d+) modules? · (.+)$/,'$1 موديلات · $2'],[/^Dernier code lu : (.*)$/,'آخر كود تقرا : $1'],[/^(\d\d:\d\d(?::\d\d)?) · (Saisi|Texte|QR)$/,(m,h,k)=>`${h} · ${k==='Saisi'?'باليد':k==='Texte'?'النص':'QR'}`],
