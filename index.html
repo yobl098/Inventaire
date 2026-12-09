@@ -259,13 +259,14 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.0 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.1 · 08/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
 <section id="v-start" class="hide">
   <div id="lv" class="hide"></div>
-  <div class="card">
+  <div id="hm0" class="hide"></div>
+  <div class="card" id="nvc">
     <h2 style="font-size:28px;margin-bottom:12px">Nouvel inventaire</h2>
     <label for="op">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule" style="margin-bottom:12px">
     <div class="hide" id="asg" style="background:var(--y);color:#141414;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:17px"></div>
@@ -2249,7 +2250,7 @@ function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('
 const lvOn=()=>!S.sess&&!adminOpen&&!S.online&&!S.assign&&!window.__NOLIVE__;
 async function lvLoad(){if(LVW)return;LVW=1;try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.status===404?{}:r.ok?fv({mapValue:await r.json()}):null;
     if(d){const now=Date.now();LV=Object.entries(d.l||{}).map(([id,x])=>({...x,id})).filter(x=>x.no&&(!x.ct||now-x.ct<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0))}}catch(e){}
-  LVW=0;LVT=Date.now();if(!$('v-start').classList.contains('hide'))lvDraw()}
+  LVW=0;LVT=Date.now();if(!$('v-start').classList.contains('hide')){lvDraw();if(UI9&&!S.sess)home0()}}
 setInterval(()=>{if(lvOn()&&!document.hidden&&!$('v-start').classList.contains('hide'))lvLoad()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lvOn()&&!$('v-start').classList.contains('hide'))lvLoad()});
 function lvDraw(){const e=$('lv');if(!lvOn()){e.classList.add('hide');return}e.classList.remove('hide');if(!LVT&&!LVW)lvLoad();
@@ -2800,8 +2801,7 @@ if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
 const AR9=()=>LANG==='ar';
 const T9=(fr,ar)=>AR9()?ar:fr;
 function ui9Busy(){const s=S.sess;if(!s||s.end||s.cur<0)return null;const m=smods()[s.cur];return m&&m.st==='todo'&&!m.qc?m:null}
-function ui9View(v){if(!UI9)return;document.body.classList.toggle('ses',!!(S.sess&&!S.sess.end));const h=$('b-home');h.classList.toggle('hide',!(S.sess&&!S.sess.end&&!adminOpen));h.classList.toggle('on',v==='home');
-  if(v==='start'){const r=$('rkw'),b=$('b-rank');if(r.parentNode!==b.parentNode)b.after(r)}setTimeout(ui9Draw,0)}
+function ui9View(v){if(!UI9)return;document.body.classList.toggle('ses',!!(S.sess&&!S.sess.end));const h=$('b-home');h.classList.toggle('hide',!!adminOpen||v==='rep');h.classList.toggle('on',v==='home'||v==='start');if(v==='start')setTimeout(home0,0);else{rkPark();document.body.classList.remove('h0');$('hm0').classList.add('hide');$('nvc').classList.remove('hide');$('b-rank').classList.toggle('hide',!!S.sess)}setTimeout(ui9Draw,0)}
 function ui9Draw(){if(!UI9||!S.sess)return;const s=S.sess,on=s.on&&s.on.mode==='libre';$('r-qc').classList.toggle('hide',!(s.end&&on));if(s.end)return;stpDraw();ringDraw();
   $('pick-qw').classList.toggle('hide',!(s.qw&&on&&!qcList().length));if(s.qw&&qcList().length)s.qw=0}
 function stpDraw(){const e=$('stp');if(!UI9||!e)return;const s=S.sess,vis=id=>!$(id).classList.contains('hide');if(!s||s.end||$('v-scan').classList.contains('hide')){e.classList.add('hide');return}
@@ -2811,7 +2811,18 @@ function ringDraw(){const e=$('ring9');if(!UI9||!e)return;const s=S.sess,m=s&&!s
   const n=inMod(m.id),pre=m.pre!=null&&m.pre!==''?+m.pre:null,p=pre?Math.min(1,n/pre):0,rest=pre!=null?Math.max(0,pre-n):null;e.classList.remove('hide');
   e.innerHTML=`<div class="rg" style="background:conic-gradient(${pre!=null&&n>pre?'#b3261e':'#1f8a4c'} 0 ${Math.round(p*100)}%,var(--line) 0)"><b>${n}</b></div><div><div class="rgm">${esc(m.id)}</div>`+
     `<div class="rgn">${pre!=null?`${n} / ${pre} ${T9('boxes','بوكسات')}`:`${n} Galia`}</div>`+(rest!=null?`<div class="hint">${rest?T9(`encore ${rest}`,`باقي ${rest}`):T9('✔ tout est scanné','✔ كلشي تسكانا')}</div>`:'')+`</div>`}
-function drawHome(){const e=$('v-home'),s=S.sess;if(!s)return;const m=ui9Busy(),p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length;let o='';
+/* v9.1 : Home aussi avant de rejoindre (maquette ①) : LIVE en haut (#lv), puis les tuiles ; l'ancien formulaire « Nouvel inventaire » n'apparaît qu'avec un lien d'affectation ou la tuile 📝 Inventaire sans admin (FM) */
+var FM=0;
+function rkPark(){const r=$('rkw'),b=$('b-rank');if(r&&b&&r.parentNode!==b.parentNode)b.after(r)}
+function home0(){const e=$('hm0'),c=$('nvc');if(!UI9||!e||!c)return;rkPark();const asg=!!(S.assign||S.online);
+  document.body.classList.add('h0');c.classList.toggle('hide',!(FM||asg));$('b-rank').classList.add('hide');
+  const who=String(S.op||'').trim().toLowerCase(),hs=who&&scoreHist()[who]?(scoreHist()[who].h||[]):[],last=hs[hs.length-1],lv=(LV||[]).filter(x=>x.mode==='libre');
+  const tl=(id,ic,t,sm)=>`<button class="tl9" id="${id}"><i>${ic}</i><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span></button>`,sub=lv.length?T9("Rejoignez l'inventaire en cours",'دخل للانفونتير اللي خدام'):T9("Pas d'inventaire lancé",'ما كاين حتى لانفونتير');
+  e.classList.remove('hide');e.innerHTML=tl('h0-plan','🗺️',T9('Plan des modules','بلان ديال الموديلات'),sub)+tl('h0-qc','🔎',T9('Contrôle qualité','كونترول ديال الجودة'),T9("après la fin de l'inventaire",'من بعد ما يسالي لانفونتير'))+
+    tl('h0-res','📊',T9('Mon résultat','النتيجة ديالي'),(last?`${sc1(last.s)} s/Galia · `:'')+T9('🎓 ma fiche de formation','🎓 فيش التكوين ديالي'))+tl('h0-rk','🏆',T9('Classement des inventoristes','الترتيب ديال لانفونتوريست'),'')+
+    tl('h0-fm','📝',T9('Inventaire sans admin','لانفونتير بلا أدمين'),T9('choisir soi-même le stock et les modules','ختار بوحدك الستوك والموديلات'))+`<div id="h0-out"></div>`;
+  $('h0-out').before($('rkw'))}
+function drawHome(){const e=$('v-home'),s=S.sess;if(!s)return;rkPark();const m=ui9Busy(),p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length;let o='';
   if(m){const n=inMod(m.id);o+=`<div class="hm9 pz"><b>⏸ ${esc(m.id)} ${T9('en pause','واقف')}</b><small>${m.pre!=null?`${n} / ${m.pre} ${T9('boxes','بوكسات')}`:`${n} Galia`} · ${T9('gardé à votre nom','محفوظ باسمك')}</small><button id="hm-go">▶ ${T9('Reprendre','كمّل')} ${esc(m.id)}</button></div>`+
     `<p class="hint" style="text-align:center">${T9('Pas revenu après 30 min → libéré tout seul','إلا ما رجعتيش ف 30 دقيقة → كيتحرّر بوحدو')}</p>`}
   else o+=`<div class="hm9 lv"><b>🟢 ${s.on?'LIVE · '+esc(s.inv||''):esc(s.shop||'')}</b><small>${esc([s.nm||s.op,s.shop].filter(Boolean).join(' · '))}</small><button id="hm-go">▶ ${T9("Continuer l'inventaire",'كمّل لانفونتير')}</button></div>`;
@@ -2844,7 +2855,14 @@ function idleTick(){if(!UI9)return;const m=ui9Busy(),e=$('m-idle');if(!m||!S.ses
 if(UI9){document.body.classList.add('ui9');
   const act=()=>{LAST=Date.now();if(!$('m-idle').classList.contains('hide'))idleTick()};document.addEventListener('pointerdown',act,true);document.addEventListener('keydown',act,true);
   setInterval(idleTick,window.__idleMs?250:5000);$('b-idle').onclick=()=>{LAST=Date.now();idleTick()};
-  $('b-home').onclick=()=>{if(!S.sess||S.sess.end)return;HOME=HOME?0:1;render();scrollTo(0,0)};
+  $('hm0').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const o=$('h0-out'),j=document.querySelector('#lv [data-lj]');
+    if(b.id==='h0-plan'||b.id==='h0-qc'){if(j){j.click();return}o.innerHTML=`<p class="hint">${T9("Pas d'inventaire lancé en ce moment : l'écran se met à jour tout seul.",'ما كاين حتى لانفونتير دابا : الشاشة كتبدّل بوحدها.')}</p>`;$('lv').scrollIntoView({behavior:'smooth'})}
+    else if(b.id==='h0-rk')$('b-rank').click();
+    else if(b.id==='h0-fm'){FM=FM?0:1;home0();if(FM)$('nvc').scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(b.id==='h0-res'){const who=String(S.op||'').trim().toLowerCase(),hs=who&&scoreHist()[who]?(scoreHist()[who].h||[]):[];
+      o.innerHTML=hs.length?`<div class="card"><b>📊 ${T9('Mes derniers inventaires','آخر لانفونتيرات ديالي')}</b>${hs.slice(-5).reverse().map(x=>`<p style="margin:6px 0"><bdi>${sc1(x.s)} s/Galia</bdi> · <span class="hint">${new Date(x.d).toLocaleDateString('fr-FR')}</span></p>`).join('')}<p class="hint">${T9('🎓 La fiche de formation se crée pendant un inventaire (🏠 → Mon résultat).','🎓 فيش التكوين كتخرج وسط لانفونتير (🏠 ← النتيجة ديالي).')}</p></div>`
+        :`<p class="hint">${T9('Pas encore de résultat sur ce téléphone : rejoignez un inventaire.','باقي ما كاين حتى نتيجة فهاد التيليفون : دخل للانفونتير.')}</p>`;o.scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('b-home').onclick=()=>{if(!S.sess||S.sess.end){FM=0;home0();scrollTo(0,0);return}HOME=HOME?0:1;render();scrollTo(0,0)};
   $('v-home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='hm-go'||b.id==='hm-plan'){HOME=0;render();scrollTo(0,0);return}
     if(b.id==='hm-qc'){HOME=0;render();setTimeout(()=>{const q=$('pick-qc');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
