@@ -273,7 +273,7 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.4 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.5 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -2453,7 +2453,7 @@ function cfDraw(m,need){const s=S.sess,on=need&&cfNeed(m),P=$('pcf'),O=$('pcfo')
    (m.qc?'':`<p class="hint" style="margin:8px 0 0">🔒 Comptage bloqué tant que le module n'est pas confirmé. Pas de saisie à la main sans l'accord de l'admin.</p>`);
   if(P.dataset.h!==H){P.innerHTML=H;P.dataset.h=H}}
 $('pcf').onclick=async e=>{const s=S.sess,m=s&&s.cur>=0?smods()[s.cur]:null;if(!m)return;
-  if(e.target.closest('#cf-cam')){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb(`Scannez le panneau QR de ${m.id} (ou mettez le texte de l'étiquette dans le cadre jaune).`,'')}return}
+  if(e.target.closest('#cf-cam')){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){camShow(1);fb(`Scannez le panneau QR de ${m.id} (ou mettez le texte de l'étiquette dans le cadre jaune).`,'')}return}
   if(e.target.closest('#cf-sw')){cfSwap(m,m.cfx);return}
   if(e.target.closest('#cf-dg')){if(!confirm(`Demander à l'admin une dérogation pour taper le code de ${m.id} ?`))return;s.hlp={k:'derog',t:Date.now(),m:m.id};save();ev('aide',{h:'derog',g:1});await uHelp('derog');hlpWatch();helpDraw();render();fb(`🙋 Dérogation demandée à l'admin pour ${m.id}.`,'wa');return}
   if(e.target.closest('#cf-ok')){const v=$('cf-in').value.trim(),id=rackMod(v);if(!id){fb('Code non reconnu : tapez-le comme sur le panneau (ex. AI2-I03).','wa');return}cfSeen(id,'main')}};
@@ -2482,8 +2482,8 @@ try{$('a-by').value=localStorage.getItem('inv_by')||''}catch(e){}
 const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner le panneau du module';$('pre-qr').textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner l\'étiquette du module';$('camw').classList.toggle('rk',!!stream&&rkWait());const c=$('cf-cam');if(c)c.textContent=stream?'⏹ Arrêter la caméra':'📷 Scanner le panneau du module'};
 /* v6.0 : hors ligne, entre deux modules (comptage pas encore saisi) : lire l'étiquette d'un module pour le faire maintenant */
 const rkWait=()=>{const s=S.sess;if(!s||s.end)return false;if(s.cur<0)return true;const m=smods()[s.cur];return !!m&&m.pre==null&&!inMod(m.id)&&(!s.on||cfNeed(m))};
-$('pre-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb('Mettez le texte de l\'étiquette (ex. AD2-D04-N01) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
-$('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){$('camw').scrollIntoView({block:'center'});fb('Mettez le texte du rack (ex. GC2-C04-N02) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
+$('pre-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){camShow(1);fb('Mettez le texte de l\'étiquette (ex. AD2-D04-N01) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
+$('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){camShow(1);fb('Mettez le texte du rack (ex. GC2-C04-N02) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
 let GOW=0,GOC=0;window.__go=()=>({w:GOW,c:GOC});
 function goWait(inv){const g=$('pick-go');if(inv.go&&!inv.gt&&inv.open!==false){GOW=1;$('pick').classList.add('gow2');g.classList.remove('hide');const h=`<div class="gob">⏳ Prêt</div><p style="text-align:center;font-size:18px;margin:0"><b>En attente du top départ</b></p><p class="hint" style="text-align:center">Rejoignez votre zone. Le plan s'ouvre au signal.</p>`;if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}return true}
   if(GOW&&inv.gt&&!GOC){GOC=1;ev('gotop',{});let n=3;const tick=()=>{g.dataset.h='';if(n>0){g.innerHTML=`<p style="text-align:center;margin:0"><b>🚦 Préparez-vous</b></p><div class="gon">${n}</div>`;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n--;setTimeout(tick,window.__goMs??800)}else{g.innerHTML='<div class="gon" style="color:var(--ok)">🟢 GO</div>';signal('ok','🟢 GO : choisissez votre module !');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}setTimeout(()=>{GOW=0;$('pick').classList.remove('gow2');g.classList.add('hide');g.innerHTML='';render()},window.__goMs??800)}};tick();return true}
@@ -3178,7 +3178,8 @@ let smallN=0;function autoZoom(sm){smallN=sm?smallN+1:0;const zc=D.zc||1;
   if(!sm&&zc>=2&&D.lw&&D.lq/D.lw>0.35){setZoom(1);ev('zoom',{z:1,auto:1});return ' · 🔍 Zoom ×1'}return ''}
 async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:z}]});D.zc=z;[...$('zm').children].forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}catch(e){}}
 /* v9.4 : caméra allumée → l'écran se place tout seul pour la montrer en entier (retour de Younes : en contrôle, elle s'ouvrait en bas de l'écran) */
-function camShow(){const go=()=>{const e=$('camw');if(!e||e.classList.contains('hide'))return;const r=e.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight-70)return;window.scrollTo({top:Math.max(0,scrollY+r.top-8),behavior:'smooth'})};requestAnimationFrame(go);setTimeout(go,400)}
+/* v9.5 : top = caméra collée en haut (panneau / étiquette) ; revérifiée quand l'image de l'iPhone s'agrandit */
+function camShow(top){const go=()=>{const e=$('camw');if(!e||e.classList.contains('hide'))return;const r=e.getBoundingClientRect();if(top?Math.abs(r.top-8)<24:(r.top>=0&&r.bottom<=innerHeight-70))return;window.scrollTo({top:Math.max(0,scrollY+r.top-8),behavior:'smooth'})};requestAnimationFrame(go);setTimeout(go,400);setTimeout(go,1200);const v=$('vid');if(v)v.addEventListener('resize',()=>setTimeout(go,50),{once:true})}
 window.__camShow=camShow;
 async function startCam(){
   fb('Chargement du lecteur…','');await loadZX();
