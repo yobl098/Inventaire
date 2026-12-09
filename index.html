@@ -3177,6 +3177,9 @@ let smallN=0;function autoZoom(sm){smallN=sm?smallN+1:0;const zc=D.zc||1;
   if(sm&&smallN>=2&&zc<2&&D.zmax>=2){setZoom(2);smallN=0;ev('zoom',{z:2,auto:1});return ' · 🔍 Zoom ×2 activé'}
   if(!sm&&zc>=2&&D.lw&&D.lq/D.lw>0.35){setZoom(1);ev('zoom',{z:1,auto:1});return ' · 🔍 Zoom ×1'}return ''}
 async function setZoom(z){const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:z}]});D.zc=z;[...$('zm').children].forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}catch(e){}}
+/* v9.4 : caméra allumée → l'écran se place tout seul pour la montrer en entier (retour de Younes : en contrôle, elle s'ouvrait en bas de l'écran) */
+function camShow(){const go=()=>{const e=$('camw');if(!e||e.classList.contains('hide'))return;const r=e.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight-70)return;window.scrollTo({top:Math.max(0,scrollY+r.top-8),behavior:'smooth'})};requestAnimationFrame(go);setTimeout(go,400)}
+window.__camShow=camShow;
 async function startCam(){
   fb('Chargement du lecteur…','');await loadZX();
   if(!ZX&&!window.jsQR){fb('Lecteur non chargé : vérifiez la connexion internet.','ko');return}
@@ -3191,7 +3194,7 @@ async function startCam(){
          if(pickCam([{deviceId:d.deviceId,focus:cap(s.getVideoTracks()[0]).focusMode||[]}])){stream=s;S.camId=d.deviceId;save();break}s.getTracks().forEach(t=>t.stop())}
        if(!stream){stream=await open(cur?{deviceId:{exact:cur}}:{facingMode:'environment'});if(cur){S.camId=cur;save()}}}}catch(e){if(!stream)try{stream=await open({facingMode:'environment'})}catch(x){fb('Caméra indisponible.','ko');return}}}
    const t1=stream.getVideoTracks()[0];if((cap(t1).focusMode||[]).includes('continuous'))t1.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}
-  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('ocrrow').classList.remove('hide');$('b-cam').textContent='⏹ Arrêter le scan';
+  vid.srcObject=stream;await vid.play().catch(()=>{});$('camw').classList.remove('hide');$('ocrrow').classList.remove('hide');$('b-cam').textContent='⏹ Arrêter le scan';camShow();
   const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
   $('zm').innerHTML='';if(caps.zoom){const zs=[1,2,3].filter(z=>z>=caps.zoom.min&&z<=caps.zoom.max);$('zm').innerHTML=zs.map(z=>`<button data-z="${z}">x${z}</button>`).join('');$('zm').onclick=e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)};if(zs.includes(2))setZoom(2)}
   if(caps.torch){let on=false;const b=document.createElement('button');b.textContent='💡';b.setAttribute('aria-label','Lampe');b.onclick=async e=>{e.stopPropagation();on=!on;try{await tr.applyConstraints({advanced:[{torch:on}]});b.classList.toggle('on',on)}catch(x){}};$('zm').appendChild(b)}
