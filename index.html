@@ -510,6 +510,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='inv_galia_v1';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* v9.6 : langue lue AVANT le premier affichage (avant : après → rechargement en plein inventaire = erreur « LANG before initialization », démarrage arrêté : écran en français, boutons FR / 🔄 morts) */
+const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}})();if(LG0==='ar')document.documentElement.style.setProperty('--rkt',"'الإتيكيت هنا'");
+const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
+let LANG=LG.get();
 let S=store.get(KEY,{scans:[],loc:'',dup:0,op:'',mode:'auto'});/* v9.6 : mémoire incomplète ou abîmée → valeurs par défaut (l'app ne plante plus au démarrage) */if(!S||typeof S!=='object'||Array.isArray(S))S={};if(!Array.isArray(S.scans))S.scans=[];S.scans=S.scans.filter(x=>x&&typeof x==='object');S.dup=+S.dup||0;if(typeof S.loc!=='string')S.loc='';if(typeof S.op!=='string')S.op='';if(!S.mode)S.mode='auto';if(S.sess&&(typeof S.sess!=='object'||Array.isArray(S.sess)||(S.sess.mods!=null&&!Array.isArray(S.sess.mods))))S.sess=null;/* sans mods = session v2.3, convertie plus loin */window.__S=()=>S;S.wl=false;S.nok=S.nok||0;S.sess=S.sess||null;
 const normG=v=>{const m=String(v??'').trim().match(/^S(400\d{6}|0\d{8})$/i);return m?m[1]:''};
 const keyG=g=>String(g).replace(/^0+/,'');
@@ -3282,9 +3286,6 @@ if(ss.get('inv_reopen')){const o=ss.get('inv_reopen');ss.set('inv_reopen','');if
 else if(TVL)tvInit();else if(ADML&&!adminOpen&&!S.sess&&!S.online&&!S.assign)$('b-admin').click();/* v7.11 : lien admin → admin ouvert tout de suite (connexion Firebase) */$('useloc').checked=!!S.wl;
 /* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
    Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
-const LG0=(()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}})();if(LG0==='ar')document.documentElement.style.setProperty('--rkt',"'الإتيكيت هنا'");
-const LG={get:()=>{try{return localStorage.getItem('inv_lang')||'ar'}catch(e){return 'ar'}},set:v=>{try{localStorage.setItem('inv_lang',v)}catch(e){}}};
-let LANG=LG.get();
 const AR_X={
 /* v9.3 */'🔎 Contrôle qualité : vous pouvez taper le code écrit sur le panneau.':'🔎 كونترول ديال الجودة : تقدر تكتب الكود اللي على البانو.',
 /* v9.4 */'⛔ Aucun Galia scanné : scannez les boxes avant de terminer.':'⛔ ما تسكانا حتى Galia : سكاني البوكسات قبل ما تسالي.',
@@ -3299,7 +3300,7 @@ const AR_X={
 '🐢 Votre téléphone lit lentement':'🐢 التيليفون ديالك كيقرا بشوية','① Fermez les autres applications.':'① سد التطبيقات الأخرى.','② Batterie faible ? Branchez-le.':'② الباطري ناقصة؟ شارجيه.','③ Sinon, demandez un autre téléphone.':'③ ولا طلب تيليفون آخر.','OK, compris':'واخا، فهمت',
 /* v8.7 */'⏸ Caméra en pause':'⏸ الكاميرا واقفة','Aucune étiquette depuis 60 s (économie de batterie).':'حتى إتيكيت ف 60 ثانية (باش نوفرو الباطري).','▶ Reprendre':'▶ كمل','⏸ Caméra en pause : aucune étiquette depuis 60 s. Touchez « ▶ Reprendre ».':'⏸ الكاميرا واقفة : حتى إتيكيت ف 60 ثانية. ورك على « ▶ كمل ».',
 /* v8.3 */'🏭 Quel shopstock faites-vous ?':'🏭 شمن شوبستوك غادي تدير ؟','Un seul à la fois. Vous pourrez changer après.':'واحد فالمرة. تقدر تبدل من بعد.','🔁 Changer de stock':'🔁 بدل الستوك',
-/* v8.2 */"🔄 Actualiser l'app maintenant ?\nRien n'est perdu : vos scans sont gardés et vous reprenez le module en cours juste après.":"🔄 نحدّث التطبيق دابا ؟\nما كيضيع والو : السكانات محفوظين وكترجع للموديل اللي خدام فيه من بعد.",
+/* v9.6 */"🌐 Changer de langue maintenant ?\nL'app va se recharger. Rien n'est perdu : vos scans sont gardés et vous reprenez le module en cours juste après.":"🌐 تبدّل اللغة دابا ؟\nالأپليكاسيون غادي تعاود تتحل. ما كيضيع والو : السكانات ديالك محفوظين وكتكمّل الموديل ديالك من بعد.",/* v8.2 */"🔄 Actualiser l'app maintenant ?\nRien n'est perdu : vos scans sont gardés et vous reprenez le module en cours juste après.":"🔄 نحدّث التطبيق دابا ؟\nما كيضيع والو : السكانات محفوظين وكترجع للموديل اللي خدام فيه من بعد.",
 /* v7.19 */'📍 Confirmez que vous êtes devant ce module':'📍 أكد بلي نتا قدام هاد الموديل','🙋 Panneau illisible : demander une dérogation':'🙋 البانو ما كيتقراش : طلب الإذن من الأدمين','✅ Confirmer le code':'✅ أكد الكود',
 "🔒 Comptage bloqué tant que le module n'est pas confirmé. Pas de saisie à la main sans l'accord de l'admin.":'🔒 الحساب مسدود حتى تأكد الموديل. ممنوع الكتابة باليد بلا موافقة الأدمين.',"✅ Dérogation de l'admin : tapez le code écrit sur le panneau.":'✅ الأدمين عطاك الإذن : كتب الكود اللي مكتوب على البانو.',
 "⌨️ Saisie à la main refusée : scannez le panneau du module (ou demandez une dérogation à l'admin).":'⌨️ الكتابة باليد ممنوعة : سكاني البانو ديال الموديل (ولا طلب الإذن من الأدمين).','Code non reconnu : tapez-le comme sur le panneau (ex. AI2-I03).':'الكود ما تعرفش : كتبو بحال اللي على البانو (مثلا AI2-I03).',
@@ -3527,7 +3528,9 @@ function applyLang(){$('lang').textContent=LANG==='ar'?'FR':'ع';$('lang').title
   if(LANG!=='ar')return;for(const id of AR_ROOTS){const r=$(id);if(r)arNode(r)}
   if(!arObs){arObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arNode(m.target);else m.addedNodes.forEach(arNode)}});
     for(const id of AR_ROOTS){const r=$(id);if(r)arObs.observe(r,{subtree:true,childList:true,characterData:true})}}}
-$('lang').onclick=()=>{LG.set(LANG==='ar'?'fr':'ar');location.reload()};
+/* v9.6 : changer de langue pendant un inventaire = confirmation (un appui par erreur rechargeait l'app en plein module) */
+const LGQ="🌐 Changer de langue maintenant ?\nL'app va se recharger. Rien n'est perdu : vos scans sont gardés et vous reprenez le module en cours juste après.";window.__LGQ=LGQ;
+$('lang').onclick=()=>{if(S.sess&&!S.sess.end&&!adminOpen&&!confirm(LGQ))return;try{save()}catch(e){}LG.set(LANG==='ar'?'fr':'ar');if(window.__noReload){window.__lgDone=(window.__lgDone||0)+1;return}location.reload()};
 /* v8.2 : 🔄 bouton Actualiser (admin + opérateurs, option A de Younes) : cherche la dernière version (service worker + page réseau d'abord) puis recharge ;
    pendant un inventaire (scan) : confirmation d'abord (rien n'est perdu : session et scans gardés sur le téléphone) */
 const RFQ="🔄 Actualiser l'app maintenant ?\nRien n'est perdu : vos scans sont gardés et vous reprenez le module en cours juste après.";window.__RFQ=RFQ;window.__RFA=()=>typeof AR_X!=="undefined"&&AR_X[RFQ];
