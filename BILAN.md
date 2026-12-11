@@ -1,4 +1,4 @@
-# Bilan de reprise — 11/12/2026 (fin de la session v9.7)
+# Bilan de reprise — 11/12/2026 (fin de la session v9.8)
 
 > **À lire au début d'une nouvelle discussion avec Claude.** Il complète `CLAUDE.md`, qui reste la référence (fonctionnement de l'app, règles, historique).
 >
@@ -10,9 +10,10 @@
 | Version | Contenu (résumé) | État au 11/12 au soir |
 |---|---|---|
 | v9.6 | Stabilité, blocage au rechargement, TV iPad | ✅ fusionnée dans `main` |
-| **v9.7** | Critère « contrôle trop rapide » retiré · libération d'un module sans scans fantômes (cas AH1-H04) · notes CLAUDE.md sur la chaîne SAP | ⏳ **demande de fusion ouverte** (236 / 236 tests OK) |
+| v9.7 | Critère « contrôle trop rapide » retiré · libération d'un module sans scans fantômes (cas AH1-H04) · notes CLAUDE.md sur la chaîne SAP | inclus dans la v9.8 (demande v9.7 fermée) |
+| **v9.8** | v9.7 + 📈 Fiabilité du stock (admin, téléphone seulement, prochain inventaire complet par SL) | ⏳ **demande de fusion ouverte** |
 
-**👉 Action de Younes :** https://github.com/yobl098/Inventaire/pulls → ouvrir « v9.7 » → « Merge pull request » → « Confirm merge » (pas pendant un inventaire en cours ; au moins 2 jours avant l'inventaire général). Puis vérifier la pastille **v9.7 · 11/12/2026** sur l'iPhone.
+**👉 Action de Younes :** https://github.com/yobl098/Inventaire/pulls → ouvrir « v9.8 » → « Merge pull request » → « Confirm merge » (pas pendant un inventaire en cours ; au moins 2 jours avant l'inventaire général). Puis vérifier la pastille **v9.8 · 11/12/2026** sur l'iPhone.
 
 - Règles Firebase : inchangées, rien à recoller.
 
