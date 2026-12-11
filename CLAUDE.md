@@ -63,7 +63,9 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - **🎯 Objectif de l'app** (défini par Younes, 11/12/2026) :
   - **Niveau 1, chaque HU scanné** (app → MES + WMS) : détecter chaque **HU NOK** = statut MES **différent de Produced**, **ou mauvaise storage location** (SL du HU ≠ SL du shopstock scanné), **ou mauvais emplacement WMS** (≠ module scanné), **ou pas d'emplacement dans le WMS**. **HU OK** = Produced + bonne SL + bon emplacement WMS.
   - **Niveau 2, chaque PN** : on compare **Qté inventaire PN × SL** (tous les HU scannés, PN et Qté via MES / WMS, SL = celle du shopstock **où le HU a été scanné**) avec **Qté SAP PN × SL**.
-  - Ouvert : plusieurs défauts par HU affichés ? format de l'emplacement WMS (module ou niveau) ?
+  - **Démarche en 2 inventaires** : **inventaire 1** → corriger tous les HU NOK du niveau 1 (statut, SL, emplacement WMS) ; puis **inventaire 2** → comparer PN × SL avec SAP et corriger les écarts.
+  - **Emplacement WMS** : au niveau (`GC1-C01-N02`) ; l'app ne note que le **module** (`GC1-C01`) → on compare le **début de l'emplacement WMS** (module) avec le module scanné ; le niveau (`-N02`) n'est pas contrôlé pour l'instant (étiquettes de niveau `PTO…` : voir Points ouverts).
+  - Ouvert : plusieurs défauts par HU affichés ? (recommandé : tous)
 - **Storage locations SAP** (Younes, 11/12/2026) :
 
   | Storage location | Shopstocks |
