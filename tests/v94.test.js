@@ -78,5 +78,5 @@ test('recomptages : contrôle vide refusé, ② par un autre, historique, liste 
   assert.deepEqual(qc2.cf['ZZ-Z01'],['400949999'],'liste confirmée gardée');assert.equal(qc2.rs['ZZ-Z01'],'o');
   // Excel : historique ; trop rapide
   const xh=await adm.evaluate(()=>window.__qcXlsH());assert.ok(xh.some(r=>r[0]==='ZZ-Z01'&&r[1]===2&&/confirmé/.test(r[4])));
-  assert.equal(await adm.evaluate(()=>window.__qcFast({n:10,t0:0,t1:15e3})),true);assert.equal(await adm.evaluate(()=>window.__qcFast({n:10,t0:0,t1:40e3})),false);
+  /* v9.7 : critère « trop rapide » retiré */assert.equal(await adm.evaluate(()=>typeof window.__qcFast),'undefined');
 });
