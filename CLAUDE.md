@@ -60,6 +60,10 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
   | ④ | **SAP** | PN + quantité **par storage location seulement : pas de HU** |
 
   → on ne peut **jamais** comparer l'inventaire avec SAP sans passer par MES + WMS ; l'écart se lit **en quantité par PN**, pas par HU. L'app s'arrête à l'Excel des HU ; ② ③ ④ se font **hors app**, dans l'Excel Statut Galia du bureau (choix B obligatoire). Un HU introuvable dans MES / WMS n'a pas de PN : à mettre à part avant la somme.
+- **🎯 Objectif de l'app** (défini par Younes, 11/12/2026) :
+  - **Niveau 1, chaque HU scanné** (app → MES + WMS) : détecter chaque **HU NOK** = statut MES **différent de Produced**, **ou mauvaise storage location** (SL du HU ≠ SL du shopstock scanné), **ou mauvais emplacement WMS** (≠ module scanné), **ou pas d'emplacement dans le WMS**. **HU OK** = Produced + bonne SL + bon emplacement WMS.
+  - **Niveau 2, chaque PN** : somme des quantités des HU par **PN × SL** = quantité SAP du **PN × SL**.
+  - Ouvert : plusieurs défauts par HU affichés ? somme sur tous les HU ou seulement les OK ? format de l'emplacement WMS (module ou niveau) ?
 - **Storage locations SAP** (Younes, 11/12/2026) :
 
   | Storage location | Shopstocks |
