@@ -273,7 +273,7 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.5 · 09/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v9.6 · 11/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -505,7 +505,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='inv_galia_v1';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=store.get(KEY,{scans:[],loc:'',dup:0,op:'',mode:'auto'});S.wl=false;S.nok=S.nok||0;S.sess=S.sess||null;
+let S=store.get(KEY,{scans:[],loc:'',dup:0,op:'',mode:'auto'});/* v9.6 : mémoire incomplète ou abîmée → valeurs par défaut (l'app ne plante plus au démarrage) */if(!S||typeof S!=='object'||Array.isArray(S))S={};if(!Array.isArray(S.scans))S.scans=[];S.scans=S.scans.filter(x=>x&&typeof x==='object');S.dup=+S.dup||0;if(typeof S.loc!=='string')S.loc='';if(typeof S.op!=='string')S.op='';if(!S.mode)S.mode='auto';if(S.sess&&(typeof S.sess!=='object'||!Array.isArray(S.sess.mods)))S.sess=null;window.__S=()=>S;S.wl=false;S.nok=S.nok||0;S.sess=S.sess||null;
 const normG=v=>{const m=String(v??'').trim().match(/^S(400\d{6}|0\d{8})$/i);return m?m[1]:''};
 const keyG=g=>String(g).replace(/^0+/,'');
 const normE=v=>String(v??'').trim().toUpperCase().replace(/[\s\-_.]/g,'');
