@@ -19,6 +19,7 @@ test('arabe par défaut côté opérateur : accueil, comptage, scan, écart, rap
 test('message traduit, bouton FR → français après rechargement', async (t) => {
   const {page}=await app(t,{lang:'ar'});await startInventory(page,{shop:'ABL'});await count(page,3);
   await page.click('#b-end');assert.match(await page.textContent('#fb'),/حتى Galia ما تسكانا ف ABL/);
+  /* v9.6 : pendant un module, FR demande confirmation → OK */page.once('dialog',d=>d.accept());
   await page.click('#lang');await page.waitForLoadState();await page.waitForFunction(()=>document.getElementById('lang').textContent==='ع');
   assert.match(await page.textContent('#b-end'),/Valider le module/);assert.equal(await page.getAttribute('#v-scan','dir'),null);
 });

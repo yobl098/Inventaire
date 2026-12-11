@@ -19,7 +19,7 @@ test('plan en direct centré sur les modules en cours ; glisser à la main arrê
   assert.match(await adm.textContent('#spz-i'),/Centré sur la zone la plus active \(3 modules en cours\)/);
   if(process.env.SHOT)await adm.locator('#a-splanw').screenshot({path:process.env.SHOT+'/center.png'});
   await adm.evaluate(()=>{const p=document.querySelector('#a-splan .plan');p.dispatchEvent(new Event('pointerdown',{bubbles:true}));p.scrollLeft=0;p.scrollTop=0});
-  assert.match(await adm.textContent('#spz-i'),/Plan déplacé à la main/);
+  /* v9.6 : attendre le message (machine chargée pendant la suite complète) */await adm.waitForFunction(()=>/Plan déplacé à la main/.test(document.getElementById('spz-i').textContent),null,{timeout:10000});
   await adm.click('#spz-c');
   assert.equal(await vis(),right.length);
 });
