@@ -50,6 +50,22 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
 - Matériel : terminaux **Zebra** (scan clavier via DataWedge) + iPhone (caméra).
 - Système : **SAP**. Objectif : comparer les scans avec l'export SAP et sortir un rapport d'écarts.
 - Démarrage **sans emplacement** (on fiabilise d'abord les Galia). Le mode avec emplacement reste disponible.
+- **Comparaison avec SAP : la chaîne réelle** (expliquée par Younes, 11/12/2026, à garder très clair avant toute décision) :
+
+  | Étape | Source | Contenu |
+  |---|---|---|
+  | ① | Inventaire (app) | **HU seulement** (N° Galia, module, heure) |
+  | ② | **MES + WMS** (réseau interne, **confidentiel**) | HU → **PN + quantité** (+ statut, date) |
+  | ③ | Excel au bureau | somme par **PN × storage location** |
+  | ④ | **SAP** | PN + quantité **par storage location seulement : pas de HU** |
+
+  → on ne peut **jamais** comparer l'inventaire avec SAP sans passer par MES + WMS ; l'écart se lit **en quantité par PN**, pas par HU. L'app s'arrête à l'Excel des HU ; ② ③ ④ se font **hors app**, dans l'Excel Statut Galia du bureau (choix B obligatoire). Un HU introuvable dans MES / WMS n'a pas de PN : à mettre à part avant la somme.
+- **Storage locations SAP** (Younes, 11/12/2026) :
+
+  | Storage location | Shopstocks |
+  |---|---|
+  | **PR20** | ABL · Glaçage · Découpe |
+  | **PR30** | AMS · ZUND |
 - **Priorité actuelle (v3.0)** : inventaire **par module** au téléphone (caméra), **N° Galia uniquement**, à plusieurs opérateurs (répartition par l'admin, lien par opérateur) puis **Excel consolidé** envoyé par mail. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
 
 ## Étiquette Galia (format réel observé)
