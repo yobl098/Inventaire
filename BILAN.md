@@ -33,6 +33,8 @@ Tout est **hors app** (confidentialité : MES, RCSoft = le WMS, SAP). Décisions
 | 2 | Claude | Formules prêtes à coller, étape par étape, sur la copie `Statut_Galia_v5_test.xlsx` : colonne **Défauts** (4 libellés, tous affichés) · **Action corrective** · **Corrigé ?** · feuille **Écarts PN** (PN × SL vs SAP) + bandeau ⚠️ HU NOK non corrigés |
 | 3 | Younes | Tester en parallèle de l'ancien fichier au prochain inventaire |
 
+Feuille **Fiabilité** aussi validée : par SL, fiabilité (1 − Σ |écart| / Σ SAP), écart net, Qté positive, Qté négative ; elle fixe la fréquence de l'inventaire complet (🔴 < 90 % tous les jours · 🟠 90–98 % 2× / semaine · 🟢 ≥ 98 % 1× / semaine). Inventaire tournant écarté.
+
 Les requêtes Power Query existantes (Inventaire, RCSoft, API / MES) ne changent pas. Ne jamais redonner l'adresse du serveur MES (`AdresseMES = "xxx"`).
 
 ## 4. À faire hors app
