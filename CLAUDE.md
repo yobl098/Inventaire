@@ -65,7 +65,7 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
   - **Niveau 2, chaque PN** : on compare **Qté inventaire PN × SL** (tous les HU scannés, PN et Qté via MES / WMS, SL = celle du shopstock **où le HU a été scanné**) avec **Qté SAP PN × SL**.
   - **Démarche en 2 inventaires** : **inventaire 1** → corriger tous les HU NOK du niveau 1 (statut, SL, emplacement WMS) ; puis **inventaire 2** → comparer PN × SL avec SAP et corriger les écarts.
   - **Emplacement WMS** : au niveau (`GC1-C01-N02`) ; l'app ne note que le **module** (`GC1-C01`) → on compare le **début de l'emplacement WMS** (module) avec le module scanné ; le niveau (`-N02`) n'est pas contrôlé pour l'instant (étiquettes de niveau `PTO…` : voir Points ouverts).
-  - **Libellés des défauts** (Younes, 11/12/2026) : statut MES ≠ Produced → **« Non déclaré »** ; autre SL → **« Transfert vers SL PRx »** (PRx = SL du shopstock où le HU a été scanné, là où il est physiquement).
+  - **Libellés des défauts** (Younes, 11/12/2026) : statut MES ≠ Produced → **« Non déclaré »** ; autre SL → **« Transfert vers SL PRx »** (PRx = SL du shopstock où le HU a été scanné, là où il est physiquement) ; pas d'emplacement dans le WMS → **« Non booké sur RCSoft »** (RCSoft = le WMS).
   - Un HU NOK affiche **tous ses défauts** (Younes, 11/12/2026). Les anomalies du niveau 1 sont **corrigées réellement avant** la comparaison avec SAP (niveau 2).
 - **Storage locations SAP** (Younes, 11/12/2026) :
 
