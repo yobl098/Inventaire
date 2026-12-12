@@ -15,7 +15,4 @@ test('choix des modules : plus de « trop vite », raisons à risque d\'abord pu
   assert.deepEqual(L.slice(4).map(x=>x.r),['rnd','rnd'],'M1 et M3 au tirage, M3 sans priorité');
 });
 
-test('pastille v10.1 et cache sw', () => {
-  assert.match(h,/id="ver">v10\.1 · /);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.1/);
-});
+/* v10.2 : la pastille et le cache sw sont vérifiés par le test de la dernière version (v102) */

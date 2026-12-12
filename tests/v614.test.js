@@ -12,7 +12,7 @@ test('nouvelle alerte → 1 sonnerie et titre « (n) 🚨 » ; pas de nouvelle s
   await a.click('#pick-plan [data-m="ZZ-Z02"]');await count(a,3);for(const g of G)await typeScan(a,g);
   await adm.waitForSelector('#a-alerts:not(.hide)',{timeout:15000});
   assert.equal(await adm.evaluate(()=>window.__alarms),1);
-  assert.match(await adm.title(),/^\(1\) 🚨 Inventaire Galia/);
+  assert.match(await adm.title(),/^\(1\) 🚨 Upstream Cycle Count/ /* v10.2 : app renommée */);
   await adm.evaluate(()=>{drawOps();drawOps()});assert.equal(await adm.evaluate(()=>window.__alarms),1);
   // couper le son, nouvelle alerte (3 écarts) → comptée mais muette, titre (2)
   await adm.click('#a-alsnd');assert.match(await adm.textContent('#a-alsnd'),/🔕 Son des alertes : coupé/);
