@@ -78,6 +78,9 @@ Langue : toujours répondre en **français**, avec des tableaux quand c'est util
   | **PR20** | ABL · Glaçage · Découpe |
   | **PR30** | AMS · ZUND |
 - **Priorité actuelle (v3.0)** : inventaire **par module** au téléphone (caméra), **N° Galia uniquement**, à plusieurs opérateurs (répartition par l'admin, lien par opérateur) puis **Excel consolidé** envoyé par mail. La partie **SAP est mise de côté** : l'onglet « Rapport d'écarts » est masqué (`<nav class="hide">`), son code est conservé pour plus tard.
+- **ABL n'est pas géré par le WMS (RCSoft)** (Younes, 12/12/2026) : pas d'emplacement → les défauts « Mauvais emplacement sur RCSoft » et « Non booké sur RCSoft » **ne s'appliquent pas à ABL** (seulement statut MES et SL).
+- **Export SAP = MB52** (photo de Younes, 12/12/2026) : colonnes `Numéro d'article` (PN, souvent un nombre, parfois du texte ex. `173003110A_02`) · `Désignation article` · `A utilisation` (Qté libre, peut être **négative**) · `Magasin` (SL : PR20 / PR30) · `Type d'article` (`COMP`, `SFIN`…) · `Val. utilis. libre` (valeur). Pas de HU.
+- **Excel Statut Galia du bureau** (photo, 12/12/2026), feuille de synthèse par shopstock : Galia · ☑ OK · ⚠ Non déclaré · ⚠ Mauvais magasin · ⚠ Statut anormal · ? Introuvable · % OK · Source WMS · Source API (un Galia avec plusieurs anomalies compte dans chaque colonne). Inventaire général du 12/12 : 7 810 Galia, 7 774 OK, 7 non déclarés, 27 mauvais magasin, 2 statut anormal, 2 introuvables.
 
 ## Étiquette Galia (format réel observé)
 
