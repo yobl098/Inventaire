@@ -15,7 +15,8 @@ test('module 100 % doublons : pas bloqué, doublons listés, écart chez l\'admi
   const txt=await b.textContent('#i-clo');
   assert.match(txt,/0 scannés ≠ 2 comptés/);assert.match(txt,/2 doublons dans ZZ-Z02/);assert.match(txt,/400530101 · par Tarik dans ZZ-Z01/);
   await b.click('#b-clo-force');await b.waitForSelector('#pick:not(.hide)');
-  await adm.waitForFunction(()=>/ZZ-Z02/.test(document.getElementById('a-statut').textContent)&&/validé/.test(document.getElementById('a-statut').textContent));
+  /* v10.3 : plus de compteur « écart » dans le statut : le module est bien validé dans la base */
+  assert.ok(await adm.evaluate(async()=>{const {F,db}=__on.fx(),id=__on.S().adm.on.id;for(let i=0;i<40;i++){const d=(await F.getDoc(F.doc(db,'inv',id,'m','ZZ-Z02'))).data();if(d&&d.st!=='encours')return true;await new Promise(z=>setTimeout(z,250))}return false}));
   assert.doesNotMatch(await adm.textContent('#a-statut'),/sans aucun scan/);
 });
 test('0 scan et 0 doublon : toujours bloqué', async (t) => {
