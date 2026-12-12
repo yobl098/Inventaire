@@ -73,7 +73,7 @@ test('cas Said / Omar : 2 doublons d\'un autre opérateur → alerte même aprè
   await adm.waitForFunction(()=>/2 boxes déjà scannées par Omar dans ZZ-Z01/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   // Said valide avec écart : l'alerte reste, avec Libérer ZZ-Z01 et ZZ-Z02
   await sa.click('#b-end');await sa.click('#b-clo-force');await sa.waitForSelector('#pick:not(.hide)');
-  await adm.waitForFunction(()=>/ZZ-Z02 \(validé avec écart\)/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await adm.waitForFunction(()=>/ZZ-Z02 \(validé\)/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   assert.ok(await adm.isVisible('#a-alerts [data-rel="ZZ-Z01"]'));assert.ok(await adm.isVisible('#a-alerts [data-rel="ZZ-Z02"]'));
   if(process.env.SHOT)await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/dup_adm.png'});
   // l'admin libère ZZ-Z01 : Omar reste sur ZZ-Z03 (avant : module vide, téléphone bloqué)

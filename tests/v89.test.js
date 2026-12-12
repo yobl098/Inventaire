@@ -25,7 +25,7 @@ test('⑮ ③ ⑯ ⑬ ⑱ : calculs (temps actif, alertes TV, records, choix du 
     const c1=window.__mhConcl({sg:9,D:[{op:'A',sg:9},{op:'B',sg:10}]}),c2=window.__mhConcl({sg:7,D:[{op:'A',sg:10},{op:'B',sg:4}]});
     return {mod,raw,t10,t2,al,rec,hot,big,qa,qall,c1,c2}});
   assert.equal(r.mod,10,'pause de 10 min retirée du module');assert.equal(r.raw,20);assert.equal(r.t10,20,'trou de 10 min entre modules retiré');assert.equal(r.t2,20,'trou de 2 min gardé');
-  assert.equal(r.al.length,5,JSON.stringify(r.al));assert.match(r.al[4],/🐢 Said — téléphone lent/);assert.match(r.al[0],/🆘 Said · GB1-B03 — comptage faux/);assert.match(r.al[1],/🙋 Omar · GB1-B04 — dérogation/);assert.match(r.al[2],/⚠️ Ali · GB1-B05 — 2 écarts/);assert.match(r.al[3],/🚪 Karim — demande d'entrée/);
+  assert.equal(r.al.length,5,JSON.stringify(r.al));assert.match(r.al[4],/🐢 Said — téléphone lent/);assert.match(r.al[0],/🆘 Said · GB1-B03 — comptage faux/);assert.match(r.al[1],/🙋 Omar · GB1-B04 — dérogation/);assert.match(r.al[2],/⚠️ Ali · GB1-B05 — 2 essais refusés/);assert.match(r.al[3],/🚪 Karim — demande d'entrée/);
   assert.equal(r.rec.t.v,1.5,'équipe : meilleur s/Galia actif (3000 s / 2000)');assert.equal(r.rec.o.nm,'Said');assert.equal(r.rec.o.v,4,'opérateur : 300 Galia ou plus et sans écart');assert.equal(r.rec.f.v,2400e3);
   assert.match(r.hot,/🔥 Record en vue/);assert.match(r.big,/NOUVEAU RECORD/);
   assert.deepEqual(r.qa,{M1:'ea',M2:'dg',M3:'fast'});assert.deepEqual(r.qall,{M4:'rnd'});

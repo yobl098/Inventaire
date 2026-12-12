@@ -18,7 +18,7 @@ test('Excel opérateur : feuille Journal (comptage, scans, doublon, écart, vali
   await typeScan(page,'S400111111');await typeScan(page,'S400111111');await page.click('#b-end');await page.click('#b-clo-force');
   const x=await downloadXlsx(page);assert.ok(x.Journal,'feuille Journal absente');
   const ev=x.Journal.slice(1).map(r=>r[2]);
-  for(const k of ['Module affiché','Comptage saisi','Scan','Doublon','Écart','Module validé'])assert.ok(ev.includes(k),k+' absent');
+  for(const k of ['Module affiché','Comptage saisi','Scan','Doublon','Scannés ≠ comptés','Module validé']/* v10.3 */)assert.ok(ev.includes(k),k+' absent');
   const sc=x.Journal.find(r=>r[2]==='Scan');assert.equal(sc[3],'ABL');assert.equal(sc[4],'400111111');
 });
 

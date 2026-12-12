@@ -11,8 +11,8 @@ test('choix des modules : plus de « trop vite », raisons à risque d\'abord pu
   const f=pick(V,null,{},()=>V,t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%100,(p,n)=>n,
     x=>x.id==='M3'?1000:60000);/* M3 « très rapide » avant la v10.1 */
   const L=f('ZUND',100,{no:'INV-T',dgl:{M6:1}});
-  assert.deepEqual(L.slice(0,4).map(x=>[x.id,x.r]),[['M5','ea'],['M2','ec'],['M6','dg'],['M4','xd']]);
-  assert.deepEqual(L.slice(4).map(x=>x.r),['rnd','rnd'],'M1 et M3 au tirage, M3 sans priorité');
+  /* v10.3 : notion « écart » supprimée : plus de priorité ea / ec */assert.deepEqual(L.slice(0,2).map(x=>[x.id,x.r]),[['M6','dg'],['M4','xd']]);
+  assert.deepEqual(L.slice(2).map(x=>x.r),['rnd','rnd','rnd','rnd'],'M1, M2, M3, M5 au tirage, M3 sans priorité');
 });
 
 /* v10.2 : la pastille et le cache sw sont vérifiés par le test de la dernière version (v102) */

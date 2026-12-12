@@ -10,8 +10,7 @@ const menu=async(p,pg)=>{await p.click('#ck-burger');await p.waitForSelector('#c
 test('nom « Upstream Cycle Count » partout (titre, en-tête, TV, images)', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
   assert.doesNotMatch(h,/Inventaire Galia/);assert.match(h,/<title>Upstream Cycle Count<\/title>/);
-  assert.match(h,/<h1>Upstream Cycle Count <span class="ver" id="ver">v10\.2 · /);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.2/);
+  assert.match(h,/<h1>Upstream Cycle Count <span class="ver" id="ver">v\d+\.\d+ · /);/* v10.3 : pastille et cache sw vérifiés par le test de la dernière version */
 });
 
 test('cockpit : menu ☰, pages, étapes, À faire maintenant, stocks, équipe', async (t) => {

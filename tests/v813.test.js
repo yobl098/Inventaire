@@ -37,7 +37,7 @@ test('admin : carte classement et partage', async (t) => {
   assert.equal(await adm.isVisible('#a-rnk'),true);
   await adm.evaluate(([H,now])=>{const R=window.__rk.rkCalc(H,now);document.getElementById('a-rkr').innerHTML='';window.__rkR=R},[fake(),NOW]);
   const h=await adm.evaluate(()=>{const R=window.__rkR;return document.getElementById('a-rkr').innerHTML=window.__rkAdm(R)});
-  assert.ok(/Experts/.test(h)&&/À former/.test(h)&&/Écarts/.test(h));
+  assert.ok(/Experts/.test(h)&&/À former/.test(h)&&/Élite/.test(h));/* v10.3 : colonne Écarts retirée, tuile 💎 Élite */
   if(process.env.SHOT){await adm.locator('#a-rnk').screenshot({path:process.env.SHOT+'/v813_adm.png'});
     const b=await adm.evaluate(async()=>{const c=window.__rk.rkPNG(window.__rkR);return c.toDataURL('image/png')});require('fs').writeFileSync(process.env.SHOT+'/v813_img.png',Buffer.from(b.split(',')[1],'base64'))}
 });

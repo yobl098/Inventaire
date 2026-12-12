@@ -11,7 +11,7 @@ test('fin de module → carte « Votre rythme », niveau, évolution vs dernier 
   await p.waitForSelector('#score:not(.hide)');
   assert.match(await p.textContent('#score-t'),/^⏱ Votre rythme : \d+,\d s \/ Galia$/);
   const b=await p.textContent('#score-b');
-  assert.match(b,/Module GB1-B0\d : 2 Galia · \d+,\d s \/ Galia/);assert.match(b,/⭐ Expert · bravo !/);assert.match(b,/▼ \d+,\d s plus rapide que le dernier inventaire/);
+  assert.match(b,/Module GB1-B0\d : 2 Galia · \d+,\d s \/ Galia/);assert.match(b,/💎 Élite · bravo !/);assert.match(b,/▼ \d+,\d s plus rapide que le dernier inventaire/);
   const H=await p.evaluate(()=>JSON.parse(localStorage.getItem('inv_rythme')));assert.equal(Object.values(H)[0].prev.s,99);
   if(process.env.SHOT)await p.locator('#score').screenshot({path:process.env.SHOT+'/score.png'});
   await count(p,1);await p.click('#b-cam');await p.waitForSelector('#score.hide',{state:'attached'});

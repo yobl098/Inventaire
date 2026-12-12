@@ -49,7 +49,7 @@ test('inventaire général ZUND + ABL : 1 inventaire, accueil, choix du stock, v
   const x=readXlsx(await downloadTo(adm,'#a-oxls','v83_general.xlsx'));
   assert.deepEqual(Object.keys(x),['Synthèse','ZUND','ABL','Modules','Anomalies']);
   const sy=x['Synthèse'].map(r=>r.join('|'));
-  assert.ok(sy.some(r=>/^ABL\|1\|1\|0\|1\|✅ VALIDÉ \d\d:\d\d$/.test(r)),sy.join('\n'));assert.ok(sy.some(r=>/^ZUND\|7\|0\|0\|1\|⏳ en cours$/.test(r)),sy.join('\n'));
+  assert.ok(sy.some(r=>/^ABL\|1\|1\|1\|✅ VALIDÉ \d\d:\d\d$/.test(r)),sy.join('\n'));assert.ok(sy.some(r=>/^ZUND\|7\|0\|1\|⏳ en cours$/.test(r)),sy.join('\n'));
   assert.equal(x.ABL[2][0],'400830001');assert.equal(x.ABL.length,3);
   // Excel du stock validé seul
   const y=readXlsx(await downloadTo(adm,'#a-stks [data-skx="ABL"]','v83_abl.xlsx'));
