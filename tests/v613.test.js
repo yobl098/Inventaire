@@ -28,7 +28,7 @@ test('KPI : convergence équipe, niveaux et tendance par opérateur (données in
   const D=[mk(1,[{id:'AA1-A01',op:'Rapide',n:60,s:3},{id:'AA1-A02',op:'Lent',n:60,s:8}]),mk(2,[{id:'AA1-A01',op:'rapide',n:60,s:3},{id:'AA1-A02',op:'Lent',n:60,s:6},{id:'AA1-A03',op:'Nouveau',n:20,s:5}])];
   await page.evaluate(D=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));document.getElementById('v-admin').classList.remove('hide');document.getElementById('a-hist').classList.remove('hide');__hist(D,'Lent')},D);
   const tx=await page.textContent('#a-hres');
-  assert.match(tx,/KPI inventaire · 2 inventaires/);assert.match(tx,/par Galia \/ opérateur/);
+  assert.match(tx,/KPI inventaire · 2 inventaires/);assert.match(tx,/vitesse moyenne/);/* v10.4 */
   const rows=await page.$$eval('#a-hres tr[data-hop]',r=>r.map(x=>x.textContent.replace(/\s+/g,' ')));
   assert.equal(rows.length,2);assert.match(rows[0],/^\s*Rapide\s*3,0/);assert.match(rows[0],/120\s*2 inv/);assert.match(rows[0],/💎/);/* v10.3 : 3,0 s = Élite */
   assert.match(rows[1],/Lent\s*7,0/);assert.match(rows[1],/▼ 8,0→6,0/);assert.match(rows[1],/✅/);

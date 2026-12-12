@@ -35,7 +35,7 @@ test('carte Nouvel inventaire (Libre) + écran TV', async (t) => {
   const L=await linkOf(adm,'Libre (tous)'),said=await operator(t,L,'Said'),omar=await operator(t,L,'Omar');
   await mod(said,'ZZ-Z01',2);await mod(omar,'ZZ-Z02',1);await said.click('#pick-plan [data-m="ZZ-Z03"]');await count(said,4);
   const href=await adm.getAttribute('#a-tvl','href');const {page:tv}=await app(t,{search:href.slice(href.indexOf('?'))});await tv.setViewportSize({width:1280,height:720});
-  await txt(tv,'#v-tv',/Vitesse de l'équipe/);await txt(tv,'#v-tv',/Said[\s\S]*📍 ZZ-Z03 · 4 boxes/);await txt(tv,'#v-tv',/Omar\s*✅ ZZ-Z02/);
+  await txt(tv,'#v-tv',/Vitesse moyenne de l'équipe/);/* v10.4 */await txt(tv,'#v-tv',/Said[\s\S]*📍 ZZ-Z03 · 4 boxes/);await txt(tv,'#v-tv',/Omar\s*✅ ZZ-Z02/);
   assert.equal(await tv.locator('.tvop.top').count(),2,'top 3 en grand');
   const c1=await tv.textContent('#tv-chr');assert.match(c1,/^\d\d:\d\d:\d\d$/);await tv.waitForFunction(c=>document.getElementById('tv-chr').textContent!==c,c1,{timeout:5000});
   await txt(tv,'#v-tv',new RegExp(`Frise[\\s\\S]*🚀 Départ[\\s\\S]*🎯 Target\\s*${O2}`)/* v9.2 : heure dans une carte */);

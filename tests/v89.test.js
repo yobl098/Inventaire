@@ -14,10 +14,10 @@ test('⑮ ③ ⑯ ⑬ ⑱ : calculs (temps actif, alertes TV, records, choix du 
     const inv={open:true,appr:true,ok:{u1:true},ko:{}},L=[{id:'GB1-B03',st:'encours',nm:'Said',help:{k:'comptage'}},{id:'GB1-B04',st:'encours',nm:'Omar',help:{k:'derog'}},{id:'GB1-B05',st:'encours',nm:'Ali',ec:2}];
     const P=[{uid:'u2',nm:'Karim',jr:B},{uid:'u1',nm:'Said',slow:900}],al=window.__tvAlerts(inv,L,P);
     // ⑯ records
-    const H=[{g:2000,du:3600e3,da:3000e3,no:'I1',t0:B,ops:[{nm:'said',g:400,d:400*4e3,ec:0},{nm:'omar',g:200,d:200*2e3,ec:0}],val:true},{g:1500,du:2400e3,da:2400e3,no:'I2',t0:B+1,ops:[{nm:'ali',g:350,d:350*5e3,ec:1}],val:true}];
+    const H=[{g:2000,du:3600e3,da:3000e3,no:'I1',t0:B,sgo:10/3/* v10.4 : record équipe = vitesse moyenne */,ops:[{nm:'said',g:400,d:400*4e3,ec:0},{nm:'omar',g:200,d:200*2e3,ec:0}],val:true},{g:1500,du:2400e3,da:2400e3,no:'I2',t0:B+1,sgo:5,ops:[{nm:'ali',g:350,d:350*5e3,ec:1}],val:true}];
     const rec=window.__recOf(H);
-    const inv2={no:'X',shops:['AMS'],rec},d={sgE:1.3,G:500,k:'run',rank:[]},hot=window.__tvRec(inv2,d,Date.now()).card;
-    const d2={sgE:1.2,G:500,k:'done',rank:[]},big=window.__tvRec(inv2,d2,Date.now()).big;
+    const inv2={no:'X',shops:['AMS'],rec},d={sgE:1.3,smE:3.5,G:500,k:'run',rank:[]},hot=window.__tvRec(inv2,d,Date.now()).card;
+    const d2={sgE:1.2,smE:3,G:500,k:'done',rank:[]},big=window.__tvRec(inv2,d2,Date.now()).big;
     // ⑬ choix d'office
     const V=[{id:'M1',n:10,ea:{r:'x'},t0:B,t1:B+60e3},{id:'M2',n:10,t0:B,t1:B+60e3},{id:'M3',n:10,t0:B,t1:B+20e3},{id:'M4',n:10,t0:B,t1:B+100e3}];
     /* v8.15 : choix d'office retiré ; mêmes raisons (à risque d'abord) dans le choix de l'admin (__qcPick, testé dans v815) */const qa={M1:'ea',M2:'dg',M3:'fast'},qall={M4:'rnd'};
@@ -26,7 +26,7 @@ test('⑮ ③ ⑯ ⑬ ⑱ : calculs (temps actif, alertes TV, records, choix du 
     return {mod,raw,t10,t2,al,rec,hot,big,qa,qall,c1,c2}});
   assert.equal(r.mod,10,'pause de 10 min retirée du module');assert.equal(r.raw,20);assert.equal(r.t10,20,'trou de 10 min entre modules retiré');assert.equal(r.t2,20,'trou de 2 min gardé');
   assert.equal(r.al.length,5,JSON.stringify(r.al));assert.match(r.al[4],/🐢 Said — téléphone lent/);assert.match(r.al[0],/🆘 Said · GB1-B03 — comptage faux/);assert.match(r.al[1],/🙋 Omar · GB1-B04 — dérogation/);assert.match(r.al[2],/⚠️ Ali · GB1-B05 — 2 essais refusés/);assert.match(r.al[3],/🚪 Karim — demande d'entrée/);
-  assert.equal(r.rec.t.v,1.5,'équipe : meilleur s/Galia actif (3000 s / 2000)');assert.equal(r.rec.o.nm,'Said');assert.equal(r.rec.o.v,4,'opérateur : 300 Galia ou plus et sans écart');assert.equal(r.rec.f.v,2400e3);
+  assert.equal(r.rec.t.v,3.33,'v10.4 : équipe = meilleure vitesse moyenne');assert.equal(r.rec.o.nm,'Said');assert.equal(r.rec.o.v,4,'opérateur : 300 Galia ou plus et sans écart');assert.equal(r.rec.f.v,2400e3);
   assert.match(r.hot,/🔥 Record en vue/);assert.match(r.big,/NOUVEAU RECORD/);
   assert.deepEqual(r.qa,{M1:'ea',M2:'dg',M3:'fast'});assert.deepEqual(r.qall,{M4:'rnd'});
   assert.match(r.c1,/vient du module/);assert.match(r.c2,/Lent seulement avec A/);
