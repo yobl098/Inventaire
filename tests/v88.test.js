@@ -24,19 +24,12 @@ test('⑯b ⑯c : Refaire avec raison, écart refusé, boxe sans Galia autorisé
   const m=await a.evaluate(()=>{const x=__on.S().sess.mods[0];return {rf:x.rf,r:x.rfr}});assert.deepEqual(m,{rf:1,r:['Autre : boxe tombée']});
   // écart : plus de « Valider avec écart », seulement 🙋 appeler l'admin
   await a.waitForTimeout(1200);await count(a,2);for(const g of ['S400880001','S400880002','S400880003'])await typeScan(a,g);await nG(a,3);
+  /* v10.3 : plus d'accord admin (notion « écart » supprimée) : scannés ≠ comptés → reprendre ou refaire */
+  await a.evaluate(()=>{window.__oldEcart=false});
   await a.click('#b-end');await a.waitForSelector('#clo:not(.hide)');
-  assert.ok(await a.isHidden('#b-clo-force'),'⑯b : pas de validation avec écart');assert.ok(await a.isVisible('#b-clo-adm'));
-  assert.doesNotMatch(await a.textContent('#i-clo'),/validez avec écart/);
+  assert.ok(await a.isHidden('#b-clo-force'));assert.ok(await a.isHidden('#b-clo-adm'));
+  assert.match(await a.textContent('#i-clo'),/3 scannés ≠ 2 comptés/);assert.doesNotMatch(await a.textContent('#i-clo'),/écart/i);
   if(process.env.SHOT)await a.locator('#clo').screenshot({path:process.env.SHOT+'/v88_ecart.png'});
-  await a.click('#b-clo-adm');
-  await adm.waitForSelector('#a-alerts [data-eaok="ZZ-Z01"]',{timeout:20000});
-  assert.match(await adm.textContent('#a-alerts'),/Boxe sans Galia lisible/);
-  await adm.click('#a-alerts [data-eaok="ZZ-Z01"]');
-  await a.waitForSelector('#b-clo-force:not(.hide)',{timeout:20000});
-  await a.click('#b-clo-force');await a.waitForSelector('#pick:not(.hide)');
-  const L=await adm.evaluate(async()=>{const {F,db}=__on.fx(),id=__on.S().adm.on.id;for(let i=0;i<40;i++){const d=(await F.getDoc(F.doc(db,'inv',id,'m','ZZ-Z01'))).data();if(d&&d.st==='ecart')return d;await new Promise(z=>setTimeout(z,250))}return null});
-  assert.equal(L.st,'ecart');assert.equal(L.ea.r,'Boxe sans Galia lisible');assert.equal(L.rf,1);
-  await adm.waitForFunction(()=>/🔄 1/.test(document.getElementById('a-ops').textContent),null,{timeout:20000});
 });
 
 test('⑧ heure du téléphone décalée d\'1 h → corrigée + message ; ⑨ 🐢 téléphone lent ; ⑭ caméra gardée et panneau pris sans appui', async (t) => {

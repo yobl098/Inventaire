@@ -22,7 +22,7 @@ test('écart : nombre compté avant le scan affiché, non modifiable', async (t)
   await count(page,3); await typeScan(page,'S400111111'); await page.click('#b-end');
   assert.match(await page.textContent('#i-clo'),/1 scannés ≠ 3 comptés avant le scan \(2 manquants\)/);
   await page.click('#b-clo-force');
-  const x = await downloadXlsx(page); const m=x.Modules[1]; assert.deepEqual([m[0],m[3],m[4]],['ABL',3,-2]);
+  const x = await downloadXlsx(page); const m=x.Modules[1]; assert.deepEqual([m[0],m[2],m[3]],['ABL',1,3]);/* v10.3 : colonne « Écart » retirée */
 });
 test('« Envoyer le rapport » à la place de « Exporter Excel »', async (t) => {
   const {page} = await app(t); await startInventory(page,{shop:'ABL'});

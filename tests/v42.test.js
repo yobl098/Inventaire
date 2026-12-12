@@ -29,10 +29,10 @@ test('suivi : plan en direct + Excel consolidé depuis la base (noms, statuts, a
   assert.match(await adm.getAttribute('#a-splan [data-m="ZZ-Z04"]','class'),/\bx\b/);
   const x=readXlsx(await downloadTo(adm,'#a-oxls','consolide_en_ligne.xlsx'));
   const v=k=>(x['Synthèse'].find(r=>r[0]===k)||[])[1];
-  assert.equal(v('Source'),'Base en ligne (temps réel)');assert.equal(v('Modules attendus'),3);assert.equal(v('Modules validés sans écart'),2);assert.equal(v('Modules avec écart'),1);
+  assert.equal(v('Source'),'Base en ligne (temps réel)');assert.equal(v('Modules attendus'),3);assert.equal(v('Modules validés'),3);/* v10.3 : « écart » retiré */
   assert.equal(v('Galia scannés'),4);assert.equal(v('Résultat'),'NON VALIDÉ');assert.match(v('Opérateurs'),/User 1 \(Tarik\)/);
   assert.deepEqual(x.Modules[1].slice(0,7),['ZZ-Z01','User 1 (Tarik)','User 1 (Tarik)','validé',2,2,0]);
-  assert.deepEqual(x.Modules[3].slice(0,7),['ZZ-Z03','User 2 (Omar)','User 2 (Omar)','validé avec écart',1,2,-1]);
+  assert.deepEqual(x.Modules[3].slice(0,6),['ZZ-Z03','User 2 (Omar)','User 2 (Omar)','validé (accord admin)',1,2]);/* v10.3 */
   assert.equal(x.Galia.length,5);assert.equal(x.Galia[1][0],'400100001');assert.equal(x.Galia[1][2],'User 1 (Tarik)');
   assert.match(x.Anomalies.map(r=>r.join(' ')).join('\n'),/Écart Module ZZ-Z03 \(User 2 \(Omar\)\) : 1 scannés \/ 2 comptés/);
 });

@@ -16,7 +16,7 @@ test('doublons venant d\'un autre module + écarts répétés → alertes chez l
   assert.match(tx,/🚨 1 alerte/);assert.match(tx,/ZZ-Z02 — 3 boxes déjà dans son propre module ZZ-Z01/);assert.match(tx,/🔓 Libérer ZZ-Z01/);
   // 3 écarts de suite (0 scanné, 3 comptés, 3 doublons)
   for(let i=0;i<3;i++){await a.click('#b-end');await a.waitForSelector('#clo:not(.hide)');await a.click('#b-clo-no')}
-  await adm.waitForFunction(()=>/3 écarts de suite/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
+  await adm.waitForFunction(()=>/3 essais refusés/.test(document.getElementById('a-alerts').textContent),null,{timeout:15000});
   assert.match(await adm.textContent('#a-alerts'),/🚨 2 alertes/);
   if(process.env.SHOT)await adm.locator('#a-alerts').screenshot({path:process.env.SHOT+'/alertes.png'});
   // Voir ses modules

@@ -46,7 +46,7 @@ Format de `hist.json`, du plus ancien au plus récent : `[{"no":"INV-…","d":"0
 | Repère | Valeur |
 |---|---|
 | Objectif équipe | 1,5 s / Galia (`KPI_OBJ`) |
-| Niveaux opérateur | ⭐ Expert < 5 s · ✅ Confirmé 5 à 7 s · 🎓 À former > 7 s |
+| Niveaux opérateur | 💎 Élite < 4 s · ⭐ Expert 4 à 5 s · ✅ Confirmé 5 à 7 s · 🎓 À former > 7 s (v10.3) |
 | Records connus | Découpe 1,32 s (INV-20261204-673), 1,34 s (INV-20261204-HJI) |
 | Fiabilité contrôle | retrouvés ÷ (retrouvés + manquants + en trop) |
 

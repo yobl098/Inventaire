@@ -12,7 +12,7 @@ test('arabe par défaut côté opérateur : accueil, comptage, scan, écart, rap
   await count(page,2);assert.match(await page.textContent('#b-cam'),/شغّل السكان/);assert.match(await page.textContent('#b-end'),/أكّد الموديل/);
   await typeScan(page,'S400111111');assert.match(await page.textContent('#fb'),/✓ مزيان 400111111/);
   await typeScan(page,'S400111111');assert.match(await page.textContent('#fb'),/مكرر: 400111111/);
-  await page.click('#b-end');assert.match(await page.textContent('#i-clo'),/فرق فالموديل GB1-B01: 1 تسكانو ≠ 2 تحسبو \(1 ناقصين\)/);
+  await page.click('#b-end');assert.match(await page.textContent('#i-clo'),/الموديل GB1-B01: 1 تسكانو ≠ 2 تحسبو \(1 ناقصين\)/);
   assert.equal(await page.getAttribute('#plan','dir'),null);
   assert.deepEqual(errors,[]);
 });

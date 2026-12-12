@@ -34,7 +34,7 @@ test('module validé sans écart → module suivant', async (t) => {
 test("écart : on reste sur le module, reprendre ou valider avec écart", async (t) => {
   const {page} = await app(t); await startInventory(page,{shop:'Glaçage',rack:'GB',demi:'GB1'});
   await count(page,3); await typeScan(page,'S400111111'); await validateModule(page);
-  assert.equal(await cur(page),'GB1-B01'); assert.match(await page.textContent('#i-clo'),/Écart/);
+  assert.equal(await cur(page),'GB1-B01'); assert.match(await page.textContent('#i-clo'),/1 scannés ≠ 3/);/* v10.3 : mot « écart » retiré */
   await page.click('#b-clo-redo'); assert.equal(await page.isVisible('#clo'),false);
   await typeScan(page,'S400111112'); await validateModule(page); assert.match(await page.textContent('#i-clo'),/2 scannés ≠ 3/);
   await page.click('#b-clo-force'); assert.equal(await cur(page),'GB1-B02');

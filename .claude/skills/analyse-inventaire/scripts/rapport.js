@@ -40,7 +40,7 @@ const f2 = x => x == null || !isFinite(x) ? '–' : x.toLocaleString('fr-FR', { 
 const nb = x => Math.round(x).toLocaleString('fr-FR').replace(/ /g, ' ');
 const hh = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: opt.tz || 'Africa/Casablanca' }) : '–';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const lv = s => s < APP.KPI_LV[0] ? '⭐ Expert' : s <= APP.KPI_LV[1] ? '✅ Confirmé' : '🎓 À former';
+const lv = s => s < APP.KPI_LV[0] ? '💎 Élite' : s < APP.KPI_LV[1] ? '⭐ Expert' : s <= APP.KPI_LV[2] ? '✅ Confirmé' : '🎓 À former';/* v10.3 */
 const gk = g => String(g || '').replace(/^0+/, '');
 
 // ---- chiffres ----
@@ -132,7 +132,7 @@ function html(R) {
     : `<div><b>${R.ops.length}</b><span>opérateurs</span><br><i style="color:var(--mute)">pas de contrôle qualité</i></div>`;
   // opérateurs : 3 premiers + le plus lent
   const O = R.ops.filter(o => o.s != null), mx = Math.max(...O.map(o => o.s), 1), med = ['🥇', '🥈', '🥉'];
-  const row = (o, i, last) => { const slow = last && O.length > 3; return `<tr><td>${med[i] || i + 1}</td><td><b>${esc(o.nm)}</b></td><td${slow ? ' style="color:var(--wa);font-weight:700"' : ''}>${o.s.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s</td><td><div class="bar"><i style="width:${Math.round(100 * o.s / mx)}%;background:${slow ? 'var(--wa)' : o.s > APP.KPI_LV[1] ? 'var(--ko)' : 'var(--ok)'}"></i></div></td><td>${nb(o.G)}</td><td>${o.ecarts}</td><td>${o.niveau}${slow ? ' · le plus lent' : ''}</td></tr>`; };
+  const row = (o, i, last) => { const slow = last && O.length > 3; return `<tr><td>${med[i] || i + 1}</td><td><b>${esc(o.nm)}</b></td><td${slow ? ' style="color:var(--wa);font-weight:700"' : ''}>${o.s.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s</td><td><div class="bar"><i style="width:${Math.round(100 * o.s / mx)}%;background:${slow ? 'var(--wa)' : o.s > APP.KPI_LV[2] ? 'var(--ko)' : 'var(--ok)'}"></i></div></td><td>${nb(o.G)}</td><td>${o.ecarts}</td><td>${o.niveau}${slow ? ' · le plus lent' : ''}</td></tr>`; };
   const rows = O.length <= 5 ? O.map((o, i) => row(o, i, i === O.length - 1)).join('') : O.slice(0, 3).map((o, i) => row(o, i)).join('') + `<tr><td>…</td><td colspan="6" style="color:var(--mute)">${O.length - 4} autre${O.length - 4 > 1 ? 's' : ''}</td></tr>` + row(O[O.length - 1], O.length - 1, 1);
   // phases : équipe + opérateurs avec un conseil (au plus 2)
   const T = R.phases.equipe, bar = (lb, c) => `<div style="font-size:13px;font-weight:700;margin-top:6px">${esc(lb)} · ${f2(c.tot)} s / Galia</div><div class="st">${APP.PHS.map(p => `<i style="width:${(100 * (c.pg[p[0]] || 0) / (c.tot || 1)).toFixed(1)}%;background:${p[2]}"></i>`).join('')}</div>`;
@@ -180,7 +180,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;b
 <div><b>${nb(R.G)}</b><span>Galia</span><br>${prev && prev.G ? `<i style="color:var(--mute)">${R.G >= prev.G ? '+' : ''}${nb(R.G - prev.G)} vs dernier</i>` : ''}</div>
 ${qcT}</div>${curve(R)}</div>
 <div class="c"><h2>🏆 Opérateurs</h2><table><tr><th>#</th><th>Opérateur</th><th>s / Galia</th><th></th><th>Galia</th><th>Écarts</th><th>Niveau</th></tr>${rows}</table>
-<p class="mu" style="margin:6px 0 0">s / Galia = temps passé dans ses modules ÷ ses Galia · ⭐ &lt; ${APP.KPI_LV[0]} s · ✅ ${APP.KPI_LV[0]} à ${APP.KPI_LV[1]} s · 🎓 &gt; ${APP.KPI_LV[1]} s</p></div>
+<p class="mu" style="margin:6px 0 0">s / Galia = temps passé dans ses modules ÷ ses Galia · 💎 &lt; ${APP.KPI_LV[0]} s · ⭐ ${APP.KPI_LV[0]} à ${APP.KPI_LV[1]} s · ✅ ${APP.KPI_LV[1]} à ${APP.KPI_LV[2]} s · 🎓 &gt; ${APP.KPI_LV[2]} s</p></div>
 ${phases}${pb}${af}
 <div class="ft">Rapport généré par Claude à partir du 🧪 fichier d'analyse · ${esc(R.no)}</div>
 </div></body></html>`;

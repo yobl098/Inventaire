@@ -30,7 +30,7 @@ test('KPI : convergence équipe, niveaux et tendance par opérateur (données in
   const tx=await page.textContent('#a-hres');
   assert.match(tx,/KPI inventaire · 2 inventaires/);assert.match(tx,/par Galia \/ opérateur/);
   const rows=await page.$$eval('#a-hres tr[data-hop]',r=>r.map(x=>x.textContent.replace(/\s+/g,' ')));
-  assert.equal(rows.length,2);assert.match(rows[0],/^\s*Rapide\s*3,0/);assert.match(rows[0],/120\s*2 inv/);assert.match(rows[0],/⭐/);
+  assert.equal(rows.length,2);assert.match(rows[0],/^\s*Rapide\s*3,0/);assert.match(rows[0],/120\s*2 inv/);assert.match(rows[0],/💎/);/* v10.3 : 3,0 s = Élite */
   assert.match(rows[1],/Lent\s*7,0/);assert.match(rows[1],/▼ 8,0→6,0/);assert.match(rows[1],/✅/);
   assert.match(tx,/Nouveau : pas assez de données/);
   assert.ok(await page.isVisible('#a-hres tr.hdet svg'));assert.match(await page.textContent('#a-hres tr.hdet'),/seuil Expert 5,0 s/);
