@@ -18,6 +18,11 @@
 
 - Règles Firebase : inchangées, rien à recoller.
 
+## 1 bis. Excel du bureau (hors app)
+
+- **Statut_Galia_v6.xlsx** livré le 12/12 (à partir de son `Statut_Galia_v5_test.xlsx`, Power Query conservé) : Statut avec les 4 défauts + Introuvable, Action corrective, Corrigé ? (☑ + date) ; feuilles **Écarts PN** (PN × SL, SFIN seulement, PN sans zéros en tête), **Fiabilité** (net %, fiabilité %, Qté + / −, prochain inventaire), **Dashboard** ; SAP = MB52 collé en A:F. Script de construction gardé dans le scratchpad de la session (pas dans le dépôt : données de l'entreprise).
+- Résultat 12/12 : 7 810 Galia, 97,1 % OK, 226 HU NOK (dont 187 « Non booké » = HU absents du WMS) ; fiabilité PR20 81,5 %, PR30 31,4 % (à vérifier : SAP négatifs, articles SFIN jamais scannés).
+
 ## 2. Inventaires du 11/12 et du 12/12
 
 - **Général INV-20261212-1124** (12/12) : 548 modules, 7 810 Galia, données complètes ; contrôle qualité impossible (bug v8.15 corrigé en v9.9), stocks non validés définitivement.
