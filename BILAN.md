@@ -1,4 +1,4 @@
-# Bilan de reprise — 11/12/2026 (fin de la session v9.8)
+# Bilan de reprise — 12/12/2026 (session v9.9)
 
 > **À lire au début d'une nouvelle discussion avec Claude.** Il complète `CLAUDE.md`, qui reste la référence (fonctionnement de l'app, règles, historique).
 >
@@ -7,17 +7,21 @@
 
 ## 1. État des versions
 
-| Version | Contenu (résumé) | État au 11/12 au soir |
+| Version | Contenu (résumé) | État au 12/12 |
 |---|---|---|
 | v9.6 | Stabilité, blocage au rechargement, TV iPad | ✅ fusionnée dans `main` |
 | v9.7 | Critère « contrôle trop rapide » retiré · libération d'un module sans scans fantômes (cas AH1-H04) · notes CLAUDE.md sur la chaîne SAP | inclus dans la v9.8 (demande v9.7 fermée) |
-| **v9.8** | v9.7 + 📈 Fiabilité du stock (admin, téléphone seulement, prochain inventaire complet par SL) | ⏳ **demande de fusion ouverte** |
+| v9.8 | v9.7 + 📈 Fiabilité du stock (admin, téléphone seulement, prochain inventaire complet par SL) | ✅ fusionnée dans `main` (12/12) |
+| **v9.9** | 🚨 contrôle qualité invisible en inventaire général (incident du 12/12, INV-20261212-1124 : 0 / 29 contrôles, validation finale impossible) corrigé + ⏭ secours admin « Valider sans les contrôles restants » | ⏳ **demande de fusion ouverte** |
 
-**👉 Action de Younes :** https://github.com/yobl098/Inventaire/pulls → ouvrir « v9.8 » → « Merge pull request » → « Confirm merge » (pas pendant un inventaire en cours ; au moins 2 jours avant l'inventaire général). Puis vérifier la pastille **v9.8 · 11/12/2026** sur l'iPhone.
+**👉 Action de Younes :** https://github.com/yobl098/Inventaire/pulls → ouvrir « v9.9 » → « Merge pull request » → « Confirm merge » (pas pendant un inventaire en cours ; **avant le prochain inventaire général**). Puis vérifier la pastille **v9.9 · 12/12/2026** sur l'iPhone.
 
 - Règles Firebase : inchangées, rien à recoller.
 
-## 2. Inventaires du 11/12
+## 2. Inventaires du 11/12 et du 12/12
+
+- **Général INV-20261212-1124** (12/12) : 548 modules, 7 810 Galia, données complètes ; contrôle qualité impossible (bug v8.15 corrigé en v9.9), stocks non validés définitivement.
+
 
 | Inventaire | Résultat | À retenir |
 |---|---|---|
