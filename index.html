@@ -278,7 +278,7 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v10.0 · 12/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Inventaire Galia <span class="ver" id="ver">v10.1 · 12/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -1745,9 +1745,9 @@ const QCR={ea:'⚠️ écart autorisé',ec:'⚠️ écart',dg:'📍 dérogation'
 const qcHash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%10000/100};
 const qcF1=v=>String(Math.round(v*10)/10).replace('.',',');
 const qcStk=sh=>qcVal().filter(x=>!sh||modSh(x.id)===sh);
-function qcPickMods(sh,p,I){I=I||INVD||{};const V=qcStk(sh),dg=I.dgl||{},T=S.adm&&S.adm.on?GTM[S.adm.on.id]:null;if(!p||!V.length)return [];
-  const sp=V.map(x=>{const a=modAct(x,T);return a>0&&x.n>=5?a/1000/x.n:null}),ok=sp.filter(v=>v!=null).sort((a,b)=>a-b),med=ok.length?ok[ok.length>>1]:0;
-  const O={ea:0,ec:1,dg:2,xd:3,fast:4,rnd:5},L=V.map((x,i)=>({id:x.id,x,r:x.ea?'ea':x.st==='ecart'?'ec':dg[x.id]?'dg':x.rf?'xd':med&&sp[i]!=null&&sp[i]<med*.5?'fast':'rnd',h:qcHash((I.no||'')+x.id)}));
+function qcPickMods(sh,p,I){I=I||INVD||{};const V=qcStk(sh),dg=I.dgl||{};if(!p||!V.length)return [];
+  /* v10.1 : critère « ⚡ trop vite » (module < 50 % du temps médian) retiré du choix des modules (Younes, 12/12/2026) ; QCR.fast gardé pour les anciens inventaires */
+  const O={ea:0,ec:1,dg:2,xd:3,rnd:5},L=V.map((x,i)=>({id:x.id,x,r:x.ea?'ea':x.st==='ecart'?'ec':dg[x.id]?'dg':x.rf?'xd':'rnd',h:qcHash((I.no||'')+x.id)}));
   L.sort((a,b)=>O[a.r]-O[b.r]||a.h-b.h);return L.slice(0,qcNb(p,V.length))}
 function qcCands(mods){const U=new Map(),T=S.adm&&S.adm.on?GTM[S.adm.on.id]:null,own=new Set(mods);
   for(const x of ML||[]){if(!x.uid)continue;const o=U.get(x.uid)||{uid:x.uid,nm:x.nm&&x.nm!==x.op?x.nm:(x.op||'?'),n:0,G:0,a:0,ec:0,busy:0,mine:0};U.set(x.uid,o);
