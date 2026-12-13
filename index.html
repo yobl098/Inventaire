@@ -329,7 +329,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v10.6 · 13/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v10.7 · 13/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -1456,7 +1456,7 @@ function histOne(d,M){const T=GTM[d.id];const sh=(d.shops||[]).join(' + ')||'?',
   const t0=Math.min(...M.map(x=>tms(x.t0)).filter(Boolean)),t1=Math.max(...L.map(x=>tms(x.t1)).filter(Boolean)),du=isFinite(t0)&&isFinite(t1)&&t1>t0?t1-t0:0;
   const g=L.reduce((a,x)=>a+(x.n||0),0),ec=L.filter(x=>x.st==='ecart').length,ok=L.filter(x=>x.st==='ok').length,ops=new Map();
   for(const x of M){const k=x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:(x.op||x.nm||'?');const o=ops.get(k)||{op:k,nm:x.nm||x.op||'?',m:0,g:0,ec:0,d:0};if(x.st!=='encours'){o.m++;o.g+=x.n||0;if(x.st==='ecart')o.ec++;const dd=tms(x.t1)-tms(x.t0);if(dd>0&&dd<3*3600e3)o.d+=modAct(x,T)}ops.set(k,o)}
-  const ct=tms(d.ct)||t0||0,closed=d.open===false,val=closed&&ok===exp&&!ec;
+  const ct=(d.ct&&d.ct.__t)||tms(d.ct)||(isFinite(t0)?t0:0)/* v10.7 : date gardée sur le téléphone ({__t}) relue : plus de « Invalid Date », non commencés bien masqués */,closed=d.open===false,val=closed&&ok===exp&&!ec;
   return {id:d.id,no:d.no||d.id.slice(0,16),dt:d.dt||'',ct,rq:rqGet(d),cl0:closed,sh,mode:d.mode||'',cb:d.cb||'',exp,done:L.length,ok,ec,enc:M.filter(x=>x.st==='encours').length,g,du,da:du?Math.min(du,teamAct(L,T)):0,gt:!!T,t0:isFinite(t0)?t0:0,gm:du?g/(du/60e3):0,sgo:(()=>{let sd=0,sg=0;for(const o of ops.values()){if(o.d){sd+=o.d;sg+=o.g}}return sg?sd/1000/sg:null})(),ops:[...ops.values()].sort((a,b)=>b.g-a.g),closed,val}}
 async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').disabled=true;E.innerHTML='<p class="hint">⏳ Lecture de l\'historique…</p>';
   try{const {F,db}=FX,docs=await invList(),R=[];/* v7.24 : liste gardée sur l'appareil */
@@ -1466,7 +1466,9 @@ async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').di
         return within(F.getDocs(F.collection(db,'inv',d.id,'m')),30000).then(r=>{const m=r.docs.map(x=>({id:x.id,...flat(x.data())}));if(c)HC[d.id]={c,m};return m})}));
       for(const d of part){await gtLoad(d.id);if(d.rq&&!RQL[d.id])await rqSave(d.id,d.rq,false);else if(!rqGet(d)&&d.open===false){try{const C=await kvGet('g:'+d.id);if(C&&C.d){const r=rqOf(Object.values(C.d).map(v=>kvDec(v)));if(r){await rqSave(d.id,r,true);d.rq=r}}}catch(e){}}}part.forEach((d,j)=>{HM[d.id]={d,M:ms[j]};R.push(histOne(d,ms[j]))});E.innerHTML=`<p class="hint">⏳ ${R.length} / ${docs.length} inventaires lus…</p>`}
     {const keep={};for(const d of docs)if(HC[d.id])keep[d.id]=HC[d.id];try{localStorage.setItem('inv_hc',JSON.stringify(keep))}catch(e){try{localStorage.removeItem('inv_hc')}catch(_){}}}window.__hcHit=hn;
-    HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist();drawModHist();rkShow()}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
+    HIST=R.sort((a,b)=>(b.t0||b.ct)-(a.t0||a.ct));HSEL=null;drawHist();drawModHist();rkShow();
+    /* v10.7 : 📷 % QR de l'historique calculé tout seul (une fois, accord de Younes 13/12/2026), jamais pendant un inventaire en cours (moins de 24 h) */
+    if(!HRQA&&!docs.some(d=>d.open&&Date.now()-((d.ct&&d.ct.__t)||tms(d.ct)||0)<864e5)&&HIST.some(h=>h.cl0&&h.g>0&&!h.rq)){HRQA=1;setTimeout(()=>histRq(1),300)}}catch(e){E.innerHTML=`<p style="color:var(--ko);font-weight:700">Historique indisponible : ${esc(e.message||e)}</p>`}finally{$('a-hload').disabled=false}}
 /* v8.9 ⑩ panneaux à réimprimer + ⑱ historique par module (validés par Younes, 07/12/2026) : calculés à partir de l'historique déjà chargé (inventaires, verrous, copies des Galia), aucune lecture en plus.
    ⑩ dérogations par module sur les 5 derniers inventaires du stock (🔴 4-5 · 🟠 3 · 🟡 2), à réimprimer dès 3, ✅ Reposé (inv_rpos) jusqu'à une nouvelle dérogation, 🖨️ panneaux A5 (nom + QR)
    ⑱ carte des modules colorée par le s / Galia moyen (temps actif) des 5 derniers inventaires, top 3 à voir, détail jour par jour et conclusion module / personne */
@@ -1634,7 +1636,7 @@ async function openHere(id){if(!isAdm())return;HOPEN={id,ok:false,m:'⏳ Ouvertu
     HOPEN={id,ok:true,m:`✓ ${S.adm.i} est ouvert sur ce téléphone : Statut, Suivi live, Clôturer, Excel et fichier d'analyse sont en haut de l'écran admin.`};drawAdm();watchAdm();drawHist();scrollTo(0,0)}
   catch(e){HOPEN={id,ok:false,m:netErr(e)?'Pas de réseau : ouverture impossible.':'Ouverture impossible : '+(e.message||e)};drawHist()}}
 window.__admFromInv=admFromInv;window.__openHere=openHere;
-const hZero=h=>!h.done&&!h.g&&!h.enc&&(h.closed||!h.ct||Date.now()-h.ct>864e5);/* v10.6 : inventaire non commencé, clôturé ou publié depuis plus de 24 h (un inventaire qu'on vient de publier reste visible) */
+const hZero=h=>!h.done&&!h.g&&(h.closed||!h.ct||Date.now()-h.ct>864e5);/* v10.7 : aussi quand un module a été ouvert sans aucun Galia (👥 1, 0 Galia) *//* v10.6 : inventaire non commencé, clôturé ou publié depuis plus de 24 h (un inventaire qu'on vient de publier reste visible) */
 /* v10.6 : 🗑 supprimer un inventaire non commencé (choix 1B de Younes) : inventaire + présences / journaux / résumé du plan (aucun Galia) */
 async function histDel(id){const h=(HIST||[]).find(x=>x.id===id);if(!h||!hZero(h))return;if(S.adm.on&&S.adm.on.id===id){alert('Cet inventaire est ouvert sur ce téléphone : quittez-le d\'abord.');return}
   if(!confirm(`Supprimer définitivement ${h.no} (${h.sh}, 0 Galia) de Firebase ?`))return;const {F,db}=FX;
@@ -1643,8 +1645,8 @@ async function histDel(id){const h=(HIST||[]).find(x=>x.id===id);if(!h||!hZero(h
     try{const C=await kvGet('invl');if(C&&C.d){delete C.d[id];await kvSet('invl',C)}}catch(e){}
     HIST=HIST.filter(x=>x.id!==id);delete HM[id];drawHist()}catch(e){alert('Suppression impossible : '+(e.message||e))}}
 /* v10.6 : 📷 calcul UNIQUE du % QR des anciens inventaires (choix 2B) : Galia relus une fois, résultat gardé (téléphone + inventaire) ; arrêt si le quota de lectures du jour passerait 60 % */
-let HRQ=0;async function histRq(){if(HRQ||!HIST)return;const L=HIST.filter(h=>h.cl0&&h.g>0&&!h.rq),G=L.reduce((a,h)=>a+h.g,0);if(!L.length)return;
-  if(!confirm(`Calculer le % QR de ${L.length} inventaire${L.length>1?'s':''} ?\n≈ ${G.toLocaleString('fr-FR')} lectures Firebase, UNE seule fois (résultat gardé sur ce téléphone et dans chaque inventaire).`))return;
+let HRQ=0,HRQA=0;async function histRq(auto){if(HRQ||!HIST)return;const L=HIST.filter(h=>h.cl0&&h.g>0&&!h.rq),G=L.reduce((a,h)=>a+h.g,0);if(!L.length)return;
+  if(!auto&&!confirm(`Calculer le % QR de ${L.length} inventaire${L.length>1?'s':''} ?\n≈ ${G.toLocaleString('fr-FR')} lectures Firebase, UNE seule fois (résultat gardé sur ce téléphone et dans chaque inventaire).`))return;
   HRQ=1;const I=()=>$('a-hrqi');let k=0,stop='';
   try{for(const h of L){const T=fqDayTot(),used=T?T.r:FQL.r;if(used+h.g>FBQ.r*.6){stop=`⏸ Arrêté pour aujourd'hui (quota du jour : ${Math.round(used/FBQ.r*100)} %). Reprenez demain : seuls les inventaires restants seront lus.`;break}
       if(I())I().textContent=`⏳ ${k+1} / ${L.length} · ${h.no}…`;const r=await colSync(h.id,'g'),q=rqOf(r.docs.map(x=>x.data()));if(q)await rqSave(h.id,q,true);k++}}

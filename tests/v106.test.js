@@ -7,8 +7,8 @@ before(emuUp,{timeout:90000});after(emuDown);
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, cache, colonne Excel, objectif 95 %', () => {
-  assert.match(H,/<span class="ver" id="ver">v10\.6 · 13\/12\/2026<\/span>/);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.6/);
+  assert.match(H,/<span class="ver" id="ver">v10\.\d · \d\d\/12\/2026<\/span>/);/* v10.7 : version suivante */
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.\d/);
   assert.match(H,/'% lus en QR':h\.rq\?h\.rq\.p:''/);assert.match(H,/const RQ_OBJ=95,RQ_LO=85/);assert.match(H,/<th>Statut<br>📷 QR<\/th>/);
 });
 
@@ -52,8 +52,7 @@ test('clôture → % QR gardé (téléphone + Firebase) ; non commencé masqué 
   // ancien inventaire jamais calculé → bouton 📷 → calculé une fois
   await adm.evaluate(i=>window.__rq.forget(i),id);
   await adm.evaluate(()=>document.getElementById('a-hload').click());
-  await adm.waitForSelector('#a-hrq',{timeout:30000});assert.match(await adm.textContent('#a-hrq'),/1 inventaire \(≈ 2 lectures, une seule fois\)/);
-  await adm.click('#a-hrq');
+  /* v10.7 : calcul lancé tout seul (plus besoin du bouton) */
   await adm.waitForFunction(()=>/c'est gardé/.test((document.getElementById('a-hrqi')||{}).textContent||''),null,{timeout:30000}).catch(()=>{});
   await adm.waitForFunction(i=>!!window.__rq.get(i),id,{timeout:20000});
   assert.equal(await adm.locator('#a-hrq').count(),0,'bouton disparu : plus rien à calculer');
