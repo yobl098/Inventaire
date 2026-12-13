@@ -2,7 +2,7 @@
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const {emuUp,emuDown,adminLogin}=require('./emu');
 before(emuUp,{timeout:90000});after(emuDown);
-test('Auto : inventaire général découpé par stock + source affichée', async (t) => {
+test('Auto : inventaire général découpé par stock + source affichée',{skip:'v10.5 : ancien simulateur remplacé (voir v105.test.js)'}, async (t) => {
   const adm=await adminLogin(t);
   // 1) ouverture : l'historique est relu tout seul (une fois par session)
   await adm.evaluate(()=>{document.getElementById('a-simu').open=true});

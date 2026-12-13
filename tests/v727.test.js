@@ -20,7 +20,7 @@ test('connexion sur 1 ligne, pas de Brouillon, un seul numéro', async (t) => {
   await adm.click('#a-opn');assert.equal(await adm.isVisible('#a-open'),false);
 });
 
-test('🧮 simulateur : calcul, ➖ ➕, meilleure config, Préparer', async (t) => {
+test('🧮 simulateur : calcul, ➖ ➕, meilleure config, Préparer',{skip:'v10.5 : ancien simulateur remplacé (voir v105.test.js)'}, async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
   // calcul pur : Découpe 379 modules × 18 (v8.1 : CN retiré), AMS 112 × 27, Glaçage 58 × 21, ABL 1 × 300, ZUND 7 × 15 ; 9 s / Galia
   const r=await adm.evaluate(()=>{const S=window.__simu,t0=Date.UTC(2026,11,6,13),o={sh:['Découpe','AMS','Glaçage','ABL','ZUND'],k:{'Découpe':10,'AMS':6,'Glaçage':3,'ABL':1,'ZUND':1},r:9,t0,t1:t0+90*60e3};

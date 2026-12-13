@@ -7,10 +7,8 @@ before(emuUp,{timeout:90000});after(emuDown);
 test('🔁 Comme hier + ⏱ durée du simulateur', async (t) => {
   const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());
   assert.ok(await adm.isHidden('#a-hier'),'rien à reprendre au début');
-  // ③ simulateur → Durée (105 min = 100 min arrondi au 1/4 h)
-  await adm.evaluate(()=>{window.__suBest={res:{L:[{s:'ABL',k:1,d:100*60e3}]}};const b=document.createElement('button');b.dataset.prep='ABL';b.id='tprep';document.getElementById('su-prop').appendChild(b)});
-  await adm.click('#a-mode [data-v="libre"]');await adm.evaluate(()=>document.getElementById('tprep').click());
-  assert.equal(await adm.inputValue('#a-dur'),'105');assert.ok(await adm.isVisible('#a-dur'),'mode Durée');
+  // v10.5 : le nouveau simulateur ne prépare plus l'inventaire (ancien lien « 🆕 Préparer » retiré) → mode Durée choisi à la main
+  await adm.click('#a-mode [data-v="libre"]');await adm.evaluate(()=>window.__objm('d'));assert.ok(await adm.isVisible('#a-dur'),'mode Durée');
   await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');
   await adm.selectOption('#a-dur','90');await publish(adm);
   await adm.click('#a-new');
