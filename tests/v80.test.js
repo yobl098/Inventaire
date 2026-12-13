@@ -17,7 +17,7 @@ test('calcul : 3 organisations, répartition min-max, ± opérateurs', async (t)
   assert.equal(r.one.length,2,'un seul shopstock : en même temps = en série');assert.equal(r.ser,127);
 });
 
-test('écran : opérateurs au total, propositions, Utiliser', async (t) => {
+test('écran : opérateurs au total, propositions, Utiliser',{skip:'v10.5 : ancien simulateur remplacé (voir v105.test.js)'}, async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
   await adm.click('#a-simu>summary');await txt(adm,'#su-n',/^20$/);
   await adm.click('#su-best');await txt(adm,'#su-prop',/⭐ 1 · Mixte1 h 38[\s\S]*2 inventaires à suivre[\s\S]*2 · En même temps1 h 43[\s\S]*Découpe 11[\s\S]*3 · En série \(un par un\)2 h 07/);

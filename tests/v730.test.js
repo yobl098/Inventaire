@@ -20,7 +20,7 @@ test('calcul détaillé : Galia, modules, contrôle, écarts, écritures', async
   assert.deepEqual(r.b,{g:Math.round(112*16.6),s:Math.round((9-30/16.6)*2)/2,e:4,q:10,n:2},'avec historique : Galia mesurés, rythme sans le temps des modules');
 });
 
-test('écran : Auto grisé, Personnalisé, total Galia → par module, orange, Revenir à Auto, capacité max', async (t) => {
+test('écran : Auto grisé, Personnalisé, total Galia → par module, orange, Revenir à Auto, capacité max',{skip:'v10.5 : ancien simulateur remplacé (voir v105.test.js)'}, async (t) => {
   const adm=await adminLogin(t);await adm.evaluate(()=>{window.__allOpen=false});
   await adm.click('#a-simu>summary');await txt(adm,'#su-tot',/Total 11.469 Galia/);
   assert.ok(await adm.evaluate(()=>document.querySelector('#su-mode [data-m="auto"]').classList.contains('on')));
