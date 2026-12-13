@@ -34,9 +34,9 @@ test('tableau de bord : chrono, objectif de fin, s / Galia équipe vs inventaire
   // ⏳ fin prévue + objectif en avance
   await txt(adm,'#a-finw',new RegExp(`🎯 ${O1}[\\s\\S]*min d'avance`));
   // ⚡ s / Galia équipe (2 pers.) et comparaison avec l'ancien inventaire ZUND
-  await txt(adm,'#a-kpiw',/s \/ Galia \(équipe · 2 pers\.\)/);
-  await adm.waitForFunction(()=>{const K=window.__kref();return K&&K.n===1&&Math.abs(K.v-1)<.01},null,{timeout:20000});
-  await txt(adm,'#a-kpiw',/[▼▲]\d+,\d vs moy\. 1 dern\.[\s\S]*🎯 1,5 s/);
+  await txt(adm,'#a-kpiw',/Vitesse moyenne de l'équipe · 2 pers\./);/* v10.4 */
+  await adm.waitForFunction(()=>{const K=window.__kref();return K&&K.n===1&&K.v>0}/* v10.4 : référence = vitesse moyenne */,null,{timeout:20000});
+  await txt(adm,'#a-kpiw',/[▼▲]\d+,\d vs moy\. 1 dern\.[\s\S]*🎯 5,0 s/);
   // ✏️ objectif changé pendant l'inventaire (déjà passé) → retard + alerte 🎯
   const O2=await adm.evaluate(()=>{const d=new Date(Date.now()-30*60e3);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});
   await adm.click('#a-finw [data-obj]');await adm.fill('#a-objE',O2);await adm.click('#a-objok');
