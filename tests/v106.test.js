@@ -9,7 +9,7 @@ const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 test('pastille, cache, colonne Excel, objectif 95 %', () => {
   assert.match(H,/<span class="ver" id="ver">v10\.6 · 13\/12\/2026<\/span>/);
   assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.6/);
-  assert.match(H,/'% lus en QR':h\.rq\?h\.rq\.p:''/);assert.match(H,/const RQ_OBJ=95,RQ_LO=85/);assert.match(H,/<th>📷 QR<\/th>/);
+  assert.match(H,/'% lus en QR':h\.rq\?h\.rq\.p:''/);assert.match(H,/const RQ_OBJ=95,RQ_LO=85/);assert.match(H,/<th>Statut<br>📷 QR<\/th>/);
 });
 
 test('calcul du % QR et couleurs', async (t) => {
@@ -39,7 +39,7 @@ test('clôture → % QR gardé (téléphone + Firebase) ; non commencé masqué 
   await adm.evaluate(()=>{window.__ck.page('hist');const h=document.getElementById('a-hist');h.classList.remove('hide');h.open=true;document.getElementById('a-hload').click()});
   await adm.waitForSelector('#a-hres table',{timeout:30000});
   await adm.waitForSelector('#a-hres details.hz',{timeout:10000});
-  const tab=await adm.textContent('#a-hres table');assert.match(tab,/📷 QR/);
+  const tab=await adm.textContent('#a-hres table');assert.match(tab,/Statut📷 QR/);
   const no2=await adm.evaluate(i=>window.__on.S().adm.on.id,id2);
   assert.match(await adm.textContent('#a-hres details.hz'),/1 inventaire non commencé/);
   await adm.evaluate(()=>document.querySelector('#a-hres details.hz').open=true);
