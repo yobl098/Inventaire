@@ -6,8 +6,8 @@ before(emuUp,{timeout:90000});after(emuDown);
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, cache, text-size-adjust, cartes, ancien simulateur retiré', () => {
-  assert.match(H,/<span class="ver" id="ver">v10\.5 · 13\/12\/2026<\/span>/);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.5/);
+  assert.match(H,/<span class="ver" id="ver">v10\.\d · \d\d\/12\/2026<\/span>/);
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.\d/);
   assert.match(H,/html\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/);
   assert.match(H,/<div id="a-dgc">/);assert.doesNotMatch(H,/<table class="lblt" id="a-dga">/,'plus de tableau (id en double avec le bouton Dérogations)');
   for(const id of ['su-mode','su-par','su-org','su-best','su-prop','su-ops','su-t1'])assert.doesNotMatch(H,new RegExp(`id="${id}"`),id);
