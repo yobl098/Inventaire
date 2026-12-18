@@ -177,7 +177,7 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .plan .pz.bot{align-items:stretch}.plan .pv.bot .cols{flex:1}.plan .pv.bot .col small{margin-top:auto}.plan .pv.bot h4{margin:4px 0 0}
 .plan .pz.dn{align-items:stretch}.plan .pz.dn .cols{flex:1}.plan .pz.dn .col small{margin-bottom:auto}
 .plan .pv.ph{align-self:stretch;justify-content:center;border:2.5px dashed #94a3b8;border-radius:10px;color:var(--mute);font-weight:800;font-size:calc(12px*var(--z));text-align:center;line-height:1.25;background:repeating-linear-gradient(45deg,light-dark(#f1f5f9,#1d1d1d) 0 6px,transparent 6px 12px);cursor:default}.plan .pv.ph b{display:block}
-.plan .pz.abl{display:flex;flex-direction:column;align-items:flex-start;width:max-content}.plan .abf{margin-bottom:calc(8px*var(--z))}.plan .abf h4{display:inline-block}.plan .abt{display:flex;flex-wrap:wrap;gap:4px;max-width:calc(290px*var(--z))}.plan .m.pn{width:auto;min-width:calc(78px*var(--z));padding:0 calc(5px*var(--z));box-sizing:border-box;border-left:calc(6px*var(--z)) solid var(--fc)}
+.plan .pz.abl{display:flex;flex-direction:column;align-items:flex-start;width:max-content}.plan .pz.abl h4{display:inline-block}.plan .g4{display:grid;grid-template-columns:repeat(4,auto);gap:calc(4px*var(--z))}/* v10.8 : rack ABL 4 × 4 */
 .plan .box{border:3px solid var(--ink);border-radius:6px;padding:calc(12px*var(--z)) calc(14px*var(--z))}
 .plan .lgrid{display:grid;grid-template-columns:max-content max-content;width:max-content}
 .plan .zone-l{padding:calc(12px*var(--z)) calc(14px*var(--z));border-color:var(--ink);border-style:solid;border-width:0}
@@ -329,7 +329,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v10.7 · 13/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v10.8 · 18/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -375,7 +375,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
     <div class="stp"><i>2</i><span id="a-listh">Périmètre</span></div>
     <div id="a-opw"><label for="a-op">Opérateur</label><input type="text" id="a-op" placeholder="Nom de l'opérateur" style="margin-bottom:10px"></div>
     <div class="row" id="a-scope"><div><label for="a-rk">Rack</label><select id="a-rk"></select></div><div><label for="a-dr">Demi-rack</label><select id="a-dr"></select></div><div><label for="a-md">Module</label><select id="a-md"></select></div></div>
-    <div class="lrow"><details id="a-planw" class="hide"><summary class="lays">🗺️ Layout ▸ <span id="a-n"></span></summary><div id="a-pplant" class="hide"></div><div id="a-mplan"><div class="pbar"><b>Plan</b><button id="apz-out" aria-label="Dézoomer">➖</button><button id="apz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="a-plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#9fc5e8"></i>déjà affecté</span><span><i style="background:#e9e7df"></i>libre</span></div><button id="a-ablp" class="hide" style="margin-top:6px">🖨️ Imprimer les panneaux PN ABL (A5)</button></div></details>
+    <div class="lrow"><details id="a-planw" class="hide"><summary class="lays">🗺️ Layout ▸ <span id="a-n"></span></summary><div id="a-pplant" class="hide"></div><div id="a-mplan"><div class="pbar"><b>Plan</b><button id="apz-out" aria-label="Dézoomer">➖</button><button id="apz-in" aria-label="Zoomer">➕</button></div><div class="plan" id="a-plan"></div><div class="plg"><span><i style="background:#f6c400"></i>sélectionné</span><span><i style="background:#9fc5e8"></i>déjà affecté</span><span><i style="background:#e9e7df"></i>libre</span></div><button id="a-ablp" class="hide" style="margin-top:6px">🖨️ Imprimer les 16 panneaux ABL (A5)</button></div></details>
     <button class="pri" id="a-add">➕ Affecter à cet opérateur</button></div>
     <p class="hint" id="a-err" style="font-weight:700"></p>
     <div id="a-list"></div><p class="hint hide" id="a-empty">Aucun module ajouté pour l'instant.</p>
@@ -686,8 +686,10 @@ const SH={'Glaçage':{GA:[4,0],GB:[5,5],GC:[5,5],GD:[5,5],GE:[6,6],GF:[6,6]},'ZU
 const pad2=n=>String(n).padStart(2,'0');
 /* v8.10 : ABL = 1 module par PN (demande de Younes), groupés en 3 familles (couleurs de son tableau) ; window.__abl1 = ancien module unique « ABL » (anciens tests) */
 const ABLF={'Jaune':['292185302','292185503','292185602','292185703','292185802','292185903','292186002','292186203','292186602','292186702','365377502','365377602','365377902','365378002'],'Grise':['417335104ABL','417335204ABL'],'Bleue':['91D2537408X08ABL','91D2537407X07ABL']},
-  ABLC={'Jaune':'#FFD966','Grise':'#C8C8C8','Bleue':'#9DB8E3'},ABLE={'Jaune':'🟨','Grise':'⬜','Bleue':'🟦'},abl1=()=>!!window.__abl1;
-function allMods(shop){if(shop==='ABL'){if(abl1())return [{rk:'ABL',dr:'ABL',id:'ABL'}];const o=[];for(const f in ABLF)for(const id of ABLF[f])o.push({rk:f,dr:f,id});return o}const R=SH[shop]||{},out=[];
+  abl1=()=>!!window.__abl1;
+/* v10.8 : ABL = 1 rack 4 × 4 = 16 modules BL1-L01 → BL1-L16 (demande de Younes, 18/12/2026, choix A : en lignes, haut gauche → droite) ; ABLF (PN) gardé seulement pour lire les anciens inventaires */
+const ABLN=4,ABLM=Array.from({length:ABLN*ABLN},(_,i)=>'BL1-L'+pad2(i+1)),ABLO=new Set(['ABL',...Object.values(ABLF).flat()]);
+function allMods(shop){if(shop==='ABL'){if(abl1())return [{rk:'ABL',dr:'ABL',id:'ABL'}];return ABLM.map(id=>({rk:'BL',dr:'BL1',id}))}const R=SH[shop]||{},out=[];
   for(const rk in R){if(rk==='ZZ'){for(let n=1;n<=R[rk][0];n++)out.push({rk,dr:'ZZ',id:'ZZ-Z'+pad2(n)});continue}
     R[rk].forEach((c,i)=>{const dr=rk+(i+1);for(let n=1;n<=c;n++)out.push({rk,dr,id:`${dr}-${rk[1]}${pad2(n)}`})})}return out}
 /* ---- v3.1 : plan interactif des shopstocks (selection au toucher, zoom) ---- */
@@ -697,8 +699,8 @@ const GZ_O={GD:1,GC:1,GB:1,GA:1};
 const LAY={'Glaçage':{v:['GF','GE','GD','GC','GB','GA'],o:GZ_O,x:['ZZ'],pre:1,bot:1,desc:1,sr:1},'ZUND':{v:['ZZ'],o:GZ_O,x:['GF','GE','GD','GC','GB','GA'],bot:1,desc:1,sr:1},'Découpe':{v:Object.keys(SH['Découpe']),desc:1,dn:1,phr:1/* v8.1 : plan tourné de 180° : CA1 à l'extrême gauche → CM, puis places vides CN et CO1 à droite ; 01 en bas (colonnes calées en bas) */,ph:[['CN','pas<br>encore<br>construit',1],['CO1','futur<br>demi-<br>rack',.55]]}/* v5.5 : CN à gauche → CA à droite, demi-rack 2 à gauche, 1 à droite */,'AMS':{L:{tr:[['AL',[2,1]],['AK',[2,1]],['AJ',[2,1]],['AI',[2,1]]],bl:[['AD',[2,1]],['AC',[2,1]],['AB',[2,1]],['AA',[2,1]]],br:[['AH',[2,1]],['AG',[2,1]],['AF',[2,1]],['AE',[2,1]]]},sh:['AL','AK','AJ','AI']}};
 function rackMods(r){return allMods(Object.keys(SH).find(s=>SH[s][r])).filter(m=>m.rk===r)}
 function planHTML(shop,cls){if(!shop)return '';if(shop==='ABL'){if(abl1())return `<div class="pz box"><div class="m big ${cls('ABL')}" data-m="ABL">ABL</div></div>`;
-    /* v8.10 : familles de PN ; toucher le titre = toute la famille, toucher un PN = ce module */
-    return `<div class="pz box abl">${Object.keys(ABLF).map(f=>`<div class="abf"><h4 data-r="${f}" style="background:${ABLC[f]};color:#141414">${ABLE[f]} Famille ${f.toLowerCase()} · ${ABLF[f].length}</h4><div class="abt">${ABLF[f].map(id=>`<div class="m pn ${cls(id)}" data-m="${id}" style="--fc:${ABLC[f]}">${id}</div>`).join('')}</div></div>`).join('')}</div>`}
+    /* v10.8 : rack 4 × 4 ; toucher le titre = tout le rack, toucher une case = ce module */
+    return `<div class="pz box abl"><h4 data-r="BL">BL · ABL</h4><div class="g4">${ABLM.map(id=>`<div class="m ${cls(id)}" data-m="${id}">${id.slice(-3)}</div>`).join('')}</div></div>`}
   const L=LAY[shop],lab=m=>m.rk==='ZZ'?'Z'+m.id.slice(-2):m.rk[1]+m.id.slice(-2),cell=m=>`<div class="m ${cls(m.id)}" data-m="${m.id}">${lab(m)}</div>`,
     sides=r=>{const ms=rackMods(r);return [...new Set(ms.map(m=>m.dr))].map(d=>({d,ms:ms.filter(m=>m.dr===d)}))};
   if(L.v){const gap=r=>'<div class="gap"></div>'.repeat((L.o||{})[r]||0),
@@ -743,7 +745,7 @@ $('s-md').onchange=e=>{if(e.target.value==='__plan')return;S.smd=e.target.value;
 fillScope();
 /* ---- v2.8 : mode admin (repartition) et inventaire assigne par lien ---- */
 const scMods=sc=>allMods(sc.s).filter(m=>(!sc.r||m.rk===sc.r)&&(!sc.d||m.dr===sc.d)&&(!sc.m||m.id===sc.m));
-const scLabel=sc=>sc.s==='ABL'&&abl1()?'ABL':(sc.m||(sc.s==='ABL'&&(sc.d||sc.r)?'ABL '+(sc.d||sc.r).toLowerCase():'')||sc.d||sc.r||('Tout '+sc.s));
+const scLabel=sc=>sc.s==='ABL'&&abl1()?'ABL':(sc.m||sc.d||sc.r||('Tout '+sc.s));
 const listMods=cs=>{const seen=new Set(),out=[];for(const c of cs)for(const m of scMods(c))if(!seen.has(m.id)){seen.add(m.id);out.push(m)}return out};
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -771,7 +773,7 @@ $('a-plan').onclick=e=>{let ids=tapIds(e,AD.s);if(!ids)return;const as=assignedM
   if(!free.length){$('a-err').style.color='var(--ko)';$('a-err').textContent=`⚠️ ${ids.length>1?'Ces modules sont déjà affectés':`Le module ${ids[0]} est déjà affecté à ${as.get(ids[0])}`}.`;return}ids=free;
   const base=AD.sel?AD.sel.filter(i=>!as.has(i)):(AD.r||AD.d||AD.m)?adMods().map(m=>m.id):[];const c=canon(AD.s,toggleIds(base,ids));AD.r=c.r;AD.d=c.d;AD.m=c.m;AD.sel=c.sel;$('a-err').textContent='';fillA()};
 $('a-op').addEventListener('input',()=>drawAPlan());
-$('a-ablp').onclick=()=>rpPrint(allMods('ABL').map(m=>({m:m.id})));/* v8.10 : panneaux A5 des PN ABL (nom + QR) */
+$('a-ablp').onclick=()=>rpPrint(allMods('ABL').map(m=>({m:m.id})));/* v8.10 ; v10.8 : panneaux A5 des 16 modules ABL (nom + QR) */
 window.__abl={scLabel,compress,ABLF,AD,drawAPlan,modPos:id=>modPos(id)};
 /* v8.2 : n° lisible = date + heure de création + shopstock (demande de Younes) : INV-AAAAMMJJ-HHMM-DECOUPE ; avant la publication : INV-AAAAMMJJ-HHMMSS */
 const shC=sh=>String(sh).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -2330,7 +2332,7 @@ function prepFold(){const on=!!(S.adm&&S.adm.on&&isAdm()),open=!on||!!S.adm.prep
 /* v7.27 : 🧮 simulateur d'inventaire (choix de Younes : tout réglable à la main + ⭐ meilleure config = finir avant 🎯 avec le moins d'opérateurs)
    modèle : inventaires en parallèle (1 par shopstock) ; 1 module = 1 opérateur, donc durée d'un shopstock = ceil(modules / opérateurs) × Galia par module × rythme ;
    Firebase estimé : ≈ 1,6 écriture et ≈ 2,4 lectures par Galia + ≈ 360 lectures par opérateur (mesures v7.22–v7.23) */
-const GPM={'Découpe':18,'AMS':27,'Glaçage':21,'ZUND':15,'ABL':window.__abl1?300:17/* v8.10 : ≈ 300 Galia / 18 PN */},SUO=['Découpe','AMS','Glaçage','ABL','ZUND'],SU_W=1.6,SU_R=2.4,SU_RO=360;
+const GPM={'Découpe':18,'AMS':27,'Glaçage':21,'ZUND':15,'ABL':window.__abl1?300:25/* v8.10 ; v10.8 : ≈ 400 Galia / 16 modules */},SUO=['Découpe','AMS','Glaçage','ABL','ZUND'],SU_W=1.6,SU_R=2.4,SU_RO=360;
 /* v7.30 : modèle détaillé (demandes de Younes, 06/12/2026) : temps = Galia × s/Galia + modules × s/module ; + % recomptage contrôle et % modules en écart (libérer + relire) ;
    écritures = 1,2 / Galia + 5 / module + 2 / module contrôlé + module refait (Galia effacés + relus + 5). Sans o.P : ancien calcul v7.27 (rythme o.r tout compris). */
 const SU_WG=1.2,SU_WM=5,SU_WQ=2,SU_DEF={s:6,e:5,q:10},SU_TM=45,SU_MG=80;/* v8.0 : calé sur les 4 derniers grands inventaires (673, IWR, FOY, 0J2) : 38 à 50 s par module (compter, caméra, valider, se déplacer), 3,0 à 3,8 s par Galia + attentes */
@@ -2372,7 +2374,7 @@ window.__simuMods=sh=>allMods(sh).map(m=>m.id);window.__simu={props:simuProps,al
 /* v10.5 : 🧮 NOUVEAU simulateur (demande de Younes, 13/12/2026 : « refaire la simulation à partir des données réelles, seule entrée : nombre d'opérateurs disponibles ou durée pour clôturer » ; choix A = l'ancien est remplacé)
    Durée = Galia × vitesse ÷ (opérateurs × présence utile) · vitesse = secondes de PRÉSENCE (1er → dernier module de chacun) par Galia, 3 derniers inventaires (le plus récent compte plus : 3, 2, 1)
    présence utile = min(78 %, 20 % + 4,5 % × modules par opérateur) : moins de 13 modules par personne → on s'attend en fin de stock · calé sur 11 grands inventaires réels du 03/12 au 12/12 (± 6 %) */
-const SM_CAP=.78,SM_A=.2,SM_B=.045,SM_V=5.6,SM_GM={'Découpe':14,'AMS':14.8,'Glaçage':14.5,'ABL':12.7,'ZUND':18};/* valeurs par défaut = inventaire général du 12/12 */
+const SM_CAP=.78,SM_A=.2,SM_B=.045,SM_V=5.6,SM_GM={'Découpe':14,'AMS':14.8,'Glaçage':14.5,'ABL':25.5,'ZUND':18};/* v10.8 : ABL 408 Galia / 16 modules (18/12) *//* valeurs par défaut = inventaire général du 12/12 */
 const smDp=(m,N)=>Math.min(SM_CAP,SM_A+SM_B*m/Math.max(1,N));
 let SML=null;
 /* apprentissage : inventaires clôturés gardés sur ce téléphone (IndexedDB invl + inv_hc), aucune lecture Firebase en plus */
@@ -2958,7 +2960,7 @@ async function qcCancel(){const s=S.sess,id=curId();if(!confirm(`Abandonner le c
 /* v7.8 : ① module suivant propose = le module libre le plus proche du dernier valide (meme demi-rack, puis l'autre cote du rack, puis le rack voisin) ; ② fin d'inventaire (≤ FIN5 modules libres) */
 const FIN5=5;
 /* v8.3 : inventaire général multi-stock : l'opérateur choisit son shopstock (S.sess.sh), 1 à la fois ; inv.vs{stock: heure} = stock validé par l'admin (modules fermés) */
-const MSH={};const modSh=id=>{if(id in MSH)return MSH[id];for(const sh of Object.keys(SH).concat('ABL'))if(allMods(sh).some(m=>m.id===id))return MSH[id]=sh;return MSH[id]=''};window.__modSh=modSh;
+const MSH={};const modSh=id=>{if(id in MSH)return MSH[id];if(ABLO.has(id))return MSH[id]='ABL';/* v10.8 : anciens modules ABL (PN, module unique) */for(const sh of Object.keys(SH).concat('ABL'))if(allMods(sh).some(m=>m.id===id))return MSH[id]=sh;return MSH[id]=''};window.__modSh=modSh;
 const stkMulti=inv=>!!inv&&(inv.shops||[]).length>1;
 /* v8.8 ④ : renfort de fin : stock fini → proposition d'aller aider le stock qui a le plus de modules libres (ou celui choisi par l'admin : inv.rf) ; l'opérateur accepte ou refuse */
 function rfTarget(inv,cs){const L=inv.shops.filter(sh=>sh!==cs&&!stkVal(inv,sh)).map(sh=>{const F=inv.mods.filter(id=>modSh(id)===sh&&!OPM[id]);return {sh,n:F.length,rows:[...new Set(F.map(id=>id.slice(0,3)))].slice(0,3)}}).filter(x=>x.n>0);if(!L.length)return null;
@@ -2973,7 +2975,7 @@ function stkPick(){const inv=ONINV,s=S.sess,C={'Découpe':'#3b82f6','AMS':'#a855
 $('pick-i').onclick=e=>{const g=e.target.closest('[data-rfgo]');if(g){S.sess.sh=g.dataset.rfgo;S.sess.nxx=null;S.sess.lm=null;save();ev('stock',{sh:S.sess.sh,renfort:1});drawPick();scrollTo(0,0);fb(`🏁 Renfort en ${S.sess.sh} : prenez le module proposé.`,'ok');return}const n=e.target.closest('[data-rfno]');if(n){S.sess.rfno=n.dataset.rfno;save();ev('renfort',{non:1});drawPick()}};
 $('pick-stk').onclick=e=>{const b=e.target.closest('[data-stk]');if(b&&!b.disabled){S.sess.sh=b.dataset.stk;S.sess.nxx=null;save();ev('stock',{sh:S.sess.sh});drawPick();scrollTo(0,0);fb(`🏭 Shopstock ${S.sess.sh} : choisissez un module libre.`,'ok');return}
   if(e.target.closest('#stk-chg')){S.sess.sh=null;save();drawPick();scrollTo(0,0)}};
-function modPos(id){for(const f in ABLF){const i=ABLF[f].indexOf(id);if(i>=0)return {sh:'ABL',rk:f,ri:Object.keys(ABLF).indexOf(f),d:1,n:i+1}}/* v8.10 : PN ABL */const m=/^([A-Z]{2})([12])?-[A-Z](\d\d)$/.exec(id||'');if(!m)return null;const rk=m[1];for(const sh in SH)if(SH[sh][rk]){const v=(LAY[sh]&&LAY[sh].v)||Object.keys(SH[sh]);return {sh,rk,ri:Math.max(0,v.indexOf(rk)),d:+(m[2]||1),n:+m[3]}}return null}
+function modPos(id){for(const f in ABLF){const i=ABLF[f].indexOf(id);if(i>=0)return {sh:'ABL',rk:f,ri:Object.keys(ABLF).indexOf(f),d:1,n:i+1}}/* v8.10 : PN ABL (anciens inventaires) */const m=/^([A-Z]{2})([12])?-[A-Z](\d\d)$/.exec(id||'');if(!m)return null;const rk=m[1];if(rk==='BL')return {sh:'ABL',rk,ri:0,d:1,n:+m[3]};/* v10.8 : rack ABL */for(const sh in SH)if(SH[sh][rk]){const v=(LAY[sh]&&LAY[sh].v)||Object.keys(SH[sh]);return {sh,rk,ri:Math.max(0,v.indexOf(rk)),d:+(m[2]||1),n:+m[3]}}return null}
 function nextMod(){const s=S.sess;if(!s||!s.on||s.on.mode!=='libre'||s.cur>=0||s.end||!s.lm||s.nxx===s.lm)return null;return nearest(s.lm,freeMods())}
 function nearest(lm,fr){const L=modPos(lm);if(!L||!fr.length)return null;
   const sc=id=>{const p=modPos(id);if(!p)return [9,9,9,99,1];return [p.sh===L.sh?0:1,Math.abs(p.ri-L.ri),p.rk===L.rk&&p.d===L.d?0:1,Math.abs(p.n-L.n),p.n>L.n?0:1]};
