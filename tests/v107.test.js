@@ -7,8 +7,8 @@ before(emuUp,{timeout:90000});after(emuDown);
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, cache, règle des non commencés', () => {
-  assert.match(H,/<span class="ver" id="ver">v10\.7 · 13\/12\/2026<\/span>/);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.7/);
+  assert.match(H,/<span class="ver" id="ver">v10\.([7-9]|\d\d) · \d\d\/12\/2026<\/span>/);/* v10.8 : version suivante acceptée */
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.([7-9]|\d\d)/);
   assert.match(H,/const hZero=h=>!h\.done&&!h\.g&&\(h\.closed/);
 });
 
