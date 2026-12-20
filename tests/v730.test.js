@@ -12,8 +12,8 @@ test('calcul détaillé : Galia, modules, contrôle, écarts, écritures', async
     const c=S.calc(o),z=S.calc({...o,sh:['ZUND']});
     const a=S.auto('AMS',30);S.setA({'AMS':{gm:16.6,r:9,e:4,n:2}});const b=S.auto('AMS',30);
     return {G:c.G,D:c.L[0].d,gm:c.L[0].gm,zw:z.w,zd:z.D,mg:c.mg,a,b}});
-  assert.equal(r.G,6505);assert.ok(Math.abs(r.gm-6400/379)<1e-9,'Galia / module = total ÷ 379 (v8.1 : CN retiré)');
-  assert.ok(Math.abs(r.D-38*(6400/379*7+30)*1.15*1000)<1,'⌈379 ÷ 10⌉ modules × (Galia × 7 s + 30 s) × (1 + 5 % + 10 %)');
+  assert.equal(r.G,6505);assert.ok(Math.abs(r.gm-6400/424)<1e-9,'Galia / module = total ÷ 424 (v10.9 : 424 modules)');
+  assert.ok(Math.abs(r.D-43*(6400/424*7+30)*1.15*1000)<1,'⌈424 ÷ 10⌉ modules × (Galia × 7 s + 30 s) × (1 + 5 % + 10 %)');
   assert.equal(r.zd,7*(15*7+30)*1000,'ZUND : 1 opérateur, 7 modules, sans contrôle ni écart');
   assert.equal(r.zw,Math.round(105*1.2+7*5),'1,2 écriture / Galia + 5 / module');assert.equal(r.mg,.8);
   assert.deepEqual(r.a,{g:112*27,s:6,e:5,q:10,n:0},'sans historique : capacité max, 6 s, 5 %, 10 % (calage v8.0)');

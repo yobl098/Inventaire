@@ -56,6 +56,6 @@ test('écran TV : plusieurs inventaires en cours → vue plant de tous, toucher 
     assert.match(await page.textContent('#v-tv .th'),/Glaçage · INV-20261206-1432-GLACAGE/);
     await page.click('#tv-back');await page.click('svg .tvst[data-tvs="Découpe"]');
     assert.match(await page.textContent('#v-tv .th'),/INV-20261206-1432-DECOUPE/);
-    assert.deepEqual(await page.evaluate(()=>[__tv.N,__tv.done,__tv.ec]),[379,5,1]);
+    assert.deepEqual(await page.evaluate(()=>[__tv.N,__tv.done,__tv.ec]),[424,5,1] /* v10.9 : 424 modules */);
   }finally{await browser.close()}
 });

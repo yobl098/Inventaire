@@ -5,7 +5,7 @@ const {openApp}=require('./harness');
 test('ABL : rack BL 4 × 4, plan, périmètre, panneau, ancien historique', async (t) => {
   const a=await openApp();t.after(()=>a.browser.close());const p=a.page;
   await p.addInitScript(()=>{window.__abl1=0});await p.reload();
-  assert.match(await p.textContent('#ver'),/^v10\.8 · 18\/12\/2026/);
+  assert.match(await p.textContent('#ver'),/^v1[01]\.\d+ · /); // v10.9 : version suivante acceptée
   const r=await p.evaluate(()=>({ids:allMods('ABL').map(m=>m.id),rk:[...new Set(allMods('ABL').map(m=>m.rk))],
     rd:['BL1-L07','bl1 l16','PTOBL1-L03-N01','292185703','S400111111'].map(v=>window.__rack(v)),
     sh:['BL1-L09','365378002','ABL','AD2-D04'].map(window.__modSh),pos:window.__abl.modPos('BL1-L06'),old:window.__abl.modPos('417335204ABL'),

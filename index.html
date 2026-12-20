@@ -3520,7 +3520,7 @@ if(ss.get('inv_reopen')){const o=ss.get('inv_reopen');ss.set('inv_reopen','');if
 else if(TVL)tvInit();else if(ADML&&!adminOpen&&!S.sess&&!S.online&&!S.assign)$('b-admin').click();/* v7.11 : lien admin → admin ouvert tout de suite (connexion Firebase) */$('useloc').checked=!!S.wl;
 /* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
    Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
-const AR_X={'⭐ Conseillé pour vous':'⭐ مقترح ليك',/* v10.9 ④ */
+const AR_X={'⭐ Conseillé pour vous':'⭐ مقترح ليك','📤 Conseil envoyé aux téléphones':'📤 النصيحة تصيفطات للتيليفونات',/* v10.9 ④ */
 /* v9.3 */'🔎 Contrôle qualité : vous pouvez taper le code écrit sur le panneau.':'🔎 كونترول ديال الجودة : تقدر تكتب الكود اللي على البانو.',
 /* v9.4 */'⛔ Aucun Galia scanné : scannez les boxes avant de terminer.':'⛔ ما تسكانا حتى Galia : سكاني البوكسات قبل ما تسالي.',
 /* v9.0 */'🔎 Contrôle qualité':'🔎 كونترول ديال الجودة',"Après votre inventaire : contrôlez les modules choisis par l'admin (jamais les vôtres).":'من بعد لانفونتير ديالك : كونترولي الموديلات اللي ختار الأدمين (ماشي ديالك).','🔎 Passer au contrôle qualité':'🔎 دوز للكونترول ديال الجودة','⏳ Contrôle qualité pas encore lancé':'⏳ الكونترول ديال الجودة مازال ما بدا',"L'admin choisit les modules à contrôler : la liste s'ouvrira ici toute seule.":'الأدمين كيختار الموديلات اللي غادي تكونترولي : الليستة غادي تحل هنا بوحدها.','Toujours là ?':'مازال هنا؟','👍 Je continue':'👍 نكمّل',

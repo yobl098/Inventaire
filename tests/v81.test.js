@@ -2,12 +2,12 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {openApp}=require('./harness');
 
-test('Découpe : 379 modules, CN retiré, places vides CO1 et CN sur le plan', async () => {
+// v10.9 : racks CN (2 × 15) et CO1 (15) construits → 424 modules, plus de places vides
+test('Découpe : 424 modules, CN et CO1 construits, plus de places vides', async () => {
   const {page,browser}=await openApp({});
-  try{const r=await page.evaluate(()=>({n:allMods('Découpe').length,cn:allMods('Découpe').some(m=>m.rk==='CN'),ph:[...new DOMParser().parseFromString(planHTML('Découpe',()=>''),'text/html').querySelectorAll('.pv.ph b')].map(b=>b.textContent)}));
-    assert.equal(r.n,379);assert.equal(r.cn,false);assert.deepEqual(r.ph,['CN','CO1'],'CN puis CO1 à droite (plan tourné de 180°)');
-    await page.click('#shops >> text=Découpe');assert.equal(await page.locator('#plan .m').count(),379);
-    assert.match(await page.textContent('#plan .pv.ph >> nth=0'),/pas\s*encore\s*construit/);
+  try{const r=await page.evaluate(()=>({n:allMods('Découpe').length,cn:allMods('Découpe').filter(m=>m.rk==='CN').length,ph:[...new DOMParser().parseFromString(planHTML('Découpe',()=>''),'text/html').querySelectorAll('.pv.ph b')].map(b=>b.textContent)}));
+    assert.equal(r.n,424);assert.equal(r.cn,30);assert.deepEqual(r.ph,[]);
+    await page.click('#shops >> text=Découpe');assert.equal(await page.locator('#plan .m').count(),424);
   }finally{await browser.close()}
 });
 
@@ -23,14 +23,14 @@ test('écran TV : vue plant (statut par stock) → toucher Découpe → écran d
     await page.evaluate(`(${data})()`).then(d=>page.evaluate(d=>window.__tvSet(d.inv,d.L,[]),d));
     assert.ok(await page.isVisible('.tvsvg'),'vue plant par défaut (3 shopstocks)');
     const S=await page.evaluate(()=>window.__tvS.map(k=>[k.sh,k.st,k.st==='out'?null:k.d.pct]));
-    assert.deepEqual(S,[['Découpe','run',3],['AMS','ok',100],['Glaçage','todo',0],['ZUND','out',null],['ABL','out',null]]);
+    assert.deepEqual(S,[['Découpe','run',2],['AMS','ok',100],['Glaçage','todo',0],['ZUND','out',null],['ABL','out',null]]);
     assert.equal(await page.locator('.tvsc').count(),3,'une carte par shopstock de l\'inventaire');
     assert.equal(await page.locator('svg .tvst').count(),5,'5 stocks dessinés (ZUND et ABL grisés)');
     await page.click('.tvsc[data-tvs="Découpe"]');
-    assert.equal(await page.locator('#tv-pl .m').count(),379,'plan de Découpe seulement');
+    assert.equal(await page.locator('#tv-pl .m').count(),424,'plan de Découpe seulement');
     assert.match(await page.textContent('#v-tv .th'),/Découpe · INV-20261206-T81/);
     const d=await page.evaluate(()=>({N:__tv.N,done:__tv.done,ec:__tv.ec,r:__tv.rank.map(x=>x.nm)}));
-    assert.deepEqual(d,{N:379,done:10,ec:1,r:['Said']},'classement : seulement les opérateurs de Découpe');
+    assert.deepEqual(d,{N:424,done:10,ec:1,r:['Said']},'classement : seulement les opérateurs de Découpe');
     await page.click('#tv-back');assert.ok(await page.isVisible('.tvsvg'));
     await page.click('svg .tvst[data-tvs="AMS"]');assert.match(await page.textContent('#v-tv .th'),/AMS/);assert.equal(await page.evaluate(()=>__tv.rank.map(x=>x.nm).join()),'Omar');
   }finally{await browser.close()}
