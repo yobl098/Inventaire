@@ -9,8 +9,8 @@ const menu=async(p,pg)=>{await p.click('#ck-burger');await p.waitForSelector('#c
 const shown=(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return !!e&&!e.classList.contains('pgx')&&!e.classList.contains('hide')&&e.offsetParent!==null},id);
 
 test('pastille, cache, seuils et plus aucune notion « écart » visible', () => {
-  assert.match(H,/<span class="ver" id="ver">v10\.\d · \d\d\/12\/2026<\/span>/);/* v10.4 / v10.5 : version et date suivantes */
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.\d/);
+  assert.match(H,/<span class="ver" id="ver">v1[01]\.\d+ · \d\d\/12\/2026<\/span>/);/* v10.4 / v10.5 : version et date suivantes */
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[01]\.\d+/);
   assert.match(H,/KPI_LV=\[4,5,7\]/);assert.match(H,/SC_LV=\[4,5,7\]/);
   for(const re of [/Valider avec écart/,/Autoriser l'écart/,/Écart net/,/Écart dans/,/'Écarts'/,/<th>Écarts<\/th>/,/Zéro écart/,/% écart/,/écart autorisé \(admin\)/])
     assert.doesNotMatch(H.replace(/\/\*[\s\S]*?\*\//g,''),re,String(re));/* commentaires du code exclus */
