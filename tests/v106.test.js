@@ -7,8 +7,8 @@ before(emuUp,{timeout:90000});after(emuDown);
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, cache, colonne Excel, objectif 95 %', () => {
-  assert.match(H,/<span class="ver" id="ver">v10\.\d · \d\d\/12\/2026<\/span>/);/* v10.7 : version suivante */
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v10\.\d/);
+  assert.match(H,/<span class="ver" id="ver">v1[01]\.\d+ · \d\d\/12\/2026<\/span>/);/* v10.7 : version suivante */
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[01]\.\d+/);
   assert.match(H,/'% lus en QR':h\.rq\?h\.rq\.p:''/);assert.match(H,/const RQ_OBJ=95,RQ_LO=85/);assert.match(H,/<th>Statut<br>📷 QR<\/th>/);
 });
 
