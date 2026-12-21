@@ -8,15 +8,15 @@ const libre=async(adm,shops=['ZUND'])=>{await adm.click('#a-mode [data-v="libre"
 
 test('pastille, cache, règles adm/ et pub/ops', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v11\.1 · 20\/12\/2026/);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v11\.1/);
+  assert.match(h,/id="ver">v11\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v11\.\d+/); // v11.2 : version suivante
   assert.match(r,/match \/adm\/\{d\} \{\s*allow read, write: if admin\(\);/);
-  for(const t of ['👷 Comptes opérateurs','Votre PIN (4 chiffres)','❌ PIN incorrect.','Tapez votre PIN pour reprendre.','🎓 ENTRAÎNEMENT','الكود غالط','تدريب','⬇ Copier les Galia de l\'historique sur cet appareil'])assert.ok(h.includes(t),t);
+  for(const t of ['👷 Comptes opérateurs','Votre PIN (4 ou 5 chiffres)', /* v11.2 */'❌ PIN incorrect.','Tapez votre PIN pour reprendre.','🎓 ENTRAÎNEMENT','الكود غالط','تدريب','⬇ Copier les Galia de l\'historique sur cet appareil'])assert.ok(h.includes(t),t);
 });
 
 test('⑩ comptes : l\'admin ajoute Omar (PIN 1234) → l\'opérateur choisit son nom, mauvais PIN refusé, bon PIN accepté ; pause > 1 min → 🔒 PIN', async (t) => {
   const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());
   await adm.evaluate(()=>window.__ck.page('acc'));await adm.waitForFunction(()=>/Aucun compte/.test(document.getElementById('acc-l').textContent));
-  await adm.fill('#acc-n','Omar');await adm.fill('#acc-p','12a');await adm.click('#acc-ok');assert.match(await adm.textContent('#acc-m'),/4 chiffres/);
+  await adm.fill('#acc-n','Omar');await adm.fill('#acc-p','12a');await adm.click('#acc-ok');assert.match(await adm.textContent('#acc-m'),/4 ou 5 chiffres/); /* v11.2 */
   await adm.fill('#acc-p','1234');await adm.click('#acc-ok');await adm.waitForFunction(()=>/Omar ajouté/.test(document.getElementById('acc-m').textContent));
   await adm.fill('#acc-n','Said');await adm.fill('#acc-p','5678');await adm.click('#acc-ok');await adm.waitForFunction(()=>/Said ajouté/.test(document.getElementById('acc-m').textContent));
   const L=await adm.evaluate(async()=>{const {F,db}=__on.fx();return (await F.getDoc(F.doc(db,'pub','ops'))).data().L});
@@ -40,6 +40,7 @@ test('⑩ comptes : l\'admin ajoute Omar (PIN 1234) → l\'opérateur choisit so
   assert.equal(await o.evaluate(async()=>{try{const {F,db}=__on.fx();await F.getDoc(F.doc(db,'adm','cfg'));return 'lu'}catch(e){return e.code}}),'permission-denied','adm/ : admin seulement');
   // 🗑 supprimer un compte
   await adm.evaluate(()=>window.__ck.page('acc'));await adm.waitForSelector('[data-accd="Said"]');await adm.click('[data-accd="Said"]');await adm.waitForFunction(()=>/Said supprimé/.test(document.getElementById('acc-m').textContent));
+  await adm.evaluate(async()=>{const {F,db}=__on.fx();await F.setDoc(F.doc(db,'pub','ops'),{L:[],t:Date.now()})}); /* v11.2 : liste vide pour les tests suivants */
 });
 
 test('⑨ synchro admin : réglages, fiabilité et résumé de l\'historique passent d\'un appareil admin à l\'autre ', async (t) => {
