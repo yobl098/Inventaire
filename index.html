@@ -177,6 +177,9 @@ details.card>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44
 .plan .pz.bot{align-items:stretch}.plan .pv.bot .cols{flex:1}.plan .pv.bot .col small{margin-top:auto}.plan .pv.bot h4{margin:4px 0 0}
 .plan .pz.dn{align-items:stretch}.plan .pz.dn .cols{flex:1}.plan .pz.dn .col small{margin-bottom:auto}
 .plan .pv.ph{align-self:stretch;justify-content:center;border:2.5px dashed #94a3b8;border-radius:10px;color:var(--mute);font-weight:800;font-size:calc(12px*var(--z));text-align:center;line-height:1.25;background:repeating-linear-gradient(45deg,light-dark(#f1f5f9,#1d1d1d) 0 6px,transparent 6px 12px);cursor:default}.plan .pv.ph b{display:block}
+.pinlk{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}.pinb{background:var(--card,#fff);border-radius:16px;padding:18px;text-align:center;width:100%;max-width:340px;display:grid;gap:8px}.pinb input{font-size:28px;letter-spacing:10px;text-align:center}
+body.trn::before{content:attr(data-trt);position:fixed;left:0;right:0;top:0;z-index:70;background:#7c3aed;color:#fff;font-weight:800;text-align:center;padding:4px 8px;font-size:14px}body.trn{padding-top:26px}
+.acr{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.acr b{flex:1}.acadd{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-top:8px}
 .bx2{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:light-dark(#fff7ed,#2a1d0e);border:2px solid #f59e0b;border-radius:14px;padding:10px;box-shadow:0 6px 24px #0005;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:15px}.bx2>div{grid-column:1/-1}.bx2 button{min-height:46px}.gmq{border-color:#2563eb;background:light-dark(#eff6ff,#0e1a2e)}.bx2i{max-width:160px;max-height:160px;border-radius:8px;margin-top:6px;border:1px solid var(--line)}
 .pdc{background:light-dark(#fff,#1b1b1b);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.pdr{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding:5px 0;font-size:14px}.pdr b{white-space:nowrap}.pdr span{flex:1}.pdr small{color:var(--mute)}.pdr em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}.pdf{background:#fff3cd;color:#141414;border-radius:8px;padding:6px 8px;margin-top:6px}.stb.pdk{box-shadow:0 0 0 3px #e5b800}.pdb{display:inline-block;font-style:normal;background:#e5b800;color:#141414;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}/* v10.9 ④ */
 .plan .pz.abl{display:flex;flex-direction:column;align-items:flex-start;width:max-content}.plan .pz.abl h4{display:inline-block}.plan .g4{display:grid;grid-template-columns:repeat(4,auto);gap:calc(4px*var(--z))}/* v10.8 : rack ABL 4 × 4 */
@@ -331,7 +334,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v11.0 · 20/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v11.1 · 20/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -340,7 +343,8 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
   <div id="hm0" class="hide"></div>
   <div class="card" id="nvc">
     <h2 style="font-size:28px;margin-bottom:12px">Nouvel inventaire</h2>
-    <label for="op">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule" style="margin-bottom:12px">
+    <label for="op" id="op-l">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule" style="margin-bottom:12px">
+    <div id="accw" class="hide"><label for="op-sel" id="op-sl">Votre nom</label><select id="op-sel" style="margin-bottom:8px"></select><label for="op-pin" id="op-pl">Votre PIN (4 chiffres)</label><input type="password" id="op-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="margin-bottom:12px;letter-spacing:8px;font-size:24px"></div>
     <div class="hide" id="asg" style="background:var(--y);color:#141414;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:17px"></div>
     <div id="free"><label>Shopstock</label>
     <div class="shops" id="shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
@@ -401,6 +405,8 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
     <div id="sm-in"></div>
     <div class="pub2"><div><label for="su-t0">🚀 Début</label><input type="time" id="su-t0"></div></div>
     <div id="su-res"></div><div id="sm-cv"></div><p class="hint" id="sm-src" style="margin:6px 0 0"></p></details>
+  <div class="card" id="a-acc"><h2 style="font-size:20px;margin:0 0 4px">👷 Comptes opérateurs</h2><p class="hint" style="margin:0 0 6px">Chaque inventoriste choisit son nom dans la liste et tape son PIN à 4 chiffres (à l'entrée et après une pause de plus d'1 min). Liste vide = nom libre, comme avant. Le PIN n'est jamais enregistré, seulement son empreinte.</p>
+    <div id="acc-l"></div><div class="acadd"><input id="acc-n" placeholder="Nom" maxlength="40"><input id="acc-p" inputmode="numeric" maxlength="4" placeholder="PIN"><button class="pri" id="acc-ok">➕ Ajouter</button></div><div id="acc-m" class="hint"></div></div>
   <details class="card" id="a-fiab"><summary><h2 style="font-size:20px;margin:0;display:inline">📈 Fiabilité du stock</h2></summary>
     <p class="hint" style="margin:6px 0 0">Résultats calculés dans l'Excel du bureau · 🔒 gardés sur ce téléphone seulement (rien dans Firebase)</p>
     <div id="fi-cards"></div>
@@ -454,6 +460,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
   <div class="card hide" id="a-hist"><h2 style="font-size:22px;margin-bottom:6px">📈 Historique des inventaires</h2>
     <p class="hint">Tous les inventaires publiés en ligne : modules, Galia, durée, opérateurs et rythme de l'équipe, jour après jour.</p>
     <button class="pri" id="a-hload" style="width:100%">📈 Charger l'historique</button>
+    <button class="sec" id="a-hgal" style="width:100%;margin-top:6px">⬇ Copier les Galia de l'historique sur cet appareil</button><div id="a-hgm" class="hint"></div><div id="sy-m" class="hint"></div>
     <div id="a-hres" style="margin-top:10px"></div><div id="a-mh" style="margin-top:12px"></div></div>
   <div class="card hide" id="a-rnk"><h2 style="font-size:22px;margin-bottom:6px">🏆 Classement des inventoristes</h2>
     <p class="hint">30 derniers jours · secondes par Galia (temps actif) · publié tout seul pour les inventoristes à chaque clôture.</p>
@@ -602,7 +609,10 @@ const hhmm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-d
 const fmtD=ms=>{const t=Math.round(ms/1000),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p=n=>String(n).padStart(2,'0');return hh?`${hh} h ${p(m)} min ${p(s)} s`:m?`${m} min ${p(s)} s`:`${s} s`};
 const chr=ms=>{const t=Math.max(0,ms/1000|0),hh=t/3600|0,m=(t%3600)/60|0,s=t%60,p=n=>String(n).padStart(2,'0');return hh?`${hh}:${p(m)}:${p(s)}`:`${m}:${p(s)}`};
 var UI9=!window.__oldUI,HOME=0,LAST=Date.now();
-function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':UI9&&HOME?'home':'scan';$('v-home').classList.toggle('hide',v!=='home');if(v==='home')drawHome();ui9View(v);$('v-start').classList.toggle('hide',v!=='start');$('v-admin').classList.toggle('hide',v!=='admin');if(v==='admin')drawAdm();if(v==='start')drawAssign();$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();if(v!=='admin')$('fbpill').classList.add('hide');return v}
+/* v11.1 ⑫ (Younes, 20/12/2026) : 🎓 mode entraînement = inventaire sur le téléphone seulement (rien dans Firebase, pas dans le classement ni « Mon résultat ») */
+var TRN=0;
+function trDraw(){const on=!!((S.sess&&S.sess.tr)||(!S.sess&&TRN));document.body.classList.toggle('trn',on);document.body.dataset.trt=T9("🎓 ENTRAÎNEMENT · rien n'est envoyé ni compté",'🎓 تدريب · والو ما كيتصيفط ولا كيتحسب')}
+function view(){const v=!S.sess?(adminOpen?'admin':'start'):S.sess.end?'rep':UI9&&HOME?'home':'scan';try{trDraw();pinGate(v)}catch(e){}$('v-home').classList.toggle('hide',v!=='home');if(v==='home')drawHome();ui9View(v);$('v-start').classList.toggle('hide',v!=='start');$('v-admin').classList.toggle('hide',v!=='admin');if(v==='admin')drawAdm();if(v==='start')drawAssign();$('v-scan').classList.toggle('hide',v!=='scan');$('v-rep').classList.toggle('hide',v!=='rep');if(v!=='scan'&&stream)stopCam();if(v!=='admin')$('fbpill').classList.add('hide');return v}
 function render(){
   const v=view();drawLive();if(OPID)opSync();
   $('st-e').classList.add('hide');$('locw').classList.toggle('hide',!S.sess);
@@ -875,11 +885,11 @@ function smods(){const s=S.sess;if(s.mods&&s.cur>=s.mods.length)s.cur=s.on&&s.on
 const curId=()=>S.sess?((smods()[S.sess.cur]||{}).id||''):'';
 const inMod=id=>S.scans.filter(x=>x.e===id).length;
 const STL={todo:'à faire',ok:'validé',ecart:'validé (accord admin)'};
-$('b-start').onclick=()=>{if(S.online){startOnline();return}
+$('b-start').onclick=async()=>{if(S.online&&!TRN&&accOn()){if(!(await accCheck()))return}/* v11.1 ⑩ */if(S.online&&!TRN){startOnline();return}
   const A=S.assign;if(!A&&!S.shop){$('i-start').textContent='Choisissez le shopstock.';return}
   const ms=A?listMods(A.c):scopeMods();if(!ms.length){$('i-start').textContent='Aucun module dans cette sélection.';return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
-  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:A?A.c.map(scLabel).join(', '):S.sel?(ms.length>3?ms[0].id+' … '+ms[ms.length-1].id+` (${ms.length})`:ms.map(m=>m.id).join(', ')):(S.smd||S.sdr||S.srk||('Tout '+S.shop)),shop:A?[...new Set(A.c.map(c=>c.s))].join(', '):S.shop,op:A?A.o:S.op,inv:A?A.i:'',start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};save();render();scrollTo(0,0);
+  S.scans=[];S.dup=0;S.nok=0;S.sess={rack:A?A.c.map(scLabel).join(', '):S.sel?(ms.length>3?ms[0].id+' … '+ms[ms.length-1].id+` (${ms.length})`:ms.map(m=>m.id).join(', ')):(S.smd||S.sdr||S.srk||('Tout '+S.shop)),shop:A?[...new Set(A.c.map(c=>c.s))].join(', '):S.shop,op:A?A.o:S.op,inv:A?A.i:'',start:Date.now(),end:null,man:null,mods:ms.map(m=>({id:m.id,st:'todo',man:null})),cur:0};if(TRN){S.sess.tr=1;TRN=0}/* v11.1 ⑫ */save();render();scrollTo(0,0);
   fb('Inventaire démarré. Comptez les boxes du premier module et tapez le nombre.','')};
 let pendMan=null;
 /* v3.4 : le nombre de boxes est saisi AVANT de scanner le module (m.pre), la validation compare sans nouvelle saisie */
@@ -927,7 +937,7 @@ function scoreHist(){try{return JSON.parse(localStorage.getItem('inv_rythme')||'
 function showScore(m){const s=S.sess,n=inMod(m.id);if(!m.ts||!n||!(m.end>m.ts)){$('score').classList.add('hide');return}
   let T=0,G=0;for(const x of smods())if((x.st==='ok'||x.st==='ecart')&&x.ts&&x.end>x.ts){const g=inMod(x.id);if(g){T+=x.end-x.ts;G+=g}}
   const sm=(m.end-m.ts)/1000/n,avg=G?T/1000/G:sm,who=String(s.nm||s.op||'?').trim().toLowerCase(),H=scoreHist(),inv=s.inv||String(s.start),r=H[who]||{};
-  if(r.cur&&r.cur.inv!==inv){r.prev=r.cur}r.cur={inv,s:avg,g:G};r.h=(r.h||(r.prev&&r.prev.s?[{inv:r.prev.inv,s:r.prev.s}]:[])).filter(x=>x.inv!==inv);r.h.push({inv,s:avg,d:s.start});if(r.h.length>12)r.h=r.h.slice(-12);H[who]=r;try{localStorage.setItem('inv_rythme',JSON.stringify(H))}catch(e){}
+  if(r.cur&&r.cur.inv!==inv){r.prev=r.cur}r.cur={inv,s:avg,g:G};r.h=(r.h||(r.prev&&r.prev.s?[{inv:r.prev.inv,s:r.prev.s}]:[])).filter(x=>x.inv!==inv);r.h.push({inv,s:avg,d:s.start});if(r.h.length>12)r.h=r.h.slice(-12);if(!s.tr){H[who]=r;try{localStorage.setItem('inv_rythme',JSON.stringify(H))}catch(e){}}/* v11.1 ⑫ : entraînement jamais compté */
   const lv=avg<SC_LV[0]?`💎 Élite · bravo !`:avg<SC_LV[1]?`⭐ Expert · encore ${sc1(avg-SC_LV[0]+.05)} s pour 💎 Élite`:avg<=SC_LV[2]?`✅ Confirmé · encore ${sc1(avg-SC_LV[1]+.05)} s pour ⭐ Expert`:`🎓 À former · encore ${sc1(avg-SC_LV[2]+.05)} s pour ✅ Confirmé`;
   const p=r.prev&&r.prev.s,d=p?avg-p:null,ev2=d==null?'':Math.abs(d)<.1?`= Comme le dernier inventaire (${sc1(p)} s)`:d<0?`▼ ${sc1(-d)} s plus rapide que le dernier inventaire`:`▲ ${sc1(d)} s plus lent que le dernier inventaire`;
   $('score').dataset.s=String(s.start);$('score').className='card sc '+(avg<SC_LV[0]?'le':avg<SC_LV[1]?'l1':avg<=SC_LV[2]?'l2':'l3');$('score-t').textContent=`⏱ Votre rythme : ${sc1(avg)} s / Galia`;
@@ -2569,6 +2579,31 @@ const fsDoc=p=>{const E=window.__EMU__;return (E?`http://${E.host}:${E.port}`:'h
 function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;
   if('timestampValue' in v)return Date.parse(v.timestampValue);if('arrayValue' in v)return (v.arrayValue.values||[]).map(fv);if('mapValue' in v){const o={};for(const [k,x] of Object.entries(v.mapValue.fields||{}))o[k]=fv(x);return o}return null}
 const lvOn=()=>!S.sess&&!adminOpen&&!S.online&&!S.assign&&!window.__NOLIVE__;
+/* v11.1 ⑩ (choix 1A + 2A) : comptes opérateurs = nom dans la liste + PIN à 4 chiffres ; liste dans pub/ops {L:[{n, h}]} (h = empreinte SHA-256 du nom + PIN, jamais le PIN) ;
+   PIN demandé à chaque entrée dans un inventaire et après une pause de plus d'1 min (🏠 / ⏏ inactivité). Liste vide = nom libre comme avant. */
+var OPS=null,OPSW=0;const PINPZ=60e3;
+const accOn=()=>!!(OPS&&OPS.L&&OPS.L.length);
+async function pinH(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ucc|'+String(n).trim().toLowerCase()+'|'+p));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function opsLoad(){if(OPSW)return;OPSW=1;try{const r=await within(fetch(fsDoc('pub/ops'),{cache:'no-store'}),10000);if(r.ok){const d=fv({mapValue:await r.json()})||{};OPS={L:(d.L||[]).filter(x=>x&&x.n&&x.h)}}else if(r.status===404)OPS={L:[]}}catch(e){}OPSW=0;accDraw()}
+function accDraw(){const on=accOn();['op','op-l'].forEach(i=>$(i)&&$(i).classList.toggle('hide',on));$('accw').classList.toggle('hide',!on);if(!on)return;
+  $('op-sl').textContent=T9('Votre nom','سميتك');$('op-pl').textContent=T9('Votre PIN (4 chiffres)','الكود ديالك (4 أرقام)');
+  const sel=$('op-sel'),cur=sel.value||S.op||'',L=[...OPS.L].sort((a,b)=>a.n.localeCompare(b.n));
+  sel.innerHTML=`<option value="">${esc(T9('— Choisissez votre nom —','— ختار سميتك —'))}</option>`+L.map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}
+async function accCheck(){const I=$('i-start'),n=$('op-sel').value,p=$('op-pin').value.trim();I.style.color='var(--ko)';
+  if(!n){I.textContent=T9('Choisissez votre nom dans la liste.','ختار سميتك من الليستة.');return false}
+  if(!/^\d{4}$/.test(p)){I.textContent=T9('Tapez votre PIN à 4 chiffres.','كتب الكود ديالك ب 4 أرقام.');$('op-pin').focus();return false}
+  const x=OPS.L.find(z=>z.n===n);if(!x||x.h!==await pinH(n,p)){$('op-pin').value='';I.textContent=T9('❌ PIN incorrect.','❌ الكود غالط.');return false}
+  $('op-pin').value='';$('op').value=n;S.op=n;save();I.textContent='';return true}
+/* pause > 1 min pendant un inventaire en ligne → PIN de la personne avant de reprendre */
+function pinGate(v){const s=S.sess;if(!s||!s.on||s.end)return;if(v==='home'){if(!s.pz){s.pz=Date.now();save()}return}
+  if(v==='scan'&&s.pz){const d=Date.now()-s.pz;s.pz=0;save();if(d>(window.__pinPz??PINPZ)&&accOn()&&OPS.L.some(x=>x.n===(s.nm||s.op)))pinLock()}}
+function pinLock(){if($('pinlk'))return;const s=S.sess,n=s.nm||s.op,p=document.createElement('div');p.id='pinlk';p.className='pinlk';
+  p.innerHTML=`<div class="pinb"><div style="font-size:40px">🔒</div><b>${esc(n)}</b><p>${esc(T9('Tapez votre PIN pour reprendre.','كتب الكود ديالك باش تكمل.'))}</p><input type="password" id="pinlk-i" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="pinlk-m" class="hint"></div><button class="pri" id="pinlk-ok">${esc(T9('Reprendre','كمّل'))}</button></div>`;
+  document.body.appendChild(p);const go=async()=>{const v=$('pinlk-i').value.trim(),x=OPS.L.find(z=>z.n===n);if(x&&/^\d{4}$/.test(v)&&x.h===await pinH(n,v)){ev('pin',{ok:1});p.remove();return}
+    ev('pin',{ok:0});$('pinlk-i').value='';$('pinlk-m').textContent=T9('❌ PIN incorrect.','❌ الكود غالط.')};
+  $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===4)go()});setTimeout(()=>$('pinlk-i').focus(),50)}
+window.__acc={load:opsLoad,h:pinH,set:o=>{OPS=o;accDraw()},lock:pinLock,get:()=>OPS,gate:pinGate};
+setTimeout(()=>{if(!adminOpen)opsLoad()},300);
 async function lvLoad(){if(LVW)return;LVW=1;try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.status===404?{}:r.ok?fv({mapValue:await r.json()}):null;
     if(d){const now=Date.now();LV=Object.entries(d.l||{}).map(([id,x])=>({...x,id})).filter(x=>x.no&&(!x.ct||now-x.ct<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0))}}catch(e){}
   LVW=0;LVT=Date.now();if(!$('v-start').classList.contains('hide')){lvDraw();if(UI9&&!S.sess)home0()}}
@@ -3210,7 +3245,8 @@ function home0(){const e=$('hm0'),c=$('nvc');if(!UI9||!e||!c)return;rkPark();con
   const tl=(id,ic,t,sm)=>`<button class="tl9" id="${id}"><i>${ic}</i><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span></button>`,sub=lv.length?T9("Rejoignez l'inventaire en cours",'دخل للانفونتير اللي خدام'):T9("Pas d'inventaire lancé",'ما كاين حتى لانفونتير');
   e.classList.remove('hide');e.innerHTML=tl('h0-plan','🗺️',T9('Plan des modules','بلان ديال الموديلات'),sub)+tl('h0-qc','🔎',T9('Contrôle qualité','كونترول ديال الجودة'),T9("après la fin de l'inventaire",'من بعد ما يسالي لانفونتير'))+
     tl('h0-res','📊',T9('Mon résultat','النتيجة ديالي'),(last?`${sc1(last.s)} s/Galia · `:'')+T9('🎓 ma fiche de formation','🎓 فيش التكوين ديالي'))+tl('h0-rk','🏆',T9('Classement des inventoristes','الترتيب ديال لانفونتوريست'),'')+
-    tl('h0-fm','📝',T9('Inventaire sans admin','لانفونتير بلا أدمين'),T9('choisir soi-même le stock et les modules','ختار بوحدك الستوك والموديلات'))+`<div id="h0-out"></div>`;
+    tl('h0-fm','📝',T9('Inventaire sans admin','لانفونتير بلا أدمين'),T9('choisir soi-même le stock et les modules','ختار بوحدك الستوك والموديلات'))+
+    tl('h0-tr','🎓',T9('Entraînement','تدريب'),T9("rien n'est envoyé ni compté",'والو ما كيتصيفط ولا كيتحسب'))+`<div id="h0-out"></div>`;
   $('h0-out').before($('rkw'))}
 function drawHome(){const e=$('v-home'),s=S.sess;if(!s)return;rkPark();const m=ui9Busy(),p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length;let o='';
   if(m){const n=inMod(m.id);o+=`<div class="hm9 pz"><b>⏸ ${esc(m.id)} ${T9('en pause','واقف')}</b><small>${m.pre!=null?`${n} / ${m.pre} ${T9('boxes','بوكسات')}`:`${n} Galia`} · ${T9('gardé à votre nom','محفوظ باسمك')}</small><button id="hm-go">▶ ${T9('Reprendre','كمّل')} ${esc(m.id)}</button></div>`+
@@ -3248,7 +3284,8 @@ if(UI9){document.body.classList.add('ui9');
   $('hm0').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const o=$('h0-out'),j=document.querySelector('#lv [data-lj]');
     if(b.id==='h0-plan'||b.id==='h0-qc'){if(j){j.click();return}o.innerHTML=`<p class="hint">${T9("Pas d'inventaire lancé en ce moment : l'écran se met à jour tout seul.",'ما كاين حتى لانفونتير دابا : الشاشة كتبدّل بوحدها.')}</p>`;$('lv').scrollIntoView({behavior:'smooth'})}
     else if(b.id==='h0-rk')$('b-rank').click();
-    else if(b.id==='h0-fm'){FM=FM?0:1;home0();if(FM)$('nvc').scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(b.id==='h0-tr'){TRN=1;FM=1;home0();trDraw();$('nvc').scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(b.id==='h0-fm'){TRN=0;FM=FM?0:1;home0();if(FM)$('nvc').scrollIntoView({behavior:'smooth',block:'start'})}
     else if(b.id==='h0-res'){const who=String(S.op||'').trim().toLowerCase(),hs=who&&scoreHist()[who]?(scoreHist()[who].h||[]):[];
       o.innerHTML=hs.length?`<div class="card"><b>📊 ${T9('Mes derniers inventaires','آخر لانفونتيرات ديالي')}</b>${hs.slice(-5).reverse().map(x=>`<p style="margin:6px 0"><bdi>${sc1(x.s)} s/Galia</bdi> · <span class="hint">${new Date(x.d).toLocaleDateString('fr-FR')}</span></p>`).join('')}<p class="hint">${T9('🎓 La fiche de formation se crée pendant un inventaire (🏠 → Mon résultat).','🎓 فيش التكوين كتخرج وسط لانفونتير (🏠 ← النتيجة ديالي).')}</p></div>`
         :`<p class="hint">${T9('Pas encore de résultat sur ce téléphone : rejoignez un inventaire.','باقي ما كاين حتى نتيجة فهاد التيليفون : دخل للانفونتير.')}</p>`;o.scrollIntoView({behavior:'smooth',block:'start'})}};
@@ -3840,13 +3877,13 @@ applyLang();
 /* v10.2 : cockpit admin (option C, Younes 13/12/2026) : barre ☰ + pages, étapes, chiffres clés, « À faire maintenant », Stocks, Équipe.
    Les cartes existantes ne changent pas : chaque page du menu montre seulement ses cartes (classe .pgx). window.__allPg = anciens tests (tout sur une page). */
 const CKPG={ck:{t:'Cockpit',c:['a-oncard','a-prepbar','a-repc','a-statut','a-suivi']},nw:{t:'Nouvel inventaire',c:['a-oncard','a-prepc','a-brow']},qc:{t:'Contrôle qualité',c:['a-qc'],e:'Le contrôle qualité apparaît quand un stock est terminé et 🔒 validé (Cockpit).'},
-  hist:{t:'Historique & Excel',c:['a-hist'],e:'Connectez-vous pour voir l\'historique.'},diag:{t:'Diagnostic',c:['a-diag'],e:'Le diagnostic apparaît dès le 1er module validé de l\'inventaire ouvert (il s\'ouvre tout seul à la clôture).'},fiab:{t:'Fiabilité du stock',c:['a-fiab']},rnk:{t:'Classement équipe',c:['a-rnk'],e:'Connectez-vous pour voir le classement.'},
+  hist:{t:'Historique & Excel',c:['a-hist'],e:'Connectez-vous pour voir l\'historique.'},diag:{t:'Diagnostic',c:['a-diag'],e:'Le diagnostic apparaît dès le 1er module validé de l\'inventaire ouvert (il s\'ouvre tout seul à la clôture).'},fiab:{t:'Fiabilité du stock',c:['a-fiab']},acc:{t:'Comptes opérateurs',c:['a-acc'],e:'Connectez-vous pour gérer les comptes.'},rnk:{t:'Classement équipe',c:['a-rnk'],e:'Connectez-vous pour voir le classement.'},
   simu:{t:'Simulateur',c:['a-simu']},lbl:{t:'Étiquettes à réimprimer',c:['a-lbl'],e:'Aucune étiquette à réimprimer pour l\'inventaire ouvert.'},cons:{t:'Consolidation',c:['a-consc']},fb:{t:'Firebase',c:['a-fbq'],e:'Connectez-vous pour voir la consommation Firebase.'}};
 const CKALL=[...new Set(Object.values(CKPG).flatMap(p=>p.c))];let CKP='',CKON=null,CKH='',CKM='';
 const ckOff=()=>!!window.__allPg;
 function ckPage(pg,quiet){if(!CKPG[pg])pg='ck';CKP=pg;$('ck-dw').classList.add('hide');
   for(const id of CKPG[pg].c){if(FOLDC.includes(id))FOLDO.add(id);const e=$(id);if(e&&e.tagName==='DETAILS')e.open=true}
-  if(CKPG[pg].c.some(id=>FOLDC.includes(id)))foldDraw(true);if(pg==='diag'){diagDraw();if(INVD&&INVD.open===false)diagLoad()}CKH='';ckDraw();if(!quiet)scrollTo(0,0)}
+  if(CKPG[pg].c.some(id=>FOLDC.includes(id)))foldDraw(true);if(pg==='acc')accAdmLoad();if(pg==='diag'){diagDraw();if(INVD&&INVD.open===false)diagLoad()}CKH='';ckDraw();if(!quiet)scrollTo(0,0)}
 function ckFilter(){const off=ckOff()||!adminOpen,P=CKPG[CKP]||CKPG.ck;document.body.classList.toggle('ck2',!off);
   for(const id of CKALL){const e=$(id);if(!e)continue;const show=off||P.c.includes(id)||(id==='a-oncard'&&!isAdm());e.classList.toggle('pgx',!show)}
   const em=$('ck-empty'),vis=P.c.some(id=>{const e=$(id);return e&&!e.classList.contains('hide')&&!e.classList.contains('pgx')});
@@ -3924,11 +3961,50 @@ function pdHtml(){const P=pdPlan();if(!P)return '';const I=INVD||{};let h=`<div 
   h+=`<button data-pdgo="1" style="width:100%;margin-top:6px">📤 Proposer aux téléphones${I.pd&&I.pd.t?` · envoyé à ${hhm(I.pd.t)}`:''}</button></div>`;return h}
 async function pdSend(){const P=pdPlan();if(!P||!P.A.length)return;const a={};for(const x of P.A)for(const p of x.P)if(p.uid)a[p.uid]=x.sh;
   try{await within(FX.F.updateDoc(D_(S.adm.on.id),{pd:{a,t:Date.now()}}),10000);signal('ok','📤 Conseil envoyé aux téléphones')}catch(e){alert('Réseau indisponible : réessayez.')}}
+/* v11.1 ⑩ admin : comptes opérateurs (pub/ops) */
+let AOPS=null;
+async function accAdmLoad(){if(!isAdm())return;try{const d=await within(FX.F.getDoc(FX.F.doc(FX.db,'pub','ops')),10000);AOPS={L:(d.exists()&&d.data().L)||[]}}catch(e){AOPS=AOPS||{L:[]}}accAdmDraw()}
+function accAdmDraw(){const e=$('acc-l');if(!e)return;if(!AOPS){e.innerHTML='<p class="hint">Chargement…</p>';return}const L=[...AOPS.L].sort((a,b)=>a.n.localeCompare(b.n));
+  e.innerHTML=L.length?L.map(x=>`<div class="acr"><b>${esc(x.n)}</b><span class="hint">🔑 PIN</span><button data-accp="${esc(x.n)}">🔁 PIN</button><button data-accd="${esc(x.n)}">🗑</button></div>`).join(''):'<p class="hint">Aucun compte : les opérateurs tapent leur nom librement.</p>'}
+async function accSave(L,msg){const m=$('acc-m');try{await within(FX.F.setDoc(FX.F.doc(FX.db,'pub','ops'),{L,t:Date.now()}),10000);AOPS={L};accAdmDraw();m.style.color='var(--ok)';m.textContent=msg}catch(e){m.style.color='var(--ko)';m.textContent='Réseau indisponible : réessayez.'}}
+$('acc-ok').onclick=async()=>{const n=$('acc-n').value.trim().replace(/\s+/g,' '),p=$('acc-p').value.trim(),m=$('acc-m');m.style.color='var(--ko)';if(!isAdm()){m.textContent='Connectez-vous d\'abord.';return}
+  if(!n){m.textContent='Tapez le nom.';return}if(!/^\d{4}$/.test(p)){m.textContent='Le PIN = 4 chiffres.';return}if(!AOPS)await accAdmLoad();
+  if(AOPS.L.some(x=>x.n.toLowerCase()===n.toLowerCase())){m.textContent=`${n} existe déjà : utilisez 🔁 PIN.`;return}
+  await accSave([...AOPS.L,{n,h:await pinH(n,p)}],`✓ ${n} ajouté. Donnez-lui son PIN de vive voix.`);$('acc-n').value='';$('acc-p').value=''};
+$('acc-l').onclick=async e=>{const b=e.target.closest('button');if(!b||!AOPS)return;
+  if(b.dataset.accd){const n=b.dataset.accd;if(!confirm(`Supprimer le compte de ${n} ?`))return;await accSave(AOPS.L.filter(x=>x.n!==n),`✓ ${n} supprimé.`)}
+  else if(b.dataset.accp){const n=b.dataset.accp,p=(prompt(`Nouveau PIN (4 chiffres) pour ${n} :`)||'').trim();if(!p)return;if(!/^\d{4}$/.test(p)){alert('Le PIN = 4 chiffres.');return}
+    const h=await pinH(n,p);await accSave(AOPS.L.map(x=>x.n===n?{n,h}:x),`✓ Nouveau PIN pour ${n}.`)}};
+/* v11.1 ⑨ (choix 1A + 2A) : synchro des appareils admin : réglages + 📈 fiabilité (adm/cfg, admin seulement) et résumé de l'historique (adm/hc-<id>) ; les Galia : à la demande (⬇) */
+const SYK=['inv_fiab_v1','inv_simu','inv_simh','inv_appr','inv_last','inv_by','inv_qcp','inv_alsnd'];let SYD=0,SYP=null;
+const syT=()=>{try{return JSON.parse(localStorage.getItem('inv_syt')||'{}')}catch(e){return {}}},syTs=o=>{try{localStorage.setItem('inv_syt',JSON.stringify(o))}catch(e){}};
+async function syncRun(){while(SYP)await SYP;if(!isAdm()||!FX||!FX.F)return;let done;SYP=new Promise(r=>done=r);const {F,db}=FX,D=F.doc(db,'adm','cfg'),T=syT();let pulled=0,pushed=0;
+  try{const r=await within(F.getDoc(D),10000),R0=r.exists()?r.data():{},K=R0.k||{},HI=R0.hc||[];
+    for(const k of SYK){const x=K[k];if(!x||typeof x.v!=='string')continue;const st=T[k]||{t:0};if(x.t>st.t&&localStorage.getItem(k)!==x.v){try{localStorage.setItem(k,x.v);pulled++}catch(e){}}if(x.t>st.t)T[k]={t:x.t,v:x.v}}
+    const HC=fqLoad('inv_hc')||{};let hn=0;for(const id of HI)if(!HC[id]){try{const d=await within(F.getDoc(F.doc(db,'adm','hc-'+id)),10000);if(d.exists()&&d.data().d){HC[id]=JSON.parse(d.data().d);hn++}}catch(e){}}
+    if(hn){try{localStorage.setItem('inv_hc',JSON.stringify(HC))}catch(e){}pulled+=hn}
+    const up={},now=Date.now();for(const k of SYK){const v=localStorage.getItem(k);if(v==null)continue;const st=T[k];if(!st||st.v!==v){up[k]={v,t:now};T[k]={v,t:now}}}
+    const nh=Object.keys(HC).filter(id=>!HI.includes(id));for(const id of nh){const j=JSON.stringify(HC[id]);if(j.length>900000)continue;try{await within(F.setDoc(F.doc(db,'adm','hc-'+id),{d:j}),10000);HI.push(id);pushed++}catch(e){}}
+    if(Object.keys(up).length||nh.length){await within(F.setDoc(D,{k:up,hc:HI,t:now},{merge:true}),10000);pushed+=Object.keys(up).length}
+    syTs(T);SYD=Date.now();const m=$('sy-m');if(m)m.textContent=`🔄 Synchro admin ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · réglages, fiabilité et résumé de l'historique partagés avec vos autres appareils admin`;
+    if(pulled&&typeof fiDraw==='function')try{fiDraw()}catch(e){}window.__sy={pulled,pushed}}
+  catch(e){}finally{SYP=null;done()}}
+setInterval(()=>{if(isAdm())syncRun()},window.__syMs||60e3);setTimeout(()=>{if(isAdm())syncRun()},4000);
+/* ⬇ Galia de l'historique à la demande, avec % (lectures Firebase comptées : arrêt si le quota du jour dépasse 60 %) */
+$('a-hgal').onclick=async()=>{const m=$('a-hgm'),b=$('a-hgal');if(!isAdm()){m.textContent='Connectez-vous d\'abord.';return}
+  const C=await kvGet('invl'),D=C&&C.d||{},HC=fqLoad('inv_hc')||{},todo=[];for(const [id,v] of Object.entries(D)){const d=kvDec(v);if(d.open!==false)continue;const G=await kvGet('g:'+id);if(G&&G.d)continue;
+    const n=((HC[id]||{}).m||[]).reduce((a,z)=>a+(z.n||0),0);todo.push({id,n,no:d.no||id})}
+  if(!todo.length){m.textContent=C?'✓ Tous les Galia de l\'historique sont déjà sur cet appareil.':'Chargez d\'abord l\'historique (📈).';return}
+  const est=todo.reduce((a,x)=>a+(x.n||600),0);if(!confirm(`Copier les Galia de ${todo.length} inventaire(s) sur cet appareil ?\n≈ ${est.toLocaleString('fr-FR')} lectures Firebase (limite gratuite : 50 000 par jour).`))return;
+  b.disabled=true;let i=0;try{for(const x of todo){const T=fqDayTot&&fqDayTot();if(T&&T.r>30000){m.textContent=`⏸ Arrêt à ${i} / ${todo.length} : quota Firebase du jour à plus de 60 %. Reprenez demain.`;return}
+      m.textContent=`⬇ ${x.no} · ${i} / ${todo.length} · ${Math.round(i/todo.length*100)} %`;await colSync(x.id,'g');i++}
+    m.textContent=`✓ ${i} inventaire(s) copiés · 100 %`}catch(e){m.textContent=`Arrêt à ${i} / ${todo.length} (réseau ?) : touchez encore pour reprendre.`}finally{b.disabled=false}};
+window.__v111={sync:syncRun,acc:()=>AOPS,accLoad:accAdmLoad};
 function ckMenu(){const a=isAdm(),ql=a&&S.adm&&S.adm.on?ckQcLeft():0,tv=$('a-tvl'),tvOk=tv&&!tv.classList.contains('hide')&&tv.href;
   const it=(pg,ic,t,b)=>`<button class="ckmi${CKP===pg?' on':''}" data-ckp="${pg}"><span>${ic}</span>${t}${b?`<em>${b}</em>`:''}</button>`;
   $('ck-pan').innerHTML=`<h4>Upstream Cycle Count</h4><small>Admin · ${a?'✅ connecté':'non connecté'} · ${esc($('ver').textContent.split('·')[0].trim())}</small>`
     +`<div class="ckg">Inventaires</div>${it('ck','📡','Cockpit')}${it('nw','➕','Nouvel inventaire')}${it('qc','🔎','Contrôle qualité',ql||'')}`
-    +`<div class="ckg">Analyse</div>${it('diag','🩺','Diagnostic')}${it('hist','📚','Historique & Excel')}${it('fiab','📈','Fiabilité du stock')}${it('rnk','🏆','Classement équipe')}`
+    +`<div class="ckg">Analyse</div>${it('diag','🩺','Diagnostic')}${it('hist','📚','Historique & Excel')}${it('fiab','📈','Fiabilité du stock')}${it('rnk','🏆','Classement équipe')}${it('acc','👷','Comptes opérateurs')}`
     +`<div class="ckg">Outils</div>${it('simu','🧮','Simulateur')}${it('lbl','🏷️','Étiquettes à réimprimer')}${it('cons','📦','Consolidation')}${tvOk?`<button class="ckmi" data-cktv="1"><span>📺</span>Écran TV</button>`:''}${it('fb','☁️','Firebase')}`
     +(a?`<div class="ckg"></div><button class="ckmi out" data-ckout="1"><span>⏏</span>Se déconnecter</button>`:'')}
 $('ck-burger').onclick=()=>{ckMenu();$('ck-dw').classList.remove('hide')};

@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v11.0).
+// Règles d'accès Firestore de l'app Inventaire Galia (v11.1).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
@@ -9,6 +9,8 @@ rules_version = '2';
 // inv/{id}/x/{g_mod}  : (v11.0) 2e box avec le même n° de Galia : photo envoyée par l'opérateur, lue par l'admin
 // inv/{id}/p/gm      : (v11.0) carte Galia → module du dernier inventaire (écrite par l'admin)
 // inv/{id}/p/s       : (v7.23) résumé du plan (couleur de chaque module) suivi par les téléphones au lieu de tous les verrous m/
+// adm/{d}             : (v11.1) synchro des appareils admin (admin seulement)
+// pub/ops             : (v11.1) comptes opérateurs : noms + empreinte du PIN (écriture admin)
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
 // v7.8 : inventaire avec « appr » = chaque téléphone doit être ACCEPTÉ par l'admin (inv.ok[uid] == true) avant de réserver un module ou de scanner
 service cloud.firestore {
@@ -20,6 +22,11 @@ service cloud.firestore {
     match /pub/{d} {
       allow read: if true;
       allow write: if admin();
+    }
+
+    // v11.1 ⑨ : synchro des appareils admin (réglages, fiabilité, résumé de l'historique) : admin seulement
+    match /adm/{d} {
+      allow read, write: if admin();
     }
 
     match /inv/{id} {
