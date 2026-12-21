@@ -334,7 +334,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v11.1 · 20/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v11.2 · 21/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <main>
 <section id="v-home" class="hide"></section>
@@ -344,7 +344,7 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
   <div class="card" id="nvc">
     <h2 style="font-size:28px;margin-bottom:12px">Nouvel inventaire</h2>
     <label for="op" id="op-l">Opérateur</label><input type="text" id="op" placeholder="Nom ou matricule" style="margin-bottom:12px">
-    <div id="accw" class="hide"><label for="op-sel" id="op-sl">Votre nom</label><select id="op-sel" style="margin-bottom:8px"></select><label for="op-pin" id="op-pl">Votre PIN (4 chiffres)</label><input type="password" id="op-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="margin-bottom:12px;letter-spacing:8px;font-size:24px"></div>
+    <div id="accw" class="hide"><label for="op-sel" id="op-sl">Votre nom</label><select id="op-sel" style="margin-bottom:8px"></select><label for="op-pin" id="op-pl">Votre PIN (4 ou 5 chiffres)</label><input type="password" id="op-pin" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="••••" style="margin-bottom:12px;letter-spacing:8px;font-size:24px"></div>
     <div class="hide" id="asg" style="background:var(--y);color:#141414;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:17px"></div>
     <div id="free"><label>Shopstock</label>
     <div class="shops" id="shops"><button>Découpe</button><button>AMS</button><button>ABL</button><button>ZUND</button><button>Glaçage</button></div>
@@ -405,8 +405,8 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
     <div id="sm-in"></div>
     <div class="pub2"><div><label for="su-t0">🚀 Début</label><input type="time" id="su-t0"></div></div>
     <div id="su-res"></div><div id="sm-cv"></div><p class="hint" id="sm-src" style="margin:6px 0 0"></p></details>
-  <div class="card" id="a-acc"><h2 style="font-size:20px;margin:0 0 4px">👷 Comptes opérateurs</h2><p class="hint" style="margin:0 0 6px">Chaque inventoriste choisit son nom dans la liste et tape son PIN à 4 chiffres (à l'entrée et après une pause de plus d'1 min). Liste vide = nom libre, comme avant. Le PIN n'est jamais enregistré, seulement son empreinte.</p>
-    <div id="acc-l"></div><div class="acadd"><input id="acc-n" placeholder="Nom" maxlength="40"><input id="acc-p" inputmode="numeric" maxlength="4" placeholder="PIN"><button class="pri" id="acc-ok">➕ Ajouter</button></div><div id="acc-m" class="hint"></div></div>
+  <div class="card" id="a-acc"><h2 style="font-size:20px;margin:0 0 4px">👷 Comptes opérateurs</h2><p class="hint" style="margin:0 0 6px">Chaque inventoriste choisit son nom dans la liste et tape son PIN à 4 ou 5 chiffres (à l'entrée et après une pause de plus d'1 min). Liste vide = nom libre, comme avant. Le PIN n'est jamais enregistré, seulement son empreinte.</p>
+    <div id="acc-l"></div><div class="acadd"><input id="acc-n" placeholder="Nom" maxlength="40"><input id="acc-p" inputmode="numeric" maxlength="5" placeholder="PIN (4 ou 5)"><button class="pri" id="acc-ok">➕ Ajouter</button></div><div id="acc-m" class="hint"></div></div>
   <details class="card" id="a-fiab"><summary><h2 style="font-size:20px;margin:0;display:inline">📈 Fiabilité du stock</h2></summary>
     <p class="hint" style="margin:6px 0 0">Résultats calculés dans l'Excel du bureau · 🔒 gardés sur ce téléphone seulement (rien dans Firebase)</p>
     <div id="fi-cards"></div>
@@ -2586,22 +2586,26 @@ const accOn=()=>!!(OPS&&OPS.L&&OPS.L.length);
 async function pinH(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ucc|'+String(n).trim().toLowerCase()+'|'+p));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function opsLoad(){if(OPSW)return;OPSW=1;try{const r=await within(fetch(fsDoc('pub/ops'),{cache:'no-store'}),10000);if(r.ok){const d=fv({mapValue:await r.json()})||{};OPS={L:(d.L||[]).filter(x=>x&&x.n&&x.h)}}else if(r.status===404)OPS={L:[]}}catch(e){}OPSW=0;accDraw()}
 function accDraw(){const on=accOn();['op','op-l'].forEach(i=>$(i)&&$(i).classList.toggle('hide',on));$('accw').classList.toggle('hide',!on);if(!on)return;
-  $('op-sl').textContent=T9('Votre nom','سميتك');$('op-pl').textContent=T9('Votre PIN (4 chiffres)','الكود ديالك (4 أرقام)');
+  $('op-sl').textContent=T9('Votre nom','سميتك');$('op-pl').textContent=T9('Votre PIN (4 ou 5 chiffres)','الكود ديالك (4 ولا 5 أرقام)');
   const sel=$('op-sel'),cur=sel.value||S.op||'',L=[...OPS.L].sort((a,b)=>a.n.localeCompare(b.n));
-  sel.innerHTML=`<option value="">${esc(T9('— Choisissez votre nom —','— ختار سميتك —'))}</option>`+L.map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}
+  sel.innerHTML=`<option value="">${esc(T9('— Choisissez votre nom —','— ختار سميتك —'))}</option>`+L.map(x=>`<option${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('');pinLen()}
+/* v11.2 : PIN de 4 ou 5 chiffres ; l = longueur gardée à côté de l'empreinte (ancien compte sans l = 4) */
+const pinL=x=>x&&x.l===5?5:4;
+function pinLen(){const x=OPS&&OPS.L.find(z=>z.n===$('op-sel').value),i=$('op-pin');if(!i)return;const l=x?pinL(x):5;i.maxLength=l;i.placeholder='•'.repeat(x?l:4)}
 async function accCheck(){const I=$('i-start'),n=$('op-sel').value,p=$('op-pin').value.trim();I.style.color='var(--ko)';
   if(!n){I.textContent=T9('Choisissez votre nom dans la liste.','ختار سميتك من الليستة.');return false}
-  if(!/^\d{4}$/.test(p)){I.textContent=T9('Tapez votre PIN à 4 chiffres.','كتب الكود ديالك ب 4 أرقام.');$('op-pin').focus();return false}
+  if(!/^\d{4,5}$/.test(p)){I.textContent=T9('Tapez votre PIN à 4 ou 5 chiffres.','كتب الكود ديالك ب 4 ولا 5 أرقام.');$('op-pin').focus();return false}
   const x=OPS.L.find(z=>z.n===n);if(!x||x.h!==await pinH(n,p)){$('op-pin').value='';I.textContent=T9('❌ PIN incorrect.','❌ الكود غالط.');return false}
   $('op-pin').value='';$('op').value=n;S.op=n;save();I.textContent='';return true}
 /* pause > 1 min pendant un inventaire en ligne → PIN de la personne avant de reprendre */
 function pinGate(v){const s=S.sess;if(!s||!s.on||s.end)return;if(v==='home'){if(!s.pz){s.pz=Date.now();save()}return}
   if(v==='scan'&&s.pz){const d=Date.now()-s.pz;s.pz=0;save();if(d>(window.__pinPz??PINPZ)&&accOn()&&OPS.L.some(x=>x.n===(s.nm||s.op)))pinLock()}}
 function pinLock(){if($('pinlk'))return;const s=S.sess,n=s.nm||s.op,p=document.createElement('div');p.id='pinlk';p.className='pinlk';
-  p.innerHTML=`<div class="pinb"><div style="font-size:40px">🔒</div><b>${esc(n)}</b><p>${esc(T9('Tapez votre PIN pour reprendre.','كتب الكود ديالك باش تكمل.'))}</p><input type="password" id="pinlk-i" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="pinlk-m" class="hint"></div><button class="pri" id="pinlk-ok">${esc(T9('Reprendre','كمّل'))}</button></div>`;
-  document.body.appendChild(p);const go=async()=>{const v=$('pinlk-i').value.trim(),x=OPS.L.find(z=>z.n===n);if(x&&/^\d{4}$/.test(v)&&x.h===await pinH(n,v)){ev('pin',{ok:1});p.remove();return}
+  p.innerHTML=`<div class="pinb"><div style="font-size:40px">🔒</div><b>${esc(n)}</b><p>${esc(T9('Tapez votre PIN pour reprendre.','كتب الكود ديالك باش تكمل.'))}</p><input type="password" id="pinlk-i" inputmode="numeric" maxlength="${pinL(OPS.L.find(z=>z.n===n))}" autocomplete="off" placeholder="${'•'.repeat(pinL(OPS.L.find(z=>z.n===n)))}"><div id="pinlk-m" class="hint"></div><button class="pri" id="pinlk-ok">${esc(T9('Reprendre','كمّل'))}</button></div>`;
+  document.body.appendChild(p);const go=async()=>{const v=$('pinlk-i').value.trim(),x=OPS.L.find(z=>z.n===n);if(x&&/^\d{4,5}$/.test(v)&&x.h===await pinH(n,v)){ev('pin',{ok:1});p.remove();return}
     ev('pin',{ok:0});$('pinlk-i').value='';$('pinlk-m').textContent=T9('❌ PIN incorrect.','❌ الكود غالط.')};
-  $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===4)go()});setTimeout(()=>$('pinlk-i').focus(),50)}
+  $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===pinL(OPS.L.find(z=>z.n===n)))go()});setTimeout(()=>$('pinlk-i').focus(),50)}
+$('op-sel').addEventListener('change',pinLen);
 window.__acc={load:opsLoad,h:pinH,set:o=>{OPS=o;accDraw()},lock:pinLock,get:()=>OPS,gate:pinGate};
 setTimeout(()=>{if(!adminOpen)opsLoad()},300);
 async function lvLoad(){if(LVW)return;LVW=1;try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.status===404?{}:r.ok?fv({mapValue:await r.json()}):null;
@@ -3965,16 +3969,16 @@ async function pdSend(){const P=pdPlan();if(!P||!P.A.length)return;const a={};fo
 let AOPS=null;
 async function accAdmLoad(){if(!isAdm())return;try{const d=await within(FX.F.getDoc(FX.F.doc(FX.db,'pub','ops')),10000);AOPS={L:(d.exists()&&d.data().L)||[]}}catch(e){AOPS=AOPS||{L:[]}}accAdmDraw()}
 function accAdmDraw(){const e=$('acc-l');if(!e)return;if(!AOPS){e.innerHTML='<p class="hint">Chargement…</p>';return}const L=[...AOPS.L].sort((a,b)=>a.n.localeCompare(b.n));
-  e.innerHTML=L.length?L.map(x=>`<div class="acr"><b>${esc(x.n)}</b><span class="hint">🔑 PIN</span><button data-accp="${esc(x.n)}">🔁 PIN</button><button data-accd="${esc(x.n)}">🗑</button></div>`).join(''):'<p class="hint">Aucun compte : les opérateurs tapent leur nom librement.</p>'}
+  e.innerHTML=L.length?L.map(x=>`<div class="acr"><b>${esc(x.n)}</b><span class="hint">🔑 PIN ${pinL(x)} chiffres</span><button data-accp="${esc(x.n)}">🔁 PIN</button><button data-accd="${esc(x.n)}">🗑</button></div>`).join(''):'<p class="hint">Aucun compte : les opérateurs tapent leur nom librement.</p>'}
 async function accSave(L,msg){const m=$('acc-m');try{await within(FX.F.setDoc(FX.F.doc(FX.db,'pub','ops'),{L,t:Date.now()}),10000);AOPS={L};accAdmDraw();m.style.color='var(--ok)';m.textContent=msg}catch(e){m.style.color='var(--ko)';m.textContent='Réseau indisponible : réessayez.'}}
 $('acc-ok').onclick=async()=>{const n=$('acc-n').value.trim().replace(/\s+/g,' '),p=$('acc-p').value.trim(),m=$('acc-m');m.style.color='var(--ko)';if(!isAdm()){m.textContent='Connectez-vous d\'abord.';return}
-  if(!n){m.textContent='Tapez le nom.';return}if(!/^\d{4}$/.test(p)){m.textContent='Le PIN = 4 chiffres.';return}if(!AOPS)await accAdmLoad();
+  if(!n){m.textContent='Tapez le nom.';return}if(!/^\d{4,5}$/.test(p)){m.textContent='Le PIN = 4 ou 5 chiffres.';return}if(!AOPS)await accAdmLoad();
   if(AOPS.L.some(x=>x.n.toLowerCase()===n.toLowerCase())){m.textContent=`${n} existe déjà : utilisez 🔁 PIN.`;return}
-  await accSave([...AOPS.L,{n,h:await pinH(n,p)}],`✓ ${n} ajouté. Donnez-lui son PIN de vive voix.`);$('acc-n').value='';$('acc-p').value=''};
+  await accSave([...AOPS.L,{n,h:await pinH(n,p),l:p.length}],`✓ ${n} ajouté. Donnez-lui son PIN de vive voix.`);$('acc-n').value='';$('acc-p').value=''};
 $('acc-l').onclick=async e=>{const b=e.target.closest('button');if(!b||!AOPS)return;
   if(b.dataset.accd){const n=b.dataset.accd;if(!confirm(`Supprimer le compte de ${n} ?`))return;await accSave(AOPS.L.filter(x=>x.n!==n),`✓ ${n} supprimé.`)}
-  else if(b.dataset.accp){const n=b.dataset.accp,p=(prompt(`Nouveau PIN (4 chiffres) pour ${n} :`)||'').trim();if(!p)return;if(!/^\d{4}$/.test(p)){alert('Le PIN = 4 chiffres.');return}
-    const h=await pinH(n,p);await accSave(AOPS.L.map(x=>x.n===n?{n,h}:x),`✓ Nouveau PIN pour ${n}.`)}};
+  else if(b.dataset.accp){const n=b.dataset.accp,p=(prompt(`Nouveau PIN (4 ou 5 chiffres) pour ${n} :`)||'').trim();if(!p)return;if(!/^\d{4,5}$/.test(p)){alert('Le PIN = 4 ou 5 chiffres.');return}
+    const h=await pinH(n,p);await accSave(AOPS.L.map(x=>x.n===n?{n,h,l:p.length}:x),`✓ Nouveau PIN pour ${n}.`)}};
 /* v11.1 ⑨ (choix 1A + 2A) : synchro des appareils admin : réglages + 📈 fiabilité (adm/cfg, admin seulement) et résumé de l'historique (adm/hc-<id>) ; les Galia : à la demande (⬇) */
 const SYK=['inv_fiab_v1','inv_simu','inv_simh','inv_appr','inv_last','inv_by','inv_qcp','inv_alsnd'];let SYD=0,SYP=null;
 const syT=()=>{try{return JSON.parse(localStorage.getItem('inv_syt')||'{}')}catch(e){return {}}},syTs=o=>{try{localStorage.setItem('inv_syt',JSON.stringify(o))}catch(e){}};
