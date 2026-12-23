@@ -8,7 +8,7 @@ const ST={
   deux:{...base,scans:[{g:'400900002',e:'GA1-A01',t:now,src:'qr'}],sess:{shop:'Glaçage',rack:'Tous',op:'Zak',start:now-6e4,end:null,mods:[{id:'GA1-A01',st:'ok',pre:1},{id:'GA1-A02',st:'todo'}],cur:-1}},
   fini:{...base,scans:[{g:'400900003',e:'GA1-A01',t:now,src:'qr'}],sess:{shop:'Glaçage',rack:'Tous',op:'Zak',start:now-6e4,end:now,mods:[{id:'GA1-A01',st:'ok',pre:1}],cur:-1}},
   vide:{...base,scans:[]}};
-async function open9(storage,lang){const a=await openApp({storage,lang});await a.page.addInitScript(()=>{window.__oldUI=0});await a.page.reload();await a.page.waitForTimeout(700);return a}
+async function open9(storage,lang){const a=await openApp({storage,lang});await a.page.addInitScript(()=>{window.__oldUI=0;window.__old12=1/* v12.0 : affichage v9 ; nouveau parcours = v120 */});await a.page.reload();await a.page.waitForTimeout(700);return a}
 for(const lang of ['ar','fr'])for(const [k,st] of Object.entries(ST))test(`rechargement (${lang}, ${k}) : démarrage complet, langue appliquée, boutons FR / 🔄 actifs`,async t=>{
   const {page,browser,errors}=await open9(st,lang);t.after(()=>browser.close());
   await page.reload();await page.waitForTimeout(700);/* 2e rechargement = comme l'iPhone qui recharge Safari */

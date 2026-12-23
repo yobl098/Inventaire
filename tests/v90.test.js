@@ -5,7 +5,7 @@ before(emuUp,{timeout:90000});after(emuDown);
 const wipe=()=>fetch('http://127.0.0.1:8080/emulator/v1/projects/inventaire-galia/databases/(default)/documents',{method:'DELETE'});
 const SHOT=process.env.SHOT,shot=(p,n)=>SHOT?p.screenshot({path:`${SHOT}/v90_${n}.png`,fullPage:true}):null;
 const lock=(id,m)=>fetch(`http://127.0.0.1:8080/v1/projects/inventaire-galia/databases/(default)/documents/inv/${id}/m/${m}`,{headers:{Authorization:'Bearer owner'}}).then(r=>r.status);
-async function op9(t,L,name,o={}){const {page}=await app(t,{hash:L,lang:o.lang||'fr'});await page.addInitScript(ms=>{window.__oldUI=0;if(ms)window.__idleMs=ms},o.idle||0);await page.reload();page.on('dialog',d=>d.accept());
+async function op9(t,L,name,o={}){const {page}=await app(t,{hash:L,lang:o.lang||'fr'});await page.addInitScript(ms=>{window.__oldUI=0;window.__old12=1;/* v12.0 : logique vérifiée sur l'affichage v9 ; nouveau parcours = v120 */if(ms)window.__idleMs=ms},o.idle||0);await page.reload();page.on('dialog',d=>d.accept());
   await page.waitForFunction(()=>/INV/.test(document.getElementById('asg').textContent));await page.fill('#op',name);await page.click('#b-start');await page.waitForSelector('#pick-plan [data-m]');return page}
 const stp=p=>p.evaluate(()=>document.getElementById('stp').dataset.k);
 async function take(p,m,n){await p.click(`#pick-plan [data-m="${m}"]`);await p.waitForSelector('#pre:not(.hide)');await p.evaluate(()=>window.__cf&&window.__cf());

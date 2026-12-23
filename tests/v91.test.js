@@ -4,7 +4,7 @@ const {emuUp,emuDown,app,adminLogin,publish}=require('./emu');
 before(emuUp,{timeout:90000});after(emuDown);
 const wipe=()=>fetch('http://127.0.0.1:8080/emulator/v1/projects/inventaire-galia/databases/(default)/documents',{method:'DELETE'});
 const SHOT=process.env.SHOT,shot=(p,n)=>SHOT?p.screenshot({path:`${SHOT}/v91_${n}.png`,fullPage:true}):null;
-async function op0(t,lang){const {page}=await app(t,{lang:lang||'fr'});await page.addInitScript(()=>{window.__oldUI=0});await page.reload();page.on('dialog',d=>d.accept());await page.waitForSelector('#hm0:not(.hide)');return page}
+async function op0(t,lang){const {page}=await app(t,{lang:lang||'fr'});await page.addInitScript(()=>{window.__oldUI=0;window.__old12=1/* v12.0 : affichage v9 ; nouveau parcours = v120 */});await page.reload();page.on('dialog',d=>d.accept());await page.waitForSelector('#hm0:not(.hide)');return page}
 
 test('Home à l\'ouverture : 🏠, tuiles, formulaire caché, 📝 l\'ouvre, 🗺 Plan rejoint l\'inventaire', async (t) => {
   await wipe();let p=await op0(t);

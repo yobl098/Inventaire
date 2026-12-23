@@ -8,7 +8,7 @@ const libre=async(adm,shops=['ZUND'])=>{await adm.click('#a-mode [data-v="libre"
 
 test('pastille, cache, règles adm/ et pub/ops', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v11\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v11\.\d+/); // v11.2 : version suivante
+  assert.match(h,/id="ver">v1[12]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[12]\.\d+/); // v11.2 : version suivante
   assert.match(r,/match \/adm\/\{d\} \{\s*allow read, write: if admin\(\);/);
   for(const t of ['👷 Comptes opérateurs','Votre PIN (4 ou 5 chiffres)', /* v11.2 */'❌ PIN incorrect.','Tapez votre PIN pour reprendre.','🎓 ENTRAÎNEMENT','الكود غالط','تدريب','⬇ Copier les Galia de l\'historique sur cet appareil'])assert.ok(h.includes(t),t);
 });
