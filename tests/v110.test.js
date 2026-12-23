@@ -12,7 +12,7 @@ const photo=p=>p.evaluate(async()=>{const c=document.createElement('canvas');c.w
 
 test('pastille, cache, règles, boutons', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v1[01]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[01]\.\d+/); // v11.1 : version suivante
+  assert.match(h,/id="ver">v1[0-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[0-9]\.\d+/); // v11.1 : version suivante
   assert.match(r,/match \/x\/\{k\}[\s\S]*ph\.size\(\) < 300000/);
   for(const t of ['📋 Copier pour Statut Galia','📦 2e box même n°','Galia en double','Déclarer un nouveau HU pour la box 2','Je passe sur','Vous êtes bien sur'])assert.ok(h.includes(t),t);
 });
