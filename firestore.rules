@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v11.1).
+// Règles d'accès Firestore de l'app Inventaire Galia (v11.3).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
@@ -9,6 +9,7 @@ rules_version = '2';
 // inv/{id}/x/{g_mod}  : (v11.0) 2e box avec le même n° de Galia : photo envoyée par l'opérateur, lue par l'admin
 // inv/{id}/p/gm      : (v11.0) carte Galia → module du dernier inventaire (écrite par l'admin)
 // inv/{id}/p/s       : (v7.23) résumé du plan (couleur de chaque module) suivi par les téléphones au lieu de tous les verrous m/
+// mis/{id}            : (v11.3) missions de correction : N° Galia, module, action, personne (jamais de PN ni de quantité) ; pub/mis = nombre par personne
 // adm/{d}             : (v11.1) synchro des appareils admin (admin seulement)
 // pub/ops             : (v11.1) comptes opérateurs : noms + empreinte du PIN (écriture admin)
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
@@ -27,6 +28,19 @@ service cloud.firestore {
     // v11.1 ⑨ : synchro des appareils admin (réglages, fiabilité, résumé de l'historique) : admin seulement
     match /adm/{d} {
       allow read, write: if admin();
+    }
+
+    // v11.3 : missions de correction (HU NOK). L'admin écrit la liste ; un téléphone qui connaît l'id ne peut qu'enregistrer le résultat (r) d'UNE box de la liste à la fois (nommée par k)
+    match /mis/{id} {
+      allow get: if signed();
+      allow list, create, delete: if admin();
+      allow update: if admin() || (signed() && resource.data.open == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r', 'k'])
+        && request.resource.data.k in resource.data.ks
+        && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.resource.data.k])
+        && request.resource.data.r[request.resource.data.k].st in ['ok', 'ko', 'nf']
+        && request.resource.data.r[request.resource.data.k].keys().hasOnly(['st', 'w', 'x', 'd', 'by', 't'])
+        && request.resource.data.r[request.resource.data.k].get('x', '').size() <= 120);
     }
 
     match /inv/{id} {
