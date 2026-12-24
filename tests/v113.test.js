@@ -1,4 +1,5 @@
 // v11.3 (Younes, 23/12/2026) : 🔧 Missions = l'admin charge missions.xlsx (Excel V8), l'affecte à une personne ; le téléphone la guide box par box ; fichier de retour pour l'Excel V8.
+// v13.1 : phrases courtes (« Déclarer sur MII »…)
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),XLSX=require('xlsx');
 const {downloadTo,readXlsx}=require('./harness');
 const {emuUp,emuDown,app,adminLogin}=require('./emu');
@@ -39,18 +40,18 @@ test('parcours complet : charger, affecter, PIN, corriger, mauvaise box, bloqué
   await o.fill('#mi-in','400999999');await txt(o,/pas la bonne box/);await o.fill('#mi-in','400123456');await txt(o,/Bonne box/);await txt(o,/Booker sur RCSoft/);await shot(o,'fix');await o.click('[data-a="done"]');
   // 2 défauts : déclarer puis transférer ; blocage au 2e
   await txt(o,/Mission 2 \/ 5/);await txt(o,/CC1-C04/);await o.fill('#mi-in','S012463257');await txt(o,/aussi dans tes missions/);await shot(o,'autre');await o.click('[data-a="jump"]');await txt(o,/CC2-C01/);
-  await o.fill('#mi-in','012463257');await txt(o,/1\. Déclarer dans MES/);await txt(o,/2\. Transférer vers PR20/);await o.click('[data-a="done"]');await txt(o,/Fait/);await shot(o,'deux');
+  await o.fill('#mi-in','012463257');await txt(o,/1\.\s+Déclarer sur\s+MII/);await txt(o,/2\. Transférer la boxe vers PR20/);await o.click('[data-a="done"]');await txt(o,/Fait/);await shot(o,'deux');
   await o.click('[data-a="why"]');await txt(o,/Pourquoi/);await shot(o,'why');await o.click('[data-w="acc"]');
   await txt(o,/Mission 3 \/ 5/);await txt(o,/CC1-C04/);await o.click('[data-a="nf"]');await txt(o,/modules à côté/);await o.click('[data-a="nfok"]');
   await txt(o,/Mission 4 \/ 5/);await txt(o,/CF2-F05/);
   // admin : suivi en direct
-  await adm.waitForFunction(()=>/3 \/ 5/.test(document.getElementById('mi-lots').textContent));const lt=await adm.innerText('#mi-lots');assert.match(lt,/012463257 · CC2-C01/);assert.match(lt,/Pas d'accès \(déjà fait : Déclarer dans MES\)/);assert.match(lt,/introuvable/);await shot(adm,'adm2');
+  await adm.waitForFunction(()=>/3 \/ 5/.test(document.getElementById('mi-lots').textContent));const lt=await adm.innerText('#mi-lots');assert.match(lt,/012463257 · CC2-C01/);assert.match(lt,/Pas d'accès \(déjà fait : Déclarer sur MII\)/);assert.match(lt,/introuvable/);await shot(adm,'adm2');
   // redonner les 2 non corrigées à Said
   assert.equal(await adm.inputValue('#mi-w'),'b','les non corrigées d\'abord');await adm.selectOption('#mi-to','Said');await adm.click('#mi-mvb');await adm.waitForFunction(()=>/2 missions données à Said/.test(document.getElementById('mi-m').textContent));
   D=await doc(adm);assert.deepEqual(D.l[D.id].p,{Omar:2,Said:2});assert.deepEqual(Object.keys(D.d.r),['400123456']);
   await txt(o,/Mission 2 \/ 3/);
   // rechargement : la liste reprend où elle était
-  await o.fill('#mi-in','014222225');await txt(o,/Rebooker sur RCSoft/);await o.click('[data-a="done"]');await txt(o,/ZZ-Z01/);await o.fill('#mi-in','400111222');await o.click('[data-a="done"]');await txt(o,/Missions terminées/);await txt(o,/3 corrigées/);await shot(o,'fin');
+  await o.fill('#mi-in','014222225');await txt(o,/Libérer le HU et le booker sur\s+CF2-F05/);await o.click('[data-a="done"]');await txt(o,/ZZ-Z01/);await o.fill('#mi-in','400111222');await o.click('[data-a="done"]');await txt(o,/Missions terminées/);await txt(o,/3 corrigées/);await shot(o,'fin');
   await adm.waitForFunction(async()=>{const {F,db}=__on.fx(),l=(await F.getDoc(F.doc(db,'pub','mis'))).data().l;return JSON.stringify(Object.values(l)[0].p)==='{"Said":2}'},null,{polling:300});
   await o.click('.mift [data-a="close"]');assert.equal(await o.isVisible('#mis'),false);
   // retour puis terminer
