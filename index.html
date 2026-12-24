@@ -297,6 +297,91 @@ body.ui9 #b-help{min-height:40px;font-size:15px}
 .hm9.pz{background:var(--y);color:#141414}.hm9.qc{background:light-dark(#e3edf8,#16263a);color:inherit}.hm9.qc button{background:var(--y)}
 .tl9{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;min-height:64px}.tl9 i{font-style:normal;font-size:28px;width:40px;text-align:center}.tl9 b{display:block;font-size:18px}.tl9 small{display:block;color:var(--mut,#777);font-weight:500;font-size:13px}
 .idl.hide{display:none}.idl{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.idl>div{background:var(--card);border-radius:20px;padding:20px;text-align:center;max-width:340px;width:100%}
+/* v12.0 : parcours opérateur « seulement le nécessaire » (body.op12), noir et jaune (maquettes validées par Younes, 23/12/2026) */
+body.op12{color-scheme:light;background:#ebedeb;color:#141414}body.op12.bk12{background:#141414}body.op12 header,body.op12 #live{display:none!important}body.op12 main{padding:0;max-width:560px}
+#t12,#m12,#n12,#f12,#u12,#r12,#k12{display:none}
+.c12{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1}.i12{flex:none}
+body.op12 .b12{width:100%;min-height:68px;border:0;border-radius:10px;background:#f6c400;color:#141414;font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;margin:0}body.op12 .b12:disabled{background:#d3d6d3;color:#5a5e5a}
+body.op12 .o12{width:100%;min-height:54px;border:2.5px solid currentColor;border-radius:10px;background:none;color:inherit;font-size:20px;font-weight:600;margin:10px 0 0}
+body.op12 .l12{border:0;background:none;color:inherit;min-height:50px;width:100%;font-size:18px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0}
+body.op12 .h12{border:0;background:none;color:#fff;min-height:48px;width:48px;padding:0;margin-inline-start:-9px;display:grid;place-items:center}
+/* écran de travail : une seule hauteur d'écran, rien à faire défiler (sauf le plan) */
+body.op12 #v-scan:not(.hide){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#ebedeb;color:#141414}
+body.op12.trn #v-scan:not(.hide){min-height:calc(100dvh - 26px)}
+body.op12 #v-scan>*{display:none!important}
+body.op12 #v-scan>#t12{display:flex!important;align-items:center;gap:14px;background:#141414;color:#fff;min-height:84px;padding:6px 16px;order:0}
+#t12 .c12{font-size:64px;color:#f6c400;direction:ltr;white-space:nowrap}#t12 .c12.s{font-size:34px;color:#fff;white-space:normal}#t12 .tg{margin-inline-start:auto;background:#5b3cc4;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600;font-size:16px;line-height:1.15;text-align:center}
+body.op12 #v-scan>#pendc:not(.hide),body.op12 #v-scan>#slowc:not(.hide){display:block!important;order:1;margin:0!important;border-radius:0!important;border-width:0 0 2px!important;color:#141414}
+body.op12 #v-scan>#camw:not(.hide){display:block!important;order:2;margin:0;border-radius:0;flex:1 1 auto;min-height:40vh;min-height:40dvh;aspect-ratio:auto;max-height:none}
+body.op12 #v-scan>#camw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body.op12 .cam .aim{inset:18px 24px;border:4px solid #fff;border-radius:10px}body.op12 .cam.r-ok .aim{border:11px solid #1f7a3a}body.op12 .cam.r-ko .aim{border:11px solid #b3261e}body.op12 .cam.r-du .aim{border:11px solid #5b3cc4}body.op12 .cam.rk .aim{inset:32% 4%;border-color:#f6c400}
+body.op12 .cam .cnt,body.op12 .cam .zm [data-z]{display:none!important}
+body.op12 .cam .ovl.ok{font-size:0;width:128px;height:128px;padding:0;border-radius:50%;background:#1f7a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/88px no-repeat}
+body.op12 #v-scan[data-k=scan]>#n12{display:block!important;order:3;padding:14px 16px 0;text-align:center}
+#n12 .c12{direction:ltr;font-size:clamp(84px,30vw,132px);margin:0 0 12px}#v-scan.dn12 #n12 .c12{font-size:80px;margin-bottom:10px}
+#n12 .ce{display:grid;gap:5px;direction:ltr}#n12 .ce i{height:15px;border:2px solid currentColor;border-radius:3px}#n12 .ce i.x{background:currentColor}#n12 .pg{height:18px;border:2px solid currentColor;border-radius:4px;direction:ltr}#n12 .pg i{display:block;height:100%;background:currentColor}
+body.op12 #v-scan>#fb.ko,body.op12 #v-scan>#fb.du,body.op12 #v-scan>#fb.wa{display:block!important;order:4;margin:10px 16px 0;padding:0;border:0;background:none;color:inherit;font-size:18px;line-height:1.35;text-align:center}
+body.op12 #v-scan.fx12>#fb{display:none!important}body.op12 #v-scan[data-k=plan]>#fb,body.op12 #v-scan[data-k=stk]>#fb{order:1!important}
+body.op12 #v-scan[data-sig=ok]{background:#1f7a3a;color:#fff}body.op12 #v-scan[data-sig=ko]{background:#b3261e;color:#fff}body.op12 #v-scan[data-sig=du]{background:#5b3cc4;color:#fff}
+body.op12 #v-scan>#f12{display:block!important;order:9;margin-top:auto;padding:12px 16px calc(2px + env(safe-area-inset-bottom))}
+body.op12 #v-scan[data-k=plan]>#f12,body.op12 #v-scan[data-k=stk]>#f12{position:sticky;bottom:0;z-index:20;background:#ebedeb;border-top:1.5px solid #cdd1cd}
+/* écrans noirs : aller au module, module suivant, attente */
+body.op12 #v-scan.bk{background:#141414;color:#fff}body.op12 #v-scan.bk>#m12{display:block!important;order:3;padding:0 16px;margin:auto 0}body.op12 #v-scan.bk.cm>#m12{margin:0;padding-top:14px}
+#m12 .lb{font-size:23px;font-weight:600}#m12 .c12{font-size:clamp(84px,28.5vw,116px);color:#f6c400;direction:ltr;white-space:nowrap;margin:8px 0 34px}[dir=rtl] #m12 .c12{text-align:right}#m12 .c12.t{font-size:72px;white-space:normal;direction:inherit;margin-bottom:18px}#m12 p{font-size:20px;font-weight:500;line-height:1.4;margin:0}
+#m12 .nb{display:flex;gap:6px;align-items:flex-end;direction:ltr}#m12 .nb i{flex:1;height:56px;border-radius:6px;display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif;background:#3a3e3b;color:#c3c7c3}#m12 .nb i.o{background:#1f7a3a;color:#fff}#m12 .nb i.p{background:#9fc5e8;color:#141414}#m12 .nb i.t{height:80px;font-size:34px;background:#f6c400;color:#141414}
+body.op12 #v-scan.bk>#pcf:not(.hide){display:block!important;order:4;border:0;padding:0 16px;margin:0}
+body.op12 #pcf>*{display:none}body.op12 #pcf>.cfx{display:block;background:#b3261e;color:#fff;border:0;border-radius:10px;padding:12px;font-size:18px}body.op12 #pcf>.cfx b{color:#fff}body.op12 #pcf>#cf-sw{display:block;background:#fff;color:#141414;border:0;min-height:54px;font-size:19px}
+body.op12 .ci12 #pcf>#cf-in,body.op12 .ci12 #pcf>#cf-ok{display:block;min-height:54px;font-size:20px;color:#141414;background:#fff;border:0}body.op12 .ci12 #pcf>#cf-ok{background:#f6c400}
+/* plan de choix, choix du stock, top départ */
+body.op12 #v-scan>#pick:not(.hide){display:block!important;order:3;border:0!important;border-radius:0;background:none;padding:12px 16px;margin:0!important}
+body.op12 #pick>*{display:none!important}
+body.op12 #v-scan[data-k=stk] #pick-stk:not(.hide),body.op12 #v-scan[data-k=plan] #pick>:is(.pbar,#pick-plan,.plg,#pick-mine:not(.hide)),body.op12 #pick>#pick-qrr:not(.hide),body.op12 #v-scan[data-k=go] #pick-go:not(.hide),body.op12 #v-scan[data-k=none] #pick-i.rf{display:block!important}
+body.op12 #v-scan[data-k=plan] #pick>.pbar{display:flex!important}body.op12 #v-scan[data-k=plan] #pick>.pbar b{font-size:16px}
+body.op12 #v-scan[data-k=plan] .plan{max-height:none;padding:8px}body.op12 #v-scan[data-k=go] #pick-go{color:#fff}body.op12 #v-scan[data-k=go] #pick-go .hint{color:#c3c7c3}body.op12 #pick>#pick-qrr{background:#fff;color:#141414}
+body.op12 #v-scan[data-k=none] #pick-i>*{display:none}body.op12 #v-scan[data-k=none] #pick-i .rfc2{display:block;color:#141414}
+/* compter */
+body.op12 #v-scan[data-k=count]:not(.cm)>#pre:not(.hide){display:block!important;order:3;border:0!important;background:none;padding:14px 16px 0;margin:0!important}
+body.op12 #pre>*{display:none!important}body.op12 #pre>#q12,body.op12 #pre>.pm9{display:block!important;margin:0;text-align:center}#q12{font-size:23px;font-weight:600}
+body.op12 .pm9 .pmb{display:none}body.op12 .pm9 input{width:100%;height:112px;border:0;background:none;box-shadow:none;outline:0;font:700 100px/1 "Barlow Condensed",sans-serif;color:#141414;padding:0}body.op12 .pm9 input::placeholder{color:#b9bdb9}
+body.op12 #pre>#k12{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px;direction:ltr}#k12 button{height:58px;border:0;border-radius:10px;background:#fff;color:#141414;font:700 36px "Barlow Condensed",sans-serif;padding:0;touch-action:manipulation}#k12 button.e{background:none;font:600 18px Barlow,sans-serif}
+/* taper le numéro, numéro lu sur le texte, compte pas bon, refaire */
+body.op12 #v-scan.ty>#camw{display:none!important}body.op12 #v-scan.ty>#setd{display:block!important;order:2;border:0;border-radius:0;background:#fff;margin:0;padding:14px 16px}body.op12 #setd #dbg{display:none}body.op12 #setd label[for=scan]{font-size:18px;color:#141414}body.op12 #setd #scan{font-size:32px;min-height:62px}
+body.op12 #v-scan>#ocf:not(.hide){display:block!important;order:3;margin:0;border-radius:0}body.op12 #v-scan.oc>#n12{display:none!important}
+body.op12 #v-scan>#clo:not(.hide),body.op12 #v-scan>#rfc:not(.hide),body.op12 #v-scan>#m-quit:not(.hide){display:block!important;position:fixed;inset:0;z-index:65;overflow:auto;margin:0!important;border:0!important;border-radius:0;background:#ebedeb;color:#141414;padding:22px 16px}
+body.op12 #clo>.row,body.op12 #rfc>.row{display:grid;gap:10px;margin-top:14px}body.op12 #clo>.row button,body.op12 #rfc>.row button{min-height:58px;font-size:19px}body.op12 #b-clo-no{display:none}body.op12 #clo>b,body.op12 #rfc>b{font:700 32px/1.1 "Barlow Condensed",sans-serif}body.op12 #i-clo{font-size:18px;color:#141414}
+/* fenêtre « Un problème ? » */
+#sh12{position:fixed;inset:0;z-index:64;background:#ebedeb;color:#141414;overflow:auto;display:flex;flex-direction:column}#sh12 .in{padding:18px 16px;flex:1;width:100%;max-width:560px;margin:0 auto}#sh12 h2{font-size:38px;margin:0 0 12px}#sh12 .bt{position:sticky;bottom:0;background:#ebedeb;padding:10px 16px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:0 auto}
+#sh12 .bt .b12.k{background:#141414;color:#fff}#sh12 p{font-size:19px;line-height:1.4;margin:0 0 14px}
+#sh12 .r12{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;border:0;border-top:1.5px solid #cdd1cd;border-radius:0;background:none;color:#141414;text-align:start;padding:8px 0;font-size:20px;font-weight:600;line-height:1.25}#sh12 .r12 small{display:block;font-size:16px;font-weight:500;color:#4c504c}#sh12 .r12 bdi{font-variant-numeric:tabular-nums}#sh12 input{width:100%;min-height:56px;font-size:19px;margin-bottom:10px}
+/* maison (avant, pendant) et fin */
+body.op12 #u12{display:flex;justify-content:space-between;align-items:center;background:#141414;color:#fff;padding:12px 16px 0;font-size:18px;font-weight:600;gap:10px}body.op12 .u12 button,body.op12 #u12 button{border:0;background:none;color:#fff;font-size:18px;min-height:44px;padding:0 4px}
+.u12 .n,#u12 .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u12{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:600}
+body.op12 #lv{margin:0}.he12{background:#141414;color:#fff;padding:20px 16px 18px}.u12+.lb,.he12 .lb{font-size:21px;font-weight:600;display:block}.he12 .c12{font-size:clamp(60px,21vw,86px);color:#f6c400;margin:8px 0 8px;overflow-wrap:anywhere}.he12 .c12.cd{direction:ltr;white-space:nowrap}[dir=rtl] .he12 .c12.cd{text-align:right}.he12 .c12.m{font-size:48px}.he12 .su{font-size:18px;font-weight:500;margin:0 0 16px;line-height:1.35}.he12+.he12{border-top:1.5px solid #3a3e3b}.he12 input{min-height:56px;font-size:20px;margin-bottom:12px;background:#fff;color:#141414;border:0}.he12 label{color:#fff;font-size:18px}
+.li12{padding:4px 16px 20px}body.op12 .w12{display:flex;align-items:center;gap:16px;width:100%;min-height:66px;border:0;border-bottom:1.5px solid #cdd1cd;border-radius:0;background:none;color:#141414;font-size:21px;font-weight:600;padding:0;text-align:start}.w12 em{margin-inline-start:auto;font-style:normal;font-weight:500;font-size:17px;color:#4c504c;white-space:nowrap}.w12 em.y{background:#f6c400;color:#141414;border-radius:6px;padding:3px 11px;font-weight:600}
+.li12 details>summary{list-style:none;text-align:center;font-size:18px;font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:54px;display:grid;place-items:center;cursor:pointer}.li12 details>summary::-webkit-details-marker{display:none}.li12 .vr{font-size:15px;color:#4c504c;text-align:center;margin:12px 0 0}
+body.op12 #v-start{min-height:100vh}body.op12 #v-start>#nvc:not(.hide){border:0;border-radius:0;background:none;margin:0;padding:16px}body.op12 #v-start>#b-rank,body.op12 #credit,body.op12 #swok2{display:none!important}
+body.op12.jn12 #nvc{display:flex;flex-direction:column}body.op12.jn12 #nvc>h2{display:none}body.op12.jn12 #asg{order:-1;background:#141414!important;color:#fff!important;border-radius:0!important;margin:-16px -16px 16px!important;padding:20px 16px 18px!important}body.op12.jn12 #asg #asg-x{border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0;width:100%}body.op12.jn12 #hm0{display:none}
+body.op12 #b-start{border-radius:10px;min-height:68px}
+body.op12 #v-rep>*{display:none}body.op12 #v-rep>#r12{display:block}body.op12 #v-rep.rd>:is(#rsum,#rdet,.act,#verd,#sent-rep){display:block;margin:12px 16px}body.op12 #v-rep.rd>.act{display:flex}body.op12 #v-rep.rd #b-resume{display:none}body.op12 #v-rep>#m-new:not(.hide){display:block;margin:12px 16px}
+.g12{background:#1f7a3a;color:#fff;padding:34px 16px 24px}.g12 .c12{font-size:clamp(56px,20vw,84px);margin-bottom:10px;overflow-wrap:anywhere}.g12 p{font-size:21px;font-weight:600;margin:0}.st12{display:flex;padding:26px 16px 22px}.st12>div{flex:1;font-size:18px;font-weight:600}.st12 .c12{font-size:50px;margin-bottom:6px;direction:ltr;text-align:start}[dir=rtl] .st12 .c12{text-align:right}.ed12{padding:0 16px 24px}.ed12 p{font-size:20px;font-weight:500;line-height:1.45;margin:0 0 22px}
+body.op12.fm12 #lv,body.op12.fm12 #hm0{display:none!important}body.op12.fm12 #u12{justify-content:flex-start;gap:14px;padding:12px 16px;font-size:22px}
+body.op12 #v-scan.ad12>#fb.ok{display:block!important;order:4;margin:10px 16px 0;padding:0;border:0;background:none;color:inherit;font-size:18px;text-align:center}
+body.op12 #v-scan.bk>#t12{min-height:60px}body.op12 #v-scan.bk.cm #m12 .c12{font-size:clamp(64px,22vw,88px);margin:4px 0 14px}body.op12 #v-scan.bk.cm>#camw{min-height:36vh}body.op12 #v-scan.bk.cm #m12 .nb i{height:40px;font-size:20px}body.op12 #v-scan.bk.cm #m12 .nb i.t{height:54px;font-size:26px}
+body.op12 #zm{display:none!important}body.op12 #v-rep.rd:not(.on12) #b-resume{display:block}
+#sh12.hide{display:none}
+body.op12 #pre #precnt{width:100%;height:112px;border:0;background:none;box-shadow:none;outline:0;font:700 100px/1 "Barlow Condensed",sans-serif;color:#141414;padding:0;text-align:center}
+body.op12 #v-scan[data-k=cf]>#pre:not(.hide){display:block!important;order:5;border:0!important;background:none;padding:0 16px;margin:0!important}body.op12 #v-scan[data-k=cf] #pre>#pcf:not(.hide){display:block!important;border:0;background:none;padding:0;margin:0;text-align:center}
+body.op12 #v-scan.cx12>#fb{display:none!important}body.op12 #v-scan.cx12 #m12 .nb{display:none}
+body.op12 #clo>.row{position:sticky;bottom:-22px;background:#ebedeb;padding:10px 0 22px;margin:14px 0 -22px}body.op12 #v-scan[data-k=plan] #pick>.plg{display:flex!important;gap:16px;font-size:15px;margin-top:10px}
+#sh12 input,#sh12 select,.he12 input{font-family:inherit;border:2px solid #141414;border-radius:10px;padding:0 14px;background:#fff;color:#141414}
+body.op12 #v-scan[data-k=cf] #pre>#q12,body.op12 #v-scan[data-k=cf] #pre>.pm9,body.op12 #v-scan[data-k=cf] #pre>#k12{display:none!important}
+body.op12 .b12.k{background:#141414;color:#fff}body.op12 #v-scan.cx12.bk.cm>#camw{min-height:28vh}
+body.op12 #clo>.row{z-index:2}body.op12[dir=rtl] #clo ol,body.op12 #clo[dir=rtl] ol,[dir=rtl] #clo ol{padding-right:26px;padding-left:0}
+body.op12 #v-scan.cx12.bk.cm #m12 .c12{font-size:72px;margin:0 0 8px}
+.w12 small{display:block;font-size:15px;font-weight:400;color:#55585a;margin-top:2px}
+body.op12.trn.fm12 #u12{padding-top:40px}body.op12.trn #v-scan{min-height:calc(100vh - 26px);min-height:calc(100dvh - 26px)}body.op12 #pick .pbar>*{margin-inline-end:10px}body.op12 #pick .plg>*{margin-inline-end:14px}body.op12.trn #v-scan>#m-quit:not(.hide),body.op12.trn #v-scan>#clo:not(.hide),body.op12.trn #v-scan>#rfc:not(.hide),body.trn #sh12{padding-top:44px}
+body.op12 #m-quit>b{font:700 32px/1.1 "Barlow Condensed",sans-serif}body.op12 #m-quit .row button{min-height:58px;font-size:18px}body.op12 #i-quit{font-size:18px;color:#141414}
+/* fin v12.0 css */
 
 /* v10.2 : cockpit admin */
 .cknav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:8px 12px;margin:0 0 10px;box-shadow:0 2px 8px #0003}
@@ -344,9 +429,10 @@ body.ck2 #v-admin .fold>h2::after,body.ck2 #a-simu>summary::after{content:none}
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v11.4 · 23/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v12.0 · 23/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <section id="mis" class="hide"></section><!-- v11.3 : missions, plein écran -->
+<div id="sh12" class="hide"></div><!-- v12.0 : fenêtre « Un problème ? », fin, PIN -->
 <main>
 <section id="v-home" class="hide"></section>
 <section id="v-start" class="hide">
@@ -1033,7 +1119,7 @@ $('b-quit-ok').onclick=async()=>{if(UI9)await relCur('quit');HOME=0;$('m-sent').
 $('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';
-$('b-man').onclick=()=>{ev('manuel');const d=document.querySelector('#v-scan details:not(#mgl)');if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
+$('b-man').onclick=()=>{ev('manuel');const d=$('setd');/* v12.0 : avant, après une liste « scannés ≠ comptés », ⌨️ ouvrait cette liste au lieu de la saisie */if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
 
 const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
 const src=s=>s.m==1?'Saisi':s.m==2?'Texte':'QR';
@@ -2661,7 +2747,7 @@ function pinLock(){if($('pinlk'))return;const s=S.sess,n=s.nm||s.op,p=document.c
   p.innerHTML=`<div class="pinb"><div style="font-size:40px">🔒</div><b>${esc(n)}</b><p>${esc(T9('Tapez votre PIN pour reprendre.','كتب الكود ديالك باش تكمل.'))}</p><input type="password" id="pinlk-i" inputmode="numeric" maxlength="${pinL(OPS.L.find(z=>z.n===n))}" autocomplete="off" placeholder="${'•'.repeat(pinL(OPS.L.find(z=>z.n===n)))}"><div id="pinlk-m" class="hint"></div><button class="pri" id="pinlk-ok">${esc(T9('Reprendre','كمّل'))}</button></div>`;
   document.body.appendChild(p);const go=async()=>{const v=$('pinlk-i').value.trim(),x=OPS.L.find(z=>z.n===n);if(x&&/^\d{4,5}$/.test(v)&&x.h===await pinH(n,v)){ev('pin',{ok:1});p.remove();return}
     ev('pin',{ok:0});$('pinlk-i').value='';$('pinlk-m').textContent=T9('❌ PIN incorrect.','❌ الكود غالط.')};
-  $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===pinL(OPS.L.find(z=>z.n===n)))go()});setTimeout(()=>$('pinlk-i').focus(),50)}
+  $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===pinL(OPS.L.find(z=>z.n===n)))go()});setTimeout(()=>{const i=$('pinlk-i');if(i)i.focus()},50)}
 $('op-sel').addEventListener('change',pinLen);
 window.__acc={load:opsLoad,h:pinH,set:o=>{OPS=o;accDraw()},lock:pinLock,get:()=>OPS,gate:pinGate};
 setTimeout(()=>{if(!adminOpen)opsLoad()},300);
@@ -2679,7 +2765,7 @@ function lvDraw(){const e=$('lv');if(!lvOn()){e.classList.add('hide');return}e.c
       (x.mode==='libre'?`<button class="pri" data-lj="${esc(x.id)}" style="background:var(--ok)">▶ Rejoindre l'inventaire</button>`
       :`<p style="margin:8px 0 2px"><b>📋 Choisissez votre place</b></p><div class="lvsl">${(x.ops||[]).map(o=>{const u=(x.u||{})[o];return `<button data-lj="${esc(x.id)}" data-ls="${esc(o)}"${u?' class="tk"':''}>${esc(o)} · ${u?'👤 '+esc(u):'libre'}</button>`}).join('')}</div>`)+`</div>`).join('');
   if($('lv-chg'))$('lv-chg').onclick=()=>{S.op='';$('op').value='';save();lvDraw();$('lv-nm').focus()}}
-$('lv').onclick=e=>{const b=e.target.closest('[data-lj]');if(!b)return;const nm=(S.op||($('lv-nm')&&$('lv-nm').value)||'').trim();if(!nm){$('i-start').style.color='var(--ko)';$('i-start').textContent='Tapez votre nom.';$('lv-nm').focus();return}
+$('lv').onclick=e=>{const b=e.target.closest('[data-lj]');if(!b)return;if(U12&&accOn()){pin12(b.dataset.lj,b.dataset.ls);return}/* v12.0 : nom + PIN aussi depuis l'accueil */const nm=(S.op||($('lv-nm')&&$('lv-nm').value)||'').trim();if(!nm){$('i-start').style.color='var(--ko)';$('i-start').textContent='Tapez votre nom.';$('lv-nm').focus();return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}
   S.op=nm;$('op').value=nm;S.online={id:b.dataset.lj,op:b.dataset.ls||''};S.assign=null;ONINV=null;ONERR='';save();render();startOnline()};
 /* v4.3 : au (re)demarrage, on relit dans la base les modules et Galia deja faits avec ce lien (meme User / meme nom) : modules valides sautes, scans restaures */
@@ -2801,7 +2887,7 @@ function cfSeen(id,how){const s=S.sess,m=smods()[s.cur];if(!m)return;
   m.cfx=id;ev('cfko',{vu:id});save();render();signal('ko',`❌ Vous êtes devant ${id}, pas ${m.id}.`)}
 function cfAlt(m,id){const s=S.sess;if(!s||!s.on||m.qc||!id||id===m.id)return false;if(s.on.mode==='libre'){const inv=ONINV;return !!inv&&inv.mods.includes(id)&&!OPM[id]}const x=smods().find(z=>z.id===id);return !!x&&x.st==='todo'&&!x.qc}
 async function cfSwap(m,id){const s=S.sess;if(!cfAlt(m,id))return;if(stream)stopCam();ev('cfswap',{de:m.id,vers:id});
-  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);render();await pickMod(id);if(smods()[S.sess.cur]&&smods()[S.sess.cur].id===id)fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa');return}
+  if(s.on.mode==='libre'){s.mods.splice(s.cur,1);s.cur=-1;delete OPM[m.id];save();try{const f=await fbase();RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);render();await pickMod(id);if(smods()[S.sess.cur]&&smods()[S.sess.cur].id===id)fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa');return}
   s.cur=smods().findIndex(x=>x.id===id);/* v7.20 : le nouveau module doit être confirmé par un scan de son panneau */render();fb(`🔁 Vous avez pris ${id} : scannez maintenant son panneau pour le confirmer.`,'wa')}
 function cfDraw(m,need){const s=S.sess,on=need&&cfNeed(m),P=$('pcf'),O=$('pcfo');P.classList.toggle('hide',!on);['l-pre','precnt','pre-ok','i-pre'].forEach(k=>$(k).classList.toggle('hide',on));
   const co=need&&!!m.cf;O.classList.toggle('hide',!co);if(co)O.innerHTML=`✅ Module ${esc(m.id)} confirmé<br><small>(${esc(CFL[m.cf.s]||m.cf.s)} · ${new Date(m.cf.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</small>`;
@@ -3120,7 +3206,9 @@ $('pick-plan').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;$('
   if(x&&x.st==='encours'&&x.uid!==me){fb(`🔒 ${id} est déjà pris par ${x.nm||x.op}.`,'wa');return}pickMod(id)};
 $('kpz-in').onclick=()=>zoomBy(1.25);$('kpz-out').onclick=()=>zoomBy(0.8);
 let PKT=0;const PK_N=5;
-async function pickMod(id,cf){const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(id)){fb(`${id} ne fait pas partie de cet inventaire.`,'wa');return}
+const RDU={};/* v12.0 : modules rendus par ce téléphone. Repris tout de suite, avant que le serveur ait effacé l'ancienne réservation, un module était « libéré par l'admin » à tort (scans perdus) : on attend la fin de l'effacement */
+async function pickMod(id,cf){if(RDU[id]){const w=RDU[id];try{await within(w,6000)}catch(e){}if(RDU[id]===w){delete RDU[id];const x=OPM[id];if(x&&x.st==='encours'&&x.uid===(FX&&FX.auth.currentUser&&FX.auth.currentUser.uid))delete OPM[id]}if(!S.sess||S.sess.cur>=0)return}
+  const inv=ONINV,s=S.sess;if(!inv||!inv.mods.includes(id)){fb(`${id} ne fait pas partie de cet inventaire.`,'wa');return}
   if(inv.go&&!inv.gt&&inv.open!==false){if(stream)stopCam();ev('gowait',{e:id});signal('ko',T9('⏳ Attendez le top départ','⏳ تسنى إشارة البداية'));drawPick();return}/* v10.0 : 12/12, panneau scanné pendant l'attente = module pris avant le top */
   if(stkMulti(inv)){const sh=modSh(id);if(stkVal(inv,sh)){signal('ko',`🔒 ${sh} est validé par l'admin : ses modules sont fermés.`);return}if(s.on.mode==='libre'&&s.sh!==sh){s.sh=sh;save()}}/* v8.3 */
   freedDone();const ms=smods(),i=ms.findIndex(m=>m.id===id);if(i>=0&&ms[i].st!=='todo'){mineShow(id);return}
@@ -3275,7 +3363,7 @@ $('b-chg').onclick=()=>giveBack(true);
 async function giveBack(ask){const s=S.sess,m=s&&smods()[s.cur];if(!m)return false;if(m.qc){qcCancel();return false}const n=inMod(m.id);
   if(ask&&!confirm(n?`Rendre ${m.id} ? Les ${n} Galia scannés dans ce module seront effacés et il redeviendra libre.`:`Rendre ${m.id} ? Il redeviendra libre pour les autres.`))return false;
   if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id&&!z.x);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n});
-  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
   s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();render();scrollTo(0,0);fb(`${m.id} rendu. Choisissez un autre module sur le plan.`,'wa');return true}
 async function onDel(g){if(S.sess&&S.sess.cur>=0&&(smods()[S.sess.cur]||{}).qc)return;try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
 async function onMod(m,st){const id=S.sess.on.id,a=lkA(m.id)||tms((OPM[m.id]||{}).t0)||m.ts||Date.now();pPut(m.id,st==='encours'?{s:'e',a}:{s:PSC[st]||'o',n:inMod(m.id),a,b:Date.now()});try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
@@ -3331,7 +3419,7 @@ async function myFiche(){const s=S.sess,p=myPerf(),w=$('hm-fo');if(!p||!w)return
     $('hm-fs').onclick=()=>shareXlsx(`fiche_formation_${o.nm}.png`,b,m=>{$('hm-fi').textContent=m})}catch(x){w.innerHTML=`<p class="hint">${T9('Fiche impossible.','ما تقدرش تخرج الفيش.')}</p>`}}
 /* libération du module en cours (mode Libre en ligne) : comme « Rendre le module » sans question ; ses Galia sont retirés, les modules validés restent */
 async function relCur(why){const s=S.sess,m=ui9Busy();if(!m||!s.on||s.on.mode!=='libre')return null;const n=inMod(m.id);if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n,why});
-  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
   s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();return m.id}
 window.__relCur=relCur;
 /* ⏏ 30 min sans activité (scan, toucher, touche) avec un module en cours : « Toujours là ? » à 25 min, puis libéré et retour au Home */
@@ -3722,7 +3810,7 @@ const AR_X={'⭐ Conseillé pour vous':'⭐ مقترح ليك','📤 Conseil env
 'Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.':'احسب البوكسات باليد، اكتب العدد، ومن بعد سكاني. ما يمكنش تبدلو من بعد.',
 'Tapez le nombre de boxes comptées (chiffres seulement).':'اكتب عدد البوكسات (غير الأرقام).','▶ Commencer le module':'▶ ابدأ الموديل',
 '📷 Démarrer le scan':'📷 شغّل السكان','⏹ Arrêter le scan':'⏹ وقّف السكان','✅ Valider le module':'✅ أكّد الموديل','Validation du module':'تأكيد الموديل',
-'↩ Reprendre le module':'↩ عاود الموديل','🔄 Refaire tout le module':'🔄 عاود الموديل كامل من الأول','Annuler':'إلغاء','↩ Annuler':'↩ إلغاء','⌨️ Saisir le n° à la main':'⌨️ اكتب الرقم بيدك',
+'↩ Reprendre le module':'↩ كمّل الموديل','🔄 Refaire tout le module':'🔄 عاود الموديل كامل من الأول','Annuler':'إلغاء','↩ Annuler':'↩ إلغاء','⌨️ Saisir le n° à la main':'⌨️ اكتب الرقم بيدك',
 "Touchez un Galia qui n'est pas dans ce module pour le retirer.":'اضغط على Galia اللي ماشي ديال هاد الموديل باش تحيدو.',
 'Doublons':'مكرر','Durée':'المدة','✖ Quitter l\'inventaire':'✖ خروج من لانفونتير',"Quitter l'inventaire ?":'تخرج من لانفونتير؟',"📤 Envoyer le rapport d'abord":'📤 صيفط الرابور قبل',
 'Oui, quitter':'نعم، خرج',"Continuer l'inventaire":'كمّل لانفونتير','Derniers scans':'آخر السكانات',"Aucun scan pour l'instant.":'حتى سكان مازال.',
@@ -3905,7 +3993,7 @@ const AR_W=[['💎 Élite','💎 النخبة'],['⭐ Expert','⭐ خبير'],['
 const arW=s=>{for(const [a,b] of AR_W)if(s.includes(a))s=s.split(a).join(b);return s};
 function arT(s){const t=String(s).trim();if(!t)return s;if(Object.prototype.hasOwnProperty.call(AR_X,t))return arW(String(s).replace(t,AR_X[t]));
   for(const [re,f] of AR_R){if(re.test(t))return arW(String(s).replace(t,t.replace(re,f)))}return arW(String(s))}
-const AR_ROOTS=['v-start','v-scan','v-rep','m-sent','live','v-home','m-idle'],AR_SKIP='#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
+const AR_ROOTS=['v-start','v-scan','v-rep','m-sent','live','v-home','m-idle','sh12'],AR_SKIP='#b-admin,#credit,.plan,#pick-plan,script,style,#diag';
 /* v8.15 ⑤ : relevé du français restant (tests : window.__arAudit = Set) ; gardés tels quels : noms, modules, n° Galia, QR, Galia, OK / NOK, shopstocks */
 const AR_KEEP=/INV-[\w-]+|\b[A-Z]{1,3}\d?-[A-Z]\d{1,3}(-N\d+)?\b|\b(QR|MES|RCSoft|Galia|OK|NOK|ZUND|AMS|ABL|Découpe|Glaçage|Excel|Firebase|SAP|PN|LIVE|CSV|DataWedge|Zebra|iPhone|Android|FR)\b/g;
 function arFr(t,nm){let u=String(t).replace(AR_KEEP,' ');for(const n of nm||[])if(n)u=u.split(n).join(' ');return /[A-Za-zÀ-ÿ]{3,}/.test(u)}window.__arFr=arFr;
@@ -4236,6 +4324,211 @@ $('a-stks').addEventListener('click',e=>{if(!ckOff()&&e.target.closest('[data-sk
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ck-dw').classList.add('hide')});
 setInterval(()=>{if(adminOpen)ckDraw()},1000);
 window.__ck={lvl,page:ckPage,draw:ckDraw,todo:()=>ckTodo(invState()),cur:()=>CKP,suivi:L=>drawSuivi(L)};
+/* v12.0 (Younes, 23/12/2026, maquettes « seulement le nécessaire », « le menu maison », « J'ai fini l'inventaire ») : parcours opérateur en noir et jaune.
+   1 écran = 1 chose à faire : Aller au module → Compter (clavier à l'écran) → Scanner (n / N, 1 case par box) → Module fini ; tout le reste est rangé dans « Un problème ? ».
+   Couche d'AFFICHAGE au-dessus de l'interface v9.0 : mêmes éléments, mêmes boutons, mêmes calculs, mêmes données ; admin, écran TV et Firebase ne changent pas. */
+var U12=UI9&&!TVL&&!window.__old12,K12='',SK12='',TY12=0,CI12=0,CL12=0,FT12=0,R12='m',P12='',RKL12=0,HO12='';
+const IC12={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 16.8v.2"/>',key:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7 10h.1M11 10h.1M15 10h.1M7.5 14.5h9"/>',undo:'<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',chk:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.6l2 2 3.2-3.6"/>',bar:'<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',cup:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v5M8 20h8"/>',wr:'<path d="M14 6a4 4 0 0 1 5-1l-2.5 2.5 1 2 2 1L22 8a4 4 0 0 1-6 5l-8 7-3-3 7-8"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/>',lamp:'<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1.1-.9 2h-5.200c0-.9-.3-1.500-.9-2z"/>'};
+const I12=(n,s=28)=>`<svg class="i12" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC12[n]}</svg>`;
+const vis12=id=>!$(id).classList.contains('hide'),bt12=(a,t,c='b12',x='')=>`<button type="button" class="${c}" data-a12="${a}"${x}>${t}</button>`,pl12=(n,a,b)=>n>1?b:a;
+const uid12=()=>FX&&FX.auth.currentUser&&FX.auth.currentUser.uid,set12=(id,h)=>{const e=$(id);if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
+/* quel écran ? */
+function kind12(){const s=S.sess,m=s.cur>=0?smods()[s.cur]:null;if(m){if(cfNeed(m))return 'cf';if(m.pre==null)return stream||CL12?'lab':'count';return 'scan'}
+  const inv=ONINV;if(!inv)return 'load';if(inv.open===false)return 'clos';if($('pick').classList.contains('gow2')||inv.go&&!inv.gt)return 'go';
+  if(qcList().length&&s.qcx!==qcList().join())return 'qc';if(stkCur()===null)return 'stk';if(!OPMS)return 'load';const f=freeMods();if(!f.length)return s.qw?'qw':'none';return nextMod()?'next':'plan'}
+const BK12=['cf','lab','load','clos','go','qc','qw','none','next'];
+/* 5 modules voisins : où se trouve le module (vert = fait, bleu = pris, jaune = ici) */
+function nb12(id){const inv=ONINV,p=String(id).slice(0,-2);let L=((inv&&inv.mods)||smods().map(m=>m.id)).filter(x=>x.slice(0,-2)===p);L=[...new Set(L)].sort();const i=L.indexOf(id);if(i<0||L.length<2)return '';
+  const a=Math.max(0,Math.min(i-2,L.length-5));return `<div class="nb">${L.slice(a,a+5).map(x=>{const o=OPM[x],d=smods().find(m=>m.id===x&&!m.qc);return `<i class="${x===id?'t':(o&&o.st!=='encours')||(d&&d.st!=='todo')?'o':o?'p':''}">${esc(x.split('-').pop())}</i>`}).join('')}</div>`}
+function scan12(){const s=S.sess,v=$('v-scan'),k=kind12(),m=s.cur>=0?smods()[s.cur]:null,id=m?m.id:'',cam=!!stream||CL12,bk=BK12.includes(k),q=qcList(),nx=k==='next'?nextMod():'',sk=k+'|'+id+'|'+nx;
+  if(k!=='scan'||!m)TY12=0;if(k!=='cf')CI12=0;else if(m.dg)CI12=1;
+  if(sk!==SK12){SK12=sk;if(k!=='scan')delete v.dataset.sig;if(Date.now()-FT12>1500)v.classList.add('fx12');if(P12&&P12!=='fin')shut12();$('rfc').classList.add('hide')}
+  v.dataset.k=k;K12=k;const c=(n,o)=>v.classList.toggle(n,!!o);c('bk',bk);c('cm',bk&&!!stream&&vis12('camw'));c('ty',TY12);c('ci12',CI12);c('oc',vis12('ocf'));c('cx12',k==='cf'&&m.cfx);document.body.classList.toggle('bk12',bk);
+  $('camw').style.setProperty('--rkt',`'${T9('Panneau ici','البانو هنا')}'`);
+  /* bandeau noir */
+  const h=helpMod()&&helpMod().help||s.hlp;set12('t12',`<button type="button" class="h12" data-a12="home" aria-label="${T9('Maison','الدار')}">${I12('home',30)}</button>`+(k==='count'||k==='scan'?`<div class="c12">${esc(id)}</div>`:k==='plan'?`<div class="c12 s">${T9('Choisissez un module','ختار موديل')}</div>`:k==='stk'?`<div class="c12 s">${T9('Quel stock ?','أشمن ستوك؟')}</div>`:'')+
+    (m&&m.qc?`<span class="tg">${T9('Contrôle','كونترول')}</span>`:h?`<span class="tg">${T9('Admin appelé','عيّطنا للأدمين')}</span>`:''));
+  /* écran noir */
+  let H='';const big=(l,c1,x='')=>`<div class="lb">${l}</div><div class="c12">${esc(c1)}</div>${nb12(c1)}${x}`,tt=(t,p)=>`<div class="c12 t">${t}</div><p>${p}</p>`;
+  if(k==='next')H=big(T9('Module suivant','الموديل الجاي'),nx);
+  else if(k==='cf')H=big(m.qc?T9('Contrôle : allez au module','كونترول : سير للموديل'):T9('Allez au module','سير للموديل'),id,s.hlp&&s.hlp.k==='derog'&&s.hlp.m===id?`<p style="margin-top:18px">${T9("L'admin est prévenu : attendez son accord.",'الأدمين فراسو : تسنى الموافقة ديالو.')}</p>`:CI12?`<p style="margin-top:18px">${T9('Tapez le code écrit sur le panneau.','كتب الكود اللي على البانو.')}</p>`:'');
+  else if(k==='lab')H=big(T9('Allez au module','سير للموديل'),id);
+  else if(k==='qc')H=big(T9(`Contrôle qualité : ${q.length} module${q.length>1?'s':''}`,`كونترول ديال الجودة : ${q.length} موديل`),q[0]);
+  else if(k==='qw')H=tt(T9('Contrôle qualité','كونترول ديال الجودة'),T9("L'admin choisit les modules. La liste s'ouvre toute seule.",'الأدمين كيختار الموديلات. الليستة كتفتح بوحدها.'));
+  else if(k==='load')H=tt(T9('Un instant','شوية'),navigator.onLine?T9('Chargement du plan.','البلان كيتشارجا.'):T9('Pas de réseau ici. Le plan arrive dès le retour du réseau.','ما كاينش الريزو هنا. البلان كيجي ملي يرجع الريزو.'));
+  else if(k==='clos')H=tt(T9('Inventaire terminé','لانفونتير سالا'),T9("L'admin a fermé cet inventaire.",'الأدمين سد هاد لانفونتير.'));
+  else if(k==='none'){const cs=stkCur(),A=ONINV.mods.filter(x=>!cs||modSh(x)===cs),z=A.every(x=>OPM[x]&&OPM[x].st!=='encours'),n=esc(cs||(ONINV.shops.length===1?ONINV.shops[0]:''));
+    H=tt(T9('Plus aucun module libre','ما بقى حتى موديل خاوي'),z?T9(n?`Tout ${n} est fait.`:'Tout est fait.',n?`${n} سالا كامل.`:'كلشي سالا.'):T9(n?`Tout ${n} est fait ou pris par un collègue.`:'Tout est fait ou pris par un collègue.',n?`${n} كامل تدار ولا خداه شي زميل.`:'كلشي تدار ولا خداه شي زميل.'))}
+  set12('m12',H);{const r=$('pick-i');r.classList.toggle('rf',!!r.querySelector('.rfc2'))}
+  /* compteur : n / N et une case par box */
+  if(k==='scan'){const n=inMod(id),N=+m.pre||0,w=N<=8?Math.max(N,1):N<=32?8:10;v.classList.toggle('dn12',n>=N||!cam||!!m.qc);
+    set12('n12',`<div class="c12"${n>N?' style="color:#b3261e"':''}>${n} / ${N}</div>`+(N>50?`<div class="pg"><i style="width:${Math.min(100,100*n/N)}%"></i></div>`:N?`<div class="ce" style="grid-template-columns:repeat(${w},1fr)">${Array.from({length:N},(_,i)=>`<i class="${i<n?'x':''}"></i>`).join('')}</div>`:''))}
+  foot12(k,m,cam,nx)}
+const rd12=()=>vis12('pick-qrr')&&$('pick-qrok')?($('pick-qrr').querySelector('b')||{}).textContent:'';/* panneau lu en texte : à confirmer */
+function foot12(k,m,cam,nx){const s=S.sess,rd=['next','plan','none'].includes(k)?rd12():'',on=!!s.on,pb=bt12('pb',T9('Un problème ?','عندك مشكل؟'),'l12'),dn=smods().some(x=>x.st!=='todo'),fin=c=>bt12('fin',T9("J'ai fini l'inventaire",'ساليت لانفونتير'),c),pan=bt12('pan',I12('cam')+T9('Scanner le panneau','سكاني البانو')),off=bt12('off',T9('Fermer la caméra','سد الكاميرا'),'l12'),ld=bt12('','⏳ '+T9('Ouverture de la caméra','الكاميرا كتفتح'),'b12',' disabled');let h='';
+  if(rd)h=bt12('prend',`${T9('Prendre','خود')} <bdi>${esc(rd)}</bdi>`)+pb;
+  else if(k==='next')h=(CL12&&!stream?ld:cam?'':pan)+fin('o12')+pb;
+  else if(k==='cf'||k==='lab')h=(CI12?'':CL12&&!stream?ld:cam?(m&&m.cfx?'':off):pan)+pb;
+  else if(k==='qc')h=(CL12&&!stream?ld:bt12('qc',I12('cam')+T9('Scanner le panneau','سكاني البانو')))+pb;
+  else if(k==='plan')h=(cam?off:pan)+`<div style="display:flex;gap:10px">${dn?fin('l12'):''}${pb}</div>`;
+  else if(k==='stk')h=(dn?fin('o12'):'')+pb;
+  else if(k==='none'){const cs=stkCur(),o=cs&&ONINV.shops.some(sh=>sh!==cs&&!stkVal(ONINV,sh)&&ONINV.mods.some(x=>modSh(x)===sh&&!OPM[x]));h=o?bt12('stk',T9('Aider un autre stock','عاون ستوك آخر'))+fin('o12')+pb:fin('b12')+pb}
+  else if(k==='qw'||k==='clos')h=fin('b12')+(k==='qw'?pb:'');
+  else if(k==='count')h=bt12('go',I12('cam')+T9('Scanner','سكاني'),'b12',/^\d+$/.test($('precnt').value.trim())?'':' disabled')+pb;
+  else if(k==='scan'){const n=inMod(m.id),N=+m.pre||0,re=CL12&&!stream?ld:cam?'':bt12('cam',I12('cam')+T9('Reprendre le scan','كمّل السكان')),ok=c=>bt12('ok',T9('Module fini','الموديل سالا'),c);
+    if(TY12)h=bt12('back',T9('Revenir au scan','رجع للسكان'));
+    else if(n===N)h=ok('b12');else if(n>N&&!m.qc)h=bt12('ok',T9(`${n-N} box${pl12(n-N,'','es')} en trop : vérifier`,`${n-N} زايدة : شوف`),'b12');
+    else h=re+(m.qc&&(n||!N)?ok(n>N?'b12':'o12'):'');h+=pb}
+  else h=on?pb:'';set12('f12',h)}
+/* fenêtre plein écran (« Un problème ? », fin, PIN) */
+function open12(p,h,b){P12=p;const e=$('sh12');e.dir=LANG==='ar'?'rtl':'ltr';e.innerHTML=`<div class="in">${h}</div>${b?`<div class="bt">${b}</div>`:''}`;e.classList.remove('hide');e.scrollTop=0}
+function shut12(){P12='';clearTimeout(FI12);$('sh12').classList.add('hide');$('sh12').innerHTML=''}
+const r12=(a,i,t,d,x='')=>`<button type="button" class="r12" data-a12="${a}"${x}>${I12(i,30)}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`,bk12=()=>bt12('x',K12==='scan'?T9('Revenir au scan','رجع للسكان'):T9('Revenir','رجع'),'b12 k');
+function prob12(){const s=S.sess,k=K12,m=s.cur>=0?smods()[s.cur]:null,lib=s.on&&s.on.mode==='libre',L=[],oth=T9('Je veux un autre module','بغيت موديل آخر'),pl=T9('Retour au plan','رجوع للبلان');
+  if(k==='scan'){const l=S.scans[S.scans.length-1],n=inMod(m.id);
+    L.push(r12('type','key',T9('Le QR ne se lit pas','الـ QR ما كيتقراش'),T9('Taper le numéro','كتب النمرة')));
+    if(l&&l.e===m.id)L.push(r12('undo','undo',T9("J'ai scanné la mauvaise box",'سكانيت بوكس غالطة'),T9(`Retirer la dernière : <bdi>${esc(l.g)}</bdi>`,`حيّد اللخرة : <bdi>${esc(l.g)}</bdi>`)));
+    L.push(r12('chk','chk',T9("Le compte n'est pas bon",'الحساب ماشي هو هداك'),n&&n!==+m.pre&&!m.qc?T9('Voir la liste ou refaire ce module','شوف الليستة ولا عاود الموديل'):T9('Refaire ce module','عاود هاد الموديل')));
+    const t=[...$('zm').querySelectorAll('button:not([data-z])')][0];if(t&&stream)L.push(r12('lamp','lamp',T9('Il fait sombre','كاين الظلام'),t.classList.contains('on')?T9('Éteindre la lampe','طفي الضو'):T9('Allumer la lampe','شعل الضو')))}
+  if((k==='cf'&&!CI12&&!(s.hlp&&s.hlp.k==='derog'))||k==='next'||k==='qc')L.push(r12('bad','key',T9('Le panneau ne se lit pas','البانو ما كيتقراش'),(k==='cf'&&m.qc)||k==='qc'?T9('Taper le code du panneau','كتب الكود ديال البانو'):T9("Demander l'accord de l'admin",'طلب الموافقة ديال الأدمين')));
+  if(m&&lib)L.push(r12('chg','map',oth,m.qc?T9('Laisser ce contrôle','خلي هاد الكونترول'):pl));
+  else if(k==='next')L.push(r12('plan','map',oth,pl));
+  else if(k==='count'&&!s.on&&smods().length>1)L.push(r12('lab','map',oth,T9('Scanner son étiquette','سكاني الإتيكيت ديالو')));
+  else if(k==='qc')for(const id of qcList().slice(1))L.push(r12('qcm','map',`<bdi>${esc(id)}</bdi>`,T9('Contrôler ce module','دير الكونترول لهاد الموديل'),` data-id="${esc(id)}"`));
+  if(s.cur<0&&stkMulti(ONINV)&&stkCur()&&k!=='qc')L.push(r12('stk','map',T9('Je veux un autre stock','بغيت ستوك آخر'),T9('Voir la liste des stocks','شوف الليستة ديال الستوكات')));
+  if(s.on)L.push(r12('help','help',T9("J'ai besoin d'aide",'بغيت مساعدة'),T9("Appeler l'admin",'عيّط للأدمين')));
+  else L.push(r12('fin','undo',T9('Je veux quitter','بغيت نخرج'),T9("Arrêter cet inventaire",'حبس هاد لانفونتير')));
+  open12('pb',`<h2 class="c12">${T9('Quel problème ?','أشنو المشكل؟')}</h2>${L.join('')}`,bk12())}
+const HP12=()=>[['module',T9('Mauvais module','الموديل غالط')],['comptage',T9('Comptage faux','الحساب غالط')],['etiquette',T9('Étiquette illisible','الإتيكيت ما كتقراش')],['bloque',T9('Module bloqué','الموديل مبلوكي')]];
+function help12(){const s=S.sess,m=helpMod(),h=m&&m.help?m.help:s.hlp?s.hlp.k:null;if(h){open12('aide',`<h2 class="c12">${T9("L'admin est prévenu",'الأدمين فراسو')}</h2><p>${T9('Attendez sa réponse. Vous pouvez continuer à travailler.','تسنى الجواب ديالو. تقدر تكمل الخدمة.')}</p>${bt12('hx',T9('Annuler ma demande','لغي الطلب ديالي'),'o12')}`,bk12());return}
+  open12('aide',`<h2 class="c12">${T9("Appeler l'admin",'عيّط للأدمين')}</h2>${HP12().map(([k,t])=>r12('hs','help',t,'',` data-id="${k}"`)).join('')}<p style="margin:16px 0 8px"><b>${T9('Autre problème','مشكل آخر')}</b></p><input id="hp12" maxlength="80" autocomplete="off" placeholder="${T9('Écrivez en quelques mots','كتب ف شي كلمات')}">${bt12('ho',T9('Envoyer','صيفط'),'o12')}`,bk12())}
+/* ---- J'ai fini l'inventaire ---- */
+let FI12=0;
+function fin12(o){o=o||{};const s=S.sess;if(!s)return;clearTimeout(FI12);const lib=s.on&&s.on.mode==='libre';
+  if(!lib){shut12();HOME=0;render();$('b-quit').onclick();return}
+  if(s.end){shut12();return}const m=s.cur>=0?smods()[s.cur]:null,ttl=t=>`<h2 class="c12">${t}</h2>`,ret=bt12('fback',m?T9('Reprendre','كمّل')+` <bdi>${esc(m.id)}</bdi>`:T9('Revenir','رجع'),'b12');
+  if(m){const n=inMod(m.id);open12('fin',ttl(T9(`${esc(m.id)} n'est pas fini`,`<bdi>${esc(m.id)}</bdi> باقي ما سالا`))+`<p>${m.qc?T9('Ce contrôle sera laissé à un autre.','هاد الكونترول غادي يبقى لشي واحد آخر.'):n?T9(`Il sera libéré et ses ${n} box${pl12(n,'','es')} seront retirée${pl12(n,'','s')}. Vos modules validés sont gardés.`,`غادي يتحرّر و ${n} بوكسات ديالو غادي يتحيدو. الموديلات المأكّدين باقين محفوظين.`):T9('Il sera libéré. Vos modules validés sont gardés.','غادي يتحرّر. الموديلات المأكّدين باقين محفوظين.')}</p>`,ret+bt12('frel',T9('Libérer et finir','حرّرو وسالي'),'o12'));return}
+  const open=!ONINV||ONINV.open!==false,f=open&&!o.free?freeMods():[],ok=smods().some(x=>x.st!=='todo');
+  if(f.length&&ok){const nx=nearest(s.lm,f)||f[0];open12('fin',ttl(T9(`Il reste ${f.length} module${f.length>1?'s':''} libre${f.length>1?'s':''}`,`باقي ${f.length} موديل خاوي`))+`<p>${f.length<=8?f.map(x=>`<bdi>${esc(x)}</bdi>`).join(' · ')+'<br>':''}${T9('Aider à les finir ?','واش تعاون باش نساليو؟')}</p>`,bt12('ftake',`${T9('Prendre','خود')} <bdi>${esc(nx)}</bdi>`,'b12',` data-id="${esc(nx)}"`)+bt12('fend',T9('Terminer quand même','سالي على أي حال'),'o12')+bt12('x',T9('Revenir','رجع'),'l12'));return}
+  if(PEND&&!o.force){const t0=o.t0||Date.now(),lg=Date.now()-t0>6000;open12('fin',ttl(T9('Envoi en cours','كيتصيفط'))+`<p>${navigator.onLine&&!lg?T9('Vos dernières boxes partent. Un instant.','البوكسات اللخرين كيتصيفطو. شوية.'):T9("Vos dernières boxes ne sont pas encore envoyées. Allez dans une zone avec réseau et ne fermez pas l'app.",'البوكسات اللخرين باقي ما تصيفطوش. سير لبلاصة فيها الريزو وما تسدش التطبيق.')}</p>`,(lg?bt12('fforce',T9('Terminer quand même','سالي على أي حال'),'o12'):'')+bt12('x',T9('Revenir','رجع'),'l12'));
+    FI12=setTimeout(()=>fin12({...o,t0}),400);return}
+  if(!ok){open12('fin',ttl(T9("Quitter l'inventaire ?",'تخرج من لانفونتير؟'))+`<p>${T9("Vous n'avez validé aucun module.",'ما أكّدتي حتى موديل.')}</p>`,bt12('x',T9('Rester','بقى'),'b12')+bt12('fquit',T9('Quitter','خرج'),'o12'));return}
+  shut12();HOME=0;R12='m';delete s.fq;pickEnd(1)}
+/* contrôle qualité qui arrive APRÈS « J'ai fini » (qcList est vide quand s.end est mis) */
+function qe12(){const s=S.sess;if(!s||!s.end||!s.on)return [];const e=s.end;s.end=null;try{return qcList()}finally{s.end=e}}
+/* ---- la maison ---- */
+const nc12=n=>n&&String(n).trim()?nmCap(n):'',nm12=()=>{const s=S.sess;return nc12(s?s.nm||s.op:S.op)},top12=(n,a)=>`<div class="u12"><span class="n">${a||''}<bdi>${esc(n)}</bdi></span><button type="button" data-a12="lang" aria-label="${T9('Langue','اللغة')}"><span${AR9()?'':' style="color:#f6c400"'}>FR</span>  |  <span${AR9()?' style="color:#f6c400"':''}>ع</span></button></div>`;
+const w12=(id,i,t,e,y)=>`<button type="button" class="w12"${id[0]==='@'?` data-a12="${id.slice(1)}"`:` id="${id}"`}>${I12(i)}<span>${t}</span>${e?`<em class="${y?'y':''}">${e}</em>`:''}</button>`,sb12=v=>T9(`${sc1(v)} s / box`,`<bdi dir="ltr">${sc1(v)}</bdi> ثانية / بوكس`);
+function plc12(){const R=RKO;if(!R){if(!RKL12){RKL12=1;rkLoad().then(()=>{HO12='';if(!vis12('v-scan'))home12()}).catch(()=>{})}return ''}if(!R.L||!R.L.length)return '';const i=rkMe(R,(S.sess&&(S.sess.nm||S.sess.op))||S.op||'');return i<0?'':T9(`${rkO(i+1)} sur ${R.L.length}`,`<bdi>${i+1}</bdi> من <bdi>${R.L.length}</bdi>`)}
+const ver12=()=>`<p class="vr"><bdi>${esc(verTxt())}</bdi></p>`,rfr12=()=>w12('@rfr','undo',T9("Actualiser l'app",'حيّن التطبيق'));
+const he12=(l,c,p,b,x='')=>`<span class="lb">${l}</span><div class="c12 ${x}">${c}</div>${p?`<p class="su">${p}</p>`:''}${b}`;
+function pause12(){const e=$('v-home'),s=S.sess;if(!s)return;rkPark();const m=s.cur>=0?smods()[s.cur]:null,b=m&&m.st==='todo',p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length,go=(t,x='')=>`<button type="button" id="hm-go" class="b12">${t}</button>${x}`;let t;
+  if(b){const n=inMod(m.id);t=he12(m.qc?T9('Contrôle en pause','الكونترول واقف'):T9('Module en pause','الموديل واقف'),esc(m.id),m.pre!=null?T9(`${n} box${pl12(n,'','es')} sur ${m.pre}`,`${n} بوكسات من ${m.pre}`):T9('pas encore compté','باقي ما تحسبش'),go(T9('Reprendre','كمّل')),'cd')}
+  else if(q.length)t=he12(T9('Contrôle qualité','كونترول ديال الجودة'),T9(`${q.length} module${q.length>1?'s':''}`,`${q.length} موديل`),T9(`à recompter`,`خاصهم يتعاودو`),go(T9('Commencer le contrôle','بدا الكونترول')));
+  else t=he12(T9('Inventaire en cours','لانفونتير خدام'),esc(s.sh||s.shop||''),T9(`${dn} module${dn>1?'s':''} fait${dn>1?'s':''} par vous`,`${dn} موديل درتيه`),go(T9('Continuer','كمّل')),String(s.sh||s.shop||'').length>9?'m':'');
+  e.innerHTML=`<div class="he12">${top12(nm12())}${t}</div><div class="li12">${b?'':'<div id="mi-hm"></div>'}${w12('@map','map',T9('Plan des modules','بلان ديال الموديلات'))}${w12('hm-res','bar',T9('Mon résultat','النتيجة ديالي'),p?sb12(p.avg):'')}${w12('hm-rk','cup',T9('Classement','الترتيب'),plc12())}<div id="hm-out"></div>${bt12('fin',T9("J'ai fini l'inventaire",'ساليت لانفونتير'),'o12')}<details><summary>${T9('Plus','كثر')}</summary>${rfr12()}${ver12()}</details></div>`;try{miTiles()}catch(x){}}
+function start12(){const e=$('hm0'),c=$('nvc');if(!e||!c)return;rkPark();const asg=!!(S.assign||S.online),B=document.body;B.classList.add('h0');c.classList.toggle('hide',!(FM||asg));B.classList.toggle('jn12',asg);B.classList.toggle('fm12',!!FM&&!asg);
+  set12('u12',FM&&!asg?`<button type="button" class="h12" data-a12="start" aria-label="${T9('Maison','الدار')}">${I12('home',30)}</button><span class="n">${TRN?T9('Entraînement','تدريب'):T9('Inventaire sans admin','لانفونتير بلا أدمين')}</span>`:`<span class="n"><bdi>${esc(nc12(S.op))}</bdi></span><button type="button" data-a12="lang" aria-label="${T9('Langue','اللغة')}"><span${AR9()?'':' style="color:#f6c400"'}>FR</span>  |  <span${AR9()?' style="color:#f6c400"':''}>ع</span></button>`);
+  const who=String(S.op||'').trim().toLowerCase(),hs=who&&scoreHist()[who]?(scoreHist()[who].h||[]):[],l=hs[hs.length-1];
+  const h=`<div class="li12"><div id="mi-h0"></div>${w12('h0-res','bar',T9('Mon résultat','النتيجة ديالي'),l?sb12(l.s):'')}${w12('h0-rk','cup',T9('Classement','الترتيب'),plc12())}<div id="h0-out"></div><details id="h0-plus"><summary>${T9('Plus','كثر')}</summary>${w12('h0-tr','key',T9('Entraînement<small>rien n\'est envoyé ni compté</small>','تدريب<small>والو ما كيتصيفط ولا كيتحسب</small>'))}${w12('h0-fm','chk',T9('Inventaire sans admin','لانفونتير بلا أدمين'))}${rfr12()}${ver12()}</details></div>`;
+  e.classList.toggle('hide',!!FM||asg);if(HO12!==h||!$('h0-out')){HO12=h;const o=$('h0-plus')&&$('h0-plus').open;e.innerHTML=h;if(o)$('h0-plus').open=true}try{miTiles()}catch(x){}}
+function live12(){const e=$('lv');if(!lvOn()||FM){e.classList.add('hide');return}e.classList.remove('hide');if(!LVT&&!LVW)lvLoad();const nm=S.op||'',ac=accOn(),keep=$('lv-nm')?$('lv-nm').value:'';let h;
+  if(!LV)h=`<div class="he12">${he12(T9('Un instant','شوية'),T9('Recherche','كنقلبو'),T9("d'un inventaire lancé",'على شي لانفونتير خدام'),'','m')}</div>`;
+  else if(!LV.length)h=`<div class="he12">${he12(T9('Rien à faire pour le moment','ما كاين والو دابا'),T9("Pas d'inventaire lancé",'ما كاين حتى لانفونتير'),T9("Cet écran s'ouvre tout seul dès que l'admin en lance un.",'هاد الشاشة كتبدّل بوحدها ملي الأدمين يطلق شي واحد.'),'','m')}</div>`;
+  else{const N=ac?'':nm?`<button type="button" class="l12" id="lv-chg" style="min-height:44px">${T9(`Je ne suis pas <bdi>${esc(nmCap(nm))}</bdi>`,`أنا ماشي <bdi>${esc(nmCap(nm))}</bdi>`)}</button>`:`<label for="lv-nm">${T9('Votre nom','سميتك')}</label><input type="text" id="lv-nm" maxlength="40" autocomplete="off" placeholder="${T9('Tapez votre nom','كتب سميتك')}">`;
+    h=LV.map((x,i)=>{const sh=(x.shops||[]).join(' + '),n=x.n||0,inf=T9(`${n} modules${x.ct?` · lancé à ${hhm(x.ct)}`:''}`,`${n} موديل${x.ct?` · بدا مع <bdi>${hhm(x.ct)}</bdi>`:''}`);
+      return `<div class="he12">${he12(T9('Inventaire en cours','لانفونتير خدام'),esc(sh),inf,(i||nm?'':N)+(x.mode==='libre'?`<button type="button" class="b12" data-lj="${esc(x.id)}">${T9('Commencer','بدا')}</button>`:(x.ops||[]).map(o=>{const u=(x.u||{})[o];return `<button type="button" class="o12" data-lj="${esc(x.id)}" data-ls="${esc(o)}">${esc(o)}${u?' · '+esc(u):''}</button>`}).join(''))+(i||!nm?'':N),sh.length>9?'m':'')}</div>`}).join('')}
+  if(e.dataset.h!==h||!e.firstChild){e.innerHTML=h;e.dataset.h=h;if(keep&&$('lv-nm'))$('lv-nm').value=keep}
+  if($('lv-chg'))$('lv-chg').onclick=()=>{S.op='';$('op').value='';save();HO12='';render();if($('lv-nm'))$('lv-nm').focus()}}
+/* nom + PIN avant d'entrer depuis l'accueil (avant la v12.0, « Rejoindre » ne demandait pas le PIN : seul le lien le demandait) */
+function pin12(id,op){const L=[...OPS.L].sort((a,b)=>a.n.localeCompare(b.n)),me=L.find(x=>nmk(x.n)===nmk(S.op||''));
+  open12('pin',`<h2 class="c12">${T9('Qui êtes-vous ?','شكون نتا؟')}</h2><select id="pn-s" style="width:100%;min-height:58px;font-size:21px;margin-bottom:12px"><option value="">${T9('Choisissez votre nom','ختار سميتك')}</option>${L.map(x=>`<option${x===me?' selected':''}>${esc(x.n)}</option>`).join('')}</select><input type="password" id="pn-p" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="PIN" style="text-align:center;font-size:30px;letter-spacing:10px"><p id="pn-m" style="color:#b3261e;font-weight:600;min-height:28px"></p>`,bt12('pinok',T9('Commencer','بدا'))+bt12('x',T9('Revenir','رجع'),'l12'));
+  const go=async()=>{const n=$('pn-s').value,p=$('pn-p').value.trim(),M=t=>{$('pn-m').textContent=t},x=OPS.L.find(z=>z.n===n);if(!x){M(T9('Choisissez votre nom.','ختار سميتك.'));return}if(!/^\d{4,5}$/.test(p)){M(T9('Tapez votre PIN.','كتب الكود ديالك.'));return}
+    if(x.h!==await pinH(n,p)){if($('pn-p'))$('pn-p').value='';if($('pn-m'))M(T9('PIN incorrect.','الكود غالط.'));return}if(P12!=='pin')return;shut12();S.op=n;$('op').value=n;save();join12(id,op)};
+  PG12=go;$('pn-p').oninput=()=>{const x=OPS.L.find(z=>z.n===$('pn-s').value);if(x&&$('pn-p').value.length===pinL(x))go()};$('pn-p').onkeydown=e=>{if(e.key==='Enter')go()}}
+let PG12=null;function join12(id,op){S.online={id,op:op||''};S.assign=null;ONINV=null;ONERR='';save();render();startOnline()}
+/* fin : Merci, puis le contrôle s'il arrive */
+function rep12(){const s=S.sess,e=$('v-rep'),q=qe12(),p=myPerf(),L=smods().filter(x=>x.st!=='todo'),on=!!s.on,n=S.scans.filter(z=>!z.q).length,hb=a=>`<button type="button" class="h12" data-a12="${a}" aria-label="${T9('Maison','الدار')}">${I12('home',30)}</button>`;
+  if(on&&!s.w12&&Date.now()-s.end<12*3600e3){Object.defineProperty(s,'w12',{value:1,enumerable:false});if(OPID!==s.on.id)watchOp()/* seulement après un rechargement : sinon l'écoute est déjà en route */}
+  if(q.length&&s.qa12!==q.join()){s.qa12=q.join();save();R12='m';SIG.ok.snd();buzz([200,80,200],2)}
+  let h;if(R12==='r')h=`<div class="he12" style="display:flex;align-items:center;gap:14px;padding:10px 16px">${hb('rm')}<div class="c12" style="font-size:40px;margin:0">${T9('Mon résultat','النتيجة ديالي')}</div></div>`;
+  else if(q.length)h=`<div class="he12">${top12(nm12())}${he12(T9('Contrôle qualité','كونترول ديال الجودة'),T9(`${q.length} module${q.length>1?'s':''}`,`${q.length} موديل`),T9(`à recompter`,'خاصهم يتعاودو'),bt12('rqc',T9('Commencer le contrôle','بدا الكونترول')))}</div>`;
+  else if(R12==='h')h=`<div class="he12">${top12(nm12())}${he12(T9('Inventaire terminé','لانفونتير سالا'),esc(s.sh||s.shop||''),T9(`${L.length} module${L.length>1?'s':''} fait${L.length>1?'s':''} par vous`,`${L.length} موديل درتيه`),bt12('new',T9('Nouvel inventaire','لانفونتير جديد')),String(s.sh||s.shop||'').length>9?'m':'')}</div>`;
+  else h=`<div class="g12">${hb('rh')}<div class="c12">${T9('Merci','شكرا')} <bdi>${esc(nm12())}</bdi></div><p>${T9('Votre inventaire est terminé','لانفونتير ديالك سالا')}</p></div><div class="st12"><div><div class="c12">${L.length}</div>${T9(`module${pl12(L.length,'','s')}`,'موديل')}</div><div><div class="c12">${n}</div>${T9(`box${pl12(n,'','es')}`,'بوكسات')}</div>${p?`<div><div class="c12">${sc1(p.avg)} s</div>${T9('par box','ف كل بوكس')}</div>`:''}</div><div class="ed12"><p>${on?T9('Restez là : un contrôle qualité peut arriver.','بقى هنا : يقدر يجي كونترول ديال الجودة.'):T9("Envoyez le rapport à l'admin.",'صيفط الرابور للأدمين.')}</p>${on?bt12('rr',T9('Voir mon résultat','شوف النتيجة ديالي'),'b12 k'):''}</div>`;
+  if(R12==='h'||(q.length&&R12!=='r'))h+=`<div class="li12"><div id="mi-r12"></div>${w12('@rr','bar',T9('Mon résultat','النتيجة ديالي'),p?sb12(p.avg):'')}${w12('@rrk','cup',T9('Classement','الترتيب'),plc12())}<div id="r12-out"></div>${on&&(!ONINV||ONINV.open!==false)?w12('@res','undo',T9("Reprendre l'inventaire",'رجع للانفونتير')):''}<details><summary>${T9('Plus','كثر')}</summary>${rfr12()}${ver12()}</details></div>`;
+  e.classList.toggle('rd',R12==='r'||!on&&R12==='m');e.classList.toggle('on12',on);if($('r12').dataset.h!==h){rkPark();set12('r12',h)}try{miTiles()}catch(x){}}
+function home12(){if(vis12('v-start'))start12();else if(vis12('v-home'))pause12();else if(vis12('v-rep')&&S.sess&&S.sess.end)rep12()}
+/* tout redessiner ; q12 : regroupe les demandes */
+let DT12=0;function d12(){if(!U12)return;clearTimeout(DT12);DT12=0;const B=document.body,op=!$('v-tv')||!vis12('v-tv')?['v-scan','v-home','v-start','v-rep'].find(vis12):'';B.classList.toggle('op12',!!op&&!(adminOpen&&!S.sess));if(!op||adminOpen&&!S.sess){B.classList.remove('bk12','jn12','fm12');if(P12)shut12();return}
+  if(op!=='v-scan')B.classList.remove('bk12');if(op!=='v-start')B.classList.remove('jn12','fm12');
+  if(op==='v-scan'&&S.sess&&!S.sess.end){back12();if(!vis12('v-scan'))return;scan12()}else if(op==='v-start'){live12();start12()}else home12()}
+const dq12=()=>{if(U12&&!DT12)DT12=setTimeout(d12,0)};
+/* contrôle fait après « J'ai fini » : retour tout seul à « Merci » */
+function back12(){const s=S.sess;if(!s.fq||s.cur>=0||!s.qd12||qcList().length||PEND)return;if(!s.fq2){s.fq2=Date.now();setTimeout(dq12,900);return}if(Date.now()-s.fq2<800)return;delete s.fq;delete s.fq2;delete s.qd12;R12='m';if(smods().some(m=>m.st!=='todo'))pickEnd(1)}
+if(U12){document.body.classList.add('u12b');
+  {const b=(t,a,x)=>{const e=document.createElement('div');e.id=t;a[x](e);return e};b('t12',$('v-scan'),'prepend');b('m12',$('t12'),'after');b('n12',$('m12'),'after');b('f12',$('n12'),'after');b('u12',$('v-start'),'prepend');b('r12',$('v-rep'),'prepend');
+   const q=b('q12',$('pre'),'prepend');q.textContent=T9('Combien de boxes ?','شحال من بوكس؟');const k=b('k12',document.querySelector('#pre .pm9'),'after');k.innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'<'].map(x=>x===''?'<span></span>':`<button type="button" data-k12="${x}"${x==='<'?' class="e"':''}>${x==='<'?T9('Effacer','مسح'):x}</button>`).join('');
+   const c=$('precnt');c.inputMode='none';c.placeholder='0';c.maxLength=3;c.setAttribute('aria-label',T9('Combien de boxes ?','شحال من بوكس؟'));c.addEventListener('input',dq12);
+   k.onclick=e=>{const x=e.target.closest('[data-k12]');if(!x)return;const v=x.dataset.k12;c.value=v==='<'?c.value.slice(0,-1):(c.value==='0'?'':c.value).concat(v).slice(0,3);c.dispatchEvent(new Event('input'))}}
+  /* fonctions remplacées (affichage seulement) */
+  drawHome=pause12;home0=()=>{start12();live12()};lvDraw=live12;camShow=()=>{if(K12!=='plan')scrollTo(0,0)};
+  {const t0=miTile;miTile=()=>{if(!t0())return '';const P=miPers(),N=Object.keys(P),me=N.find(n=>miKey(n)===miKey((S.sess&&(S.sess.nm||S.sess.op))||S.op)),n=me?P[me]:N.reduce((a,x)=>a+P[x],0);return `<button type="button" class="w12" data-mis="1">${I12('wr')}<span>${me?T9('Mes missions','المهمات ديالي'):T9('Missions','المهمات')}</span><em class="y">${T9(`${n} box${pl12(n,'','es')}`,`${n} بوكسات`)}</em></button>`};
+   const T0=miTiles;miTiles=()=>{T0();const e=$('mi-r12'),h=miTile();if(e&&e.innerHTML!==h)e.innerHTML=h}}
+  {const r=render;render=function(){const x=r.apply(this,arguments);d12();return x}}
+  {const p=drawPick;drawPick=function(){const x=p.apply(this,arguments);dq12();return x}}
+  {const p=qcSync;qcSync=function(){const x=p.apply(this,arguments);dq12();return x}}
+  {const p=startCam;startCam=async function(){CL12=1;dq12();try{return await p.apply(this,arguments)}finally{CL12=0;dq12()}}}
+  {const p=stopCam;stopCam=function(){const x=p.apply(this,arguments);dq12();return x}}
+  {const p=fb;fb=function(m,c){p(m,c);if(!c)return;FT12=Date.now();const v=$('v-scan');v.classList.remove('fx12');v.classList.toggle('ad12',c==='ok'&&/admin|أدمين/i.test($('fb').textContent));clearTimeout(fb.t);fb.t=setTimeout(()=>v.classList.add('fx12'),12000)}}
+  {const p=signal;let t=0;signal=function(k,m){p(k,m);const v=$('v-scan');if(K12==='scan'&&S.sess&&S.sess.cur>=0){v.dataset.sig=k;clearTimeout(t);t=setTimeout(()=>{delete v.dataset.sig},1200)}
+    if(TY12&&k==='ok'){TY12=0;const d=$('setd');d.open=false;const M=smods()[S.sess.cur];if(M&&inMod(M.id)<+M.pre&&!stream)$('b-cam').onclick()}dq12()}}
+  {const p=$('pre-ok').onclick;$('pre-ok').onclick=async e=>{const m=smods()[S.sess.cur];await p(e);if(m&&m.pre!=null&&!inMod(m.id))recent.clear();/* box vue pendant la lecture du panneau : elle doit compter au scan */if(m&&m.pre!=null&&+m.pre>0&&curId()===m.id&&!stream&&!CL12&&!(m.cf&&m.cf.s==='zebra')&&!window.__noAuto12)$('b-cam').onclick();dq12()}}
+  {const p=qcFinish;qcFinish=async function(){const s=S.sess,c=s.cur;await p();if(s.cur!==c&&s.fq)s.qd12=1;dq12()};$('b-rqc').addEventListener('click',()=>{if(S.sess){S.sess.fq=1;save()}},true)}
+  {const p=accDraw;accDraw=function(){const x=p.apply(this,arguments);dq12();return x}}
+  {const p=redoMod;redoMod=function(){p.apply(this,arguments);dq12()}}
+  $('b-clo-redo').addEventListener('click',()=>{$('v-scan').classList.add('fx12');const m=smods()[S.sess.cur];if(m&&inMod(m.id)<+m.pre&&!stream)$('b-cam').onclick()});
+  $('v-home').addEventListener('click',e=>{if(e.target.closest('#hm-go'))setTimeout(cam12,0)});
+  for(const id of ['camw','clo','rfc','ocf','pick','pre','pick-qrr','pick-go','campause','v-tv'])new MutationObserver(dq12).observe($(id),{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-a12]');if(!b||b.disabled)return;const a=b.dataset.a12,s=S.sess,go=()=>{render();scrollTo(0,0)};
+    if(a==='home'){if(stream)stopCam();HOME=1;go()}
+    else if(a==='start'){FM=0;TRN=0;HO12='';trDraw();go()}
+    else if(a==='lang')$('lang').onclick();else if(a==='rfr')$('rfr').onclick();
+    else if(a==='pan')(K12==='cf'?$('cf-cam'):K12==='lab'||K12==='count'?$('pre-qr'):$('pick-qr')).click();
+    else if(a==='prend')$('pick-qrok').onclick();
+    else if(a==='off'){stopCam();qrBtn()}
+    else if(a==='go')$('pre-ok').onclick();else if(a==='ok'){TY12=0;$('b-end').onclick()}else if(a==='cam')$('b-cam').onclick();
+    else if(a==='back'){TY12=0;$('setd').open=false;$('b-cam').onclick();dq12()}
+    else if(a==='qc'||a==='qcm'){shut12();const id=b.dataset.id||qcList()[0];b.disabled=true;await qcStart(id);if(curId()===id&&cfNeed()&&!stream){const c=$('cf-cam');c&&c.click()}dq12()}
+    else if(a==='pb')prob12();else if(a==='x')shut12();else if(a==='pinok')PG12&&PG12();
+    else if(a==='type'){shut12();if(stream)stopCam();TY12=1;d12();$('b-man').onclick()}
+    else if(a==='undo'){shut12();$('b-undo').onclick()}
+    else if(a==='lamp'){shut12();const t=[...$('zm').querySelectorAll('button:not([data-z])')][0];t&&t.click()}
+    else if(a==='chk'){shut12();const m=smods()[s.cur],n=inMod(m.id);if(m.qc||!n||n===+m.pre)rfOpen();else $('b-end').onclick()}
+    else if(a==='chg'){shut12();const q=smods()[s.cur].qc;if(await giveBack(true)&&!q){s.nxx=s.lm;save();render()}}
+    else if(a==='plan'){shut12();if(stream){stopCam();qrBtn()}s.nxx=s.lm;save();drawPick()}
+    else if(a==='map'){if(s.on&&s.on.mode==='libre'&&s.cur<0&&ONINV){s.nxx=s.lm;HOME=0;save();go()}else plan12()}
+    else if(a==='lab'){shut12();$('pre-qr').click()}
+    else if(a==='stk'){shut12();s.sh=null;save();drawPick();d12();scrollTo(0,0)}
+    else if(a==='bad'){shut12();if(K12==='qc'){await qcStart(qcList()[0]);CI12=1;if(stream)stopCam();d12();return}if(K12==='next'){const id=nextMod();if(stream){stopCam();qrBtn()}await pickMod(id);if(curId()!==id)return}
+      const m=smods()[s.cur];if(!m)return;if(m.qc||m.dg){CI12=1;if(stream)stopCam();d12()}else{const c=$('cf-dg');c&&c.click()}}
+    else if(a==='help')help12();else if(a==='hx'){$('b-help-c').onclick();shut12();dq12()}
+    else if(a==='hs'){const k=b.dataset.id;if(confirm(T9(`Appeler l'admin : « ${HP12().find(x=>x[0]===k)[1]} » ?`,`نعيّطو للأدمين : « ${HP12().find(x=>x[0]===k)[1]} »؟`))){await helpSend(k);help12();dq12()}}
+    else if(a==='ho'){const x=$('hp12').value.trim().slice(0,80);if(!x){$('hp12').focus();return}await helpSend('autre',x);help12();dq12()}
+    else if(a==='fin')fin12();else if(a==='fback'){shut12();HOME=0;go();cam12()}else if(a==='frel'){const m=smods()[s.cur];if(m.qc){await qcCancel();if(s.cur>=0)return}else{await relCur('fin');for(let i=0;i<20&&OPM[m.id];i++)await new Promise(r=>setTimeout(r,100))}fin12()}
+    else if(a==='ftake'){shut12();HOME=0;render();pickMod(b.dataset.id)}else if(a==='fend')fin12({free:1});else if(a==='fforce')fin12({free:1,force:1});
+    else if(a==='fquit'||a==='nok'){shut12();R12='m';$('b-quit-ok').onclick()}
+    else if(a==='rh'||a==='rm'||a==='rr'){R12={rh:'h',rm:'m',rr:'r'}[a];rep12();scrollTo(0,0)}
+    else if(a==='rrk'){const r=$('rkw');if(r.parentNode===$('r12-out')&&!r.classList.contains('hide')){r.classList.add('hide');return}$('r12-out').appendChild(r);r.classList.remove('hide');rkDraw();rkLoad();r.scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(a==='rqc'){R12='m';$('b-rqc').click()}else if(a==='res'){R12='m';HOME=0;$('b-resume').onclick();$('v-scan').classList.add('fx12')}
+    else if(a==='new'){if(!s.on){$('b-new').onclick();$('m-new').scrollIntoView({block:'center'});return}open12('new',`<h2 class="c12">${T9('Nouvel inventaire ?','لانفونتير جديد؟')}</h2><p>${PEND?T9("Attendez : vos dernières boxes ne sont pas encore envoyées.",'تسنى : البوكسات اللخرين باقي ما تصيفطوش.'):T9("Vos boxes sont déjà chez l'admin.",'البوكسات ديالك راهم عند الأدمين.')}</p>`,bt12('nok',T9('Oui, nouvel inventaire','آه، لانفونتير جديد'),'b12',PEND?' disabled':'')+bt12('x',T9('Revenir','رجع'),'l12'))}});
+  render()}
+/* « Reprendre » rouvre la caméra si le module était déjà compté et pas fini */
+function cam12(){const m=S.sess&&S.sess.cur>=0?smods()[S.sess.cur]:null;if(vis12('v-scan')&&m&&m.st==='todo'&&!cfNeed(m)&&m.pre!=null&&inMod(m.id)<+m.pre&&!stream&&!CL12&&!(m.cf&&m.cf.s==='zebra')&&!window.__noAuto12)$('b-cam').onclick()}
+/* plan à regarder seulement (module en pause ou inventaire sans admin) */
+function plan12(){const s=S.sess,inv=ONINV,L=(inv&&s.on?inv.mods:smods().map(m=>m.id)),set=new Set(L),cs=s.sh||'',me=uid12(),sh=[...new Set(L.map(modSh))].filter(x=>x&&(!cs||x===cs)),c=smods()[s.cur];
+  open12('map',`<h2 class="c12">${T9('Plan des modules','بلان ديال الموديلات')}</h2>${sh.map(x=>`${sh.length>1?`<b>${esc(x)}</b>`:''}<div class="plan">${planHTML(x,id=>{if(!set.has(id))return 'x';const o=OPM[id],d=smods().find(m=>m.id===id&&!m.qc);if(c&&c.id===id)return 's';if((o&&o.st!=='encours')||(d&&d.st!=='todo'))return 'ok';return o?(o.uid===me?'s':'a'):''})}</div>`).join('')}<p style="margin-top:12px;font-size:17px">${T9('Vert : fait. Jaune : votre module. Bleu : pris par un collègue.','الخضر : تدار. الصفر : الموديل ديالك. الزرق : خداه شي زميل.')}</p>`,bt12('x',T9('Revenir','رجع'),'b12 k'))}
+window.__u12={k:()=>K12,d:d12,fin:fin12,p:()=>P12,r:()=>R12};
+/* fin v12.0 js */
 }
 </script>
 </body>

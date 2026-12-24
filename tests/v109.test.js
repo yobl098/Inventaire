@@ -5,7 +5,7 @@ const {openApp}=require('./harness');
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, cache, rapport en image', () => {
-  assert.match(H,/<span class="ver" id="ver">v1[01]\.\d+ · \d\d\/12\/2026<\/span>/);
+  assert.match(H,/<span class="ver" id="ver">v1[0-9]\.\d+ · \d\d\/12\/2026<\/span>/);
   assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v(10\.9|1\d\.)/);
   assert.match(H,/🏆 Classement des inventoristes/);assert.match(H,/🖼️ Partager le rapport en image/);
 });

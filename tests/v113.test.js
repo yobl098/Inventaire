@@ -17,7 +17,7 @@ const op=async(t,o={})=>{const a=await app(t,{v10:true,...o});await a.page.evalu
 
 test('pastille, cache, règles, lecture des actions', async (t) => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v11\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v11\.\d+/);assert.match(r,/match \/mis\/\{id\}/);
+  assert.match(h,/id="ver">v1[12]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[12]\.\d+/);assert.match(r,/match \/mis\/\{id\}/);
   const {page}=await app(t);const A=s=>page.evaluate(s=>window.__mis.act(s),s);
   assert.deepEqual(await A('Déclarer le HU dans MES · Transférer le HU vers PR30'),{a:['D','T'],s:'PR30'});assert.deepEqual(await A('Rebooker au module CC1-C04'),{a:['R'],s:''});
   assert.deepEqual(await A('Transférer le HU vers PR20 · Booker au module X'),{a:['T','B'],s:'PR20'});assert.deepEqual(await A('Chercher le HU dans MES / RCSoft'),{a:['C'],s:''});assert.deepEqual(await A('autre'),{a:[],s:''});
@@ -91,6 +91,6 @@ test('arabe : aucun texte français dans les missions', async (t) => {
 test('vrai accueil : la tuile jaune est en haut, « Mes missions » si le nom est le sien', async (t) => {
   const adm=await adminLogin(t);await reset(adm);await send(adm,mkFile('mis.xlsx'),'Omar');
   const {page:o,errors}=await op(t);await o.addInitScript(()=>{window.__oldUI=0});await o.evaluate(()=>{const s=JSON.parse(localStorage.getItem('inv_galia_v1')||'{}');s.op='omar';localStorage.setItem('inv_galia_v1',JSON.stringify(s))});await o.reload();
-  await vis(o,'#hm0 [data-mis]');assert.match(await o.textContent('#hm0 [data-mis]'),/Mes missions.*5 anomalies à corriger/s);await shot(o,'home9');
+  await vis(o,'#hm0 [data-mis]');assert.match(await o.textContent('#hm0 [data-mis]'),/Mes missions.*5 boxes/s); /* v12.0 : libellé court */await shot(o,'home9');
   await o.click('#hm0 [data-mis]');await txt(o,/Mission 1 \/ 5/);await o.click('[data-a="list"]');await txt(o,/012 463 257/);await shot(o,'liste');await o.click('.mix [data-a="close"]');await vis(o,'#hm0 [data-mis]');assert.deepEqual(errors,[]);await reset(adm);
 });
