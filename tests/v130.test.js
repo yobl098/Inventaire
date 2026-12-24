@@ -41,7 +41,7 @@ test('parcours complet : préparer, démarrer, alerte, valider, contrôler, fini
   /* alerte plein écran */
   await take(omar,'ZZ-Z02');await omar.evaluate(id=>{const X=__on.fx();return X.F.updateDoc(X.F.doc(X.db,'inv',id,'m','ZZ-Z02'),{help:{k:'nogalia',t:Date.now()}})},id);
   await kind(a,'al');await sees(a,/ZUND, ZZ-Z02 Omar a besoin d’aide .*Galia lisible/);await fits(a,'Alerte');await shot(a,'al');
-  await C(a,'snz');await kind(a,'dir');await sees(a,/1 alerte mise de côté/);await a.click('#a13 [data-t="eq"]');await sees(a,/Omar ZZ-Z02, attend votre réponse/);await fits(a,'Équipe');
+  assert.deepEqual(await a.evaluate(()=>window.__ck.todo().map(x=>x.s).filter(x=>!x||/aide/.test(x))),['Omar a besoin d’aide · ZZ-Z02'],'Détails : la demande d’aide a son texte');await C(a,'snz');await kind(a,'dir');await sees(a,/1 alerte mise de côté/);await a.click('#a13 [data-t="eq"]');await sees(a,/Omar ZZ-Z02, attend votre réponse/);await fits(a,'Équipe');
   await a.click('#a13 [data-t="dir"]');await C(a,'uns');await kind(a,'al');await a.click('#a13 [data-hok]');await kind(a,'dir');await sees(a,/Rien à faire/);
   /* libérer un module depuis le plan */
   await a.click('#a13 [data-t="map"]');await a.click('#a13 .ch13 [data-s="ZUND"]');assert.ok(await a.locator('#a13 .plan .m.s').count()===2);await fits(a,'Plan');await a.click('#a13 .plan [data-m="ZZ-Z02"]');await sees(a,/En cours par Omar/,5000,'#sh13');

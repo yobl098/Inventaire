@@ -6,7 +6,7 @@ const libre=async(adm,shops=['ZUND'])=>{await adm.click('#a-mode [data-v="libre"
 
 test('pastille, cache, textes', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-  assert.match(h,/id="ver">v1[12]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[12]\.\d+/); // v11.3 : version suivante
+  assert.match(h,/id="ver">v1[1-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[1-9]\.\d+/); // v11.3 : version suivante
   for(const t of ['Votre PIN (4 ou 5 chiffres)','4 ولا 5 أرقام','Le PIN = 4 ou 5 chiffres.'])assert.ok(h.includes(t),t);
   assert.ok(!/\\d\{4\}\$/.test(h.slice(h.indexOf('v11.1 ⑩'),h.indexOf('v11.1 ⑨'))),'plus de PIN à 4 chiffres seulement');
 });

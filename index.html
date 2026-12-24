@@ -471,7 +471,7 @@ body.ad13.ck2 #v-admin>* button:not(.ckb):not(.ckmi){border:2px solid #6c726d;bo
 @media(prefers-reduced-motion:reduce){#a13 *,#sh13 *{transition:none!important;animation:none!important}}
 body.ad13.pg13 #a-oncard,body.ad13.pg13 #a-brow{display:none!important}body.ad13 #v-admin input{box-sizing:border-box;max-width:100%}body.ad13 #v-admin input[type=file]{padding:9px;font-size:16px}
 body.ad13 #v-admin .ckit button{background:#f6c400!important;border-color:#f6c400!important;color:#141414!important;font-size:15px!important;min-height:44px}body.ad13 #v-admin .ckst .c i{background:#f6c400}body.ad13 #v-admin .ckst .d i{background:#1f7a3a}body.ad13 #v-admin .ckst .d{color:#1f7a3a}body.ad13 #v-admin .ckpb i{background:#1f7a3a!important}body.ad13 #v-admin .cktag.b{background:#f6c400;color:#141414}body.ad13 #v-admin #a-badge{background:#141414!important;color:#fff!important}body.ad13 #v-admin #a-gotop{color:#fff}body.ad13 #v-admin .ckit,body.ad13 #v-admin .cktb{font-size:15px}
-body.ad13.ck2 #v-admin #a-shops button:not(.ckb):not(.ckmi){padding:4px 2px;font-size:15px}body.ad13 #a-stks .skb{display:flex;flex-wrap:wrap;gap:8px}body.ad13.ck2 #v-admin #a-stks .skb button:not(.ckb):not(.ckmi){flex:1 1 30%;font-size:15px;padding:6px 8px;white-space:normal}
+body.ad13.ck2 #v-admin #a-shops button:not(.ckb):not(.ckmi){padding:4px 2px;font-size:15px}body.ad13 #a-stks .skh{flex-wrap:wrap}body.ad13 #a-stks .skv{white-space:normal}body.ad13 #a-stks .skb{display:flex;flex-wrap:wrap;gap:8px}body.ad13.ck2 #v-admin #a-stks .skb button:not(.ckb):not(.ckmi){flex:1 1 30%;font-size:15px;padding:6px 8px;white-space:normal}
 /* écran TV : --u = 1/1280 de large ou 1/720 de haut (le plus petit), tient sur TV 16:9, PC et iPad */
 body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!important;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:calc(22*var(--u)) calc(34*var(--u)) calc(20*var(--u));background:#141414;color:#fff;gap:0;font:500 calc(22*var(--u))/1.2 Barlow,sans-serif;overflow:hidden;zoom:1!important}
 .t13 #v-tv *{box-sizing:border-box}.t13 #v-tv b,.t13 #v-tv h1,.t13 #v-tv h2,.t13 #v-tv time,.t13 #v-tv strong,.t13 .tk13 em{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1;font-style:normal;font-variant-numeric:tabular-nums}
@@ -4108,7 +4108,7 @@ function ckFilter(){const off=ckOff()||!adminOpen,P=CKPG[CKP]||CKPG.ck;document.
 function ckQcLeft(){const q=(INVD&&INVD.qc)||{},sh=q.sh||{},vf=q.vf||{};return (q.mods||[]).filter(id=>sh[modSh(id)]&&!vf[modSh(id)]&&!(QCA[id]&&QCA[id].st==='ok')).length}
 function ckTodo(st){const T=[],on=S.adm&&S.adm.on,cl=INVD&&INVD.open===false,q=(INVD&&INVD.qc)||{};if(!on)return T;
   let A=[];try{A=alertList()}catch(e){}
-  for(const a of A.slice(0,4)){const d=document.createElement('div');d.innerHTML=a.t||'';const tx=d.textContent.trim();
+  for(const a of A.slice(0,4)){const d=document.createElement('div');d.innerHTML=a.t||(a.k==='help'?`${esc((x=>x&&(x.nm||x.op)||a.op||'?')((ML||[]).find(x=>x.id===a.id)||PRES.find(p=>p.op===a.op)))} a besoin d’aide · ${esc(a.id)}`:'');/* v13.0 : une demande d'aide n'a pas de « t » (ligne vide avant) */const tx=d.textContent.trim();
     T.push({ic:a.ic==='🔴'||a.k==='help'?'🆘':'⚠️',c:a.ic==='🔴'||a.k==='help'?'r':'o',b:tx.split(/[:·]/)[0].slice(0,60),s:tx.slice(0,90),btn:'Voir',go:'al'})}
   for(const r of stkRows()){const vf=(q.vf||{})[r.sh];
     if(!r.v&&r.N&&r.done===r.N&&!cl)T.push({ic:'🔒',c:'',b:`${r.sh} terminé · ${r.done} / ${r.N}`,s:'prêt pour la 1re validation',btn:'Valider',go:'v:'+r.sh});
