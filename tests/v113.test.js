@@ -17,7 +17,7 @@ const op=async(t,o={})=>{const a=await app(t,{v10:true,...o});await a.page.evalu
 
 test('pastille, cache, règles, lecture des actions', async (t) => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v1[12]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[12]\.\d+/);assert.match(r,/match \/mis\/\{id\}/);
+  assert.match(h,/id="ver">v1[1-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[1-9]\.\d+/);assert.match(r,/match \/mis\/\{id\}/);
   const {page}=await app(t);const A=s=>page.evaluate(s=>window.__mis.act(s),s);
   assert.deepEqual(await A('Déclarer le HU dans MES · Transférer le HU vers PR30'),{a:['D','T'],s:'PR30'});assert.deepEqual(await A('Rebooker au module CC1-C04'),{a:['R'],s:''});
   assert.deepEqual(await A('Transférer le HU vers PR20 · Booker au module X'),{a:['T','B'],s:'PR20'});assert.deepEqual(await A('Chercher le HU dans MES / RCSoft'),{a:['C'],s:''});assert.deepEqual(await A('autre'),{a:[],s:''});

@@ -8,7 +8,7 @@ const libre=async(adm,shops=['ZUND'])=>{await adm.click('#a-mode [data-v="libre"
 
 test('pastille, cache, règles adm/ et pub/ops', () => {
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),r=fs.readFileSync(path.join(__dirname,'..','firestore.rules'),'utf8');
-  assert.match(h,/id="ver">v1[12]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[12]\.\d+/); // v11.2 : version suivante
+  assert.match(h,/id="ver">v1[1-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[1-9]\.\d+/); // v11.2 : version suivante
   assert.match(r,/match \/adm\/\{d\} \{\s*allow read, write: if admin\(\);/);
   for(const t of ['👷 Comptes opérateurs','Votre PIN (4 ou 5 chiffres)', /* v11.2 */'❌ PIN incorrect.','Tapez votre PIN pour reprendre.','🎓 ENTRAÎNEMENT','الكود غالط','تدريب','⬇ Copier les Galia de l\'historique sur cet appareil'])assert.ok(h.includes(t),t);
 });
@@ -47,7 +47,9 @@ test('⑨ synchro admin : réglages, fiabilité et résumé de l\'historique pas
   const a=await adminLogin(t);
   await a.evaluate(async()=>{localStorage.setItem('inv_fiab_v1','{"PR20":[{"d":"2026-12-20","f":97.5}]}');localStorage.setItem('inv_by','Younes');
     localStorage.setItem('inv_hc',JSON.stringify({'INV-X':{c:'1',m:[{id:'ZZ-Z01',st:'ok',n:3}]}}));await window.__v111.sync()});
-  assert.ok(await a.evaluate(()=>window.__sy.pushed>=3));
+  /* v13.0 : on vérifie ce qui est arrivé en ligne (la synchro automatique, 4 s après l'ouverture, peut avoir tout envoyé juste avant) */
+  const C=await a.evaluate(async()=>{const X=__on.fx();const g=async(...p)=>(await X.F.getDocFromServer(X.F.doc(X.db,...p))).data();return {c:await g('adm','cfg'),h:await g('adm','hc-INV-X')}});
+  assert.equal(C.c.k.inv_by.v,'Younes');assert.match(C.c.k.inv_fiab_v1.v,/97\.5/);assert.deepEqual(C.c.hc,['INV-X']);assert.match(C.h.d,/ZZ-Z01/);
   const b=await adminLogin(t);
   assert.equal(await b.evaluate(()=>localStorage.getItem('inv_fiab_v1')),null);
   await b.evaluate(()=>window.__v111.sync());

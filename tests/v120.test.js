@@ -21,7 +21,7 @@ let G=0;const scan=async(p,n=1)=>{const a=await p.evaluate(()=>__on.S().scans.le
 async function mod(p,m,n){await pick(p,m);await panel(p,m);await k(p,'count');await cnt(p,n);await scan(p,n);await A(p,'ok');await p.waitForFunction(m=>__on.S().sess.mods.some(x=>x.id===m&&x.st==='ok'),m)}
 
 test('pastille, cache, règles inchangées, aucun emoji dans les nouveaux boutons', () => {
-  const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');assert.match(h,/id="ver">v12\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v12\.\d+/);
+  const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');assert.match(h,/id="ver">v1[2-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[2-9]\.\d+/);
   const j=h.slice(h.indexOf('/* v12.0 (Younes, 23/12/2026, maquettes'),h.indexOf('/* fin v12.0 js */')).replace(/'⏳ '/g,'');assert.ok(j.length>1000);assert.doesNotMatch(j,/[\u{1F300}-\u{1FAFF}]/u);
 });
 
