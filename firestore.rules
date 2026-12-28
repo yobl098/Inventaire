@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v11.3).
+// Règles d'accès Firestore de l'app Inventaire Galia (v13.4).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
@@ -109,7 +109,11 @@ service cloud.firestore {
       // v11.0 : 2e box avec le même n° (photo ≤ 300 000 caractères) ; l'admin la lit, la marque « vu » ou la supprime
       match /x/{k} {
         allow create: if signed() && isOpen() && mine() && okUser() && request.resource.data.ph is string && request.resource.data.ph.size() < 300000;
-        allow read, update, delete: if admin();
+        // v13.4 : module refait, box retirée ou module rendu : l'opérateur efface ou renvoie SA photo (avant : refusé)
+        allow update: if admin() || (signed() && isOpen() && okUser() && mine() && resource.data.uid == request.auth.uid
+          && request.resource.data.ph is string && request.resource.data.ph.size() < 300000);
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
+        allow read: if admin();
       }
 
       match /g/{g} {

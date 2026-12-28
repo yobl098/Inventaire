@@ -495,7 +495,7 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v13.3 · 28/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v13.4 · 28/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <section id="mis" class="hide"></section><!-- v11.3 : missions, plein écran -->
 <div id="sh13" class="hide" role="dialog" aria-modal="true"></div><div id="to13" class="hide" role="status"></div><!-- v13.0 -->
@@ -838,7 +838,9 @@ function handle(raw,ref,manual,chk){LAST=Date.now();
     if(ex){if(ref)setRef(ex,ref);S.dup++;ev('dup',{g,by:'moi',e0:ex.e});addDup(g,'moi',ex.e);if(S.sess.on)alive();render();signal('du',`Doublon : ${g} déjà scanné à ${hhmm(ex.t)}`);if(ex.e&&ex.e!==curId())wrongMod({e:ex.e,self:1});return}
     if(S.sess.on&&!chk){const k=keyG(g);if(INF.has(k))return;INF.add(k);RTW.set(k,performance.now());
       /* v7.15 : plus de lecture avant le scan (≈ 1 lecture par Galia économisée) : on crée directement le Galia dans la base ; la règle refuse un 2e scan → DOUBLON */
-      const m=manual?(+manual||1):0;firstPut({g,e:curId(),m,rt:!manual&&seenAt?Math.max(0,Math.round(performance.now()-seenAt)):null}).then(r=>{INF.delete(k);const d=r.d;
+      const m=manual?(+manual||1):0,s0=S.sess,m0=curId(),i0=S.sess.on.id,rf0=smods()[S.sess.cur].rf||0;firstPut({g,e:m0,m,rt:!manual&&seenAt?Math.max(0,Math.round(performance.now()-seenAt)):null}).then(r=>{INF.delete(k);const d=r.d;
+        /* v13.4 : module rendu, refait ou fini avant la réponse de la base : la box n'est pas gardée en ligne sans être sur le téléphone (CB1-B14 le 05/12, AB1-B03 le 16/12) */
+        if(S.sess!==s0||s0.cur<0||curId()!==m0||smods()[s0.cur].pre==null||(smods()[s0.cur].rf||0)!==rf0){RTW.delete(k);if(r.p)r.p.then(()=>track(FX.F.deleteDoc(D_(i0,'g',k)))).catch(()=>{});return}
         if(d){RTW.delete(k);dupOther(g,d);return}handle(raw,ref,manual,r.ok||r.late?2:1)});return}
     let r=ref?normR(ref):'';if(!r&&lastRef&&Date.now()-lastRef.t<6000)r=lastRef.v;lastRef=null;clearTimeout(refT);
     const sc={g,r,e:curId(),t:Date.now(),o:S.sess.op,m:manual?(+manual||1):0};{const w0=RTW.get(keyG(g)),wd=w0?performance.now()-w0:0;RTW.delete(keyG(g));if(wd)sc.wd=Math.round(wd);if(!manual&&seenAt)sc.rt=Math.max(0,Math.round(performance.now()-seenAt-wd))}seenAt=0;S.scans.push(sc);if(S.sess.on)alive();
@@ -961,6 +963,8 @@ window.__abl={scLabel,compress,ABLF,AD,drawAPlan,modPos:id=>modPos(id)};
 /* v8.2 : n° lisible = date + heure de création + shopstock (demande de Younes) : INV-AAAAMMJJ-HHMM-DECOUPE ; avant la publication : INV-AAAAMMJJ-HHMMSS */
 const shC=sh=>String(sh).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const invNo=(t,shops)=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${(shops||[]).map(s=>'-'+shC(s)).join('')}`};window.__invNo=invNo;
+/* v13.4 : date d'un inventaire = jour de sa publication (ct), pas le jour où le brouillon a été créé (28/12 : Glaçage écrit 24/12, AMS écrit 27/12) ; corrige aussi l'affichage des anciens */
+const dtInv=d=>{const c=d&&tms(d.ct);return c?new Date(c).toLocaleDateString('fr-FR'):(d&&d.dt)||''};
 function newAdm(){const d=new Date(),o=S.adm&&S.adm.i;let i=invNo(d)+String(d.getSeconds()).padStart(2,'0');/* brouillon (pas encore publié, ou Excel par mail) : + secondes, pour qu'un nouvel inventaire n'ait jamais le n° du précédent */
   if(i===o)i+='-'+Math.random().toString(36).slice(2,4).toUpperCase();S.adm={i,dt:d.toLocaleDateString('fr-FR'),rows:[]};save()}
 function fillA(){const all=allMods(AD.s),uniq=a=>[...new Set(a)],opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
@@ -1054,7 +1058,7 @@ function smods(){const s=S.sess;if(s.mods&&s.cur>=s.mods.length)s.cur=s.on&&s.on
 const curId=()=>S.sess?((smods()[S.sess.cur]||{}).id||''):'';
 const inMod=id=>S.scans.filter(x=>x.e===id).length;
 const STL={todo:'à faire',ok:'validé',ecart:'validé (accord admin)'};
-$('b-start').onclick=async()=>{if(S.online&&!TRN&&accOn()){if(!(await accCheck()))return}/* v11.1 ⑩ */if(S.online&&!TRN){startOnline();return}
+$('b-start').onclick=async()=>{if(S.online&&!TRN){if(!opsOk()&&!(await opsFresh())){opsNo();return}if(accOn()&&!(await accCheck()))return}/* v11.1 ⑩ */if(S.online&&!TRN){startOnline();return}
   const A=S.assign;if(!A&&!S.shop){$('i-start').textContent='Choisissez le shopstock.';return}
   const ms=A?listMods(A.c):scopeMods();if(!ms.length){$('i-start').textContent='Aucun module dans cette sélection.';return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
@@ -1068,7 +1072,9 @@ $('pre-ok').onclick=async()=>{if(cfNeed()){signal('ko','📍 Scannez d\'abord le
     try{await lockMod(curId());smods()[S.sess.cur].lk=true}catch(e){if(!e.net){signal('ko',e.message);return}late=true}finally{b.disabled=false}
     if(late)queueLock(curId());S.sess.late=late}
   smods()[S.sess.cur].pre=+v;ev('pre',{n:+v});if(S.sess.on&&!smods()[S.sess.cur].qc)prePut(curId(),+v);$('precnt').value='';$('i-pre').textContent='Comptez les boxes physiquement, tapez le nombre, puis scannez. Il ne pourra plus être modifié pour ce module.';save();render();if(S.sess.late){S.sess.late=false;fb(`⚠️ ${e0()} : réservation de ${curId()} envoyée dès le retour du réseau. ${v} boxes : vous pouvez scanner.`,'wa')}else fb(`Module ${curId()} : ${v} boxes à scanner. Appuyez sur « Démarrer le scan ».`,'')};
+let ENDW=0,ENDF=0;/* v13.4 : une box encore en route vers la base (moins d'1 s) est attendue avant de comparer scannés et comptés */
 $('b-end').onclick=()=>{const id=curId(),m=smods()[S.sess.cur],n=inMod(id),DL=m.dl||[];pendMan=null;if(m.qc){qcFinish();return}
+  if(INF.size&&!ENDF){if(ENDW)return;ENDW=1;const t=Date.now(),w=()=>{if(INF.size&&Date.now()-t<2000){setTimeout(w,40);return}ENDW=0;if(!S.sess||S.sess.end||curId()!==id)return;ENDF=1;try{$('b-end').onclick()}finally{ENDF=0}};setTimeout(w,40);return}
   if(n===0&&m.pre>0&&!DL.length){signal('ko',S.sess.on&&S.sess.on.mode==='libre'?`Aucun Galia scanné dans ${id} : scannez le module, ou « ↩ Changer de module » pour le rendre.`:`Aucun Galia scanné dans ${id} : scannez le module avant de valider.`);return}$('l-nman').textContent=`Validation du module ${id}`;
   if(n===m.pre){finishMod('ok',m.pre);return}
   ev('ecart',{n,pre:m.pre});m.ec=(m.ec||0)+1;save();if(S.sess.on)alPut(id,{ec:m.ec});
@@ -1080,8 +1086,8 @@ $('b-end').onclick=()=>{const id=curId(),m=smods()[S.sess.cur],n=inMod(id),DL=m.
 /* v8.8 ⑯b : plus de « Valider avec écart » (demande de Younes) : scannés ≠ comptés → reprendre ou refaire ; seule exception : boxe sans Galia lisible → l'admin vient voir et autorise l'écart (raison) */
 function eaDraw(){const m=helpMod()||smods()[S.sess.cur],ea0=m&&(m.ea||(S.sess.on&&OPM[m.id]&&OPM[m.id].ea)),ea=window.__oldEcart;/* v10.3 : plus d'accord admin (Younes, 12/12/2026 : notion « écart » supprimée) *//* __oldEcart : anciens tests (bouton « Valider avec écart » d'avant la v8.8) */if(ea0&&m&&!m.ea){m.ea=ea0.r||String(ea0);save()}$('b-clo-force').classList.toggle('hide',!ea);$('b-clo-adm').classList.add('hide');$('b-clo-adm').textContent=m&&m.help==='nogalia'?'⏳ Admin appelé : il vient voir la boxe':S.sess.on?'🙋 Boxe sans Galia lisible : appeler l\'admin':'📦 Boxe sans Galia lisible'}
 /* v4.5 : retirer n'importe quel Galia du module depuis la liste d'ecart (cas « etiquette de la box voisine ») */
-$('i-clo').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const g=b.dataset.rm,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id);if(i<0)return;
-  if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'liste'});if(S.sess.on)onDel(g);save();render();fb(`Retiré : ${g}`,'wa');$('b-end').onclick()});
+$('i-clo').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const g=b.dataset.rm,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id),z0=S.scans[i];if(i<0)return;
+  if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'liste'});if(S.sess.on)scDel(z0);save();render();fb(`Retiré : ${g}`,'wa');$('b-end').onclick()});
 $('b-clo-redo').onclick=()=>{ev('redo');$('clo').classList.add('hide');fb(`Reprise du module ${curId()} : complétez puis validez à nouveau.`,'wa')};
 $('b-clo-force').onclick=()=>{const m=smods()[S.sess.cur];if(pendMan!=null&&m&&window.__oldEcart){ev('ea',{r:m.ea});finishMod('ecart',pendMan)}};
 $('b-clo-adm').onclick=()=>{const m=smods()[S.sess.cur];if(!m||m.ea)return;
@@ -1097,7 +1103,7 @@ $('rf-o').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b)return;RFK=b.d
 $('rf-x').oninput=()=>{$('rf-go').disabled=!RFK||RFK==='autre'&&!$('rf-x').value.trim()};
 $('rf-go').onclick=()=>{if(!RFK)return;const x=$('rf-x').value.trim().slice(0,80),r=RFK==='autre'?'Autre : '+x:RFL[RFK].replace(/^\S+ /,'');if(RFK==='autre'&&!x)return;$('rfc').classList.add('hide');redoMod(r,RFK)};
 function redoMod(rs,rk){const id=curId(),m=smods()[S.sess.cur];if(!m)return;const L=S.scans.filter(x=>x.e===id);
-  if(stream)stopCam(1);clearTimeout(refT);lastRef=null;ev('refait',{n:L.length,pre:m.pre,r:rk||'',x:rs||''});(m.rfr=m.rfr||[]).push(rs||'');if(S.sess.on)alPut(id,{rf:(m.rf||0)+1,rfr:m.rfr.slice(-5)});S.scans=S.scans.filter(x=>x.e!==id);if(S.sess.on)for(const x of L)if(!x.x)onDel(x.g);
+  if(stream)stopCam(1);clearTimeout(refT);lastRef=null;ev('refait',{n:L.length,pre:m.pre,r:rk||'',x:rs||''});(m.rfr=m.rfr||[]).push(rs||'');if(S.sess.on)alPut(id,{rf:(m.rf||0)+1,rfr:m.rfr.slice(-5)});S.scans=S.scans.filter(x=>x.e!==id);if(S.sess.on)for(const x of L)scDel(x);
   m.pre0=m.pre0??m.pre;m.rf=(m.rf||0)+1;m.pre=null;m.dl=[];m.man=null;if(S.sess.on)prePut(id,null);pendMan=null;$('clo').classList.add('hide');save();render();scrollTo(0,0);
   fb(`Module ${id} remis à zéro : recomptez les boxes, tapez le nombre, puis rescannez tout.`,'wa')};
 /* v6.15 : score de l'operateur a la fin de chaque module (choix de Younes) : rythme en s/Galia (temps dans ses modules ÷ Galia, comme le KPI admin), niveau, evolution vs dernier inventaire */
@@ -1196,8 +1202,8 @@ function mglDraw(){const s=S.sess,m=s&&!s.end&&s.cur>=0?smods()[s.cur]:null,id=m
   $('mgl').classList.toggle('hide',!L.length);if(!L.length){$('mgl').open=false;return}
   $('mgl-s').textContent=`🗑️ Galia scannés dans ${id} (${L.length}) : retirer un Galia`;
   $('mgl-l').innerHTML=L.map(x=>`<li><span>${esc(x.g)} <small>${hhmm(x.t)} · ${src(x)}</small></span><button data-mg="${esc(x.g)}" aria-label="Retirer ${esc(x.g)}">✖</button></li>`).join('')}
-$('mgl-l').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(!b)return;const g=b.dataset.mg,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id);if(i<0)return;
-  if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'gestion'});if(S.sess.on)onDel(g);save();render();fb(`Retiré : ${g}`,'wa')});
+$('mgl-l').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(!b)return;const g=b.dataset.mg,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id),z0=S.scans[i];if(i<0)return;
+  if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'gestion'});if(S.sess.on)scDel(z0);save();render();fb(`Retiré : ${g}`,'wa')});
 const scanCSV=()=>toCSV([['Shopstock','Rack','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[S.sess?S.sess.shop:'',S.sess?S.sess.rack:'',s.g,src(s),new Date(s.t).toISOString(),s.o])]);
 const scanCSVold=()=>S.wl?toCSV([['Emplacement','Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]):toCSV([['Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]);
 let dl=null;
@@ -1212,7 +1218,7 @@ const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 $('b-xls').onclick=()=>exportXls();
 $('b-exp').onclick=()=>download(`scans_${(S.op||'zebra').replace(/\W/g,'')}_${stamp()}.csv`,scanCSV(),$('out'));
 $('b-cpy').dataset.t='Copier le CSV';$('b-cpy').onclick=e=>copy(scanCSV(),$('out'),e.target);
-$('b-undo').onclick=()=>{const l=S.scans[S.scans.length-1];if(!l||!S.sess||l.e!==curId()){fb('Rien à annuler dans ce module.','wa');return}S.scans.pop();ev('undo',{g:l.g});render();if(S.sess.on)onDel(l.g);fb(`Annulé : ${l.g}`,'wa');inp.focus()};
+$('b-undo').onclick=()=>{const l=S.scans[S.scans.length-1];if(!l||!S.sess||l.e!==curId()){fb('Rien à annuler dans ce module.','wa');return}S.scans.pop();ev('undo',{g:l.g});render();if(S.sess.on)scDel(l);fb(`Annulé : ${l.g}`,'wa');inp.focus()};
 $('b-clr').onclick=()=>$('m-clr').classList.remove('hide');
 $('b-clr-no').onclick=()=>{$('m-clr').classList.add('hide');inp.focus()};
 $('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$('m-clr').classList.add('hide');fb('Tous les scans ont été effacés.','wa')};
@@ -1306,7 +1312,7 @@ async function openList(force){if(!$('a-open')||!isAdm())return;if(OPL&&!force){
 let OPLV=null;/* v7.27 : liste « 📂 en cours » ouverte d'office seulement s'il y a un autre inventaire à ouvrir ; sinon le bouton 📂 l'ouvre */
 function drawOpenL(){const B=$('a-open');if(!B)return;const L=OPL||[],cur=S.adm&&S.adm.on&&S.adm.on.id,today=new Date().toLocaleDateString('fr-FR');window.__opl=L;
   const oth=L.some(x=>x.id!==cur),vis=OPLV==null?oth:OPLV;B.classList.toggle('hide',!vis);{const b=$('a-opn');if(b){b.textContent=`📂 ${OPL?L.length:'…'} en cours ${vis?'▴':'▾'}`;b.classList.toggle('hot',oth)}}
-  B.innerHTML=`<div class="opl"><div class="oph"><b>📂 Inventaires en cours</b><button data-opr="1" aria-label="Actualiser">🔄</button></div>${L.length?L.map(x=>`<div class="opi${x.id===cur?' cur':''}"><div><b>${esc((x.shops||[]).join(' + ')||'?')} · ${esc(x.no||'')}</b><small>${x.mode==='libre'?'🔓 Libre':'📋 Réparti'} · créé par ${esc(x.cb||'?')}${x.ct?(x.dt&&x.dt!==today?' le '+esc(x.dt):'')+' à '+hhmm(x.ct).slice(0,5):''} · ${(x.mods||[]).length} modules</small></div>${x.id===cur?'<span class="opok">✓ ouvert ici</span>':`<button class="pri" data-opo="${esc(x.id)}">📲 Ouvrir ici</button>`}</div>`).join(''):'<p class="hint" style="margin:4px 0 0">Aucun inventaire en cours.</p>'}</div>`}
+  B.innerHTML=`<div class="opl"><div class="oph"><b>📂 Inventaires en cours</b><button data-opr="1" aria-label="Actualiser">🔄</button></div>${L.length?L.map(x=>`<div class="opi${x.id===cur?' cur':''}"><div><b>${esc((x.shops||[]).join(' + ')||'?')} · ${esc(x.no||'')}</b><small>${x.mode==='libre'?'🔓 Libre':'📋 Réparti'} · créé par ${esc(x.cb||'?')}${x.ct?(dtInv(x)!==today?' le '+dtInv(x):'')+' à '+hhmm(x.ct).slice(0,5):''} · ${(x.mods||[]).length} modules</small></div>${x.id===cur?'<span class="opok">✓ ouvert ici</span>':`<button class="pri" data-opo="${esc(x.id)}">📲 Ouvrir ici</button>`}</div>`).join(''):'<p class="hint" style="margin:4px 0 0">Aucun inventaire en cours.</p>'}</div>`}
 /* recrée la préparation de l'admin à partir du document en ligne (modules, répartition, mode) */
 function admOpen(x){S.adm=admFromInv(x.id,x);S.adm.prepOpen=false;/* même reconstruction que « 📲 Ouvrir cet inventaire ici » de l'historique (v7.14) */
   if(x.cb)$('a-by').value=x.cb;$('a-appr').checked=!!x.appr;CF=[];CONS=null;$('a-cons').innerHTML='';$('a-cxls').classList.add('hide');$('a-err').textContent='';save();drawAdm();watchAdm();drawOpenL();
@@ -1356,7 +1362,7 @@ $('a-pub').onclick=async()=>{const I=$('a-pubi');I.style.color='var(--ko)';I.dat
   /* v7.8 : mergeFields = on garde ok / ko (operateurs acceptes / refuses) et hok a la mise a jour */
   const first=!S.adm.on,go=first&&mode==='libre'&&(REP()?$('a-go').checked:true),cqo=null;/* v10.0 : 🚦 top départ toujours actif *//* v8.15 : plus de contrôle d'office *//* v8.9 ⑬ *//* v8.8 ② : départ groupé (facultatif, à la 1re publication) */
   /* v8.3 : plusieurs shopstocks = UN inventaire général (n° sans stock), validé stock par stock */
-  if(first)S.adm.i=invNo(ct,shops.length>1?[]:shops);const id=S.adm.on?S.adm.on.id:S.adm.i+'-'+key12();I.textContent='Publication…';
+  if(first)S.adm.i=invNo(ct,shops.length>1?[]:shops);S.adm.dt=dtInv({ct});const id=S.adm.on?S.adm.on.id:S.adm.i+'-'+key12();I.textContent='Publication…';
   try{const f=await fbase();await within(f.F.setDoc(D_(id),{no:S.adm.i,dt:S.adm.dt,mode,mods,ops,shops,open:true,by:f.auth.currentUser.uid,cb,ct,t:f.F.serverTimestamp(),appr,...(ov?{obj:ov}:{}),...(go?{go:true}:{}),...(cqo?{qco:cqo}:{})},{mergeFields:['no','dt','mode','mods','ops','shops','open','by','cb','ct','t','appr',...(ov?['obj']:[]),...(go?['go']:[]),...(cqo?['qco']:[])]}),15000);
     if(first)await within(f.F.setDoc(D_(id,'p','s'),{s:{},k:''}),15000);/* v7.23 : résumé du plan (vide) */
     if(first)gmPub(id,shops).then(n=>{window.__gmN=n});/* v11.0 ① : carte Galia → module du dernier inventaire */
@@ -1375,12 +1381,12 @@ async function pFix(force){if(!APS||!S.adm||!S.adm.on||!isAdm()||!ML||!FX)return
   const {F}=FX,a=[];for(const k of fix)a.push(new F.FieldPath('s',k),want[k]?pWant(want[k]):F.deleteField());
   try{await within(F.updateDoc(D_(S.adm.on.id,'p','s'),...a),15000);window.__pfix=(window.__pfix||0)+fix.length;return fix.length}catch(e){return 0}}
 setInterval(()=>pFix(),30e3);window.__pFix=pFix;
-function watchAdm(){MLS=PRS='';if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={};if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();if(lblUnsub){lblUnsub();lblUnsub=null}if(xUnsub){xUnsub();xUnsub=null}XL=[];LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
+function watchAdm(){MLS=PRS='';if(psUnsub){psUnsub();psUnsub=null}APS=null;PFX={};if(admUnsub){admUnsub();admUnsub=null}if(qcaUnsub){qcaUnsub();qcaUnsub=null}QCA={};QCO.clear();window.__qcf=null;QCW.clear();QCS='';QCD=null;/* v13.4 : rien d'un autre inventaire */if(lblUnsub){lblUnsub();lblUnsub=null}if(xUnsub){xUnsub();xUnsub=null}XL=[];LBL=[];LBLH=null;LBLALL=0;if(invUnsub){invUnsub();invUnsub=null}INVD=null;drawStatut();if(presUnsub){presUnsub();presUnsub=null}PRES=[];drawPres();$('a-suivi').classList.toggle('hide',!(S.adm&&S.adm.on&&isAdm()));if(!S.adm||!S.adm.on||!isAdm())return;const {F,db}=FX,id=S.adm.on.id;
   presUnsub=F.onSnapshot(F.collection(db,'inv',id,'u'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;PRES=q.docs.map(d=>({uid:d.id,...d.data()}));if(!q.metadata.fromCache)PRS=id;drawPres();pubNames();drawStatut();if(ML)drawOps()},()=>{});
   if(invUnsub)invUnsub();INVD=null;invUnsub=F.onSnapshot(D_(id),d=>{if(!S.adm.on||S.adm.on.id!==id)return;INVD=d.exists()?d.data():null;drawStatut();pubNames();drawLbl();if(ML)drawOps()},()=>{});
   qcaUnsub=F.onSnapshot(F.collection(db,'inv',id,'q'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;QCA={};q.forEach(d=>QCA[d.id]=d.data());drawQc();drawStks()},()=>{});
   if(lblUnsub)lblUnsub();LBL=[];LBLH=null;lblUnsub=F.onSnapshot(F.query(F.collection(db,'inv',id,'g'),F.where('src','in',['Texte','Saisi'])),q=>{if(!S.adm.on||S.adm.on.id!==id)return;LBL=q.docs.map(d=>d.data());drawLbl()},()=>{});
-  if(xUnsub)xUnsub();XL=[];xUnsub=F.onSnapshot(F.collection(db,'inv',id,'x'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;XL=q.docs.map(d=>({id:d.id,...d.data()}));drawAlerts()},()=>{});
+  if(xUnsub)xUnsub();XL=[];xUnsub=F.onSnapshot(F.collection(db,'inv',id,'x'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;XL=q.docs.map(d=>({id:d.id,...d.data()}));drawAlerts();drawQc()},()=>{});
   psUnsub=F.onSnapshot(D_(id,'p','s'),d=>{if(S.adm.on&&S.adm.on.id===id)APS=d.exists()?((d.data()||{}).s||{}):null},()=>{});
   ML=[];drawSPlan();admUnsub=F.onSnapshot(F.collection(db,'inv',id,'m'),q=>{if(!S.adm.on||S.adm.on.id!==id)return;const L=q.docs.map(d=>({id:d.id,...d.data()}));if(!q.metadata.fromCache)MLS=id;drawSuivi(L)},e=>{$('a-stat').textContent='Suivi indisponible ('+e.code+').'})}
 let ML=[];const admSig=()=>JSON.stringify([S.adm.mode||'reparti',S.adm.rows]);
@@ -1406,7 +1412,7 @@ const opName=op=>{const n=[...new Set(PRES.filter(p=>p.op===op).map(p=>p.nm))];r
 $('a-oxls').onclick=()=>oxls();$('a-ocp').onclick=()=>oxls('',$('a-ocp'),1);/* v11.0 ⑪ */
 async function oxls(sh,b,cp){const E0=$('a-err');E0.style.color='var(--ko)';if(!window.XLSX&&!cp){E0.textContent='Excel indisponible (connexion ?).';return}if(!S.adm.on||!isAdm())return;
   b=b||$('a-oxls');b.disabled=true;E0.style.color='var(--ink)';E0.textContent='Lecture de la base…';
-  try{const {F,db}=FX,id=S.adm.on.id,q=await colSync(id,'g'),E=sh?new Map([...expMods()].filter(([m])=>modSh(m)===sh)):expMods(),SHS=sh?[sh]:(INVD&&INVD.shops||[]),multi=SHS.length>1||!!sh,VS=(INVD&&INVD.vs)||{},M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';E0.textContent='📦 Galia : '+csMsg(q);
+  try{const {F,db}=FX,id=S.adm.on.id,q=await colSync(id,'g'),QD=q.docs,E=sh?new Map([...expMods()].filter(([m])=>modSh(m)===sh)):expMods(),SHS=sh?[sh]:(INVD&&INVD.shops||[]),multi=SHS.length>1||!!sh,VS=(INVD&&INVD.vs)||{},M=new Map(ML.map(x=>[x.id,x])),an=[],lib=(S.adm.mode||'reparti')==='libre';E0.textContent='📦 Galia : '+csMsg(q);
     const nm=x=>x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:x.op,ts=t=>t&&t.toDate?t.toDate():null;
     const gal=q.docs.filter(d=>!sh||modSh(d.data().e)===sh).map(d=>{const x=d.data(),t=ts(x.t);return {g:String(x.g),m:x.e,op:nm(x),src:x.src||'',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:typeof x.rt==='number'?Number((x.rt/1000).toFixed(2)):''}}).sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g));
     /* v9.4 ⑤ choix A : module confirmé par recomptage → la liste confirmée remplace celle de l'inventaire (Source « Recomptage ») */
@@ -1415,7 +1421,7 @@ async function oxls(sh,b,cp){const E0=$('a-err');E0.style.color='var(--ko)';if(!
       an.push(['Corrigé par recomptage',`Module ${mid} : ${k} Galia à l'inventaire → ${gl.length} confirmés après ${((qc.h||{})[mid]||[]).length+1} contrôles`])}
      gal.sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g))}
     /* v11.0 ② : 2e box avec le même n° (photo) = une ligne de plus dans son module (Source « 2e box ») */
-    const XB=XL.filter(x=>!sh||modSh(x.e)===sh);for(const x of XB){const t=ts(x.t);gal.push({g:String(x.g),m:x.e,op:x.nm||x.op||'',src:'2e box',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:''})}
+    const CFX=(INVD&&INVD.qc&&INVD.qc.cf)||{},XB=XL.filter(x=>(!sh||modSh(x.e)===sh)&&(!CFX[x.e]||CFX[x.e].some(g=>keyG(g)===keyG(x.g))));for(const x of XB){if(CFX[x.e]&&E.has(x.e))continue;/* v13.4 : déjà dans la liste confirmée par le recomptage */const t=ts(x.t);gal.push({g:String(x.g),m:x.e,op:x.nm||x.op||'',src:'2e box',d:t?t.toLocaleDateString('fr-FR'):'',h:t?t.toLocaleTimeString('fr-FR'):'',rt:''})}
     if(XB.length)gal.sort((a,b)=>a.m.localeCompare(b.m)||a.g.localeCompare(b.g));
     /* v11.0 ⑪ : copier « N° Galia ⇥ Module » pour la feuille Inventaire de Statut Galia (collage en A2) */
     if(cp){const T=gal.map(x=>x.g+'\t'+x.m).join('\n');window.__cpTxt=T;const ok=await cpText(T);E0.style.color=ok?'var(--ok)':'var(--ko)';E0.textContent=ok?`📋 ${gal.length} Galia copiés (N° Galia + Module) : dans Statut Galia, feuille « Inventaire », touchez A2 puis Coller.`:'Copie impossible sur cet appareil.';return}
@@ -1423,7 +1429,7 @@ async function oxls(sh,b,cp){const E0=$('a-err');E0.style.color='var(--ko)';if(!
     for(const [mid,op] of E){const m=M.get(mid),who=lib?'':` (${opName(op)})`;if(!m){todo++;an.push(['Module non commencé',`Module ${mid}${who}`]);continue}
       if(m.st==='ok')okN++;else if(m.st==='ecart'&&!(m.n>0)&&m.pre>0&&!(m.nd>0)){todo++;an.push(['Module non scanné',`Module ${mid} (${nm(m)}) : validé sans aucun scan (${m.pre} comptés) → à refaire`])}else if(m.st==='ecart'){ecN++;an.push(['Accord admin (ancien)',`Module ${mid} (${nm(m)}) : ${m.n||0} scannés / ${m.pre} comptés${m.nd?` · ${m.nd} doublon${m.nd>1?'s':''} (box déjà scannée dans un autre module)`:''}`])}else{enc++;an.push(['Module non validé',`Module ${mid} (${nm(m)}) : en cours`])}}
     for(const [mid,m] of M)if(!E.has(mid)&&!sh)an.push(['Hors périmètre',`Module ${mid} (${nm(m)}) : hors du périmètre publié`]);
-    const N=E.size,valid=N>0&&okN===N&&!an.length,opsL=[...new Set(PRES.map(p=>p.op===p.nm?p.nm:`${p.op} (${p.nm})`))];
+    const N=E.size,valid=N>0&&okN===N&&!an.some(x=>x[0]!=='Corrigé par recomptage'),/* v13.4 : un recomptage confirmé corrige l'inventaire, il ne l'annule pas */opsL=[...new Set(PRES.map(p=>p.op===p.nm?p.nm:`${p.op} (${p.nm})`))];
     const wb=XLSX.utils.book_new(),add=(n,rows,w)=>{const sh=XLSX.utils.aoa_to_sheet(rows);sh['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,sh,n)};
     const ist=invState()||{},ISL={draft:'Brouillon',pub:'Publié (pas commencé)',run:'En cours',pause:'En pause',done:'Terminé (pas clôturé)',closed:'Clôturé',closedInc:'Clôturé incomplet'};
     const sy=[['Inventaire n°',S.adm.i],...(sh?[['Shopstock',sh],['Stock validé à',VS[sh]?new Date(tms(VS[sh])).toLocaleString('fr-FR'):'non validé']]:[]),['Date',S.adm.dt],['Statut',ISL[ist.k]||''],['Début',ist.start?new Date(ist.start).toLocaleString('fr-FR'):''],['Fin (dernier module)',ist.end?new Date(ist.end).toLocaleString('fr-FR'):''],['Clôturé le',ist.at&&ist.k&&ist.k.startsWith('closed')?new Date(ist.at).toLocaleString('fr-FR'):''],['Mode',lib?'Libre':'Réparti'],['Source','Base en ligne (temps réel)'],['Consolidé le',new Date().toLocaleString('fr-FR')],['Opérateurs',opsL.join(', ')],['Modules attendus',N],['Modules validés',okN+ecN],['Modules en cours',enc],['Modules non commencés',todo],['Galia scannés',gal.length],['Résultat',valid?'VALIDÉ':'NON VALIDÉ']];
@@ -1435,7 +1441,7 @@ async function oxls(sh,b,cp){const E0=$('a-err');E0.style.color='var(--ko)';if(!
     const STF={ok:'validé',ecart:'validé (accord admin)',encours:'en cours'};
     add('Modules',[['Module','Opérateur prévu','Scanné par','Statut','Scannés','Comptés','Doublons','Refait (raison)'],...[...E].map(([mid,op])=>{const m=M.get(mid),sc=cnt.get(mid)||0;return m?[mid,lib?'':opName(op),nm(m),STF[m.st]||m.st,sc,m.pre??'',m.nd||'',m.rf?`${m.rf} × ${(m.rfr||[]).filter(Boolean).join(' · ')}`:'']:[mid,lib?'':opName(op),'','à faire','','','','']})],[12,22,22,18,9,9,9,30]);/* v10.3 : colonnes « écart » retirées *//* v8.8 ⑯b ⑯c */
     if(!multi)add('Galia',[GH,...gal.map(gr)],GW);
-    {const q=window.__qcf,SK=qcXlsSk();if(!sh&&q&&(q.f!=null||SK.length))add('Contrôle qualité',[['Fiabilité (%)',q.f??'—'],['Galia retrouvés',q.OK],['Manquants au contrôle',q.MI],['En trop au contrôle',q.EX],['Modules contrôlés',Object.values(QCA).filter(x=>x.st==='ok').length],[],['N° Galia','Module','Constat'],...q.miss.map(([g,m])=>[g,m,'manquant au contrôle']),...q.ext.map(([g,m])=>[g,m,'en trop au contrôle']),...qcXlsH(),...SK],[22,12,22])}
+    {const q=qcXlsSum(QD),SK=qcXlsSk(),ST=Object.keys(q.S);if(!sh&&(q.f!=null||SK.length))add('Contrôle qualité',[['Fiabilité (%)',q.f??'—'],['Galia retrouvés',q.OK],['Manquants au contrôle',q.MI],['En trop au contrôle',q.EX],['Modules contrôlés',Object.values(QCA).filter(x=>x.st==='ok').length],...(ST.length>1?[[],['Shopstock','Fiabilité (%)','Retrouvés','Manquants','En trop','Modules contrôlés'],...ST.map(s=>{const z=q.S[s];return [s,qcF(z.OK,z.OK+z.MI+z.EX)??'—',z.OK,z.MI,z.EX,z.n]})]:[]),[],['N° Galia','Module','Constat'],...q.miss.map(([g,m])=>[g,m,'manquant au contrôle']),...q.ext.map(([g,m])=>[g,m,'en trop au contrôle']),...qcXlsH(),...SK],[22,14,22,11,9,18])}
     /* v11.0 ② : feuille « Galia en double » (2 boxes avec le même n°, preuve en photo dans l'app) */
     if(XB.length)add('Galia en double',[['N° Galia','Module box 1','Module box 2','Box 1 scannée par','Box 2 scannée par','Date','Action corrective','Corrigé ?'],...XB.map(x=>{const t=ts(x.t);return [String(x.g),x.e0,x.e,x.by||'',x.nm||x.op||'',t?t.toLocaleString('fr-FR'):'','Déclarer un nouveau HU pour la box 2','']})],[12,12,12,18,18,18,36,10]);
     for(const x of XB)an.push(['2e box même n°',`Galia ${x.g} : box 1 dans ${x.e0}, box 2 dans ${x.e} → déclarer un nouveau HU pour la box 2`]);
@@ -1454,7 +1460,7 @@ async function ojson(sh,b){const E0=$('a-err');if(!S.adm.on||!isAdm())return;b=b
     /* v8.8 ⑦ : analyse d'un stock = ses opérateurs, leurs journaux et ses dérogations seulement (avant : tout l'inventaire) */
     if(sh){const U=new Set([...m,...g,...q].map(x=>x.uid).filter(Boolean));u=u.filter(x=>U.has(x.id));d=d.filter(x=>U.has(x.uid)||U.has(String(x.id).split('-')[0]));if(inv.dgl)inv.dgl=Object.fromEntries(Object.entries(inv.dgl).filter(([k])=>modSh(k)===sh))}
     const fix=o=>{const r={};for(const k in o)r[k]=o[k]&&o[k].toMillis?o[k].toMillis():o[k];return r};
-    const out={app:document.getElementById('ver').textContent,exporte:new Date().toISOString(),inventaire:{no:inv.no,dt:inv.dt,mode:inv.mode,shops:inv.shops,open:inv.open,nbModules:(inv.mods||[]).length,ops:inv.ops||{}},
+    const out={app:document.getElementById('ver').textContent,exporte:new Date().toISOString(),inventaire:{no:inv.no,dt:dtInv(inv),mode:inv.mode,shops:inv.shops,open:inv.open,nbModules:(inv.mods||[]).length,ops:inv.ops||{}},
       stock:sh||null,valide:sh?tms((inv.vs||{})[sh])||null:null,repartition:S.adm.rows.map(w=>({op:w.op,modules:listMods(w.c).map(x=>x.id).filter(x=>!sh||modSh(x)===sh)})).filter(w=>w.modules.length),modules:m.map(fix),galia:g.map(fix),operateurs:u.map(fix),
       qc:inv.qc||null,controles:q.map(fix),lecturesParSource:(()=>{const t={};for(const x of u)for(const [k,v] of Object.entries((x.fq&&x.fq.c)||{}))t[k]=(t[k]||0)+v;return {telephones:t,adminAujourdhui:FQL.c||{},recalage:FQK}})(),/* v8.8 ① *//* v7.13 : contrôle qualité pour la compétence d'analyse */journaux:d.sort((a,b)=>a.id.localeCompare(b.id)).map(x=>({...fix(x),decalageHorloge_s:x.t&&x.ct?Math.round((x.ct-ms(x.t))/1000):null}))};
     const name=sh?`analyse_${S.adm.i}_${shC(sh)}.json`:`analyse_${S.adm.i}.json`;E0.textContent='';shareXlsx(name,new Blob([JSON.stringify(out)],{type:'application/json'}),msg=>{E0.style.color='var(--ok)';E0.textContent=msg+` · ${d.length} lot(s) de journal · 📦 Galia : ${csMsg(CSR.g)}`})}
@@ -1663,7 +1669,7 @@ function histOne(d,M){const T=GTM[d.id];const sh=(d.shops||[]).join(' + ')||'?',
   const g=L.reduce((a,x)=>a+(x.n||0),0),ec=L.filter(x=>x.st==='ecart').length,ok=L.filter(x=>x.st==='ok').length,ops=new Map();
   for(const x of M){const k=x.nm&&x.nm!==x.op?`${x.op} (${x.nm})`:(x.op||x.nm||'?');const o=ops.get(k)||{op:k,nm:x.nm||x.op||'?',m:0,g:0,ec:0,d:0};if(x.st!=='encours'){o.m++;o.g+=x.n||0;if(x.st==='ecart')o.ec++;const dd=tms(x.t1)-tms(x.t0);if(dd>0&&dd<3*3600e3)o.d+=modAct(x,T)}ops.set(k,o)}
   const ct=(d.ct&&d.ct.__t)||tms(d.ct)||(isFinite(t0)?t0:0)/* v10.7 : date gardée sur le téléphone ({__t}) relue : plus de « Invalid Date », non commencés bien masqués */,closed=d.open===false,val=closed&&ok===exp&&!ec;
-  return {id:d.id,no:d.no||d.id.slice(0,16),dt:d.dt||'',ct,rq:rqGet(d),cl0:closed,sh,mode:d.mode||'',cb:d.cb||'',exp,done:L.length,ok,ec,enc:M.filter(x=>x.st==='encours').length,g,du,da:du?Math.min(du,teamAct(L,T)):0,gt:!!T,t0:isFinite(t0)?t0:0,gm:du?g/(du/60e3):0,sgo:(()=>{let sd=0,sg=0;for(const o of ops.values()){if(o.d){sd+=o.d;sg+=o.g}}return sg?sd/1000/sg:null})(),ops:[...ops.values()].sort((a,b)=>b.g-a.g),closed,val}}
+  return {id:d.id,no:d.no||d.id.slice(0,16),dt:dtInv(d),ct,rq:rqGet(d),cl0:closed,sh,mode:d.mode||'',cb:d.cb||'',exp,done:L.length,ok,ec,enc:M.filter(x=>x.st==='encours').length,g,du,da:du?Math.min(du,teamAct(L,T)):0,gt:!!T,t0:isFinite(t0)?t0:0,gm:du?g/(du/60e3):0,sgo:(()=>{let sd=0,sg=0;for(const o of ops.values()){if(o.d){sd+=o.d;sg+=o.g}}return sg?sd/1000/sg:null})(),ops:[...ops.values()].sort((a,b)=>b.g-a.g),closed,val}}
 async function loadHist(){const E=$('a-hres');if(!isAdm())return;$('a-hload').disabled=true;E.innerHTML='<p class="hint">⏳ Lecture de l\'historique…</p>';
   try{const {F,db}=FX,docs=await invList(),R=[];/* v7.24 : liste gardée sur l'appareil */
     /* v7.22 : ② les verrous d'un inventaire CLÔTURÉ ne changent plus → gardés sur ce téléphone (inv_hc) : seuls les inventaires ouverts / nouveaux sont relus */
@@ -1833,7 +1839,7 @@ let HOP=null;
 let HOPEN=null;
 function admFromInv(id,d){const mode=d.mode==='libre'?'libre':'reparti',shops=d.shops||[],src=mode==='libre'?{[LIB]:d.mods||[]}:(d.ops||{}),rows=[];
   for(const op of Object.keys(src)){const ids=new Set(src[op]||[]),c=[];for(const sh of shops){const mine=allMods(sh).map(m=>m.id).filter(x=>ids.has(x));if(mine.length)c.push(...compress(sh,mine))}rows.push({op,c})}
-  const a={i:d.no||id.slice(0,16),dt:d.dt||'',mode,rows};a.on={id,mode,sig:JSON.stringify([mode,rows]),ct:tms(d.ct)||Date.now()};return a}
+  const a={i:d.no||id.slice(0,16),dt:dtInv(d),mode,rows};a.on={id,mode,sig:JSON.stringify([mode,rows]),ct:tms(d.ct)||Date.now()};return a}
 async function openHere(id){if(!isAdm())return;HOPEN={id,ok:false,m:'⏳ Ouverture…'};drawHist();
   if(S.adm&&S.adm.rows.length&&!(S.adm.on&&S.adm.on.id===id)&&!confirm(`Remplacer l'inventaire ouvert sur ce téléphone (${S.adm.i}) par celui-ci ? L'inventaire en ligne n'est pas effacé.`)){HOPEN=null;drawHist();return}
   try{const {F}=FX,r=await within(F.getDoc(D_(id)),15000);if(!r.exists())throw new Error('inventaire introuvable');const d=r.data();
@@ -2016,7 +2022,9 @@ let QCA={},qcaUnsub=null;const QCO=new Map();
 const qcP=()=>{const v=+(($('a-qcp')||{}).value||0);return v>0&&v<=100?v:0};
 const qcVal=()=>{const E=expMods();return (ML||[]).filter(x=>E.has(x.id)&&(x.st==='ok'||x.st==='ecart')&&x.n>0)};
 const qcNb=(p,V)=>V?Math.max(1,Math.min(V,Math.ceil(V*p/100))):0;
-async function qcOrig(id,n){const k=id+'|'+n;if(QCO.has(k))return QCO.get(k);const {F,db}=FX,q=await within(F.getDocs(F.query(F.collection(db,'inv',S.adm.on.id,'g'),F.where('e','==',id))),15000);const r=q.docs.map(d=>d.data().g);QCO.set(k,r);return r}
+/* v13.4 : + les 2es boxes même n° du module (photo), sinon le contrôle les voyait « en trop » */
+async function qcOrig(id,n){const r=await qcOrig0(id,n),K=new Set(r.map(keyG));return [...r,...XL.filter(x=>x.e===id&&!K.has(keyG(x.g))).map(x=>String(x.g))]}
+async function qcOrig0(id,n){const k=id+'|'+n;if(QCO.has(k))return QCO.get(k);const {F,db}=FX,q=await within(F.getDocs(F.query(F.collection(db,'inv',S.adm.on.id,'g'),F.where('e','==',id))),15000);const r=q.docs.map(d=>d.data().g);QCO.set(k,r);return r}
 function qcRes(orig,gl){const O=new Set(orig.map(keyG)),C=new Set(gl.map(keyG));return {ok:[...O].filter(k=>C.has(k)).length,miss:orig.filter(g=>!C.has(keyG(g))),extra:gl.filter(g=>!O.has(keyG(g)))}}
 window.__qcRes=qcRes;window.__qcNb=qcNb;
 let QCRT=0;
@@ -2132,6 +2140,12 @@ async function qcRecount(id,uid){const qc=(INVD&&INVD.qc)||{},q=QCA[id],h=(qc.h|
   try{await within(F.updateDoc(D_(S.adm.on.id),P('h',id),[...h,e],P('as',id),uid,P('cn',uid),c.nm,P('rs',id),F.deleteField(),P('ac',id),F.deleteField()),15000);await within(F.deleteDoc(D_(S.adm.on.id,'q',id)),15000);QCRP='';QCO.clear();QCW.clear();drawQc()}
   catch(x){alert('Réseau indisponible : réessayez.')}}
 /* v9.4 ⑤ Excel : historique des contrôles (1 ligne par comptage) */
+/* v13.4 : résultat du contrôle calculé pour l'inventaire ouvert et TOUS ses stocks (avant : dernier résultat affiché = un seul stock, ou celui d'un autre inventaire) ; 1er contrôle, comme l'écran */
+function qcXlsSum(docs){const qc=(INVD&&INVD.qc)||{},H=qc.h||{},by={},T={OK:0,MI:0,EX:0,miss:[],ext:[],S:{}},put=x=>{const L=by[x.e]=by[x.e]||[];if(!L.some(g=>keyG(g)===keyG(x.g)))L.push(String(x.g))};
+  const C=new Set(qc.mods||[]);for(const d of docs){const x=d.data();if(C.has(x.e))put(x)}for(const x of XL)if(C.has(x.e))put(x);
+  for(const id of [...C].sort()){const h=H[id]||[],q=QCA[id],one=h.length?h[0]:q&&q.st==='ok'?q:null;if(!one)continue;const r=qcRes(by[id]||[],one.gl||[]),s=modSh(id),z=T.S[s]=T.S[s]||{OK:0,MI:0,EX:0,n:0};
+    z.n++;z.OK+=r.ok;z.MI+=r.miss.length;z.EX+=r.extra.length;r.miss.forEach(g=>T.miss.push([g,id]));r.extra.forEach(g=>T.ext.push([g,id]))}
+  for(const z of Object.values(T.S)){T.OK+=z.OK;T.MI+=z.MI;T.EX+=z.EX}T.f=qcF(T.OK,T.OK+T.MI+T.EX);return T}
 function qcXlsH(){const qc=(INVD&&INVD.qc)||{},H=qc.h||{},cf=qc.cf||{},L=[];for(const id of Object.keys(H).sort()){const h=H[id],q=QCA[id];
     h.forEach((x,i)=>L.push([id,i+1,x.nm||'',(x.gl||[]).length,'NOK']));if(q&&q.st==='ok')L.push([id,h.length+1,q.nm||q.op||'',(q.gl||[]).length,cf[id]?'OK (confirmé)':''])}
   return L.length?[[],['Recomptages','Comptage n°','Contrôleur','Galia','Résultat'],...L]:[]}
@@ -2521,10 +2535,12 @@ $('a-hier').onclick=()=>{const L=hierGet();if(!L)return;S.adm.mode=REP()?L.mode:
 const AUTOC=60*60e3;let ACB=0;
 function psLast(s){let m=0;for(const k in s||{}){const v=s[k]||{};m=Math.max(m,+v.a||0,+v.b||0)}return m}
 async function autoClose(){if(ACB||window.__noAuto||!isAdm()||!FX||!OPL)return;ACB=1;const done=[];
-  try{const {F,db}=FX,now=Date.now();for(const x of OPL.slice()){let last=x.ct||0;if(!last||now-last<AUTOC)continue;
+  try{const {F,db}=FX,now=Date.now();for(const x of OPL.slice()){let last=Math.max(x.ct||0,+x.ra||0);if(!last||now-last<AUTOC)continue;
       {const q=x.qc||{};if(Object.keys(q.sh||{}).some(k=>!(q.vf||{})[k]))continue}/* v10.0 : jamais pendant un contrôle qualité lancé et pas validé */
       let s=S.adm.on&&S.adm.on.id===x.id&&APS?APS:null;if(!s){try{const d=await within(F.getDoc(D_(x.id,'p','s')),10000);s=d.exists()?((d.data()||{}).s||{}):{}}catch(e){continue}}
       last=Math.max(last,psLast(s));if(now-last<AUTOC)continue;
+      /* v13.4 : la liste peut dater d'avant une réouverture ou un contrôle : on relit l'inventaire juste avant de le clôturer */
+      {let y;try{const d=await within(F.getDoc(D_(x.id)),10000);if(!d.exists())continue;y=d.data()}catch(e){continue}if(y.open===false){OPL=OPL.filter(o=>o.id!==x.id);continue}const q=y.qc||{};x.ra=+y.ra||0;x.qc=y.qc;if(now-x.ra<AUTOC||Object.keys(q.sh||{}).some(k=>!(q.vf||{})[k]))continue}
       try{await within(F.updateDoc(D_(x.id),{open:false,closedAt:F.serverTimestamp(),auto:last}),15000);pubSet(x.id,null);done.push(x.no||x.id);OPL=OPL.filter(o=>o.id!==x.id)}catch(e){}}}
   finally{ACB=0}
   if(done.length){drawOpenL();const e=$('a-err');if(e){e.style.color='var(--ok)';e.textContent=`⏏ Clôturé automatiquement (1 h sans scan) : ${done.join(', ')}. ↩ Rouvrir possible dans le Statut.`}}}
@@ -2727,7 +2743,7 @@ window.__fiab={get:fiGet,add:fiAdd,next:fiNext,draw:fiDraw,lvl:fiLvl,restore:fiR
 $('a-prept').onclick=()=>{S.adm.prepOpen=!S.adm.prepOpen;save();prepFold();if(S.adm.prepOpen)$('a-prepc').scrollIntoView({block:'start'})};
 /* v9.7 : libération = 2e et 3e passage (5 s, 15 s) : efface les scans de l'ancien opérateur arrivés après l'effacement (cas AH1-H04, AMS 11/12 : 6 scans restés → DOUBLON chez le suivant) ; jamais ceux d'un autre, ni si l'ancien a repris le module */
 const RELSW=[5e3,15e3];
-async function relSweep(id,mod,ou){try{const {F,db}=FX,lk=await F.getDoc(D_(id,'m',mod));if(lk.exists()&&lk.data().uid===ou)return 0;const q=await F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod)));const bt=F.writeBatch(db);let n=0;q.forEach(d=>{if(d.data().uid===ou){bt.delete(d.ref);n++}});if(n)await bt.commit();return n}catch(e){return -1}}
+async function relSweep(id,mod,ou){try{const {F,db}=FX,lk=await F.getDoc(D_(id,'m',mod));if(lk.exists()&&lk.data().uid===ou)return 0;const q=await F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod)));const bt=F.writeBatch(db);let n=0;q.forEach(d=>{if(d.data().uid===ou){bt.delete(d.ref);n++}});if(S.adm.on&&S.adm.on.id===id)for(const x of XL)if(x.e===mod&&x.uid===ou){bt.delete(D_(id,'x',x.id));n++}/* v13.4 : photo d'une 2e box arrivée après */if(n)await bt.commit();return n}catch(e){return -1}}
 window.__relSweep=relSweep;
 $('a-mlist').onclick=async e=>{if(e.target.closest('[data-opx]')){OPSEL=null;drawSuivi(ML||[]);$('a-ops').scrollIntoView({behavior:'smooth',block:'start'});return}const b2=e.target.closest('[data-rel2x]');if(b2){const [m1,m2]=b2.dataset.rel2x.split('|');if(!confirm(`🔓 Libérer les 2 modules ${m1} et ${m2} ?\n\nLeurs Galia scannés seront effacés et les 2 modules redeviendront libres (chacun refait le sien).`))return;const r1=await relMod(m1),r2=await relMod(m2);$('a-err').style.color=r1&&r2?'var(--ok)':'var(--ko)';$('a-err').textContent=r1&&r2?`✓ ${m1} et ${m2} libérés.`:`Libération incomplète (${[r1?'':m1,r2?'':m2].filter(Boolean).join(', ')} : réseau ?).`;return}
   const b=e.target.closest('[data-rel]');if(!b)return;const mod=b.dataset.rel,x=(ML||[]).find(z=>z.id===mod)||{},p=PRES.find(z=>z.uid===x.uid),la=p?Math.max(tms(p.la),tms(p.t)):0,ago=la?Date.now()-la:Infinity;
@@ -2737,7 +2753,7 @@ $('a-mlist').onclick=async e=>{if(e.target.closest('[data-opx]')){OPSEL=null;dra
   const r=await relMod(mod,1);$('a-err').style.color=r===true?'var(--ok)':'var(--ko)';$('a-err').textContent=r===true?`✓ ${mod} libéré.`:`Libération impossible (${r}).`};
 /* v10.9 ③ : libération d'un module (bouton 🔓, ou les 2 modules d'une alerte doublons en 1 clic) ; true si fait, sinon le message d'erreur (ou false) */
 async function relMod(mod,msg){const x=(ML||[]).find(z=>z.id===mod)||{};
-  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod))),15000),bt=F.writeBatch(db);q.forEach(d=>bt.delete(d.ref));bt.delete(D_(id,'m',mod));await within(bt.commit(),15000);F.updateDoc(D_(id,'p','s'),new F.FieldPath('s',mod),F.deleteField(),'k',mod).catch(()=>{});if(x.uid)for(const ms of RELSW)setTimeout(()=>relSweep(id,mod,x.uid),ms);return true}
+  try{const {F,db}=FX,id=S.adm.on.id,q=await within(F.getDocs(F.query(F.collection(db,'inv',id,'g'),F.where('e','==',mod))),15000),bt=F.writeBatch(db);q.forEach(d=>bt.delete(d.ref));for(const x of XL)if(x.e===mod)bt.delete(D_(id,'x',x.id));/* v13.4 */bt.delete(D_(id,'m',mod));await within(bt.commit(),15000);F.updateDoc(D_(id,'p','s'),new F.FieldPath('s',mod),F.deleteField(),'k',mod).catch(()=>{});if(x.uid)for(const ms of RELSW)setTimeout(()=>relSweep(id,mod,x.uid),ms);return true}
   catch(e){return msg?(netErr(e)?'réseau':e.code||e.message):false}}
 /* v10.9 ③ : cause probable d'un doublon entre 2 modules (audit 03 → 16/12 : côté opposé 38 %, rack en face 29 %, voisin 16 %) */
 function dupCause(a,b){const p=modPos(a),q=modPos(b);if(!p||!q||p.sh!==q.sh)return '';if(p.rk===q.rk){if(p.d!==q.d)return p.n===q.n?'même module, côté opposé du rack':'côté opposé du même rack';return Math.abs(p.n-q.n)<=1?'module voisin':'même côté du rack'}return Math.abs(p.ri-q.ri)===1?'rack en face (de l\'autre côté de l\'allée)':''}
@@ -2746,7 +2762,7 @@ $('a-close').onclick=async()=>{const st=invState()||{};const rest=(st.enc||0)+(s
   if(!confirm(rest?`⚠️ Attention : il reste ${st.enc?st.enc+' module'+(st.enc>1?'s':'')+' en cours':''}${st.enc&&st.todo?' et ':''}${st.todo?st.todo+' module'+(st.todo>1?'s':'')+' à faire':''}.\nL'inventaire sera clôturé INCOMPLET (NON VALIDÉ). Clôturer quand même ?`:'Clôturer l\'inventaire ? Plus aucun scan ne sera accepté.'))return;
   try{await within(FX.F.updateDoc(D_(S.adm.on.id),{open:false,closedAt:FX.F.serverTimestamp()}),15000);pubSet(S.adm.on.id,null);$('a-err').style.color='var(--ok)';$('a-err').textContent='✓ Inventaire clôturé.';DG_CL=S.adm.on.id;if(!ckOff())ckPage('diag');diagLoad(1)/* v10.4 : 🩺 diagnostic ouvert tout seul (lit aussi l'historique) */;setTimeout(()=>{if(!HIST)loadHist()},1500)/* v8.13 : classement mis à jour et publié */}catch(x){$('a-err').style.color='var(--ko)';$('a-err').textContent='Clôture impossible (réseau ?).'}};
 $('a-reopen').onclick=async()=>{if(!confirm('Rouvrir l\'inventaire ? Les opérateurs pourront de nouveau scanner.'))return;
-  try{await within(FX.F.updateDoc(D_(S.adm.on.id),{open:true,closedAt:null}),15000);{const I=INVD||{};pubSet(S.adm.on.id,{no:I.no,shops:I.shops||[],mode:I.mode,cb:I.cb||'',ct:I.ct||0,n:(I.mods||[]).length,ops:I.mode==='libre'?[]:Object.keys(I.ops||{}),u:{}})}$('a-err').style.color='var(--ok)';$('a-err').textContent='✓ Inventaire rouvert.'}catch(x){$('a-err').style.color='var(--ko)';$('a-err').textContent='Réouverture impossible (réseau ?).'}};
+  const ra=Date.now();/* v13.4 : heure de réouverture : la clôture automatique (1 h sans scan) repart de là */try{await within(FX.F.updateDoc(D_(S.adm.on.id),{open:true,closedAt:null,ra}),15000);{const I=INVD||{};pubSet(S.adm.on.id,{ra,no:I.no,shops:I.shops||[],mode:I.mode,cb:I.cb||'',ct:I.ct||0,n:(I.mods||[]).length,ops:I.mode==='libre'?[]:Object.keys(I.ops||{}),u:{}})}$('a-err').style.color='var(--ok)';$('a-err').textContent='✓ Inventaire rouvert.'}catch(x){$('a-err').style.color='var(--ko)';$('a-err').textContent='Réouverture impossible (réseau ?).'}};
 /* v7.8 : ③ QR du lien affiche sur le telephone de l'admin (les operateurs le scannent avec l'appareil photo) ; qrcode-generator charge a la demande */
 let QRL=null;function qrLib(){if(window.qrcode)return Promise.resolve(window.qrcode);return QRL=QRL||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';e.onload=()=>ok(window.qrcode);e.onerror=()=>{QRL=null;ko(new Error('qr'))};document.head.appendChild(e)})}
 async function showQR(w){const el=$('a-qr'),url=linkOf(w);el.classList.remove('hide');el.innerHTML='Préparation du QR…';
@@ -2770,7 +2786,7 @@ function drawOnline(){const o=S.online,I=ONINV;$('asg').classList.remove('hide')
   else{const n=o.op?(I.ops[o.op]||[]).length:I.mods.length,nm=$('op').value.trim(),hi=!!nm&&nm!==o.op;$('b-start').classList.toggle('hide',hi);
     $('asg').innerHTML=`☁️ Inventaire en ligne <b>${esc(I.no)}</b> · ${I.mode==='libre'?'🔓 mode Libre':'📋 mode Réparti'}${I.open?'':' · 🔒 clôturé'}<br>${o.op?`Vous êtes <b>${esc(o.op)}</b> · `:''}${n} module${n>1?'s':''} · ${esc(I.shops.join(', '))}<br>`+
       (hi?`<div class="hello">👋 ${esc(nm)}</div><button class="pri" id="asg-go" style="width:100%;min-height:56px;font-size:20px;background:var(--ok)">▶ C'est moi · Commencer</button><button id="asg-nm" style="width:100%;min-height:42px;margin-top:6px">✏️ Ce n'est pas moi (changer le nom)</button>`:'Tapez votre nom ci-dessus puis « Commencer ».')+q;
-    if(hi){$('asg-go').onclick=()=>startOnline();$('asg-nm').onclick=()=>{S.op='';$('op').value='';save();render();$('op').focus()}}}
+    if(hi){$('asg-go').onclick=async()=>{/* v13.4 : lien + nom déjà connu = PIN aussi (avant : entrée directe) */if(!TRN){if(!opsOk()&&!(await opsFresh())){opsNo();return}if(accOn()&&S.online){if(U12){pin12(S.online.id,S.online.op);return}if(!(await accCheck()))return}}startOnline()};$('asg-nm').onclick=()=>{S.op='';$('op').value='';save();render();$('op').focus()}}}
   $('asg-x').onclick=()=>{joinCancel();S.online=null;ONINV=null;save();render()};if($('asg-r'))$('asg-r').onclick=()=>{ONERR='';render()}}
 async function startOnline(){const I=$('i-start');I.style.color='var(--ko)';I.textContent='Connexion…';
   try{const inv=ONINV||await loadInv();if(!inv.open){I.textContent='Cet inventaire est clôturé.';return}const nm=$('op').value.trim(),op=S.online.op||nm;if(!nm||(S.online.op&&nm===S.online.op)){I.textContent='Tapez votre nom.';$('op').focus();return}
@@ -2801,10 +2817,14 @@ function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('
 const lvOn=()=>!S.sess&&!adminOpen&&!S.online&&!S.assign&&!window.__NOLIVE__;
 /* v11.1 ⑩ (choix 1A + 2A) : comptes opérateurs = nom dans la liste + PIN à 4 chiffres ; liste dans pub/ops {L:[{n, h}]} (h = empreinte SHA-256 du nom + PIN, jamais le PIN) ;
    PIN demandé à chaque entrée dans un inventaire et après une pause de plus d'1 min (🏠 / ⏏ inactivité). Liste vide = nom libre comme avant. */
-var OPS=null,OPSW=0;const PINPZ=60e3;
+var OPS=null,OPST=0,OPSP=null;const PINPZ=60e3;
 const accOn=()=>!!(OPS&&OPS.L&&OPS.L.length);
 async function pinH(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ucc|'+String(n).trim().toLowerCase()+'|'+p));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function opsLoad(){if(OPSW)return;OPSW=1;try{const r=await within(fetch(fsDoc('pub/ops'),{cache:'no-store'}),10000);if(r.ok){const d=fv({mapValue:await r.json()})||{};OPS={L:(d.L||[]).filter(x=>x&&x.n&&x.h)}}else if(r.status===404)OPS={L:[]}}catch(e){}OPSW=0;accDraw()}
+/* v13.4 : liste relue tant qu'elle n'est pas arrivée (avant : un seul essai à l'ouverture ; réseau coupé à ce moment = entrée sans PIN), et avant chaque entrée si elle a plus de 30 s (nouveau compte, PIN changé) */
+function opsLoad(){return OPSP||(OPSP=(async()=>{try{const r=await within(fetch(fsDoc('pub/ops'),{cache:'no-store'}),10000);if(r.ok){const d=fv({mapValue:await r.json()})||{};OPS={L:(d.L||[]).filter(x=>x&&x.n&&x.h)};OPST=Date.now()}else if(r.status===404||r.status===403){OPS={L:[]};OPST=Date.now()}}catch(e){}OPSP=null;accDraw()})())}
+const opsOk=()=>!!OPS&&Date.now()-OPST<30e3;
+async function opsFresh(){if(!opsOk())await Promise.race([opsLoad(),new Promise(r=>setTimeout(r,OPS?2500:8000))]);return !!OPS}
+const opsNo=()=>{const I=$('i-start'),t=T9('Réseau indisponible : réessayez.','ما كاينش الريزو : عاود.');I.style.color='var(--ko)';I.textContent=t;signal('ko',t)};
 function accDraw(){const on=accOn();['op','op-l'].forEach(i=>$(i)&&$(i).classList.toggle('hide',on));$('accw').classList.toggle('hide',!on);if(!on)return;
   $('op-sl').textContent=T9('Votre nom','سميتك');$('op-pl').textContent=T9('Votre PIN (4 ou 5 chiffres)','الكود ديالك (4 ولا 5 أرقام)');
   const sel=$('op-sel'),cur=sel.value||S.op||'',L=[...OPS.L].sort((a,b)=>a.n.localeCompare(b.n));
@@ -2826,10 +2846,11 @@ function pinLock(){if($('pinlk'))return;const s=S.sess,n=s.nm||s.op,p=document.c
     ev('pin',{ok:0});$('pinlk-i').value='';$('pinlk-m').textContent=T9('❌ PIN incorrect.','❌ الكود غالط.')};
   $('pinlk-ok').onclick=go;$('pinlk-i').addEventListener('input',()=>{if($('pinlk-i').value.length===pinL(OPS.L.find(z=>z.n===n)))go()});setTimeout(()=>{const i=$('pinlk-i');if(i)i.focus()},50)}
 $('op-sel').addEventListener('change',pinLen);
-window.__acc={load:opsLoad,h:pinH,set:o=>{OPS=o;accDraw()},lock:pinLock,get:()=>OPS,gate:pinGate};
+window.__acc={load:opsLoad,h:pinH,set:o=>{OPS=o;OPST=Infinity;accDraw()},lock:pinLock,get:()=>OPS,gate:pinGate};
 setTimeout(()=>{if(!adminOpen)opsLoad()},300);
+setInterval(()=>{if(!OPS&&!adminOpen&&!document.hidden&&!window.__NOLIVE__)opsLoad()},5000);addEventListener('online',()=>{if(!OPS&&!adminOpen)opsLoad()});
 async function lvLoad(){if(LVW)return;LVW=1;try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.status===404?{}:r.ok?fv({mapValue:await r.json()}):null;
-    if(d){const now=Date.now();LV=Object.entries(d.l||{}).map(([id,x])=>({...x,id})).filter(x=>x.no&&(!x.ct||now-x.ct<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0))}}catch(e){}
+    if(d){const now=Date.now();LV=Object.entries(d.l||{}).map(([id,x])=>({...x,id})).filter(x=>x.no&&(!x.ct||now-Math.max(x.ct,+x.ra||0)<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0))}}catch(e){}
   LVW=0;LVT=Date.now();if(!$('v-start').classList.contains('hide')){lvDraw();if(UI9&&!S.sess)home0()}}
 setInterval(()=>{if(lvOn()&&!document.hidden&&!$('v-start').classList.contains('hide'))lvLoad()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lvOn()&&!$('v-start').classList.contains('hide'))lvLoad()});
@@ -2842,7 +2863,9 @@ function lvDraw(){const e=$('lv');if(!lvOn()){e.classList.add('hide');return}e.c
       (x.mode==='libre'?`<button class="pri" data-lj="${esc(x.id)}" style="background:var(--ok)">▶ Rejoindre l'inventaire</button>`
       :`<p style="margin:8px 0 2px"><b>📋 Choisissez votre place</b></p><div class="lvsl">${(x.ops||[]).map(o=>{const u=(x.u||{})[o];return `<button data-lj="${esc(x.id)}" data-ls="${esc(o)}"${u?' class="tk"':''}>${esc(o)} · ${u?'👤 '+esc(u):'libre'}</button>`}).join('')}</div>`)+`</div>`).join('');
   if($('lv-chg'))$('lv-chg').onclick=()=>{S.op='';$('op').value='';save();lvDraw();$('lv-nm').focus()}}
-$('lv').onclick=e=>{const b=e.target.closest('[data-lj]');if(!b)return;if(U12&&accOn()){pin12(b.dataset.lj,b.dataset.ls);return}/* v12.0 : nom + PIN aussi depuis l'accueil */const nm=(S.op||($('lv-nm')&&$('lv-nm').value)||'').trim();if(!nm){$('i-start').style.color='var(--ko)';$('i-start').textContent='Tapez votre nom.';$('lv-nm').focus();return}
+let LVJ=0;$('lv').onclick=async e=>{const b=e.target.closest('[data-lj]');if(!b||LVJ)return;
+  if(!opsOk()){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}LVJ=1;b.disabled=true;const ok=await opsFresh();LVJ=0;b.disabled=false;if(!ok){opsNo();return}}
+  if(U12&&accOn()){pin12(b.dataset.lj,b.dataset.ls);return}/* v12.0 : nom + PIN aussi depuis l'accueil */const nm=(S.op||($('lv-nm')&&$('lv-nm').value)||'').trim();if(!nm){$('i-start').style.color='var(--ko)';$('i-start').textContent='Tapez votre nom.';$('lv-nm').focus();return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(x){}
   S.op=nm;$('op').value=nm;S.online={id:b.dataset.lj,op:b.dataset.ls||''};S.assign=null;ONINV=null;ONERR='';save();render();startOnline()};
 /* v4.3 : au (re)demarrage, on relit dans la base les modules et Galia deja faits avec ce lien (meme User / meme nom) : modules valides sautes, scans restaures */
@@ -3008,9 +3031,9 @@ const qrBtn=()=>{$('pick-qr').textContent=stream?'⏹ Arrêter la caméra':'📷
 const rkWait=()=>{const s=S.sess;if(!s||s.end)return false;if(s.cur<0)return true;const m=smods()[s.cur];return !!m&&m.pre==null&&!inMod(m.id)&&(!s.on||cfNeed(m))};
 $('pre-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){camShow(1);fb('Mettez le texte de l\'étiquette (ex. AD2-D04-N01) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
 $('pick-qr').onclick=async()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('pick-qrr').classList.add('hide');if(stream){stopCam();qrBtn();return}await startCam();qrBtn();if(stream){camShow(1);fb('Mettez le texte du rack (ex. GC2-C04-N02) dans le cadre jaune, à 20–30 cm, bien droit.','')}};
-let GOW=0,GOC=0;window.__go=()=>({w:GOW,c:GOC});
-function goWait(inv){const g=$('pick-go');if(inv.go&&!inv.gt&&inv.open!==false){GOW=1;if(stream)stopCam();/* v10.0 : caméra coupée pendant l'attente */$('pick').classList.add('gow2');g.classList.remove('hide');const h=`<div class="gob">⏳ Prêt</div><p style="text-align:center;font-size:18px;margin:0"><b>En attente du top départ</b></p><p class="hint" style="text-align:center">Rejoignez votre zone. Le plan s'ouvre au signal.</p>`;if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}return true}
-  if(GOW&&inv.gt&&!GOC){GOC=1;ev('gotop',{});let n=3;const tick=()=>{g.dataset.h='';if(n>0){g.innerHTML=`<p style="text-align:center;margin:0"><b>🚦 Préparez-vous</b></p><div class="gon">${n}</div>`;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n--;setTimeout(tick,window.__goMs??800)}else{g.innerHTML='<div class="gon" style="color:var(--ok)">🟢 GO</div>';signal('ok','🟢 GO : choisissez votre module !');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}setTimeout(()=>{GOW=0;$('pick').classList.remove('gow2');g.classList.add('hide');g.innerHTML='';render()},window.__goMs??800)}};tick();return true}
+let GOW=0,GOC=0,GOI='';/* v13.4 : GOI = inventaire du top départ, remis à zéro pour le suivant */window.__go=()=>({w:GOW,c:GOC});
+function goWait(inv){const g=$('pick-go'),gi=S.sess&&S.sess.on?S.sess.on.id:'';if(GOI!==gi){GOI=gi;GOW=GOC=0}if(inv.go&&!inv.gt&&inv.open!==false){GOW=1;if(stream)stopCam();/* v10.0 : caméra coupée pendant l'attente */$('pick').classList.add('gow2');g.classList.remove('hide');const h=`<div class="gob">⏳ Prêt</div><p style="text-align:center;font-size:18px;margin:0"><b>En attente du top départ</b></p><p class="hint" style="text-align:center">Rejoignez votre zone. Le plan s'ouvre au signal.</p>`;if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}return true}
+  if(GOW&&inv.gt&&!GOC){GOC=1;ev('gotop',{});let n=3;const tick=()=>{if(GOI!==gi)return;g.dataset.h='';if(n>0){g.innerHTML=`<p style="text-align:center;margin:0"><b>🚦 Préparez-vous</b></p><div class="gon">${n}</div>`;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n--;setTimeout(tick,window.__goMs??800)}else{g.innerHTML='<div class="gon" style="color:var(--ok)">🟢 GO</div>';signal('ok','🟢 GO : choisissez votre module !');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}setTimeout(()=>{if(GOI!==gi)return;GOW=0;$('pick').classList.remove('gow2');g.classList.add('hide');g.innerHTML='';render()},window.__goMs??800)}};tick();return true}
   if(GOW&&GOC)return true;$('pick').classList.remove('gow2');g.classList.add('hide');return false}
 function drawPick(){qrBtn();const inv=ONINV;if(!inv){$('pick-plan').innerHTML='<p class="hint">Chargement du plan…</p>';watchOp();return}
   if(goWait(inv))return;/* v8.8 ② */
@@ -3035,7 +3058,7 @@ addEventListener('load',swReg);
 const TVP=new URLSearchParams(location.search),TVL=TVP.has('tv');let TV={id:null,inv:null,L:[],P:[],Q:[],un:[]};
 async function tvInit(){document.body.classList.add('tvm');document.documentElement.dataset.theme='dark';document.title='📺 Écran TV · Upstream Cycle Count';$('v-tv').classList.remove('hide');tvDraw();await tvFind();setInterval(tvFind,20000);setInterval(tvDraw,15000)}
 async function tvFind(){let id=TVP.get('tv')||'';if(!id&&window.__NOLIVE__)return;if(!id){try{const r=await within(fetch(fsDoc('pub/live'),{cache:'no-store'}),10000);const d=r.ok?fv({mapValue:await r.json()}):{},now=Date.now();
-    const L=Object.entries((d&&d.l)||{}).map(([k,x])=>({...x,id:k})).filter(x=>x.no&&(!x.ct||now-x.ct<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0));
+    const L=Object.entries((d&&d.l)||{}).map(([k,x])=>({...x,id:k})).filter(x=>x.no&&(!x.ct||now-Math.max(x.ct,+x.ra||0)<LV_MAX)).sort((a,b)=>(b.ct||0)-(a.ct||0));
     /* v8.2 : plusieurs inventaires en cours (1 par shopstock) → la vue plant les suit tous (résumé seulement) */
     if(L.length>1){tvMulti(L);return}if(Object.keys(TVM).length)tvMulti([]);id=L.length?L[0].id:''}catch(e){return}}
   if(!id||id===TV.id)return;tvWatch(id)}
@@ -3210,10 +3233,11 @@ window.__tvGo=tvGo;window.__tvSet=(inv,L,P,Q)=>{TV={id:'test',inv,L:L||[],P:P||[
 document.addEventListener('click',ev=>{if(!TVL)return;/* v9.4 ③ cloche */if(ev.target.closest('#tv-bell')){TVBO=TVBO>Date.now()?0:Date.now()+15e3;tvDraw();setTimeout(tvDraw,15100);return}if(TVBO&&!ev.target.closest('#tv-bp')){TVBO=0;tvDraw()}const t=ev.target.closest('[data-tvs],#tv-back');if(!t)return;tvGo(t.id==='tv-back'?'plant':t.dataset.tvs)});
 /* v7.12 : ⑥ controle qualite (choix de Younes : % de modules fixe par l'admin) : modules valides tires au hasard (inv.qc.mods),
    rescannes par un AUTRE operateur ; scans de controle gardes a part (pas de doublon, rien dans g/), resultat dans q/{module} : {gl[], n, pre, st} */
-let QCM={},QCU=null,QCIU=null;
-function qcWatch(f,id){if(QCU)return;try{QCU=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'q'),q=>{QCM={};q.forEach(d=>QCM[d.id]=d.data());qcSync()},()=>{});
+let QCM={},QCU=null,QCIU=null,QCI='';
+/* v13.4 : un 2e inventaire sans fermer l'app = nouvelle écoute (avant : le téléphone restait branché sur l'ancien → bloqué « En attente du top départ ») */
+function qcWatch(f,id){if(QCU&&QCI===id)return;qcStop();QCI=id;try{QCU=f.F.onSnapshot(f.F.collection(f.db,'inv',id,'q'),q=>{QCM={};q.forEach(d=>QCM[d.id]=d.data());qcSync()},()=>{});
   QCIU=f.F.onSnapshot(D_(id),d=>{if(d.exists()&&S.sess&&S.sess.on&&S.sess.on.id===id){ONINV=d.data();qcSync()}},()=>{})}catch(e){}}
-function qcStop(){if(QCU){QCU();QCU=null}if(QCIU){QCIU();QCIU=null}QCM={}}
+function qcStop(){if(QCU){QCU();QCU=null}if(QCIU){QCIU();QCIU=null}QCM={};QCI=''}
 function qcSync(){const s=S.sess;if(s&&s.on&&s.cur<0&&!s.end)drawPick()}
 function qcList(){const s=S.sess,inv=ONINV,me=FX&&FX.auth.currentUser&&FX.auth.currentUser.uid;if(!s||!s.on||s.end||!inv||!inv.qc||inv.open===false||!me)return [];
   /* v8.15 ① : modules affectés par l'admin (qc.as) ; anciens inventaires sans affectation : comme avant (mode Libre) */
@@ -3364,7 +3388,7 @@ async function firstPut(x){try{const f=await fbase(),uid=await within(fbUid(),DU
     const p=track(f.F.setDoc(D_(id,'g',keyG(x.g)),{g:x.g,e:x.e,op:slot(),nm:S.sess.nm||slot(),uid,src:src(x),rt:typeof x.rt==='number'?x.rt:null,t:f.F.serverTimestamp()}));
     const r=await within(p.then(()=>({ok:1}),async e=>{if(e.code!=='permission-denied')return {late:1};const d=await f.F.getDocFromServer(D_(id,'g',keyG(x.g))).catch(()=>null);
       if(d&&d.exists())return d.data().uid!==uid?{d:d.data()}:{ok:1};return {no:1}}),DUPW).catch(()=>({late:1}));
-    if(r.late)p.catch(e=>putFail(x.g,e));return r}catch(e){return {}}}
+    if(r.late)p.catch(e=>putFail(x.g,e));r.p=p;return r}catch(e){return {}}}
 function dupOther(g,d){S.dup++;alive();ev('dup',{g,by:d.nm||d.op,e0:d.e});addDup(g,d.nm||d.op,d.e);wrongMod(d);render();signal('du',`Doublon : ${g} déjà scanné par ${d.nm||d.op} (${d.e})`);if(d.e&&d.e!==curId())bx2Offer(g,d)}
 /* v11.0 ② (choix A de Younes, 20/12/2026) : Galia déjà scanné dans un AUTRE module → l'opérateur peut dire « 2e box avec le même n° » en envoyant une photo :
    la 2e box compte dans son module (sans 2e document g/), la photo va dans inv/{id}/x/{galia}_{module} (≈ 60 Ko), l'admin voit 📸 et le 1er module devient 🟠 à vérifier */
@@ -3439,9 +3463,12 @@ $('b-chg').onclick=()=>giveBack(true);
 /* v11.0 ① : rendre le module (aussi sans question pour « ↪ Je passe sur Y ») */
 async function giveBack(ask){const s=S.sess,m=s&&smods()[s.cur];if(!m)return false;if(m.qc){qcCancel();return false}const n=inMod(m.id);
   if(ask&&!confirm(n?`Rendre ${m.id} ? Les ${n} Galia scannés dans ce module seront effacés et il redeviendra libre.`:`Rendre ${m.id} ? Il redeviendra libre pour les autres.`))return false;
-  if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id&&!z.x);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n});
-  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
+  if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n});
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(scRef(s.on.id,z))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
   s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();render();scrollTo(0,0);fb(`${m.id} rendu. Choisissez un autre module sur le plan.`,'wa');return true}
+/* v13.4 : une 2e box (x) efface sa photo x/, les autres scans leur document g/ (avant : la photo restait → renvoi refusé, box encore comptée dans l'Excel) */
+const scRef=(id,z)=>z.x?D_(id,'x',keyG(z.g)+'_'+z.e):D_(id,'g',keyG(z.g));
+function scDel(z){if(!z.x){onDel(z.g);return}const id=S.sess.on.id;fbase().then(f=>track(f.F.deleteDoc(scRef(id,z)))).catch(()=>{})}
 async function onDel(g){if(S.sess&&S.sess.cur>=0&&(smods()[S.sess.cur]||{}).qc)return;try{const f=await fbase();await track(f.F.deleteDoc(D_(S.sess.on.id,'g',keyG(g))))}catch(e){}}
 async function onMod(m,st){const id=S.sess.on.id,a=lkA(m.id)||tms((OPM[m.id]||{}).t0)||m.ts||Date.now();pPut(m.id,st==='encours'?{s:'e',a}:{s:PSC[st]||'o',n:inMod(m.id),a,b:Date.now()});try{const f=await fbase();await track(f.F.updateDoc(D_(id,'m',m.id),st==='encours'?{st:'encours'}:{st,n:inMod(m.id),pre:m.pre??null,nd:(m.dl||[]).length,t1:f.F.serverTimestamp()}))}catch(e){}}
 if(S.sess&&S.sess.on&&!S.sess.end)setTimeout(watchOp,0);
@@ -3496,7 +3523,7 @@ async function myFiche(){const s=S.sess,p=myPerf(),w=$('hm-fo');if(!p||!w)return
     $('hm-fs').onclick=()=>shareXlsx(`fiche_formation_${o.nm}.png`,b,m=>{$('hm-fi').textContent=m})}catch(x){w.innerHTML=`<p class="hint">${T9('Fiche impossible.','ما تقدرش تخرج الفيش.')}</p>`}}
 /* libération du module en cours (mode Libre en ligne) : comme « Rendre le module » sans question ; ses Galia sont retirés, les modules validés restent */
 async function relCur(why){const s=S.sess,m=ui9Busy();if(!m||!s.on||s.on.mode!=='libre')return null;const n=inMod(m.id);if(stream)stopCam();const gs=S.scans.filter(z=>z.e===m.id);S.scans=S.scans.filter(z=>z.e!==m.id);ev('rend',{n,why});
-  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(D_(s.on.id,'g',keyG(z.g)))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
+  try{const f=await fbase();for(const z of gs)track(f.F.deleteDoc(scRef(s.on.id,z))).catch(()=>{});RDU[m.id]=track(f.F.deleteDoc(D_(s.on.id,'m',m.id))).catch(()=>{})}catch(e){}pPut(m.id,null);
   s.mods.splice(s.cur,1);s.cur=-1;flushLog();save();return m.id}
 window.__relCur=relCur;
 /* ⏏ 30 min sans activité (scan, toucher, touche) avec un module en cours : « Toujours là ? » à 25 min, puis libéré et retour au Home */
@@ -4328,7 +4355,7 @@ const miPart=()=>{try{return JSON.parse(localStorage.getItem(MIPART)||'{}')}catc
 async function miOpen(){if(stream)stopCam();const P=miPers(),N=Object.keys(P);if(!N.length)return;MI={D:{},U:[],st:'who',nm:'',k:'',msg:''};$('mis').classList.remove('hide');document.body.classList.add('misO');scrollTo(0,0);
   const me=N.find(n=>miKey(n)===miKey((S.sess&&(S.sess.nm||S.sess.op))||S.op));if(me)miName2(me);else miShow()}
 function miClose(){miCamOff();if(MI)MI.U.forEach(u=>u());MI=null;$('mis').classList.add('hide');$('mis').innerHTML='';document.body.classList.remove('misO');miLoad()}
-async function miName2(n){MI.nm=n;const a=OPS&&OPS.L.find(x=>miKey(x.n)===miKey(n));MI.acc=a||null;if(a){MI.st='pin';miShow();setTimeout(()=>$('mi-pin')&&$('mi-pin').focus(),50)}else miEnter()}
+async function miName2(n){MI.nm=n;if(!opsOk()){const me=MI;MI.st='load';miShow();const ok=await opsFresh();if(MI!==me)return;if(!ok){MI.st='err';miShow();return}}/* v13.4 */const a=OPS&&OPS.L.find(x=>miKey(x.n)===miKey(n));MI.acc=a||null;if(a){MI.st='pin';miShow();setTimeout(()=>$('mi-pin')&&$('mi-pin').focus(),50)}else miEnter()}
 async function miPin(){const v=$('mi-pin').value.trim(),a=MI.acc;if(!/^\d{4,5}$/.test(v)||a.h!==await pinH(a.n,v)){if(!MI||!$('mi-pin'))return;$('mi-pin').value='';$('mi-pm').textContent=T9('❌ PIN incorrect.','❌ الكود غالط.');return}miEnter()}
 async function miEnter(){if(!S.sess){S.op=MI.nm;if($('op'))$('op').value=MI.nm;save()}MI.st='load';miShow();const me=MI;
   try{await fbUid();const f=await fbase();if(MI!==me)return;const ids=Object.keys(MPB).filter(id=>(MPB[id].p||{})[me.nm]>0);
@@ -4370,7 +4397,7 @@ function miShow(){const e=$('mis');if(!MI||!e)return;e.dir=AR9()?'rtl':'ltr';if(
     f=left?miBtn('next',T9(`Continuer · ${left} restante${left>1?'s':''}`,`كمّل · باقيين ${left}`),'bl'):miBtn('close',T9('Retour à l\'accueil','رجع للصفحة الأولى'),'bl')}
   e.innerHTML=`<div class="mix"><button data-a="close" class="mil">✕ ${T9('Fermer','سدّ')}</button></div>${hd}${ms}<div class="mibd">${b}</div><div class="mift">${f}</div>`;if(MI.st==='go'&&MI.kb&&$('mi-in'))$('mi-in').focus()}
 $('mis').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!MI)return;const a=b.dataset.a;
-  if(a==='close')miClose();else if(a==='who')miName2(b.dataset.n);else if(a==='who0'){MI.st='who';MI.nm='';miShow()}else if(a==='retry')miEnter();else if(a==='cam')MI.cam?miCamOff():miCamOn();else if(a==='nf'){MI.st='nf';miShow()}else if(a==='nfok')miPut('nf');
+  if(a==='close')miClose();else if(a==='who')miName2(b.dataset.n);else if(a==='who0'){MI.st='who';MI.nm='';miShow()}else if(a==='retry'){if(OPS)miEnter();else miName2(MI.nm)}else if(a==='cam')MI.cam?miCamOff():miCamOn();else if(a==='nf'){MI.st='nf';miShow()}else if(a==='nfok')miPut('nf');
   else if(a==='back'){MI.st='go';miShow()}else if(a==='back2'){MI.st='fix';miShow()}else if(a==='done')miStep();else if(a==='why'){MI.st='why';miShow()}else if(a==='w')miPut('ko',b.dataset.w);else if(a==='wx'){const x=$('mi-x').value.trim();if(!x){$('mi-x').focus();return}miPut('ko','aut',x)}
   else if(a==='list'){MI.st='list';miShow()}else if(a==='next')miNext();else if(a==='pick'||a==='jump')miPick(b.dataset.k)});
 $('mis').addEventListener('input',e=>{if(!MI)return;const v=e.target.value.trim();if(e.target.id==='mi-pin'){if(v.length===pinL(MI.acc))miPin()}else if(e.target.id==='mi-in'&&/^S?(400\d{6}|0\d{8})$/i.test(v)){MI.kb=1;e.target.value='';miCode(v)}});

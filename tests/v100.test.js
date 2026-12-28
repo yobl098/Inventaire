@@ -36,8 +36,8 @@ test('Libre seulement, top départ toujours, panneau refusé avant le top, contr
   await adm.click('#a-qcro');await adm.waitForFunction(()=>{const I=__v100.inv();return I&&I.open===true},null,{timeout:20000});
   await adm.waitForSelector('#a-qcsk',{timeout:20000});
   // ④ clôture auto : jamais pendant un contrôle lancé et pas validé ; oui une fois le stock validé
-  const ac=()=>adm.evaluate(async()=>{const F=__on.fx().F,id=__on.S().adm.on.id,x=(await F.getDoc(__v100.doc(id))).data();window.__noAuto=0;__v100.setOpl([{...x,id,ct:Date.now()-2*3600e3}]);await window.__autoClose();return (await F.getDoc(__v100.doc(id))).data().open});
+  const ac=()=>adm.evaluate(async()=>{const F=__on.fx().F,id=__on.S().adm.on.id,x=(await F.getDoc(__v100.doc(id))).data();window.__noAuto=0;__v100.setOpl([{...x,id,ct:Date.now()-2*3600e3,ra:0}]);await window.__autoClose();return (await F.getDoc(__v100.doc(id))).data().open});
   assert.equal(await ac(),true,'contrôle en cours : pas de clôture');
-  await adm.evaluate(()=>__on.fx().F.updateDoc(__v100.doc(__on.S().adm.on.id),{'qc.vf.ZUND':{t:Date.now(),f:null}}));
+  await adm.evaluate(()=>__on.fx().F.updateDoc(__v100.doc(__on.S().adm.on.id),{'qc.vf.ZUND':{t:Date.now(),f:null},ra:Date.now()-2*3600e3/* v13.4 : rouvert il y a 2 h (juste rouvert = pas reclôturé) */}));
   assert.equal(await ac(),false,'contrôle validé : clôture auto');
 });
