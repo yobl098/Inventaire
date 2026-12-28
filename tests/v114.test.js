@@ -58,7 +58,7 @@ test('fichier missions → fiabilité remplie, tableau, courbes, même fichier 2
   await adm.click('[data-aus="Total"]');assert.equal(await adm.locator('.auc').count(),6);await adm.click('[data-aus="ABL"]');assert.match(await adm.innerText('.aud'),/Non booké RCSoft\s*hors RCSoft/);
   assert.equal(await adm.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'pas de débordement');
   // rien à corriger : le fichier sert quand même à la fiabilité
-  await load(adm,mk('a3.xlsx',{m:[],a:A18}),/Aucun HU à corriger : rien à envoyer/);assert.match(await adm.innerText('.miau'),/sans la comparaison SAP/);assert.equal(await adm.locator('#mi-send').count(),0);
+  await load(adm,mk('a3.xlsx',{m:[],a:A18}),/Aucun HU à corriger : rien à envoyer/);assert.match(await adm.innerText('.miau'),/pas comparés à SAP ce jour-là/);assert.equal(await adm.locator('#mi-send').count(),0);
   await load(adm,mk('a4.xlsx',{m:[]}),/Aucune anomalie à corriger/);assert.equal(await adm.locator('.miau').count(),0);
   // sauvegarde puis restauration
   await adm.evaluate(()=>window.__ck.page('fiab'));const p=await downloadTo(adm,'#fi-xls','fiab.xlsx'),X=readXlsx(p);assert.equal(X.Audit.length,11);assert.equal(X['Fiabilité'].length,4);
