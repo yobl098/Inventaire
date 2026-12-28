@@ -73,10 +73,13 @@ function metrics() {
 
   // contrôle qualité (v7.13 : qc + controles dans le fichier)
   let qc = null;
-  if ((A.controles || []).length) {
+  if ((A.controles || []).length || Object.keys(A.qc && A.qc.h || {}).length) {
     const byMod = new Map(); for (const g of Gl) (byMod.get(g.e) || byMod.set(g.e, new Set()).get(g.e)).add(gk(g.g));
     let ok = 0, miss = 0, extra = 0; const L = [];
-    for (const c of A.controles.filter(c => c.st === 'ok')) {
+    // v13.2 : module recompté = c'est le 1er contrôle qui compte (gardé dans qc.h), même si le recomptage n'est pas fait
+    const H1 = A.qc && A.qc.h || {}, ctl = (A.controles || []).filter(c => c.st === 'ok' && !(H1[c.id] || []).length)
+      .concat(Object.entries(H1).filter(([, h]) => h && h.length).map(([id, h]) => ({ id, nm: h[0].nm, gl: h[0].gl })));
+    for (const c of ctl) {
       const a = byMod.get(c.id) || new Set(), b = new Set((c.gl || []).map(gk));
       const o = [...a].filter(x => b.has(x)).length, mi = [...a].filter(x => !b.has(x)).length, ex = [...b].filter(x => !a.has(x)).length;
       ok += o; miss += mi; extra += ex; L.push({ id: c.id, par: cap(c.nm || c.op), o, mi, ex });

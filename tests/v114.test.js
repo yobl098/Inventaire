@@ -37,7 +37,7 @@ test('fichier missions → fiabilité remplie, tableau, courbes, même fichier 2
   const adm=await adminLogin(t,{});await adm.setViewportSize({width:390,height:844});await adm.evaluate(()=>{window.__allPg=false;window.__ck.page('mis')});await clean(adm);
   const errs=[];adm.on('pageerror',e=>errs.push(e.message));
   // ancien fichier (V8.1) : missions seulement, rien d'autre ne change
-  await load(adm,mk('a0.xlsx'),/2 missions/);assert.equal(await adm.locator('.miau').count(),0);assert.equal((await adm.evaluate(()=>window.__aud.get())).length,0);
+  await load(adm,mk('a0.xlsx'),/2 missions/);assert.equal(await adm.locator('.miau:not(.no)').count(),0);assert.equal((await adm.evaluate(()=>window.__aud.get())).length,0);
   // V8.2 : 1er inventaire
   await load(adm,mk('a1.xlsx',{a:A18,f:F.slice(1)}),/Fiabilité du 18\/12 enregistrée/);assert.match(await adm.innerText('.miau'),/5 shopstocks · PR20 \/ PR30 comparés à SAP/);assert.match(await adm.innerText('#mi-new'),/2 missions/);await shot(adm,'mis');
   await adm.click('#mi-fi');await adm.waitForSelector('#au-box .aur',{state:'visible'});
@@ -58,8 +58,8 @@ test('fichier missions → fiabilité remplie, tableau, courbes, même fichier 2
   await adm.click('[data-aus="Total"]');assert.equal(await adm.locator('.auc').count(),6);await adm.click('[data-aus="ABL"]');assert.match(await adm.innerText('.aud'),/Non booké RCSoft\s*hors RCSoft/);
   assert.equal(await adm.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'pas de débordement');
   // rien à corriger : le fichier sert quand même à la fiabilité
-  await load(adm,mk('a3.xlsx',{m:[],a:A18}),/Aucun HU à corriger : rien à envoyer/);assert.match(await adm.innerText('.miau'),/sans la comparaison SAP/);assert.equal(await adm.locator('#mi-send').count(),0);
-  await load(adm,mk('a4.xlsx',{m:[]}),/Aucune anomalie à corriger/);assert.equal(await adm.locator('.miau').count(),0);
+  await load(adm,mk('a3.xlsx',{m:[],a:A18}),/Aucun HU à corriger : rien à envoyer/);assert.match(await adm.innerText('.miau'),/pas comparés à SAP ce jour-là/);assert.equal(await adm.locator('#mi-send').count(),0);
+  await load(adm,mk('a4.xlsx',{m:[]}),/Aucune anomalie à corriger/);assert.match(await adm.innerText('.miau'),/ne contient pas la fiabilité/);/* v13.2 : message clair */
   // sauvegarde puis restauration
   await adm.evaluate(()=>window.__ck.page('fiab'));const p=await downloadTo(adm,'#fi-xls','fiab.xlsx'),X=readXlsx(p);assert.equal(X.Audit.length,11);assert.equal(X['Fiabilité'].length,4);
   const b4=await adm.evaluate(()=>window.__aud.get());await clean(adm);await adm.setInputFiles('#fi-in',p);await adm.waitForFunction(()=>window.__aud.get().length===10);assert.deepEqual(await adm.evaluate(()=>window.__aud.get()),b4);assert.equal((await adm.evaluate(()=>window.__fiab.get())).length,3);
