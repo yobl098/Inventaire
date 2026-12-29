@@ -53,7 +53,7 @@ test('contrôle : autre personne seulement, box à chercher, pas de faux 100 %',
   assert.match((await a.evaluate(()=>window.__qcXlsSk()))[2][2],/recomptage non fait/);assert.deepEqual(errors,[]);
 });
 
-test('fichier missions sans fiabilité : message clair ; Glaçage seul : pas comparé à SAP', {timeout:90000}, async (t) => {
+test('fichier missions sans fiabilité : message clair ; ancien Excel sans SAP par shopstock (v13.5)', {timeout:90000}, async (t) => {
   const {a}=await admin(t);const out=path.join(__dirname,'out');fs.mkdirSync(out,{recursive:true});
   const mk=(n,S)=>{const wb=XLSX.utils.book_new();for(const [k,r] of Object.entries(S))XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),k);const p=path.join(out,n);XLSX.writeFile(wb,p);return p};
   const Mi=[['N° Galia','Shopstock','Module','Action'],['014387151','Glaçage','GE2-E05','Transférer la boxe de PR10 à PR20 · Booker sur RCSoft : GE2-E05']],B='body',no='INV-20261228-0938-GLACAGE',Info=[['N° inventaire',no]];
@@ -61,7 +61,7 @@ test('fichier missions sans fiabilité : message clair ; Glaçage seul : pas com
   await a.setInputFiles('#mi-file',mk('m1.xlsx',{Missions:Mi,Info}));await sees(a,/Ce fichier ne contient pas la fiabilité.*Rien n'a changé.*1 mission/,20000,B);assert.equal(await a.evaluate(()=>window.__aud.get().length),0);await shot(a,'sans');
   await a.setInputFiles('#mi-file',mk('m2.xlsx',{Missions:[Mi[0]],Info}));await sees(a,/ne contient pas la fiabilité/,20000,B);
   await a.setInputFiles('#mi-file',mk('m3.xlsx',{Missions:Mi,Info,Audit:[['Date','N° inventaire','Shopstock','Boxes','OK','Non déclaré','Transfert','Mauvais emplacement','Non booké','Introuvable'],['2026-12-28',no,'Glaçage',780,778,0,2,0,2,0]],'Fiabilité':[['Date','SL','Fiabilité %','Net %','Qté +','Qté -'],['2026-12-18','PR20',99.64,-.31,45,-637]]}));
-  await sees(a,/Fiabilité du 28\/12 enregistrée 1 shopstock · PR20 \/ PR30 pas comparés à SAP ce jour-là/,20000,B);await shot(a,'avec');
-  await a.setInputFiles('#mi-file',mk('m4.xlsx',{Autre:[['x']]}));await sees(a,/introuvables/,20000,B);assert.equal(await a.locator('.miau').count(),0);
+  await sees(a,/Fiabilité du 28\/12 enregistrée Glaçage 99,7 % \(SAP manquant\) SAP manquant : ce fichier vient d'un ancien Excel/,20000,B);await shot(a,'avec');
+  await a.setInputFiles('#mi-file',mk('m4.xlsx',{Autre:[['x']]}));await sees(a,/Colonnes N° Galia, Module et Action introuvables/,20000,B);assert.equal(await a.locator('#mi-new .miau').count(),0,'v13.5 : la page Fiabilité a aussi un encadré .miau (#au-old)');
   assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 });
