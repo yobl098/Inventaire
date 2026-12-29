@@ -62,6 +62,6 @@ test('fichier missions sans fiabilité : message clair ; ancien Excel sans SAP p
   await a.setInputFiles('#mi-file',mk('m2.xlsx',{Missions:[Mi[0]],Info}));await sees(a,/ne contient pas la fiabilité/,20000,B);
   await a.setInputFiles('#mi-file',mk('m3.xlsx',{Missions:Mi,Info,Audit:[['Date','N° inventaire','Shopstock','Boxes','OK','Non déclaré','Transfert','Mauvais emplacement','Non booké','Introuvable'],['2026-12-28',no,'Glaçage',780,778,0,2,0,2,0]],'Fiabilité':[['Date','SL','Fiabilité %','Net %','Qté +','Qté -'],['2026-12-18','PR20',99.64,-.31,45,-637]]}));
   await sees(a,/Fiabilité du 28\/12 enregistrée Glaçage 99,7 % \(SAP manquant\) SAP manquant : ce fichier vient d'un ancien Excel/,20000,B);await shot(a,'avec');
-  await a.setInputFiles('#mi-file',mk('m4.xlsx',{Autre:[['x']]}));await sees(a,/introuvables/,20000,B);assert.equal(await a.locator('.miau').count(),0);
+  await a.setInputFiles('#mi-file',mk('m4.xlsx',{Autre:[['x']]}));await sees(a,/Colonnes N° Galia, Module et Action introuvables/,20000,B);assert.equal(await a.locator('#mi-new .miau').count(),0,'v13.5 : la page Fiabilité a aussi un encadré .miau (#au-old)');
   assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 });

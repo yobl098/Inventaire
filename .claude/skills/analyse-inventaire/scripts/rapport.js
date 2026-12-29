@@ -26,7 +26,8 @@ function appCode() {
   for (let k = 0; k < 6; k++) { f = path.join(dir, 'index.html'); if (fs.existsSync(f)) break; dir = path.dirname(dir); }
   const h = fs.readFileSync(f, 'utf8');
   const grab = re => { const m = h.match(re); if (!m) throw new Error('Code introuvable dans index.html : ' + re); return m[0]; };
-  const src = [grab(/const KPI_OBJ=[^\n]*/), grab(/const PHS=[^\n]*/), grab(/function phaseOps\(LG\)[\s\S]*?return \{R,T\}\}/)].join('\n');
+  // v13.5 : nmCap demande le nom du compte (accNm) ; ici pas de comptes, on garde le nom du fichier d'analyse
+  const src = ['const accNm=()=>null;', grab(/const KPI_OBJ=[^\n]*/), grab(/const PHS=[^\n]*/), grab(/function phaseOps\(LG\)[\s\S]*?return \{R,T\}\}/)].join('\n');
   return new Function(src + '\nreturn {phaseOps,PHS,KPI_OBJ,KPI_LV,KPI_MIN};')();
 }
 const APP = appCode();
