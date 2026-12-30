@@ -8,7 +8,7 @@ const mk=(t0,ops)=>({done:5,g:ops.reduce((a,o)=>a+o.g,0),du:3600e3,t0,ct:t0,sh:'
 function fake(){const H=[];for(let k=0;k<5;k++){const o=[{nm:'Cinq',g:200,s:3.5}];if(k<4)o.push({nm:'Quatre',g:200,s:4.5});if(k<3)o.push({nm:'Trois',g:200,s:2.5});if(k<1)o.push({nm:'Un',g:200,s:6});H.push(mk(NOW-(k+1)*D,o))}return H}
 test('pastille v13.6 + seuils', async (t) => {
   const {page}=await app(t);
-  assert.match(await page.textContent('#ver'),/^v13\.\d+ · /);
+  assert.match(await page.textContent('#ver'),/^v1[3-9]\.\d+ · /);
   const r=await page.evaluate(()=>{const {KPI_LV,SC_LV,lvl,scLv}=window.__lv;return [KPI_LV,SC_LV,[2.9,3,3.9,4,5,5.1].map(v=>lvl(v)[1]),scLv(2.9),scLv(4.5)]});
   assert.deepEqual(r[0],[3,4,5]);assert.deepEqual(r[1],[3,4,5]);
   assert.deepEqual(r[2],['💎 Élite','⭐ Expert','⭐ Expert','✅ Confirmé','✅ Confirmé','🎓 À former']);

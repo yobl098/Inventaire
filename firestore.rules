@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Firestore de l'app Inventaire Galia (v13.4).
+// Règles d'accès Firestore de l'app Inventaire Galia (v14.0).
 // À coller dans Firebase : Firestore Database > Rules > Publish.
 // inv/{id}            : un inventaire (id = n° + clé secrète, connu seulement par le lien)
 // inv/{id}/m/{module} : verrou et statut d'un module (qui le scanne, en cours / validé / écart)
@@ -11,6 +11,7 @@ rules_version = '2';
 // inv/{id}/p/s       : (v7.23) résumé du plan (couleur de chaque module) suivi par les téléphones au lieu de tous les verrous m/
 // mis/{id}            : (v11.3) missions de correction : N° Galia, module, action, personne (jamais de PN ni de quantité) ; pub/mis = nombre par personne
 // bug/{k}             : (v13.9) erreurs de l'app notées par les téléphones (lecture libre, création seulement)
+// spv/{uid}           : (v14.0) appareil d'un superviseur : compte opérateur + PIN vérifiés ici, puis PIN effacé ; droit activé par l'admin dans pub/ops.sp
 // adm/{d}             : (v11.1) synchro des appareils admin (admin seulement)
 // pub/ops             : (v11.1) comptes opérateurs : noms + empreinte du PIN (écriture admin)
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
@@ -19,11 +20,28 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function admin() { return signed() && request.auth.uid == 'lbQJ1uPwDudOvtSn7WO5BsUlWbe2'; }
+    // v14.0 : superviseur = « Peut piloter » activé et même empreinte de PIN qu'à sa connexion (droit retiré ou PIN changé = refusé tout de suite).
+    // Toujours en DERNIER dans une condition : 2 lectures, à ne pas payer pour les opérateurs
+    function sp() { return get(/databases/$(db)/documents/pub/ops).data.sp; }
+    function pilot() { return signed() && pilOk(get(/databases/$(db)/documents/spv/$(request.auth.uid)).data); }
+    function pilOk(d) { return sp()[d.n].h == d.h; }
+
+    match /spv/{uid} {
+      allow get: if admin() || (signed() && uid == request.auth.uid);
+      allow list: if admin();
+      allow delete: if admin() || (signed() && uid == request.auth.uid);
+      allow create, update: if signed() && uid == request.auth.uid && request.resource.data.keys().hasOnly(['n', 'h', 'p'])
+        && ((request.resource.data.p is string && request.resource.data.p.matches('^[0-9]{4,5}$') && request.resource.data.h == sp()[request.resource.data.n].h
+          && hashing.sha256('ucc|' + sp()[request.resource.data.n].k + '|' + request.resource.data.p).toHexString().lower().matches('^' + request.resource.data.h + '[0-9a-f]+$'))
+          // le téléphone efface le PIN juste après
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p']) && !('p' in request.resource.data)));
+    }
 
     // v7.8 : liste des inventaires lancés (accueil des opérateurs, lue sans connexion)
     match /pub/{d} {
       allow read: if true;
-      allow write: if admin();
+      // v14.0 : un superviseur ne touche ni aux comptes (ops) ni aux noms (noms)
+      allow write: if admin() || (!(d in ['ops', 'noms']) && pilot());
     }
 
     // v13.9 : bugs notés tout seuls par les téléphones (message, ligne, version, écran, téléphone ; jamais de nom ni de N° Galia). Création seulement ; pub/an et pub/an-<n°> = résumés d'analyse (règle pub ci-dessus)
@@ -39,25 +57,27 @@ service cloud.firestore {
 
     // v11.1 ⑨ : synchro des appareils admin (réglages, fiabilité, résumé de l'historique) : admin seulement
     match /adm/{d} {
-      allow read, write: if admin();
+      allow delete: if admin();
+      allow read, create, update: if admin() || pilot();
     }
 
     // v11.3 : missions de correction (HU NOK). L'admin écrit la liste ; un téléphone qui connaît l'id ne peut qu'enregistrer le résultat (r) d'UNE box de la liste à la fois (nommée par k)
     match /mis/{id} {
       allow get: if signed();
-      allow list, create, delete: if admin();
+      allow list, create, delete: if admin() || pilot();
       allow update: if admin() || (signed() && resource.data.open == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r', 'k'])
         && request.resource.data.k in resource.data.ks
         && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.resource.data.k])
         && request.resource.data.r[request.resource.data.k].st in ['ok', 'ko', 'nf']
         && request.resource.data.r[request.resource.data.k].keys().hasOnly(['st', 'w', 'x', 'd', 'by', 't'])
-        && request.resource.data.r[request.resource.data.k].get('x', '').size() <= 120);
+        && request.resource.data.r[request.resource.data.k].get('x', '').size() <= 120) || pilot();
     }
 
     match /inv/{id} {
       allow get: if signed();
-      allow list, create, update, delete: if admin();
+      allow list, create, update: if admin() || pilot();
+      allow delete: if admin();
 
       function inv() { return get(/databases/$(db)/documents/inv/$(id)).data; }
       function isOpen() { return inv().open == true; }
@@ -74,9 +94,10 @@ service cloud.firestore {
           && request.resource.data.op == resource.data.op)
           // reprise (v4.3) : en réparti, le même lien (User N) peut reprendre son module en cours depuis un autre navigateur / téléphone
           || (signed() && isOpen() && okUser() && mine() && inv().mode == 'reparti' && resource.data.st == 'encours'
-          && request.resource.data.op == resource.data.op && mod in inv().ops[resource.data.op]);
+          && request.resource.data.op == resource.data.op && mod in inv().ops[resource.data.op])
+          || pilot();
         // v5.2 : l'opérateur peut rendre (supprimer) son propre module en cours
-        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours') || pilot();
       }
 
       // présence : nom tapé par l'opérateur (lié à son lien User 1, User 2…), visible chez l'admin
@@ -90,7 +111,8 @@ service cloud.firestore {
       match /d/{lot} {
         allow create: if signed() && request.resource.data.uid == request.auth.uid
           && lot.matches(request.auth.uid + '-[0-9]+') && request.resource.data.ev.size() <= 200;
-        allow read, delete: if admin();
+        allow read: if admin() || pilot();
+        allow delete: if admin();
       }
 
       // v7.12 : contrôle qualité : seulement les modules tirés par l'admin (inv.qc.mods), jamais par l'opérateur qui a fait le module
@@ -106,21 +128,22 @@ service cloud.firestore {
           || (signed() && isOpen() && mine() && okUser() && resource.data.st == 'encours' && request.resource.data.st == 'encours'
           && request.time > resource.data.get('v', resource.data.t0) + duration.value(3, 'm')
           && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid
-          && inv().get('qc', {}).get('as', {}).get(mod, request.auth.uid) == request.auth.uid);
-        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
+          && inv().get('qc', {}).get('as', {}).get(mod, request.auth.uid) == request.auth.uid)
+          || pilot();
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours') || pilot();
       }
 
       // v7.23 : résumé du plan p/s = {s: {module: {u, s, nm, n, a, b}}, k: module écrit}. Créé par l'admin à la publication.
       // Un opérateur ne change qu'UNE entrée à la fois (celle nommée par k), seulement la sienne (u = son uid) ; l'admin corrige le reste.
       match /p/{d} {
         allow read: if signed();
-        allow create, delete: if admin();
+        allow create, delete: if admin() || pilot();
         allow update: if admin() || (signed() && d == 's' && isOpen() && okUser()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'k'])
           && request.resource.data.k is string
           && request.resource.data.s.diff(resource.data.s).affectedKeys().hasOnly([request.resource.data.k])
           && (!(request.resource.data.k in resource.data.s) || resource.data.s[request.resource.data.k].u == request.auth.uid)
-          && (!(request.resource.data.k in request.resource.data.s) || request.resource.data.s[request.resource.data.k].u == request.auth.uid));
+          && (!(request.resource.data.k in request.resource.data.s) || request.resource.data.s[request.resource.data.k].u == request.auth.uid)) || pilot();
       }
 
       // v11.0 : 2e box avec le même n° (photo ≤ 300 000 caractères) ; l'admin la lit, la marque « vu » ou la supprime
@@ -128,15 +151,15 @@ service cloud.firestore {
         allow create: if signed() && isOpen() && mine() && okUser() && request.resource.data.ph is string && request.resource.data.ph.size() < 300000;
         // v13.4 : module refait, box retirée ou module rendu : l'opérateur efface ou renvoie SA photo (avant : refusé)
         allow update: if admin() || (signed() && isOpen() && okUser() && mine() && resource.data.uid == request.auth.uid
-          && request.resource.data.ph is string && request.resource.data.ph.size() < 300000);
-        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
-        allow read: if admin();
+          && request.resource.data.ph is string && request.resource.data.ph.size() < 300000) || pilot();
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid) || pilot();
+        allow read: if admin() || pilot();
       }
 
       match /g/{g} {
         allow read: if signed();
         allow create: if signed() && isOpen() && mine() && okUser() && g.matches('^[1-9][0-9]{0,8}$');
-        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
+        allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid) || pilot();
         allow update: if false;
       }
     }
