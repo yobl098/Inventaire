@@ -89,7 +89,12 @@ service cloud.firestore {
           && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid
           // v8.15 : contrôle affecté par l'admin (qc.as{module: uid}) → seulement par le contrôleur choisi
           && inv().get('qc', {}).get('as', {}).get(mod, request.auth.uid) == request.auth.uid;
-        allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine());
+        allow update: if admin() || (signed() && isOpen() && resource.data.uid == request.auth.uid && mine())
+          // v13.7 : contrôle abandonné (3 min sans activité) → un autre contrôleur le reprend, jamais celui qui a compté le module
+          || (signed() && isOpen() && mine() && okUser() && resource.data.st == 'encours' && request.resource.data.st == 'encours'
+          && request.time > resource.data.get('v', resource.data.t0) + duration.value(3, 'm')
+          && get(/databases/$(db)/documents/inv/$(id)/m/$(mod)).data.uid != request.auth.uid
+          && inv().get('qc', {}).get('as', {}).get(mod, request.auth.uid) == request.auth.uid);
         allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid && resource.data.st == 'encours');
       }
 

@@ -51,7 +51,7 @@ test('① règles du statut : cause, arrondi jamais vers un niveau pas atteint, 
 
 const DJ=864e5,NOW=Date.now(),hi=(t0,ops)=>({done:5,g:ops.reduce((a,o)=>a+o.g,0),du:3600e3,t0,ct:t0,sh:'AMS',ops:ops.map(o=>({op:o.nm,nm:o.nm,m:3,g:o.g,ec:0,d:o.s*o.g*1000}))});
 test('② classement : nom du compte ; ancien nom relié une fois ; « pas de compte » ; même nom chez l\'opérateur', {timeout:120000}, async (t) => {
-  const adm=await adminLogin(t,{});await adm.setViewportSize({width:390,height:844});adm.on('dialog',d=>d.accept());
+  const adm=await adminLogin(t,{});await adm.evaluate(()=>{window.__rkMin=1});/* v13.6 : ces données ont 1 à 3 inventaires par personne, minimum remis à 1 */await adm.setViewportSize({width:390,height:844});adm.on('dialog',d=>d.accept());
   await adm.evaluate(async()=>{const {F,db}=__on.fx();await F.setDoc(F.doc(db,'pub','ops'),{L:[{n:'AIT LAAZIZI Omar',h:'x',l:4},{n:'BENALI Said',h:'y',l:4},{n:'laazizi',h:'z',l:5}],t:1});for(const k of ['noms','rank'])await F.deleteDoc(F.doc(db,'pub',k)).catch(()=>{})});
   const H1=[hi(NOW-DJ,[{nm:'BENALI Said',g:200,s:5},{nm:'laazizi',g:200,s:4.5},{nm:'Said',g:300,s:6},{nm:'Paul',g:150,s:7}])];
   const run=()=>adm.evaluate(async H=>{window.__ck.page('rnk');window.__rk.HIST=H;await window.__rk.rkShow();return window.__RK.L.map(o=>o.n)},H1);

@@ -10,7 +10,7 @@ const H1=[mk(NOW-3*D,A)],H2=[mk(NOW-D,A.map(o=>({...o,s:o.s+0.2}))),...H1];
 const H3=[mk(NOW-2*D,[{nm:'Ousama',g:150,s:3.0},{nm:'Omar',g:150,s:6}]),...H1];
 
 test('① même classement : l\'admin republie si différent, sinon « à jour » ; un appareil avec moins de données ne remplace pas', async (t) => {
-  await wipe();const adm=await adminLogin(t);
+  await wipe();const adm=await adminLogin(t);await adm.evaluate(()=>{window.__rkMin=1});/* v13.6 : ces données ont 1 à 3 inventaires par personne, minimum remis à 1 */
   const pub=()=>adm.evaluate(async()=>{const r=await fetch(`http://127.0.0.1:8080/v1/projects/inventaire-galia/databases/(default)/documents/pub/rank`);return r.ok?(await r.json()).fields:null});
   await adm.evaluate(async H=>{window.__rk.HIST=H;await window.__rk.rkShow()},H1);
   assert.match(await adm.textContent('#a-rki'),/Publié aux inventoristes à .*à jour/);
@@ -46,7 +46,7 @@ test('③ arabe : cartes, aucun mot français, nombres et noms isolés', async (
 });
 
 test('⑤ noms qui se ressemblent → 🔗 Fusionner (pub/noms), puis l\'inventoriste retrouve sa place', async (t) => {
-  await wipe();const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());
+  await wipe();const adm=await adminLogin(t);await adm.evaluate(()=>{window.__rkMin=1});/* v13.6 : ces données ont 1 à 3 inventaires par personne, minimum remis à 1 */adm.on('dialog',d=>d.accept());
   const sim=await adm.evaluate(()=>{const f=window.__rk.nomSim;return [f('oussama','ousama'),f('oussama','oussama b'),f('youssef','youssef dourrachad'),f('said','saad'),f('omar','achraf'),f('mohamed','mohammed')]});
   assert.deepEqual(sim,[true,true,true,false,false,true]);
   await adm.evaluate(async H=>{window.__rk.HIST=H;await window.__rk.rkShow()},H3);

@@ -19,9 +19,9 @@ test('inventaire général ZUND + ABL : contrôle visible sur « Quel shopstock 
   await adm.click('#a-stks [data-skq="ZUND"]');await adm.waitForSelector('#a-qc:not(.hide)');await adm.fill('#a-qcp','100');
   await adm.waitForSelector('#a-qcgo:not([disabled])');await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);
   // ① stock ZUND validé → écran « Quel shopstock ? » ; la carte 🔎 est visible, au-dessus des stocks
-  await omar.waitForFunction(()=>(window.__qcl||[]).length===4,null,{timeout:20000});
+  await omar.waitForFunction(()=>__v136.elig().length===4&&(window.__qcl||[]).length===1,null,{timeout:20000});
   const v=await omar.evaluate(()=>{const q=document.getElementById('pick-qc'),st=document.getElementById('pick-stk');return {chs:document.getElementById('pick').classList.contains('chs'),vis:!!q.getClientRects().length,above:q.getBoundingClientRect().top<st.getBoundingClientRect().top,t:q.textContent}});
-  assert.ok(v.chs,'écran « Quel shopstock ? »');assert.ok(v.vis,'carte 🔎 visible (bug du 12/12)');assert.ok(v.above,'au-dessus des stocks');assert.match(v.t,/4 modules pour vous/);
+  assert.ok(v.chs,'écran « Quel shopstock ? »');assert.ok(v.vis,'carte 🔎 visible (bug du 12/12)');assert.ok(v.above,'au-dessus des stocks');assert.match(v.t,/1 module pour vous/);
   await omar.locator('#pick-qc').scrollIntoViewIfNeeded();if(process.env.SHOT)await omar.screenshot({path:process.env.SHOT+'/v99_op.png'});
   // le contrôleur fait 1 contrôle en touchant « Commencer »
   const first=v.t.match(/ZZ-Z0\d/)[0];await omar.click('#pick-qcok');await omar.waitForSelector('#pre:not(.hide)');

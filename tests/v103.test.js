@@ -11,14 +11,14 @@ const shown=(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return !!e
 test('pastille, cache, seuils et plus aucune notion « écart » visible', () => {
   assert.match(H,/<span class="ver" id="ver">v1[0-9]\.\d+ · \d\d\/12\/2026<\/span>/);/* v10.4 / v10.5 : version et date suivantes */
   assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[0-9]\.\d+/);
-  assert.match(H,/KPI_LV=\[4,5,7\]/);assert.match(H,/SC_LV=\[4,5,7\]/);
+  assert.match(H,/KPI_LV=\[3,4,5\]/);assert.match(H,/SC_LV=\[3,4,5\]/);/* v13.6 : seuils 3 / 4 / 5 */
   for(const re of [/Valider avec écart/,/Autoriser l'écart/,/Écart net/,/Écart dans/,/'Écarts'/,/<th>Écarts<\/th>/,/Zéro écart/,/% écart/,/écart autorisé \(admin\)/])
     assert.doesNotMatch(H.replace(/\/\*[\s\S]*?\*\//g,''),re,String(re));/* commentaires du code exclus */
 });
 
 test('💎 Élite < 4 s : niveaux, classement, arabe', async (t) => {
   const adm=await adminLogin(t,{v10:true,v102:true,v103:true});
-  const L=await adm.evaluate(()=>[3.9,4,4.9,5,7,7.1].map(s=>window.__ck.lvl(s)[1]));
+  const L=await adm.evaluate(()=>[2.9,3,3.9,4,5,5.1].map(s=>/* v13.6 */window.__ck.lvl(s)[1]));
   assert.deepEqual(L,['💎 Élite','⭐ Expert','⭐ Expert','✅ Confirmé','✅ Confirmé','🎓 À former']);
   assert.match(H,/'💎 Élite','💎 النخبة'/);assert.match(H,/💎 Élite · bravo !\$\/,'💎 النخبة · برافو !'/);
 });
