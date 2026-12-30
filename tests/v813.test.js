@@ -10,7 +10,7 @@ function fake(){const H=[],D=864e5,mk=(t0,ops)=>({done:5,g:ops.reduce((a,o)=>a+o
   H.push(mk(NOW-3*D,[{nm:'Flash',g:120,s:2.0},{nm:'Petit',g:40,s:3},{nm:'Op1',g:10,s:9}]));
   H.push(mk(NOW-40*D,[{nm:'Ancien',g:500,s:1}]));return H}
 test('calcul + publication + vue inventoriste B', async (t) => {
-  const adm=await adminLogin(t);
+  const adm=await adminLogin(t);await adm.evaluate(()=>{window.__rkMin=1});/* v13.6 : ces données ont 1 à 3 inventaires par personne, minimum remis à 1 */
   const R=await adm.evaluate(([H,now])=>window.__rk.rkCalc(H,now),[fake(),NOW]);
   const names=R.L.map(o=>o.n);
   assert.equal(names[0],'Flash','plus rapide en tête');assert.ok(!names.includes('Petit'),'< 100 Galia exclu');assert.ok(!names.includes('Ancien'),'> 30 jours exclu');
@@ -33,7 +33,7 @@ test('calcul + publication + vue inventoriste B', async (t) => {
   await op.click('#rk-x');assert.equal(await op.isVisible('#rkw'),false);
 });
 test('admin : carte classement et partage', async (t) => {
-  const adm=await adminLogin(t);
+  const adm=await adminLogin(t);await adm.evaluate(()=>{window.__rkMin=1});/* v13.6 : ces données ont 1 à 3 inventaires par personne, minimum remis à 1 */
   assert.equal(await adm.isVisible('#a-rnk'),true);
   await adm.evaluate(([H,now])=>{const R=window.__rk.rkCalc(H,now);document.getElementById('a-rkr').innerHTML='';window.__rkR=R},[fake(),NOW]);
   const h=await adm.evaluate(()=>{const R=window.__rkR;return document.getElementById('a-rkr').innerHTML=window.__rkAdm(R)});

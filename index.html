@@ -498,7 +498,7 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v13.5 · 29/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v13.6 · 30/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <section id="mis" class="hide"></section><!-- v11.3 : missions, plein écran -->
 <div id="sh13" class="hide" role="dialog" aria-modal="true"></div><div id="to13" class="hide" role="status"></div><!-- v13.0 -->
@@ -1103,7 +1103,7 @@ function redoMod(rs,rk){const id=curId(),m=smods()[S.sess.cur];if(!m)return;cons
   m.pre0=m.pre0??m.pre;m.rf=(m.rf||0)+1;m.pre=null;m.dl=[];m.man=null;if(S.sess.on)prePut(id,null);pendMan=null;$('clo').classList.add('hide');save();render();scrollTo(0,0);
   fb(`Module ${id} remis à zéro : recomptez les boxes, tapez le nombre, puis rescannez tout.`,'wa')};
 /* v6.15 : score de l'operateur a la fin de chaque module (choix de Younes) : rythme en s/Galia (temps dans ses modules ÷ Galia, comme le KPI admin), niveau, evolution vs dernier inventaire */
-const SC_LV=[4,5,7]/* v10.3 : 💎 Élite < 4 s */,sc1=v=>v.toFixed(1).replace('.',',');
+const SC_LV=[3,4,5]/* v13.6 : 💎 Élite < 3 s · ⭐ 3 à 4 · ✅ 4 à 5 · 🎓 > 5 (avant v10.3 : 4 / 5 / 7) */,sc1=v=>v.toFixed(1).replace('.',',');
 function scoreHist(){try{return JSON.parse(localStorage.getItem('inv_rythme')||'{}')}catch(e){return {}}}
 function showScore(m){const s=S.sess,n=inMod(m.id);if(!m.ts||!n||!(m.end>m.ts)){$('score').classList.add('hide');return}
   let T=0,G=0;for(const x of smods())if((x.st==='ok'||x.st==='ecart')&&x.ts&&x.end>x.ts){const g=inMod(x.id);if(g){T+=x.end-x.ts;G+=g}}
@@ -1721,29 +1721,30 @@ $('a-mh').onclick=e=>{const b=e.target.closest('[data-rpok],#a-rpp,[data-mhsh],[
 window.__HM=HM;window.__drawModHist=drawModHist;window.__rpData=rpData;window.__mhData=mhData;window.__mhConcl=mhConcl;
 /* v8.13 : 🏆 Classement des inventoristes (demande de Younes, 08/12/2026 ; choix B) : calculé par l'admin depuis l'historique (30 derniers jours, temps actif ÷ Galia, ≥ 100 Galia),
    publié dans pub/rank (1 écriture, seulement s'il a changé) et lu sans connexion par les inventoristes (REST) : podium, top 10 + « votre place » ; 📤 partage en image */
-const RK_D=30,RK_TOP=10,RKSE={'Découpe':'✂️','AMS':'⚙️','ABL':'🟤','ZUND':'🔪','Glaçage':'🧊'};let RK=null,RKO=null,RKW=0,RKM='',RKP=null;
+const RK_D=30,RK_TOP=10,RK_MIN=4/* v13.6 : classé seulement avec 4 inventaires ou plus sur 30 jours */,RKSE={'Découpe':'✂️','AMS':'⚙️','ABL':'🟤','ZUND':'🔪','Glaçage':'🧊'};let RK=null,RKO=null,RKW=0,RKM='',RKP=null;
 /* v8.16 ⑤ : noms fusionnés par l'admin (« même personne ? » → 🔗), pub/noms {m:{nom: nom gardé}, no:[paires refusées]} ; aussi envoyés aux inventoristes dans pub/rank.al */
 var NOMX={},NOMN=[],NOML=0;
 const f2=v=>v==null||!isFinite(v)?'—':(+v).toFixed(2).replace('.',','),rkSt=L=>(L||[]).map(x=>RKSE[x]||'').join('');
 function rkCalc(H,now){const lim=(now||Date.now())-RK_D*864e5,K=(H||[]).filter(h=>h.done&&h.g>=KPI_MIN&&h.du&&(h.t0||h.ct)>=lim);
   const L=kpiOps(K).filter(o=>o.g>=KPI_MIN).map(o=>{const v=o.L.filter(x=>x.g>=30),st=[...new Set(o.L.flatMap(x=>String(x.h.sh||'').split(' + ')))].filter(x=>RKSE[x]);
     return {n:o.nm,s:+o.s.toFixed(2),b:+(v.length?Math.min(...v.map(x=>x.s)):o.s).toFixed(2),g:o.g,m:o.m,i:o.L.length,e:o.ec,st}}).sort((a,b)=>a.s-b.s);
-  const G=L.reduce((a,o)=>a+o.g,0);/* v10.4 : 👷 vitesse moyenne de l'équipe = moyenne pondérée par les Galia */
-  return {t:now||Date.now(),j:RK_D,n:K.length,G,sm:G?+(L.reduce((a,o)=>a+o.s*o.g,0)/G).toFixed(2):null,L,lt:K.reduce((a,h)=>Math.max(a,h.t0||h.ct||0),0),al:{...NOMX}}}
+  const G=L.reduce((a,o)=>a+o.g,0);/* v10.4 : 👷 vitesse moyenne de l'équipe = moyenne pondérée par les Galia ; v13.6 : tout le monde compte, même hors classement */
+  const sm=G?+(L.reduce((a,o)=>a+o.s*o.g,0)/G).toFixed(2):null,mn=window.__rkMin||RK_MIN/* tests anciens : 1 */,LK=L.filter(o=>o.i>=mn);
+  return {t:now||Date.now(),j:RK_D,n:K.length,G,sm,L:LK,hn:L.length-LK.length,mi:mn,lt:K.reduce((a,h)=>Math.max(a,h.t0||h.ct||0),0),al:{...NOMX}}}
 const rkPod=R=>{const p=R.L.filter(o=>o.i>=2);return (p.length>=3?p:R.L).slice(0,3)};
 const rkLv=R=>['le','l1','l2','l3'].map(k=>R.L.filter(o=>lvl(o.s)[0]===k).length);/* v10.3 : [Élite, Expert, Confirmé, À former] */
 function rkPodHTML(R){const C=['#0F3D3E','#1F8A70','#2F6690'];return `<div class="rkpod">${rkPod(R).map((o,k)=>`<div style="background:${C[k]}">${['🥇','🥈','🥉'][k]}<b>${esc(o.n)}</b><i>${f2(o.s)} s</i></div>`).join('')}</div>`}
 function rkRow(o,k,full,me){const [c,t]=lvl(o.s);return `<tr${me?' class="rkme"':''}><td><b>${k+1}</b></td><td><b>${esc(o.n)}</b>${me?' 👈':''}</td><td><span class="lv ${c}">${t}</span></td><td><b>${f2(o.s)}</b></td>`+
   (full?`<td>${f2(o.b)}</td><td>${o.g}</td><td>${o.m}</td><td>${o.i}</td>`:'')+'</tr>'}
 const rkHd=R=>`${RK_D} derniers jours · ${R.n} inventaires · mis à jour le ${hdd(R.t)} à ${hhh(R.t)}`;
-function rkAdmHTML(R){if(!R.L.length)return `<p class="hint">Pas encore assez de données sur les ${RK_D} derniers jours (au moins ${KPI_MIN} Galia par inventoriste).</p>`;const v=rkLv(R);
+function rkAdmHTML(R){if(!R.L.length)return `<p class="hint">Pas encore assez de données sur les ${RK_D} derniers jours (au moins ${KPI_MIN} Galia et ${RK_MIN} inventaires par inventoriste).</p>`;const v=rkLv(R);
   return `<p class="rkpub" id="a-rki">${RKM}</p>${rkSimHTML(R)}<div class="rkk">${R.sm!=null?`<div class="${R.sm<=KPI_OBJ?'':'rkko'}" id="a-rksm"><b>${f2(R.sm)} s</b>👷 vitesse moyenne équipe · 🎯 ${f1(KPI_OBJ)} s</div>`:''}<div><b>${R.L.length}</b>inventoristes</div><div><b>${R.G.toLocaleString('fr-FR')}</b>Galia</div><div><b>${v[0]}</b>💎 Élite</div><div><b>${v[1]}</b>⭐ Experts</div><div><b>${v[2]}</b>✅ Confirmés</div><div><b>${v[3]}</b>🎓 À former</div></div>`+
-    `<p class="hint" style="margin:0">${rkHd(R)} · podium = au moins 2 inventaires</p>${rkPodHTML(R)}<div style="overflow-x:auto"><table class="rkt"><tr><th>#</th><th>Inventoriste</th><th>Niveau</th><th>s/Galia</th><th>Meilleur</th><th>Galia</th><th>Modules</th><th>Inv.</th></tr>${R.L.map((o,k)=>rkRow(o,k,1)).join('')}</table></div>`+
+    `<p class="hint" style="margin:0">${rkHd(R)} · classé = au moins ${RK_MIN} inventaires${R.hn?` · ${R.hn} personne${R.hn>1?'s':''} avec moins de ${RK_MIN} inventaires pas dans la liste`:''}</p>${rkPodHTML(R)}<div style="overflow-x:auto"><table class="rkt"><tr><th>#</th><th>Inventoriste</th><th>Niveau</th><th>s/Galia</th><th>Meilleur</th><th>Galia</th><th>Modules</th><th>Inv.</th></tr>${R.L.map((o,k)=>rkRow(o,k,1)).join('')}</table></div>`+
     `<p class="hint">Plus le s / Galia est bas, plus c'est rapide · 💎 Élite &lt; ${KPI_LV[0]} s · ⭐ Expert ${KPI_LV[0]} à ${KPI_LV[1]} s · ✅ Confirmé ${KPI_LV[1]} à ${KPI_LV[2]} s · 🎓 À former &gt; ${KPI_LV[2]} s</p>`+
     `<button class="pri" id="a-rks" style="width:100%">📤 Partager le classement (image)</button>`}
 /* v8.16 ① : même classement pour l'admin et les inventoristes : l'admin relit pub/rank (1 lecture) ; il republie si sa version est différente et calculée sur autant ou plus de données
    (dernier inventaire lt, nombre n, Galia G) ; sinon il le dit (version plus récente faite sur un autre appareil). Plus de copie locale inv_rkp (cause du décalage 19:46 / 20:32). */
-const rkKey=R=>JSON.stringify([(R&&R.L||[]).map(o=>[o.n,o.s,o.b,o.g,o.m,o.i,o.e]),Object.entries(R&&R.al||{}).sort()]);
+const rkKey=R=>JSON.stringify([(R&&R.L||[]).map(o=>[o.n,o.s,o.b,o.g,o.m,o.i,o.e]),Object.entries(R&&R.al||{}).sort(),R&&R.mi||0]);/* v13.6 : mi = minimum d'inventaires (republie l'ancien classement) */
 const rkOk=t=>`☁️ Publié aux inventoristes à <b>${hhh(t)}</b>${hdd(t)!==hdd(Date.now())?' le '+hdd(t):''} ✅ à jour`;
 async function rkPub(R){if(!isAdm()||!FX)return;const {F,db}=FX,ref=F.doc(db,'pub','rank');let P=null;
   try{const d=await within(F.getDoc(ref),15000);P=d.exists()?d.data():null}catch(e){RKM='⚠️ Lecture de la version des inventoristes impossible (réseau ?). <button id="a-rkp">↻ Réessayer</button>';return rkMsg()}
@@ -1802,7 +1803,7 @@ function rkArHTML(R,mi){const o=R.L[mi],top=R.L.slice(0,RK_TOP);
   return `<h2 style="font-size:22px;margin-bottom:2px">🏆 الترتيب ديال لانفونتوريست</h2><p class="hint" style="margin:0">☁️ تحدّث نهار <bdi dir="ltr">${hdd(R.t)}</bdi> مع <bdi dir="ltr">${hhh(R.t)}</bdi> · آخر <bdi>${R.j||RK_D}</bdi> يوم</p>`+
     `<div class="rkcs">${top.map((p,k)=>rkCard(p,k,k===mi)).join('')}${mi>=RK_TOP?`<div class="rkdots">· · ·</div>${rkCard(o,mi,1)}`:''}</div>`+
     (mi>=RK_TOP?`<div class="rkgap">🎯 نتا رقم <bdi>${mi+1}</bdi> من <bdi>${R.L.length}</bdi> : باقي <bdi dir="ltr">${f2(o.s-R.L[RK_TOP-1].s)}</bdi> ثانية ف كل Galia باش تدخل للتوب <bdi>${RK_TOP}</bdi>.</div>`:mi>=0?`<div class="rkgap">🎉 برافو : نتا رقم <bdi>${mi+1}</bdi> من <bdi>${R.L.length}</bdi>.</div>`:
-      `<p class="hint">${S.op?`باقي ما دخلتيش للترتيب : خاصك <bdi>${KPI_MIN}</bdi> Galia على الأقل ف <bdi>${RK_D}</bdi> يوم.`:'كتب سميتك الفوق باش تشوف البلاصة ديالك.'}</p>`)+
+      `<p class="hint">${S.op?`باقي ما دخلتيش للترتيب : خاصك <bdi>${RK_MIN}</bdi> لانفونتير و <bdi>${KPI_MIN}</bdi> Galia على الأقل ف <bdi>${RK_D}</bdi> يوم.`:'كتب سميتك الفوق باش تشوف البلاصة ديالك.'}</p>`)+
     `<p class="hint">ملي كيكون الرقم صغير، كتكون أسرع.</p><button class="pri" id="rk-s" style="width:100%">📤 بارتاجي</button><p class="hint" id="rk-i"></p>`}
 function rkDraw(){const e=$('rkw');if(e.classList.contains('hide'))return;const x='<button id="rk-x" style="width:100%;margin-top:8px">✖ Fermer</button>';
   if(!RKO){e.innerHTML='<p class="hint">⏳ Chargement du classement…</p>'+x;return}
@@ -1813,21 +1814,21 @@ function rkDraw(){const e=$('rkw');if(e.classList.contains('hide'))return;const 
   e.innerHTML=`<h2 style="font-size:22px;margin-bottom:2px">🏆 Classement des inventoristes</h2><p class="hint" style="margin:0">${rkHd(R)}</p>${rkPodHTML(R)}`+
     `<table class="rkt"><tr><th>#</th><th>Inventoriste</th><th>Niveau</th><th>s/Galia</th></tr>${R.L.slice(0,RK_TOP).map((p,k)=>rkRow(p,k,0,k===mi)).join('')}${mi>=RK_TOP?`<tr><td colspan="4" style="text-align:center">· · ·</td></tr>${rkRow(o,mi,0,1)}`:''}</table>`+
     (mi>=RK_TOP?`<div class="rkgap">🎯 Vous êtes ${mi+1}e sur ${R.L.length} : encore ${f2(o.s-R.L[RK_TOP-1].s)} s par Galia pour entrer dans le top ${RK_TOP}.</div>`:mi>=0?`<div class="rkgap">🎉 Bravo : vous êtes ${mi+1}e sur ${R.L.length}.</div>`:
-      `<p class="hint">${me?`Vous n'êtes pas encore classé : il faut au moins ${KPI_MIN} Galia sur ${RK_D} jours.`:'Tapez votre nom en haut pour voir votre place.'}</p>`)+
+      `<p class="hint">${me?`Vous n'êtes pas encore classé : il faut au moins ${RK_MIN} inventaires et ${KPI_MIN} Galia sur ${RK_D} jours.`:'Tapez votre nom en haut pour voir votre place.'}</p>`)+
     `<p class="hint">Plus le s / Galia est bas, plus c'est rapide.</p><button class="pri" id="rk-s" style="width:100%">📤 Partager</button><p class="hint" id="rk-i"></p>`+x}
 $('b-rank').onclick=()=>{const e=$('rkw');if(!e.classList.contains('hide')){e.classList.add('hide');return}e.classList.remove('hide');rkDraw();rkLoad();e.scrollIntoView({behavior:'smooth',block:'start'})};
 $('rkw').onclick=e=>{if(e.target.closest('#rk-x')){$('rkw').classList.add('hide');return}if(e.target.closest('#rk-r')){RKO=null;rkDraw();rkLoad();return}
   if(e.target.closest('#rk-s')&&RKO&&RKO.L)rkShare(RKO,S.op||'',m=>{$('rk-i').textContent=m})};
 window.__rkAdm=rkAdmHTML;window.__rk={rkCalc,rkPNG,rkDraw,rkLoad,rkShow,rkPub,me(v){S.op=v},get RK(){return RK},set RKO(v){RKO=v},get RKO(){return RKO},set HIST(v){HIST=v},nomSim,rkSims,rkKey,get NOMX(){return NOMX},get RKM(){return RKM}};
 /* v6.13 : KPI (choix de Younes) : secondes par Galia de l'equipe (duree ÷ Galia) et par operateur (temps dans ses modules ÷ ses Galia), convergence, niveaux */
-const KPI_OBJ=5/* v10.4 : objectif = vitesse moyenne de l'équipe (avant : 1,5 s / Galia équipe) */,KPI_LV=[4,5,7],KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' '),j=NOMS[k]||k;return (typeof NOMX!=='undefined'&&NOMX[j])||j},nmCap=x=>accNm(x)||nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+const KPI_OBJ=5/* v10.4 : objectif = vitesse moyenne de l'équipe (avant : 1,5 s / Galia équipe) */,KPI_LV=[3,4,5]/* v13.6 : mêmes seuils que SC_LV, écrits ici pour rapport.js */,KPI_MIN=100;/* v7.18 : noms fusionnes (meme personne tapee sous 2 noms, confirme par Younes le 05/12/2026) */const NOMS={'el aroui abdelhafid':'abdelhafid','ayoub ayoub':'selouk','laazizi':'rachid','youssef':'youssef dourrachad'},nmk=x=>{const k=String(x||'?').trim().toLowerCase().replace(/\s+/g,' '),j=NOMS[k]||k;return (typeof NOMX!=='undefined'&&NOMX[j])||j},nmCap=x=>accNm(x)||nmk(x).replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
 /* v13.5 (Younes, 29/12/2026 : « pour le classement des opérateurs, afficher leur nom de compte ») : nom du compte (pub/ops) tel que l'admin l'a écrit ; null = pas de compte à ce nom */
 function accNm(x){const L=OPS&&OPS.L||[];if(!L.length||!x)return null;const b=v=>String(v).trim().toLowerCase().replace(/\s+/g,' '),r=b(x),k=nmk(x),a=L.find(o=>b(o.n)===r)||L.find(o=>nmk(o.n)===k);return a?a.n:null}
 /* personnes du classement sans compte (anciens noms tapés) : l'admin choisit leur compte une fois ; proposition = 1 seul compte avec un mot en commun ; NOMN « nom|- » = pas de compte (ne plus demander) */
 const nomW=x=>String(x).split(/[\s-]+/).map(nomSq).filter(w=>w.length>=3);
 function rkNoAcc(R){if(!accOn())return [];return R.L.filter(o=>!accNm(o.n)).map(o=>{const k=nmk(o.n),W=nomW(o.n),C=OPS.L.filter(a=>nomSim(nmk(a.n),k)||nomW(a.n).some(w=>W.some(v=>v===w||(Math.min(v.length,w.length)>=5&&lev1(v,w)))));return {k,n:o.n,i:o.i,g:o.g,c:C.length===1?C[0].n:'',no:NOMN.includes(k+'|-')}})}
 const f1=v=>v==null||!isFinite(v)?'—':v.toFixed(1).replace('.',','),hdd=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—',hhh=t=>t?new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
-const lvl=s=>s<KPI_LV[0]?['le','💎 Élite']:s<KPI_LV[1]?['l1','⭐ Expert']:s<=KPI_LV[2]?['l2','✅ Confirmé']:['l3','🎓 À former'];
+const lvl=s=>s<KPI_LV[0]?['le','💎 Élite']:s<KPI_LV[1]?['l1','⭐ Expert']:s<=KPI_LV[2]?['l2','✅ Confirmé']:['l3','🎓 À former'];window.__lv={KPI_LV,SC_LV,lvl,scLv};/* v13.6 : pour les tests */
 function kpiOps(K){const by=new Map();
   for(const h of [...K].reverse())for(const o of h.ops){if(!o.g||!o.d)continue;const k=nmk(o.nm);const p=by.get(k)||{nm:nmCap(o.nm),g:0,d:0,ec:0,m:0,L:[]};p.g+=o.g;p.d+=o.d;p.ec+=o.ec;p.m+=o.m;p.L.push({h,s:o.d/1000/o.g,g:o.g});by.set(k,p)}
   return [...by.values()].map(p=>({...p,s:p.d/1000/p.g})).sort((a,b)=>(b.g>=KPI_MIN)-(a.g>=KPI_MIN)||a.s-b.s)}
@@ -3511,7 +3512,7 @@ async function myRes(){const o=$('hm-out');if(!o)return;const p=myPerf();if(!p){
   repSum();o.innerHTML=$('rsum').innerHTML+`<button class="pri" id="hm-fiche" style="width:100%">🎓 ${T9('Ma fiche de formation','فيش التكوين ديالي')}</button><div id="hm-fo"></div>`;o.scrollIntoView({behavior:'smooth',block:'start'})}
 /* 🎓 fiche de formation sur le téléphone : même image que chez l'admin (fichePNG) avec ses chiffres ; équipe = classement publié (pub/rank) */
 async function myFiche(){const s=S.sess,p=myPerf(),w=$('hm-fo');if(!p||!w)return;w.innerHTML=`<p class="hint">⏳ …</p>`;if(!RKO||RKO.err)await rkLoad();
-  const R=RKO&&RKO.L||[],tg=R.reduce((a,x)=>a+(x.g||0),0),team=tg?R.reduce((a,x)=>a+x.s*x.g,0)/tg:p.avg,who=String(s.nm||s.op||'?').trim().toLowerCase(),inv=s.inv||String(s.start);
+  const R=RKO&&RKO.L||[],tg=R.reduce((a,x)=>a+(x.g||0),0),team=RKO&&RKO.sm!=null?RKO.sm/* v13.6 */:tg?R.reduce((a,x)=>a+x.s*x.g,0)/tg:p.avg,who=String(s.nm||s.op||'?').trim().toLowerCase(),inv=s.inv||String(s.start);
   const h=((scoreHist()[who]||{}).h||[]).filter(x=>x.inv!==inv).concat([{inv,s:p.avg,d:s.start}]).slice(-12);
   const o={nm:nmCap(s.nm||s.op||'?'),s:p.avg,g:p.G,m:p.M,ec:smods().filter(x=>x.st==='ecart').length,L:h.map(x=>({s:x.s,g:p.G,h:{t0:x.d}}))};
   try{const cv=fichePNG(o,team,null,null,AR9()),b=await new Promise(ok=>cv.toBlob(ok,'image/png'));window.__myF={w:cv.width,h:cv.height};

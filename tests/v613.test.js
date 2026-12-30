@@ -30,8 +30,8 @@ test('KPI : convergence équipe, niveaux et tendance par opérateur (données in
   const tx=await page.textContent('#a-hres');
   assert.match(tx,/KPI inventaire · 2 inventaires/);assert.match(tx,/vitesse moyenne/);/* v10.4 */
   const rows=await page.$$eval('#a-hres tr[data-hop]',r=>r.map(x=>x.textContent.replace(/\s+/g,' ')));
-  assert.equal(rows.length,2);assert.match(rows[0],/^\s*Rapide\s*3,0/);assert.match(rows[0],/120\s*2 inv/);assert.match(rows[0],/💎/);/* v10.3 : 3,0 s = Élite */
-  assert.match(rows[1],/Lent\s*7,0/);assert.match(rows[1],/▼ 8,0→6,0/);assert.match(rows[1],/✅/);
+  assert.equal(rows.length,2);assert.match(rows[0],/^\s*Rapide\s*3,0/);assert.match(rows[0],/120\s*2 inv/);assert.match(rows[0],/⭐/);/* v10.3 : 3,0 s = Élite ; v13.6 : 3,0 s = Expert (Élite < 3 s) */
+  assert.match(rows[1],/Lent\s*7,0/);assert.match(rows[1],/▼ 8,0→6,0/);assert.match(rows[1],/🎓/);/* v13.6 : 7 s = À former (> 5 s) */
   assert.match(tx,/Nouveau : pas assez de données/);
-  assert.ok(await page.isVisible('#a-hres tr.hdet svg'));assert.match(await page.textContent('#a-hres tr.hdet'),/seuil Expert 5,0 s/);
+  assert.ok(await page.isVisible('#a-hres tr.hdet svg'));assert.match(await page.textContent('#a-hres tr.hdet'),/seuil Expert 4,0 s/);
 });
