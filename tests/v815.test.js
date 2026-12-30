@@ -7,17 +7,7 @@ const wipe=()=>fetch('http://127.0.0.1:8080/emulator/v1/projects/inventaire-gali
 const nQ=(p,m)=>p.waitForFunction(m=>__on.S().scans.some(z=>z.q&&z.e===m),m);
 const txt=(p,sel,re,ms=15000)=>p.waitForFunction(([s,r])=>new RegExp(r).test((document.querySelector(s)||{}).textContent||''),[sel,re.source],{timeout:ms});
 
-test('① choix des modules (à risque d\'abord) et répartition (jamais l\'auteur, ± 1, par rack)', async (t) => {
-  const {page}=await app(t);
-  const r=await page.evaluate(()=>{const B=Date.now()-3600e3;
-    const mk=(id,uid,o)=>({id,uid,op:'Libre (tous)',nm:uid,st:'ok',n:10,t0:B,t1:B+60e3,...o});
-    const L=[mk('GB1-B01','a'),mk('GB1-B02','a',{st:'ecart'}),mk('GB1-B03','a',{ea:{r:'x'}}),mk('GB1-B04','b',{rf:1}),mk('GB1-B05','b',{t1:B+5e3}),mk('GB1-B06','b'),mk('GB1-B07','c'),mk('GB1-B08','c')];
-    const as=window.__qcAssign(L.map(x=>x.id),['a','b','c'],L);return {as,L}});
-  for(const x of r.L)assert.notEqual(r.as[x.id],x.uid,`${x.id} : jamais contrôlé par son auteur`);
-  const n={};Object.values(r.as).forEach(u=>n[u]=(n[u]||0)+1);const v=Object.values(n);assert.ok(Math.max(...v)-Math.min(...v)<=1,'même nombre chacun ± 1 : '+JSON.stringify(n));
-  assert.ok(Object.values(r.as).every(Boolean));
-});
-
+/* v13.7 : plus de répartition (qcAssign) : voir v137.test.js */
 test('① contrôle à la fin : 🔒 validation → contrôleurs proposés → ✏️ → 🔎 Lancer → liste du contrôleur → 🟢 / 🔴 → ✅ VALIDÉ', async (t) => {
   await wipe();
   const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());
@@ -34,23 +24,19 @@ test('① contrôle à la fin : 🔒 validation → contrôleurs proposés → �
   await adm.click('#a-stks [data-skq="ZUND"]');await adm.waitForSelector('#a-qc:not(.hide)');
   await adm.fill('#a-qcp','100');await txt(adm,'#a-qcn',/7 modules sur 7/);
   await txt(adm,'#a-qcc',/Said[\s\S]*Omar|Omar[\s\S]*Said/);assert.equal(await adm.locator('#a-qcc input:checked').count(),2,'les 2 proposés');
-  assert.match(await adm.textContent('#a-qcc'),/libre/);assert.match(await adm.textContent('#a-qca'),/Répartition/);
-  const d=await adm.evaluate(()=>{const d=window.__qcd;return {AS:d.AS,C:d.C.map(c=>({uid:c.uid,nm:c.nm}))}});
-  const uid={};d.C.forEach(c=>uid[c.nm]=c.uid);
-  for(const m of ['ZZ-Z01','ZZ-Z02','ZZ-Z03','ZZ-Z04'])assert.equal(d.AS[m],uid.Omar,`${m} → Omar`);
-  for(const m of ['ZZ-Z05','ZZ-Z06','ZZ-Z07'])assert.equal(d.AS[m],uid.Said,`${m} → Said`);
+  assert.match(await adm.textContent('#a-qcc'),/libre/);assert.match(await adm.textContent('#a-qca'),/Modules à contrôler/);
   if(process.env.SHOT)await adm.locator('#a-qc').screenshot({path:process.env.SHOT+'/v815_qc_adm.png'});
   await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);await txt(adm,'#a-stks',/🔎 Contrôle 0\/7/);
   // Omar : sa liste (4 modules) ; un module qui n'est pas dans sa liste est refusé
-  await omar.waitForFunction(()=>/4 modules pour vous/.test(document.getElementById('pick-qc').textContent),null,{timeout:20000});
+  await omar.waitForFunction(()=>/1 module pour vous/.test(document.getElementById('pick-qc').textContent),null,{timeout:20000});
   if(process.env.SHOT)await omar.locator('#pick-qc').screenshot({path:process.env.SHOT+'/v815_qc_op.png'});
-  await omar.fill('#pick-qci','ZZ-Z05');await omar.click('#pick-qcm');await txt(omar,'#fb',/pas dans votre liste/);
+  await omar.fill('#pick-qci','ZZ-Z05');await omar.click('#pick-qcm');await txt(omar,'#fb',/pas à contrôler par vous/);
   await omar.fill('#pick-qci','zz-z03');await omar.click('#pick-qcm');await omar.waitForSelector('#pre:not(.hide)');
   await count(omar,1);await typeScan(omar,'S'+G['ZZ-Z03']);await nQ(omar,'ZZ-Z03');await omar.click('#b-end');await omar.waitForSelector('#pick:not(.hide)');
-  for(const m of ['ZZ-Z01','ZZ-Z02','ZZ-Z04']){await omar.waitForFunction(m=>(window.__qcl||[]).includes(m),m);await omar.evaluate(m=>window.__qcTake(m),m);await omar.waitForSelector('#pre:not(.hide)');
+  for(const m of ['ZZ-Z01','ZZ-Z02','ZZ-Z04']){await omar.waitForFunction(m=>__v136.elig().includes(m),m);await omar.evaluate(m=>window.__qcTake(m),m);await omar.waitForSelector('#pre:not(.hide)');
     await count(omar,1);await typeScan(omar,'S'+(m==='ZZ-Z04'?'400815999':G[m]));await nQ(omar,m);await omar.click('#b-end');await omar.waitForSelector('#pick:not(.hide)')}
   // Said : panneau d'un module de sa liste scanné sur le plan → contrôle
-  await said.waitForFunction(()=>(window.__qcl||[]).length===3,null,{timeout:20000});
+  await said.waitForFunction(()=>__v136.elig().length===3,null,{timeout:20000});
   for(const m of ['ZZ-Z05','ZZ-Z06','ZZ-Z07']){await said.evaluate(m=>rackSeen(m,m),m);await said.waitForSelector('#pre:not(.hide)');
     await count(said,1);await typeScan(said,'S'+G[m]);await nQ(said,m);await said.click('#b-end');await said.waitForSelector('#pick:not(.hide)')}
   // résultats : 1 🔴 (ZZ-Z04) → ✔ Accepter → ✅ Valider définitivement

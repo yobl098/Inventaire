@@ -32,8 +32,8 @@ test('contrôle : autre personne seulement, box à chercher, pas de faux 100 %',
   await a.click('#a13 [data-a13="qcn"]');await kind(a,'pg');await a.fill('#a-qcp','1');
   await a.waitForFunction(()=>(window.__qcd||{}).C&&window.__qcd.C.length===5,null,{timeout:20000});
   const U=async p=>p.evaluate(()=>__on.fx().auth.currentUser.uid),uS=await U(said),uS2=await U(said2),uO=await U(omar);
-  const r=await a.evaluate(([s,s2,o])=>{const f=window.__qcSame2(),m=window.__qcd.P[0].id;return {ss:f(s,s2),so:f(s,o),vide:f('',''),as:window.__qcAssign([m],[s2,o]),seul:window.__qcAssign([m],[s2])[m],mine:window.__qcd.C.find(c=>c.uid===s2).mine,m}},[uS,uS2,uO]);
-  assert.deepEqual([r.ss,r.so,r.vide],[true,false,false]);assert.equal(r.as[r.m],uO);assert.equal(r.seul,'','personne plutôt que l\'auteur');assert.equal(r.mine,1);
+  const r=await a.evaluate(([s,s2,o])=>{const f=window.__qcSame2(),m=window.__qcd.P[0].id;return {ss:f(s,s2),so:f(s,o),vide:f('',''),mine:window.__qcd.C.find(c=>c.uid===s2).mine,m}},[uS,uS2,uO]);
+  assert.deepEqual([r.ss,r.so,r.vide],[true,false,false]);assert.equal(r.mine,1);
   /* contrôle du module aux 3 boxes, par Omar : il manque 014401537 */
   await a.evaluate(async([m,o])=>{const FX=__on.fx(),S=__on.S(),id=S.adm.on.id;await FX.F.updateDoc(FX.F.doc(FX.db,'inv',id),{qc:{p:1,t:Date.now(),mods:[m],as:{[m]:o},cn:{[o]:'Omar'},r:{[m]:'rnd'},sh:{ABL:{p:1,t:Date.now(),n:1}}}})},[first,uO]);
   await kind(a,'qc').catch(async()=>{await C(a,'back');await kind(a,'qc')});

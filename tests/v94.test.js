@@ -44,11 +44,12 @@ test('recomptages : contrôle vide refusé, ② par un autre, historique, liste 
   await adm.fill('#a-qcp','100');await txt(adm,'#a-qcn',/7 modules sur 7/);
   // les 2 contrôleurs cochés (Omar et Anas), Said (l'auteur) jamais
   await adm.evaluate(()=>{for(const c of document.querySelectorAll('#a-qcc [data-qcu]'))if(!c.checked){c.click()}});
-  await adm.waitForFunction(()=>Object.values((window.__qcd||{}).AS||{}).length===7);
+  await adm.waitForFunction(()=>((window.__qcd||{}).U||[]).length>=2&&!window.__qcd.miss.length);
   await adm.click('#a-qcgo');await txt(adm,'#a-qcr',/à faire/);
   const uid=p=>p.evaluate(()=>__on.fx().auth.currentUser.uid),U={omar:await uid(omar),anas:await uid(anas)};
-  const as=await adm.evaluate(async()=>{const FX=__on.fx(),S=__on.S();const d=await FX.F.getDocFromServer(FX.F.doc(FX.db,'inv',S.adm.on.id));return d.data().qc.as});
-  const first=as['ZZ-Z01']===U.omar?omar:anas,second=first===omar?anas:omar,uS=first===omar?U.anas:U.omar;
+  /* v13.7 : le 1er libre réserve ZZ-Z01 tout seul */
+  const h1=await (await omar.waitForFunction(()=>(__v136.qcm()['ZZ-Z01']||{}).uid,null,{timeout:20000})).jsonValue();
+  const first=h1===U.omar?omar:anas,second=first===omar?anas:omar,uS=first===omar?U.anas:U.omar;
   // ① contrôle vide : refusé
   await first.waitForFunction(()=>(window.__qcl||[]).includes('ZZ-Z01'),null,{timeout:20000});
   await first.evaluate(()=>window.__qcTake('ZZ-Z01'));await first.waitForSelector('#pcf:not(.hide)');await first.fill('#cf-in','ZZ-Z01');await first.click('#cf-ok');
