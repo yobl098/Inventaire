@@ -14,7 +14,7 @@ const tx=(p,s)=>p.innerText(s).then(x=>x.replace(/\s+/g,' ').trim());
 const load=async(p,f,re)=>{await p.evaluate(()=>window.__ck.page('mis'));await p.setInputFiles('#mi-file',[]);await p.setInputFiles('#mi-file',f);await p.waitForFunction(r=>new RegExp(r).test(document.getElementById('a-mis').innerText.replace(/\s+/g,' ')),re.source)};
 
 test('pastille et cache v13.5', () => {
-  assert.match(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),/id="ver">v13\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v13\.\d+/);
+  assert.match(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),/id="ver">v1[3-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[3-9]\.\d+/);
 });
 
 test('① fichier missions V8.6 → un statut par shopstock, cause, prochain comptage, détail, sauvegarde', {timeout:120000}, async (t) => {

@@ -8,7 +8,7 @@ const L=n=>'BL1-L'+String(n).padStart(2,'0');
 const real=async p=>{await p.addInitScript(()=>{window.__abl1=0;window.__oldUI=0;window.__oldEcart=0;window.__noKeep=0;window.__noAuto12=1});await p.reload()};
 
 test('version, 25 modules, L25 lu, L26 refusé', async t => {
-  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v13\.([89]|\d\d)/);
+  assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[3-9]\.\d+/);
   const {page:p}=await app(t);await real(p);assert.match(await p.textContent('#ver'),/^v1[3-9]\.\d+ · /);
   const r=await p.evaluate(()=>{const A=window.__abl,O=Array.from({length:16},(_,i)=>'BL1-L'+String(i+1).padStart(2,'0'));return {n:__simuMods('ABL'),r:['BL1-L25','BL1-L26'].map(v=>__rack(v)),o:A.ablAv(O),nw:A.ablAv([...O,'BL1-L17']),autre:A.ablAv(['ZZ-Z01']),k:A.ablK(O,16),k2:A.ablK([...O,'BL1-L17'],16)}});
   assert.equal(r.n.length,25);assert.equal(r.n[24],L(25));assert.equal(r.r[0],L(25));assert.notEqual(r.r[1],'BL1-L26');assert.deepEqual([r.o,r.nw,r.autre,r.k,r.k2],[16,0,0,25,16]);

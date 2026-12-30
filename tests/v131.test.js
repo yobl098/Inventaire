@@ -16,7 +16,7 @@ const op=async(t,o={})=>{const a=await app(t,{v10:true,...o});await a.page.evalu
 const card=p=>p.evaluate(()=>document.querySelector('#mis .mia').innerText.replace(/\s+/g,' ').trim());
 
 test('pastille, cache, lecture des phrases V8.3 et V8.2', async (t) => {
-  assert.match(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),/id="ver">v13\.[1-9]\d* · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v13\.[1-9]/);
+  assert.match(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),/id="ver">v1[3-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[3-9]\.\d/);
   const {page}=await app(t),A=s=>page.evaluate(s=>window.__mis.act(s),s);
   for(const [s,r] of [['Déclarer sur MII',{a:['D'],s:''}],['Transférer la boxe de PR30 à PR20',{a:['T'],s:'PR20',f:'PR30'}],['Transférer la boxe vers PR20',{a:['T'],s:'PR20'}],['Libérer le HU et le booker sur CC1-C04',{a:['R'],s:''}],['Booker sur RCSoft : CI2-I01',{a:['B'],s:''}],['Chercher le HU dans MII et RCSoft',{a:['C'],s:''}],
     ['Déclarer sur MII · Transférer la boxe de PR20 à PR30 · Libérer le HU et le booker sur ZZ-Z01',{a:['D','T','R'],s:'PR30',f:'PR20'}],['Déclarer le HU dans MES · Transférer le HU vers PR20',{a:['D','T'],s:'PR20'}],['Rebooker au module CC1-C04',{a:['R'],s:''}]])assert.deepEqual(await A(s),r,s);
