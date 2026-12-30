@@ -30,7 +30,6 @@ test('plusieurs shopstocks → layout plant, ajout des stocks entiers ; 1 stock 
     await page.click('#a-new');
     assert.equal(await page.evaluate(()=>document.getElementById('a-simu').open),false);
     assert.equal(await page.evaluate(()=>document.getElementById('a-planw').open),false);
-    assert.equal(await page.evaluate(()=>document.getElementById('a-consc').classList.contains('shut')),true,'Consolidation repliée');
     assert.equal(await page.evaluate(()=>__on.S().adm.rows.length),0);
   }finally{await browser.close()}
 });

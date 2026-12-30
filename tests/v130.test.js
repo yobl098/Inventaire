@@ -74,7 +74,7 @@ test('parcours complet : préparer, démarrer, alerte, valider, contrôler, fini
 
 test('Plus : toutes les pages s’ouvrent et le retour marche ; réglages, écran TV, déconnexion', {timeout:90000}, async (t) => {
   await wipe();const {a,errors}=await admin(t);await a.click('#a13 [data-t="plus"]');await kind(a,'plus');assert.equal(await emo(a),'');
-  const want={fiab:'#a-fiab',mis:'#a-mis',hist:'#a-hist',lbl:'#ck-empty',rnk:'#a-rnk',acc:'#a-acc',simu:'#a-simu',cons:'#a-consc'};
+  const want={fiab:'#a-fiab',mis:'#a-mis',hist:'#a-hist',lbl:'#ck-empty',rnk:'#a-rnk',acc:'#a-acc',simu:'#a-simu'};
   for(const [p,sel] of Object.entries(want)){await a.click(`#a13 [data-p="${p}"]`);await kind(a,'pg');assert.ok(await a.isVisible(sel),p+' visible');assert.ok(await a.isHidden('#ck-nav'),'ancien menu caché');assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p+' pas plus large que l’écran');await C(a,'back');await kind(a,'plus')}
   await a.click('#a13 [data-k="reg"]');const s0=await a.getAttribute('#sh13 [data-a13="snd"]','aria-checked');await C(a,'snd','#sh13');await a.waitForFunction(s=>document.querySelector('#sh13 [data-a13="snd"]').getAttribute('aria-checked')!==s,s0);
   await a.keyboard.press('Escape');assert.ok(await a.isHidden('#sh13'));

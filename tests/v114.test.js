@@ -46,7 +46,7 @@ test('fichier missions → fiabilité remplie, tableau, courbes, même fichier 2
   assert.match(await row('ZUND'),/133 boxes · 18\/12 94,7 — 94,7 % à cause de RCSoft, sans SAP/);assert.match(await row('Découpe'),/5.663 boxes · 18\/12 99,9 — 99,9 % SAP manquant/);assert.match(await adm.innerText('#au-old'),/SAP manquant : ZUND, AMS, Découpe, ABL, Glaçage/);
   await adm.click('[data-aus="ZUND"]');assert.match(await adm.innerText('.aud'),/1er résultat/);assert.match(await adm.innerText('.aud'),/Non booké RCSoft\s*7 boxes · 5,26 %/);
   // tout l'historique : 2 inventaires, l'ancien lu après le nouveau
-  await load(adm,mk('a2.xlsx',{a:[...A18,...A12],f:F}),/Fiabilité du 18\/12/);await adm.click('#mi-fi');
+  await load(adm,mk('a2.xlsx',{a:[...A18,...A12],f:F}),/Fiabilité du 18\/12/);await adm.waitForFunction(()=>window.__aud.get().length===10);/* v14.2 : la page se dessine tout de suite */await adm.click('#mi-fi');
   assert.equal((await adm.evaluate(()=>window.__aud.get())).length,10,'remplacé, jamais doublé');assert.equal((await adm.evaluate(()=>window.__fiab.get())).length,3);
     if(!await adm.locator('.aud').count())await adm.click('[data-aus="ZUND"]');
   assert.match(await adm.$eval('[data-auc="nb"]',e=>e.innerText),/▲ 3,44 pt depuis 12\/12/);assert.equal(await adm.$eval('[data-auc="nb"] b:last-child',e=>e.className),'dn','un défaut qui monte = rouge');
