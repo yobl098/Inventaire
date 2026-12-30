@@ -27,78 +27,24 @@ function appCode() {
   const h = fs.readFileSync(f, 'utf8');
   const grab = re => { const m = h.match(re); if (!m) throw new Error('Code introuvable dans index.html : ' + re); return m[0]; };
   // v13.5 : nmCap demande le nom du compte (accNm) ; ici pas de comptes, on garde le nom du fichier d'analyse
-  const src = ['const accNm=()=>null;', grab(/const KPI_OBJ=[^\n]*/), grab(/const PHS=[^\n]*/), grab(/function phaseOps\(LG\)[\s\S]*?return \{R,T\}\}/)].join('\n');
-  return new Function(src + '\nreturn {phaseOps,PHS,KPI_OBJ,KPI_LV,KPI_MIN};')();
+  const src = ['const accNm=()=>null;', grab(/const KPI_OBJ=[^\n]*/), grab(/const PHS=[^\n]*/), grab(/function phaseOps\(LG\)[\s\S]*?return \{R,T\}\}/), grab(/function anaR\(A\)[\s\S]*?\/\*anaR\*\//)].join('\n');
+  return new Function(src + '\nreturn {anaR,phaseOps,PHS,KPI_OBJ,KPI_LV,KPI_MIN};')();
 }
 const APP = appCode();
+// v13.9 : le résumé donne le décalage du téléphone (minutes) ; sinon --tz ou UTC, l'heure du magasin constatée le 30/12/2026
+const TZ = opt.tz || (A.tz ? 'Etc/GMT' + (A.tz > 0 ? '-' : '+') + Math.abs(Math.round(A.tz / 60)) : 'UTC');
 
 // ---- outils ----
-const nk = x => String(x || '?').trim().toLowerCase();
-const cap = x => String(x || '?').trim().toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
-const num = x => (typeof x === 'number' ? x : x && x.seconds ? x.seconds * 1000 : x ? +new Date(x) : null);
 const f1 = x => x == null || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toLocaleString('fr-FR');
 const f2 = x => x == null || !isFinite(x) ? '–' : x.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nb = x => Math.round(x).toLocaleString('fr-FR').replace(/ /g, ' ');
-const hh = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: opt.tz || 'Africa/Casablanca' }) : '–';
+const hh = t => t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '–';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const lv = s => s < APP.KPI_LV[0] ? '💎 Élite' : s < APP.KPI_LV[1] ? '⭐ Expert' : s <= APP.KPI_LV[2] ? '✅ Confirmé' : '🎓 À former';/* v10.3 */
-const gk = g => String(g || '').replace(/^0+/, '');
 
-// ---- chiffres ----
+// ---- chiffres ---- (v13.9 : calculs dans index.html, fonction anaR ; résumé envoyé par l'app à la clôture = déjà calculé)
 function metrics() {
-  const inv = A.inventaire || {}, M = (A.modules || []).map(m => ({ ...m, t0: num(m.t0), t1: num(m.t1) }));
-  const Gl = (A.galia || []).map(g => ({ ...g, t: num(g.t) })), U = A.operateurs || [], J = A.journaux || [];
-  const nameOf = new Map(); for (const u of U) if (u.nm) nameOf.set(u.id, cap(u.nm));
-  const who = x => nameOf.get(x.uid) || cap(x.nm || x.op);
-  const done = M.filter(m => m.st === 'ok' || m.st === 'ecart'), N = inv.nbModules || M.length;
-  const start = Math.min(...M.map(m => m.t0).filter(Boolean)), end = Math.max(...done.map(m => m.t1).filter(Boolean));
-  const dur = isFinite(start) && isFinite(end) ? (end - start) / 60000 : null, G = Gl.length;
-  const ec = M.filter(m => m.st === 'ecart'), enc = M.filter(m => m.st === 'encours');
-  const valid = done.length === N && !ec.length;
-
-  // opérateurs : Σ (t1 − t0) ÷ Σ n de leurs modules validés (comme le classement de l'app)
-  const O = new Map(), get = n => O.get(nk(n)) || O.set(nk(n), { nm: n, T: 0, n: 0, G: 0, ec: 0, mods: 0, nok: 0, dup: 0, txt: 0, man: 0 }).get(nk(n));
-  for (const m of done) if (m.t0 && m.t1) { const o = get(who(m)); o.T += m.t1 - m.t0; o.n += m.n ?? (m.gl || []).length; o.mods++; if (m.st === 'ecart') o.ec++; }
-  for (const g of Gl) { const o = get(who(g)); o.G++; if (g.src === 'Texte') o.txt++; if (g.src === 'Saisi') o.man++; }
-  for (const d of J) { const o = get(cap(d.nm || d.op)); for (const e of d.ev || []) { if (e.k === 'nok') o.nok++; if (e.k === 'dup') o.dup++; } }
-  const ops = [...O.values()].filter(o => o.G || o.mods).map(o => ({ ...o, s: o.n ? o.T / 1000 / o.n : null })).sort((a, b) => (a.s ?? 1e9) - (b.s ?? 1e9));
-
-  // événements du journal
-  const E = J.flatMap(d => (d.ev || []).map(e => ({ ...e, nm: cap(d.nm || d.op) })));
-  const cnt = k => E.filter(e => e.k === k).length;
-  const dupBy = {}; for (const e of E.filter(e => e.k === 'dup' && e.by !== 'moi')) { const k = `${e.nm} dans ${e.m} ← ${e.by} (${e.e0})`; dupBy[k] = (dupBy[k] || 0) + 1; }
-  const clock = J.filter(d => d.decalageHorloge_s != null && Math.abs(d.decalageHorloge_s) > 120).map(d => ({ nm: cap(d.nm || d.op), s: d.decalageHorloge_s }));
-  const help = E.filter(e => e.k === 'aide' && e.h).map(e => ({ nm: e.nm, h: e.h, m: e.m || e.e, t: e.t }));
-  const labels = Gl.filter(g => g.src === 'Texte' || g.src === 'Saisi').map(g => ({ g: g.g, src: g.src, e: g.e, nm: who(g) }));
-  const cams = J.map(d => d.dv).filter(Boolean);
-
-  // contrôle qualité (v7.13 : qc + controles dans le fichier)
-  let qc = null;
-  if ((A.controles || []).length || Object.keys(A.qc && A.qc.h || {}).length) {
-    const byMod = new Map(); for (const g of Gl) (byMod.get(g.e) || byMod.set(g.e, new Set()).get(g.e)).add(gk(g.g));
-    let ok = 0, miss = 0, extra = 0; const L = [];
-    // v13.2 : module recompté = c'est le 1er contrôle qui compte (gardé dans qc.h), même si le recomptage n'est pas fait
-    const H1 = A.qc && A.qc.h || {}, ctl = (A.controles || []).filter(c => c.st === 'ok' && !(H1[c.id] || []).length)
-      .concat(Object.entries(H1).filter(([, h]) => h && h.length).map(([id, h]) => ({ id, nm: h[0].nm, gl: h[0].gl })));
-    for (const c of ctl) {
-      const a = byMod.get(c.id) || new Set(), b = new Set((c.gl || []).map(gk));
-      const o = [...a].filter(x => b.has(x)).length, mi = [...a].filter(x => !b.has(x)).length, ex = [...b].filter(x => !a.has(x)).length;
-      ok += o; miss += mi; extra += ex; L.push({ id: c.id, par: cap(c.nm || c.op), o, mi, ex });
-    }
-    qc = { mods: L.length, prevus: (A.qc && A.qc.mods || []).length, ok, miss, extra, fiab: ok + miss + extra ? 100 * ok / (ok + miss + extra) : null, L };
-  }
-
-  const ph = APP.phaseOps(J), pg = c => Object.fromEntries(APP.PHS.map(p => [p[0], c[p[0]] / 1000 / Math.max(1, c.n)]));
-  return {
-    no: inv.no, shops: inv.shops || [], mode: inv.mode, app: A.app, ouvert: inv.open,
-    debut: start, fin: end, debutH: hh(start), finH: hh(end), dur, N, faits: done.length, ecarts: ec.map(m => m.id), enCours: enc.map(m => m.id), valid,
-    G, sG: dur && G ? dur * 60 / G : null, objectif: APP.KPI_OBJ,
-    ops: ops.map(o => ({ nm: o.nm, s: o.s, niveau: o.s ? lv(o.s) : '–', G: o.G, mods: o.mods, ecarts: o.ec, nok: o.nok, doublons: o.dup, texte: o.txt, saisi: o.man })),
-    phases: { equipe: ph.T.n ? { tot: ph.T.tot, U: ph.T.U, pg: pg(ph.T) } : null, ops: ph.R.map(c => ({ nm: c.nm, n: c.n, tot: c.tot, U: c.U, pg: pg(c), tip: c.tip })) },
-    nok: cnt('nok'), doublons: cnt('dup'), doublonsAutres: dupBy, wrongmod: cnt('wrongmod'), lockre: cnt('lockre'), lockko: cnt('lockko'),
-    libere: cnt('libere'), refait: cnt('refait'), ocr: { demande: cnt('ocrask'), ok: cnt('ocrok'), corrige: cnt('ocrfix'), faux: cnt('ocrwrong') },
-    etiquettes: labels, horloge: clock, aide: help, cameras: cams.length, qc, hist: HIST,
-  };
+  const R = A.resume ? { ...A, etiquettes: Array(A.etiq || 0).fill(0) } : APP.anaR(A);
+  return { ...R, debutH: hh(R.debut), finH: hh(R.fin), hist: HIST };
 }
 
 // ---- image ----
@@ -128,7 +74,7 @@ ${P.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.s)}" r="${p.cur ? 6 : 4}" fill
 
 function html(R) {
   const prev = R.hist.length ? R.hist[R.hist.length - 1] : null, best = R.hist.length ? Math.min(...R.hist.map(h => h.s).filter(Boolean)) : null;
-  const shop = R.shops.join(' + ') || '?', day = R.debut ? new Date(R.debut).toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: opt.tz || 'Africa/Casablanca' }) : '';
+  const shop = R.shops.join(' + ') || '?', day = R.debut ? new Date(R.debut).toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TZ }) : '';
   const pill = R.valid ? `<span class="pill" style="background:#4fd17a;color:#000">✓ VALIDÉ · ${R.faits} / ${R.N} modules sans écart</span>`
     : `<span class="pill" style="background:#ff8a80;color:#000">✗ NON VALIDÉ · ${R.faits} / ${R.N} modules${R.ecarts.length ? ` · ${R.ecarts.length} écart${R.ecarts.length > 1 ? 's' : ''}` : ''}</span>`;
   const sTile = R.sG == null ? '' : best != null && R.sG < best ? `<i class="up">🏆 record · objectif ${f1(R.objectif)}</i>` : prev ? trend(R.sG, prev.s, 's') : `<i style="color:var(--mute)">objectif ${f1(R.objectif)} s</i>`;
