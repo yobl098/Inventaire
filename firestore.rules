@@ -10,6 +10,7 @@ rules_version = '2';
 // inv/{id}/p/gm      : (v11.0) carte Galia → module du dernier inventaire (écrite par l'admin)
 // inv/{id}/p/s       : (v7.23) résumé du plan (couleur de chaque module) suivi par les téléphones au lieu de tous les verrous m/
 // mis/{id}            : (v11.3) missions de correction : N° Galia, module, action, personne (jamais de PN ni de quantité) ; pub/mis = nombre par personne
+// bug/{k}             : (v13.9) erreurs de l'app notées par les téléphones (lecture libre, création seulement)
 // adm/{d}             : (v11.1) synchro des appareils admin (admin seulement)
 // pub/ops             : (v11.1) comptes opérateurs : noms + empreinte du PIN (écriture admin)
 // pub/live            : (v7.8) inventaires lancés, affichés sur l'accueil des opérateurs (lecture libre, écriture admin)
@@ -23,6 +24,17 @@ service cloud.firestore {
     match /pub/{d} {
       allow read: if true;
       allow write: if admin();
+    }
+
+    // v13.9 : bugs notés tout seuls par les téléphones (message, ligne, version, écran, téléphone ; jamais de nom ni de N° Galia). Création seulement ; pub/an et pub/an-<n°> = résumés d'analyse (règle pub ci-dessus)
+    match /bug/{k} {
+      allow read: if true;
+      allow delete: if admin();
+      allow create: if signed() && k.matches('^[a-z0-9]{12,40}$')
+        && request.resource.data.keys().hasOnly(['m', 's', 'v', 'w', 'p', 'h', 't']) && request.resource.data.t == request.time
+        && request.resource.data.m is string && request.resource.data.m.size() <= 200 && request.resource.data.s is string && request.resource.data.s.size() <= 500
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20 && request.resource.data.w is string && request.resource.data.w.size() <= 30
+        && request.resource.data.p is string && request.resource.data.p.size() <= 80 && request.resource.data.h is int;
     }
 
     // v11.1 ⑨ : synchro des appareils admin (réglages, fiabilité, résumé de l'historique) : admin seulement

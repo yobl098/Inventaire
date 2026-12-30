@@ -7,6 +7,17 @@ description: Analyser un inventaire Galia à partir du 🧪 fichier d'analyse (a
 
 Younes est **visuel** et lit sur iPhone : la réponse principale est **une image PNG** (maquette validée le 05/12/2026), complétée par un court message en français avec un tableau. Les données d'opérateurs (noms, temps) restent **hors du dépôt** : tout fichier de travail va dans le scratchpad, jamais de commit d'un fichier d'analyse réel.
 
+## Lecture automatique (v13.9) : à faire en premier
+
+Quand Younes écrit « analyse » sans fichier (ou parle d'un bug), lire directement la partie publique de Firebase, sans mot de passe :
+
+```bash
+node .claude/skills/analyse-inventaire/scripts/lire.js                                  # inventaires disponibles + bugs notés par les téléphones
+node .claude/skills/analyse-inventaire/scripts/lire.js dernier --dir <scratchpad>/an    # → analyse.json + hist.json
+```
+
+Puis continuer aux étapes 1 à 5 avec ces 2 fichiers (`rapport.js` lit le résumé comme un fichier 🧪). Le résumé (envoyé par l'app à la clôture, choix B : avec les noms) n'a ni N° Galia, ni référence, ni journaux ; il a en plus `modules` ([module, personne, Galia, début, secondes, état]), `refaits` et `evts` (nombre de chaque événement). Le fichier 🧪 reste nécessaire pour chercher une box précise ou relire les journaux. Bugs : corriger la cause avant de coder autre chose, et dire à Younes lesquels ont été vus.
+
 ## Entrées
 
 | Fichier | D'où il vient | Obligatoire |
