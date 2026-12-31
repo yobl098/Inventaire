@@ -58,8 +58,8 @@ test('parcours complet : charger, affecter, PIN, corriger, mauvaise box, bloqué
   // retour puis terminer
   const X=readXlsx(await downloadTo(adm,'[data-mix]','retour.xlsx'));assert.deepEqual(X.Retour[0].slice(0,5),['N° Galia','Shopstock','Module','Action','État']);
   const R=Object.fromEntries(X.Retour.slice(1).map(r=>[r[0],r]));assert.equal(R['400123456'][4],'Corrigé');assert.equal(R['400123456'][6],'Omar');assert.match(R['400123456'][7],/^\d\d\/\d\d\/\d{4}$/);assert.equal(R['012463257'][4],'À faire');assert.equal(X.Info[0][1],'INV-20261218-0731');
-  await downloadTo(adm,'[data-mie]','retour2.xlsx');await adm.waitForFunction(()=>/effacées de Firebase/.test(document.getElementById('mi-m').textContent));
-  assert.deepEqual(await adm.evaluate(async id=>{const {F,db}=__on.fx();return [(await F.getDoc(F.doc(db,'mis',id))).exists(),(await F.getDoc(F.doc(db,'pub','mis'))).data().l]},D.id),[false,{}]);
+  await downloadTo(adm,'[data-mie]','retour2.xlsx');await adm.waitForFunction(()=>/peut encore lire le retour/.test(document.getElementById('mi-m').textContent));
+  /* v14.5 : gardée 14 jours pour l'Excel, personne dans la ligne */assert.deepEqual(await adm.evaluate(async id=>{const {F,db}=__on.fx();return [(await F.getDoc(F.doc(db,'mis',id))).data().open,Object.values((await F.getDoc(F.doc(db,'pub','mis'))).data().l).map(x=>[x.p,x.z>0])]},D.id),[false,[[{},true]]]);
   await vis(adm,'[data-mil]');assert.deepEqual(errors,[]);await reset(adm);
 });
 

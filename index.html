@@ -498,7 +498,7 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v14.4 · 31/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v14.5 · 31/12/2026</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
 <div id="live" class="hide"></div>
 <section id="mis" class="hide"></section><!-- v11.3 : missions, plein écran -->
 <div id="sh13" class="hide" role="dialog" aria-modal="true"></div><div id="to13" class="hide" role="status"></div><!-- v13.0 -->
@@ -4316,7 +4316,7 @@ window.__v111={sync:syncRun,acc:()=>AOPS,accLoad:accAdmLoad};
 /* v11.3 (Younes, 23/12/2026) : 🔧 Missions = corriger les HU NOK un par un (choix A en ligne + A une seule personne par lot).
    Excel V8 → missions.xlsx (N° Galia, module, action) → page admin 🔧 Missions → mis/{id} → l'opérateur est guidé box par box → fichier de retour → ☑ dans l'Excel V8.
    Jamais de PN, quantité ou valeur ici : seules 3 colonnes du fichier sont lues. mis/{id} = {no, t, open, L:[{g, e: module, a:[actions], s: PRxx, f: magasin de départ (v13.1), p: personne}], ks:[clés], r:{clé: {st: ok / ko / nf, w, x, by, t}}, k: dernière clé écrite}
-   pub/mis = {l:{id: {no, t, p:{personne: restantes}}}} (accueil des opérateurs, lu sans connexion). */
+   pub/mis = {l:{id: {no, t, p:{personne: restantes}, z}}} (z = terminée, v14.5) (accueil des opérateurs, lu sans connexion). */
 /* v13.1 (Younes, 24/12/2026 : « pas besoin de dire ouvrir… ») : 1 action = 1 phrase, sans étapes. [début, fin en grand] : ¤ = module, § = magasin d'arrivée, ¶ = magasin de départ (x.f) */
 const MIA={D:{fr:['Déclarer sur','MII'],ar:['صرّح بالبوكس ف','MII']},
   T:{fr:['Transférer la boxe','vers §'],ar:['حوّل البوكس','ل §'],fr2:['Transférer la boxe','de ¶ à §'],ar2:['حوّل البوكس','من ¶ ل §']},
@@ -4344,9 +4344,12 @@ const miLab=(x,ar)=>x.a.map(k=>miTx(k,x,ar).join(' ')).join(' + ');
 /* ---- admin ---- */
 let MIA4=null,MIP=null,MIQ=null,MID={},MIU={},MIM='',MIW0='';/* MIW0 = choix fait à la main (sinon les non corrigées d'abord) */
 const miDoc=(...p)=>FX.F.doc(FX.db,...p);
-async function miPubGet(){const d=await within(FX.F.getDoc(miDoc('pub','mis')),10000);return (d.exists()&&d.data().l)||{}}
+/* v14.5 (Younes, 31/12/2026, photo de l'Excel : « aucune mission dans l'app ») : « Terminer » garde la mission 14 jours, et sa ligne reste dans pub/mis avec z = heure de fin et personne dedans : l'Excel la trouve encore, les téléphones et l'admin ne la montrent plus */
+const MIKP=14*864e5;let MIQC={};
+const miRaw=l=>Object.fromEntries(Object.entries(l||{}).filter(([,x])=>!x.z||x.z>Date.now()-MIKP)),miOp=l=>{const o={};MIQC={};for(const [id,x] of Object.entries(l||{}))(x.z?MIQC:o)[id]=x;return o},miZl=(d,z)=>({no:d.no||'',t:d.t,p:{},z});
+async function miPubGet(){const d=await within(FX.F.getDoc(miDoc('pub','mis')),10000);return miRaw(d.exists()&&d.data().l)}
 const miCnt=d=>{const p={};for(const x of d.L)if(!(d.r||{})[keyG(x.g)])p[x.p]=(p[x.p]||0)+1;return p};
-async function miPub(id,d){const l=await miPubGet();if(d&&d.open!==false)l[id]={no:d.no,t:d.t,p:miCnt(d)};else delete l[id];await within(FX.F.setDoc(miDoc('pub','mis'),{l,t:Date.now()}),10000);MIQ=l}
+async function miPub(id,d){const l=await miPubGet();if(d&&d.open!==false)l[id]={no:d.no,t:d.t,p:miCnt(d)};else delete l[id];await within(FX.F.setDoc(miDoc('pub','mis'),{l,t:Date.now()}),10000);MIQ=miOp(l)}
 /* v14.2 (Younes, 30/12/2026) : la page restait vide pendant le chargement ; liste lue par 2 chemins à la fois (Firebase et lecture directe), message d'attente, « Réessayer » */
 let MIL='',MILT=0,MIZ={},MIER={},MILE=null,MIQT=0,MIAW=0;
 /* v14.3 (Younes, 31/12/2026 : « pas mal de problèmes de réseau » dans les missions) : chaque lecture par 2 chemins (Firebase en direct + lecture simple), dernière liste gardée sur l'appareil, nouvel essai tout seul, la vraie raison affichée, un envoi lent n'est plus annoncé comme raté */
@@ -4362,14 +4365,14 @@ const MIWT="Réseau lent : c'est gardé sur cet appareil et ça partira tout seu
 const miShs=d=>[...new Set(d.L.map(x=>modSh(x.e)||'?'))].sort(),miLeft=d=>d.L.filter(x=>!(d.r||{})[keyG(x.g)]).length,miDay=d=>{const m=/(\d{4})(\d\d)(\d\d)-\d{4}/.exec(d.no||'');return m?m[3]+'/'+m[2]:new Date(d.t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})};
 const miTit=d=>`${miShs(d).join(' + ')}, ${miDay(d)}`;
 async function miAdm(){if(!isAdm())return;if(!MIQ){const c=miQg();if(c){MIQ=c.l;MIQT=c.t;miSubs()}}MIL=MIQ&&!MIQT?'':'load';MILT=Date.now();MIER={};if(!AOPS)accAdmLoad().then(miDraw);miDraw();setTimeout(miDraw,4100);setTimeout(miDraw,12100);
-  try{MIQ=await miPubRead();MIL='';MIQT=0;MILE=null;miQs()}catch(e){MIL='err';MILE=e}
+  try{MIQ=miOp(await miPubRead());MIL='';MIQT=0;MILE=null;miQs()}catch(e){MIL='err';MILE=e}
   if(!MIP)$('mi-up').open=!MIL&&!Object.values(MIQ||{}).some(x=>Object.values(x.p||{}).some(n=>n>0));miSubs();miDraw();miOld()}
 /* nouvel essai tout seul (8 s, ou dès que le réseau revient) tant qu'il manque quelque chose */
 async function miAuto(f){if(MIAW||!isAdm()||document.hidden||!$('a-mis').getClientRects().length)return;const ms=()=>Object.keys(MIQ||{}).filter(id=>MID[id]===undefined);if(!f&&MIL!=='err'&&!(ms().length&&(Date.now()-MILT>3500)))return;MIAW=1;
-  try{if(f||MIL==='err'){MIQ=await miPubRead();MIL='';MIQT=0;MILE=null;miQs()}miSubs();await Promise.all(ms().map(id=>miGet(id).then(d=>{if(MID[id]===undefined){MID[id]=d;delete MIER[id];if(!d)miGhost()}})))}catch(e){if(MIL==='err'||ms().length)MILE=e;for(const id of ms())MIER[id]=1}MIAW=0;miDraw()}
+  try{if(f||MIL==='err'){MIQ=miOp(await miPubRead());MIL='';MIQT=0;MILE=null;miQs()}miSubs();await Promise.all(ms().map(id=>miGet(id).then(d=>{if(MID[id]===undefined){MID[id]=d;delete MIER[id];if(!d)miGhost()}})))}catch(e){if(MIL==='err'||ms().length)MILE=e;for(const id of ms())MIER[id]=1}MIAW=0;miDraw()}
 setInterval(()=>miAuto(),window.__miMs||4000);addEventListener('online',()=>miAuto(1));
-/* missions remplacées : gardées 14 jours pour leur Excel de retour */
-async function miOld(){try{const {F,db}=FX,q=await within(F.getDocs(F.query(F.collection(db,'mis'),F.where('open','==',false))),15000);MIZ={};q.forEach(s=>{const d=s.data();if((d.fin||d.t)<Date.now()-14*864e5)F.deleteDoc(s.ref).catch(()=>{});else MIZ[s.id]=d});miDraw()}catch(e){}}
+/* missions remplacées ou terminées : gardées 14 jours pour leur Excel de retour */
+async function miOld(){try{const {F,db}=FX,q=await within(F.getDocs(F.query(F.collection(db,'mis'),F.where('open','==',false))),15000);MIZ={};q.forEach(s=>{const d=s.data();if((d.fin||d.t)<Date.now()-MIKP)F.deleteDoc(s.ref).catch(()=>{});else MIZ[s.id]=d});miDraw()}catch(e){}}
 /* nouvelle mission = l'ancienne du même shopstock se termine (choix A) ; une mission sur plusieurs shopstocks garde les autres */
 function miPlan(d,S){if(!d||d.open===false||!d.L.some(x=>S.has(modSh(x.e))))return null;const r=d.r||{},keep=d.L.filter(x=>r[keyG(x.g)]||!S.has(modSh(x.e))),n=d.L.length-keep.length,end=!keep.some(x=>!r[keyG(x.g)]);return end||n?{end,n,keep}:null}
 function miNewS(){const S=new Set(MIP?MIP.L.map(x=>modSh(x.e)):[]);if(MIA4&&!MIA4.no)for(const x of MIA4.x||[])if(!MIP||!MIP.no||x.no===MIP.no)S.add(x.sh);S.delete('');return S}
@@ -4378,7 +4381,7 @@ let MIGT=0;function miGhost(){clearTimeout(MIGT);MIGT=setTimeout(async()=>{const
   try{const {F,db}=FX,out=await within(F.runTransaction(db,async t=>{const P=await t.get(miDoc('pub','mis')),l={...((P.exists()&&P.data().l)||{})},o=[];for(const id of G)if(l[id]&&!(await t.get(miDoc('mis',id))).exists())o.push(id);if(o.length){for(const id of o)delete l[id];t.set(miDoc('pub','mis'),{l,t:Date.now()})}return o}),15000);
     const nb=out.filter(id=>MIQ[id]&&Object.keys(MIQ[id].p||{}).length).length;for(const id of out){delete MIQ[id];delete MID[id];if(MIU[id])MIU[id]();delete MIU[id]}miQs();
     if(out.length)miSay(nb?`${nb} mission${nb>1?'s':''} déjà terminée${nb>1?'s':''} ${nb>1?'restaient affichées':'restait affichée'} : liste corrigée.`:'',1);miDraw()}catch(e){}},1200)}
-function miSubs(){for(const id of Object.keys(MIQ||{}))if(!MIU[id])MIU[id]=FX.F.onSnapshot(miDoc('mis',id),s=>{if(!s.exists()&&s.metadata.fromCache)return;/* v14.3 : pas encore reçue, pas « aucune mission » */const d=s.exists()?s.data():null;delete MIER[id];if(d&&d.open===false&&MIQ[id]){/* remplacée depuis un autre appareil */delete MIQ[id];MIZ[id]=d;if(MIU[id]){MIU[id]();delete MIU[id]}delete MID[id];miDraw();return}MID[id]=d;if(!d)miGhost();miDraw();
+function miSubs(){for(const id of Object.keys(MIQ||{}))if(!MIU[id])MIU[id]=FX.F.onSnapshot(miDoc('mis',id),s=>{if(!s.exists()&&s.metadata.fromCache)return;/* v14.3 : pas encore reçue, pas « aucune mission » */const d=s.exists()?s.data():null;delete MIER[id];if(d&&d.open===false&&MIQ[id]){/* remplacée ou terminée depuis un autre appareil */delete MIQ[id];MIQC[id]=miZl(d,d.fin||d.t);MIZ[id]=d;if(MIU[id]){MIU[id]();delete MIU[id]}delete MID[id];miDraw();return}MID[id]=d;if(!d)miGhost();miDraw();
     if(d&&!s.metadata.hasPendingWrites&&MIQ[id]){const a=Object.keys(miCnt(d)).sort().join('|'),b=Object.keys(MIQ[id].p||{}).sort().join('|');if(a!==b)miPub(id,d).catch(()=>{})}},e=>{MIU[id]=null;MIER[id]=1;MILE=e;miDraw()})}
 function miStop(){for(const k in MIU){if(MIU[k])MIU[k]();delete MIU[k]}}
 const miWho=(id,v)=>AOPS&&AOPS.L.length?`<select id="${id}"><option value="">— Choisir la personne —</option>${[...AOPS.L].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option${x.n===v?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`:`<input id="${id}" maxlength="40" placeholder="Nom de la personne" value="${esc(v||'')}">`;
@@ -4405,7 +4408,7 @@ function miDraw(){const e=$('mi-new'),o=$('mi-lots');if(!e||!o)return;const kw=$
   const er=MIL==='err'||all.some(id=>MID[id]===undefined&&(MIER[id]||late)),zs=Object.entries(MIZ).sort((a,b)=>(b[1].fin||0)-(a[1].fin||0)),fo=$('mi-fin')?$('mi-fin').open:null,nf=fi.length+zs.length;
   o.innerHTML=(MIL==='load'&&MIQT?`<p class="hint">Missions de ${hhm(MIQT)}, mise à jour en cours…</p>`:MIL==='load'?`<p style="font-weight:700;font-size:18px;margin:10px 0">Chargement des missions…${Date.now()-MILT>4000?'<br><small style="font-weight:500">Le réseau est lent.</small>':''}</p>`:'')+(er?`<div class="mi-er" role="alert">${esc(miNet(MILE))}${miNet(MILE)==='Réseau indisponible'?` : ${MIQT?'voici les missions de '+hhm(MIQT):'missions pas toutes chargées'}. Nouvel essai tout seul.`:''}</div><button class="pri" id="mi-re" style="width:100%">Réessayer</button>`:'')+
     pd.map(card).join('')+(!pd.length&&!MIL&&!er&&!MIP?`<p class="hint">${all.length?'Toutes les missions sont finies.':'Aucune mission en cours.'}</p>`:'')+
-    (nf?`<details id="mi-fin"${fo===true||fo===null&&!pd.length?' open':''}><summary>Finies : ${nf} mission${nf>1?'s':''}</summary>${fi.map(card).join('')}${zs.map(([id,d])=>{const n=miLeft(d);return `<div class="mi-lot"><div class="mi-f"><b>${esc(miTit(d))}</b><small>remplacée</small></div><small>${esc(d.no||'')}${n?` · ${n} pas finie${n>1?'s':''}`:''}</small><div class="plr"><button data-mix="${esc(id)}">⬇ Excel de retour</button></div></div>`}).join('')}</details>`:'');
+    (nf?`<details id="mi-fin"${fo===true||fo===null&&!pd.length?' open':''}><summary>Finies : ${nf} mission${nf>1?'s':''}</summary>${fi.map(card).join('')}${zs.map(([id,d])=>{const n=miLeft(d);return `<div class="mi-lot"><div class="mi-f"><b>${esc(miTit(d))}</b><small>${d.par?'remplacée':'terminée'}</small></div><small>${esc(d.no||'')}${n?` · ${n} pas finie${n>1?'s':''}`:''}</small><div class="plr"><button data-mix="${esc(id)}">⬇ Excel de retour</button></div></div>`}).join('')}</details>`:'');
   const la=miLast();if(la&&!all.length)o.innerHTML+=`<button data-mil="1" style="width:100%">⬇ Dernier retour (${esc(la.no||'missions')})</button>`;
   $('mi-m').textContent=MIM}
 /* avant l'envoi : ce que la nouvelle mission remplace */
@@ -4415,17 +4418,17 @@ const miLast=()=>{try{return JSON.parse(localStorage.getItem('inv_mis_last')||'n
 const miSay=(t,ok)=>{MIM=t;const m=$('mi-m');if(m){m.style.color=ok===2?'var(--wa)':ok?'var(--ok)':'var(--ko)';m.textContent=t}};
 async function miSend(){const p=($('mi-who').value||'').trim().replace(/\s+/g,' ');if(!MIP)return;if(!p)return miSay('Choisissez la personne.');
   const b=$('mi-send');b.disabled=true;const no=MIP.no||'',id=`MIS-${(no.match(/\d{8}-\d{4}/)||[''])[0]||Date.now()}-${key12()}`,d={no,t:Date.now(),open:true,L:MIP.L.map(x=>({...x,p})),ks:MIP.L.map(x=>keyG(x.g)),r:{},k:''};
-  try{const {F,db}=FX,S=miNewS(),l=await within(FX.F.getDoc(miDoc('pub','mis')),15000).then(d=>(d.exists()&&d.data().l)||{}),bt=F.writeBatch(db),fin=[],Z={};let ox=0;
+  try{const {F,db}=FX,S=miNewS(),l=await within(FX.F.getDoc(miDoc('pub','mis')),15000).then(d=>miRaw(d.exists()&&d.data().l)),bt=F.writeBatch(db),fin=[],Z={};let ox=0;
     /* tout en une seule écriture : nouvelle mission, anciennes terminées, accueil des téléphones */
-    const O=await Promise.all(Object.keys(l).map(async o=>[o,await within(F.getDoc(miDoc('mis',o)),15000)]));
-    for(const [o,s] of O){if(!s.exists()||s.data().open===false){delete l[o];continue}const e=s.data(),p=miPlan(e,S);if(!p)continue;if(p.end){const u={open:false,fin:Date.now(),par:no};bt.update(miDoc('mis',o),u);Z[o]={...e,...u};delete l[o];ox+=miLeft(e);fin.push(miTit(e))}else{const e2={...e,L:p.keep,ks:p.keep.map(x=>keyG(x.g))};bt.update(miDoc('mis',o),{L:e2.L,ks:e2.ks});l[o]={no:e.no,t:e.t,p:miCnt(e2)};ox+=p.n}}
+    const O=await Promise.all(Object.keys(l).filter(o=>!l[o].z).map(async o=>[o,await within(F.getDoc(miDoc('mis',o)),15000)]));
+    for(const [o,s] of O){if(!s.exists()){delete l[o];continue}if(s.data().open===false){const e=s.data();l[o]=miZl(e,e.fin||e.t);continue}const e=s.data(),p=miPlan(e,S);if(!p)continue;if(p.end){const u={open:false,fin:Date.now(),par:no};bt.update(miDoc('mis',o),u);Z[o]={...e,...u};l[o]=miZl(e,u.fin);ox+=miLeft(e);fin.push(miTit(e))}else{const e2={...e,L:p.keep,ks:p.keep.map(x=>keyG(x.g))};bt.update(miDoc('mis',o),{L:e2.L,ks:e2.ks});l[o]={no:e.no,t:e.t,p:miCnt(e2)};ox+=p.n}}
     l[id]={no:d.no,t:d.t,p:miCnt(d)};bt.set(miDoc('mis',id),d);bt.set(miDoc('pub','mis'),{l,t:Date.now()});const ar=await miWr(bt.commit(),`✓ Le réseau est revenu : missions envoyées à ${p}.`);
-    MIQ=l;MIQT=0;miQs();Object.assign(MIZ,Z);for(const o in Z){if(MIU[o])MIU[o]();delete MIU[o];delete MID[o]}MIA4=null;$('mi-up').open=false;scrollTo(0,0);
+    MIQ=miOp(l);MIQT=0;miQs();Object.assign(MIZ,Z);for(const o in Z){if(MIU[o])MIU[o]();delete MIU[o];delete MID[o]}MIA4=null;$('mi-up').open=false;scrollTo(0,0);
     const n=MIP.L.length,xf=fin.length?` Terminée : ${fin.join(' · ')}.`:ox?` ${ox} ancienne${ox>1?'s':''} box${ox>1?'es':'e'} retirée${ox>1?'s':''}.`:'';MIP=null;$('mi-file').value='';miSubs();if(!ar)miSay(MIWT,2);else miSay(`✓ ${n} mission${n>1?'s':''} envoyée${n>1?'s':''} à ${p}. Elles sont sur l'accueil de son téléphone.${xf}`,1);miDraw()}
   catch(e){b.disabled=false;miSay(e&&e.code==='permission-denied'?'Règles Firebase pas à jour : recollez les règles (v14.0).':miNet(e)+(miNet(e)==='Réseau indisponible'?' : rien n\'est parti, réessayez.':''))}}
 async function miMove(id){const d=MID[id],to=($('mi-to').value||'').trim().replace(/\s+/g,' '),w=$('mi-w').value;if(!d)return;if(!to)return miSay('Choisissez la personne.');const r=d.r||{},up={};let n=0;
   up.L=d.L.map(x=>{const z=r[keyG(x.g)],hit=w==='l'?!z:z&&z.st!=='ok';if(!hit)return x;n++;if(z)up['r.'+keyG(x.g)]=FX.F.deleteField();return {...x,p:to}});if(!n)return;
-  try{const r2={...r};for(const x of d.L)if(up['r.'+keyG(x.g)])delete r2[keyG(x.g)];const l=await miPubGet().catch(()=>({...(MIQ||{})})),bt=FX.F.writeBatch(FX.db);l[id]={no:d.no,t:d.t,p:miCnt({L:up.L,r:r2})};bt.update(miDoc('mis',id),up);bt.set(miDoc('pub','mis'),{l,t:Date.now()});const ar=await miWr(bt.commit(),`✓ Le réseau est revenu : donné à ${to}.`);MIQ=l;miQs();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();MIW0='';if(!ar)miSay(MIWT,2);else miSay(`✓ ${n} mission${n>1?'s':''} donnée${n>1?'s':''} à ${to}.`,1);miDraw()}catch(e){miSay('Pas enregistré : '+miNet(e))}}
+  try{const r2={...r};for(const x of d.L)if(up['r.'+keyG(x.g)])delete r2[keyG(x.g)];const l=await miPubGet().catch(()=>({...MIQC,...(MIQ||{})})),bt=FX.F.writeBatch(FX.db);l[id]={no:d.no,t:d.t,p:miCnt({L:up.L,r:r2})};bt.update(miDoc('mis',id),up);bt.set(miDoc('pub','mis'),{l,t:Date.now()});const ar=await miWr(bt.commit(),`✓ Le réseau est revenu : donné à ${to}.`);MIQ=miOp(l);miQs();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();MIW0='';if(!ar)miSay(MIWT,2);else miSay(`✓ ${n} mission${n>1?'s':''} donnée${n>1?'s':''} à ${to}.`,1);miDraw()}catch(e){miSay('Pas enregistré : '+miNet(e))}}
 /* fichier de retour : lu par le bouton de l'Excel V8 (feuille Retour) → ☑ dans Saisie HU */
 function miXls(d){const r=d.r||{},rows=[['N° Galia','Shopstock','Module','Action','État','Raison','Par','Date','Heure']];
   for(const x of d.L){const z=r[keyG(x.g)],t=z&&new Date(z.t);rows.push([x.g,modSh(x.e),x.e,miLab(x),z?MISTX[z.st]:'À faire',z&&z.st==='ko'?miWhy(z,x):'',z?z.by||'':x.p,t?t.toLocaleDateString('fr-FR'):'',t?t.toLocaleTimeString('fr-FR'):''])}
@@ -4433,9 +4436,9 @@ function miXls(d){const r=d.r||{},rows=[['N° Galia','Shopstock','Module','Actio
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['N° inventaire',d.no||''],['Créé le',new Date().toLocaleString('fr-FR')]]),'Info');return wb}
 const miName=d=>`retour_missions_${(d.no||'inventaire').replace(/[^\w-]/g,'')}.xlsx`;
 async function miEnd(id){const d=MID[id];if(!d)return;const left=d.L.length-Object.keys(d.r||{}).length;
-  if(!confirm(`Terminer ces missions ?\n${left?`⚠️ ${left} mission(s) pas encore traitée(s).\n`:''}Le fichier de retour est enregistré, puis la liste est effacée de Firebase et des téléphones.`))return;
+  if(!confirm(`Terminer ces missions ?\n${left?`⚠️ ${left} mission(s) pas encore traitée(s).\n`:''}Elles disparaissent des téléphones. L'Excel peut encore lire leur retour pendant 14 jours.`))return;
   try{localStorage.setItem('inv_mis_last',JSON.stringify(d))}catch(e){}dlBlob(wbBlob(miXls(d)),miName(d));
-  try{const l=await miPubGet().catch(()=>({...(MIQ||{})})),bt=FX.F.writeBatch(FX.db);delete l[id];bt.delete(miDoc('mis',id));bt.set(miDoc('pub','mis'),{l,t:Date.now()});const ar=await miWr(bt.commit(),'✓ Le réseau est revenu : missions effacées de Firebase.');MIQ=l;miQs();if(MIU[id]){MIU[id]();delete MIU[id]}delete MID[id];if(!ar)miSay(MIWT,2);else miSay('✓ Terminé : fichier de retour enregistré, missions effacées de Firebase.',1);miDraw()}catch(e){miSay('Pas enregistré : '+miNet(e))}}
+  try{const l=await miPubGet().catch(()=>({...MIQC,...(MIQ||{})})),bt=FX.F.writeBatch(FX.db),u={open:false,fin:Date.now(),par:''};l[id]=miZl(d,u.fin);bt.update(miDoc('mis',id),u);bt.set(miDoc('pub','mis'),{l,t:Date.now()});const ar=await miWr(bt.commit(),'✓ Le réseau est revenu : missions terminées.');MIQ=miOp(l);miQs();if(MIU[id]){MIU[id]();delete MIU[id]}delete MID[id];MIZ[id]={...d,...u};if(!ar)miSay(MIWT,2);else miSay("✓ Terminé : l'Excel peut encore lire le retour pendant 14 jours.",1);miDraw()}catch(e){miSay('Pas enregistré : '+miNet(e))}}
 $('mi-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{if(isAdm()){miSay('Lecture…');await syncRun()}/* v14.0 : plusieurs personnes importent, on part de la fiabilité à jour */let p;try{p=window.XLSX?miParse(new Uint8Array(r.result)):{err:'Lecture Excel indisponible (connexion ?).'}}catch(x){p={err:'Fichier illisible.'}}
     const q=p.wb?auImport(p.wb):{a:0,f:0,L:[]};delete p.wb;MIA4=q.a?q:!p.err||p.vide?{no:1,L:[]}:null;
     if(p.err){MIP=null;if(MIA4&&!MIA4.no&&p.vide)miSay('✓ Aucun HU à corriger : rien à envoyer.',1);else miSay(p.err)}else{MIP=p;miSay('')}$('mi-up').open=true;miDraw();if(q.a||q.f)syncRun()};r.readAsArrayBuffer(f)};
