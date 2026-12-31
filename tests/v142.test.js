@@ -45,6 +45,6 @@ test('remplacement par shopstock, page rangée, missions seulement pour la perso
 test('réseau lent ou coupé : message, « Réessayer », jamais une page vide ; Consolidation absente', {timeout:120000}, async t => {
   await wipe();const a=await admin(t);await send(a,mk(AM,[['400100001','AE2-E02']]),'Rachid');const u=a.url().split('?')[0].split('#')[0]+'?admin';
   await a.goto(u);await K(a,'prep');assert.equal(await a.evaluate(()=>!!document.getElementById('a-consc')||/Consolidation/.test(document.documentElement.innerHTML)),false);
-  await a.route(/8080/,r=>new Promise(()=>{}));await a.evaluate(()=>__u13.go('pg','mis'));await lots(a,/Chargement des missions/);await lots(a,/Le réseau est lent/);await shot(a,'lent');await lots(a,/Réseau indisponible/);assert.ok(await a.isVisible('#mi-re'));await shot(a,'coupe');
+  await a.evaluate(()=>localStorage.removeItem('inv_misq'));/* v14.3 : sans la dernière liste gardée sur l'appareil */await a.route(/8080/,r=>new Promise(()=>{}));await a.evaluate(()=>__u13.go('pg','mis'));await lots(a,/Chargement des missions/);await lots(a,/Le réseau est lent/);await shot(a,'lent');await lots(a,/Réseau indisponible/);assert.ok(await a.isVisible('#mi-re'));await shot(a,'coupe');
   await a.unroute(/8080/);await a.click('#mi-re');await lots(a,/AMS, 28\/12\s+1 restante/);await a.waitForFunction(()=>!document.getElementById('mi-re'),null,{timeout:20000});
 });
