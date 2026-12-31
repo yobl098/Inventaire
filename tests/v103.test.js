@@ -23,14 +23,13 @@ test('💎 Élite < 4 s : niveaux, classement, arabe', async (t) => {
   assert.match(H,/'💎 Élite','💎 النخبة'/);assert.match(H,/💎 Élite · bravo !\$\/,'💎 النخبة · برافو !'/);
 });
 
-test('pages Simulateur et Consolidation pendant un inventaire + design homogène', async (t) => {
+test('page Simulateur (v14.2 : Consolidation retirée) pendant un inventaire + design homogène', async (t) => {
   const adm=await adminLogin(t,{v10:true,v102:true,v103:true});adm.on('dialog',d=>d.accept());
   await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);
   await adm.waitForSelector('#ck:not(.hide)',{timeout:20000});
   assert.ok(await adm.evaluate(()=>document.body.classList.contains('ck2')),'design homogène actif');
   await menu(adm,'simu');assert.ok(await shown(adm,'a-simu'),'simulateur visible pendant l\'inventaire');
-  await menu(adm,'cons');assert.ok(await shown(adm,'a-consc'),'consolidation visible pendant l\'inventaire');
-  const st=await adm.evaluate(()=>{const b=document.querySelector('#a-consc h2');return getComputedStyle(b).textTransform});assert.equal(st,'uppercase');
+  assert.equal(await adm.locator('#a-consc,[data-ckp="cons"]').count(),0);await menu(adm,'fb');const st=await adm.evaluate(()=>getComputedStyle(document.querySelector('#a-fbq h2,#a-fbq summary')).textTransform);assert.equal(st,'uppercase');
   if(process.env.SHOT)await adm.screenshot({path:process.env.SHOT+'/v103_cons.png'});
 });
 

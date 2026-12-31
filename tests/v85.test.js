@@ -10,10 +10,10 @@ test('admin replié à l\'ouverture + carte compacte', async () => {
   try{await page.addInitScript(()=>{window.__oldUI=0});await page.reload();page.on('dialog',d=>d.accept());
     await page.click('#b-admin');await page.waitForSelector('#a-shops');
     const st=await page.evaluate(()=>({plan:document.getElementById('a-planw').open,simu:document.getElementById('a-simu').open,
-      shut:['a-qc','a-lbl','a-hist','a-consc'].map(i=>document.getElementById(i).classList.contains('shut')),
+      shut:['a-qc','a-lbl','a-hist'].map(i=>document.getElementById(i).classList.contains('shut')),
       cols:getComputedStyle(document.getElementById('a-shops')).gridTemplateColumns.split(' ').length,
       stp:[...document.querySelectorAll('#a-prepc .stp')].every(e=>!e.offsetParent)}));
-    assert.deepEqual(st,{plan:false,simu:false,shut:[true,true,true,true],cols:5,stp:true});
+    assert.deepEqual(st,{plan:false,simu:false,shut:[true,true,true],cols:5,stp:true});
     await page.click('#a-shops >> text=ZUND');
     assert.ok(await page.isHidden('#a-mplan'),'layout replié même après le choix');assert.ok(await page.isHidden('#a-empty'));
     // Layout et Ajouter sur la même ligne

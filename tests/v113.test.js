@@ -34,8 +34,9 @@ test('parcours complet : charger, affecter, PIN, corriger, mauvaise box, bloqué
   // opérateur
   const {page:o,errors}=await op(t);await o.evaluate(()=>window.__acc.load());await vis(o,'#mis.hide',).catch(()=>{});
   await o.evaluate(()=>{const e=document.querySelector('#mi-h0');if(!e||!e.innerHTML)throw 0}).catch(async()=>{await o.evaluate(()=>{const d=document.createElement('div');d.id='mi-h0';document.getElementById('v-start').prepend(d);return window.__mis.load()})});
-  await vis(o,'[data-mis]');assert.match(await o.textContent('[data-mis]'),/5 anomalies à corriger · Omar/);await shot(o,'home');await o.click('[data-mis]');
-  await o.click('#mis [data-n="Omar"]');await o.fill('#mi-pin','9999');await txt(o,/PIN incorrect/);await o.fill('#mi-pin','1234');
+  await o.waitForTimeout(500);assert.equal(await o.locator('[data-mis]').count(),0,'v14.2 : personne choisi = rien, pas de liste de noms');await o.evaluate(()=>{__on.S().op='Omar';return window.__mis.load()});
+  await vis(o,'[data-mis]');assert.match(await o.textContent('[data-mis]'),/Mes missions.*5 anomalies à corriger/s);await shot(o,'home');await o.click('[data-mis]');
+  await o.fill('#mi-pin','9999');await txt(o,/PIN incorrect/);await o.fill('#mi-pin','1234');
   await txt(o,/Mission 1 \/ 5/);await txt(o,/AL2-L04/);await txt(o,/400 123 456/);await shot(o,'go');
   await o.fill('#mi-in','400999999');await txt(o,/pas la bonne box/);await o.fill('#mi-in','400123456');await txt(o,/Bonne box/);await txt(o,/Booker sur RCSoft/);await shot(o,'fix');await o.click('[data-a="done"]');
   // 2 défauts : déclarer puis transférer ; blocage au 2e
