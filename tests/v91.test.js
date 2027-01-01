@@ -9,11 +9,11 @@ async function op0(t,lang){const {page}=await app(t,{lang:lang||'fr'});await pag
 test('Home à l\'ouverture : 🏠, tuiles, formulaire caché, 📝 l\'ouvre, 🗺 Plan rejoint l\'inventaire', async (t) => {
   await wipe();let p=await op0(t);
   assert.equal(await p.isVisible('#b-home'),true,'🏠 visible avant de rejoindre');assert.equal(await p.isVisible('#nvc'),false,'ancien formulaire caché');assert.equal(await p.isVisible('#b-rank'),false);
-  assert.match(await p.textContent('#hm0'),/Plan des modules[\s\S]*Contrôle qualité[\s\S]*Mon résultat[\s\S]*Classement[\s\S]*Inventaire sans admin/);
+  assert.match(await p.textContent('#hm0'),/Plan des modules[\s\S]*Contrôle qualité[\s\S]*Mon résultat[\s\S]*Classement[\s\S]*Entraînement/);assert.doesNotMatch(await p.textContent('#hm0'),/Inventaire sans admin/,'v14.7 : tuile retirée');
   await p.waitForFunction(()=>/Pas d'inventaire lancé/.test(document.getElementById('lv').textContent));await shot(p,'1_home_vide');
   await p.click('#h0-plan');assert.match(await p.textContent('#h0-out'),/Pas d'inventaire lancé/);
   await p.click('#h0-rk');await p.waitForSelector('#hm0 #rkw:not(.hide)');
-  await p.click('#h0-fm');assert.equal(await p.isVisible('#nvc'),true,'📝 ouvre le formulaire');await p.click('#b-home');assert.equal(await p.isVisible('#nvc'),false,'🏠 le referme');
+  await p.click('#h0-tr');assert.equal(await p.isVisible('#nvc'),true,'🎓 ouvre le formulaire (v14.7 : 📝 Inventaire sans admin retiré)');await p.click('#b-home');assert.equal(await p.isVisible('#nvc'),false,'🏠 le referme');
   await p.click('#h0-res');assert.match(await p.textContent('#h0-out'),/Pas encore de résultat/);
   // un inventaire Libre est lancé → 🗺 Plan = rejoindre
   const adm=await adminLogin(t);adm.on('dialog',d=>d.accept());await adm.click('#a-mode [data-v="libre"]');await adm.click('#a-shops >> text=ZUND');await adm.click('#a-add');await publish(adm);

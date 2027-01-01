@@ -498,7 +498,7 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
 </head>
 <body>
 <section id="v-tv" class="hide" aria-live="polite"></section>
-<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v14.6 · 01/01/2027</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button><nav class="hide"><a href="#scan" id="n-scan">Scanner</a><a href="#rapport" id="n-rap">Rapport d'écarts</a></nav></header>
+<header><button id="b-home" class="lng hm hide" aria-label="Accueil">🏠</button><h1>Upstream Cycle Count <span class="ver" id="ver">v14.7 · 01/01/2027</span></h1><button id="fbpill" class="fbp hide" aria-label="Consommation Firebase du jour"></button><button id="rfr" class="lng rfr" aria-label="Actualiser l'app">🔄</button><button id="lang" class="lng" aria-label="Langue">FR</button></header>
 <div id="live" class="hide"></div>
 <section id="mis" class="hide"></section><!-- v11.3 : missions, plein écran -->
 <div id="sh13" class="hide" role="dialog" aria-modal="true"></div><div id="to13" class="hide" role="status"></div><!-- v13.0 -->
@@ -577,7 +577,7 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
     <p class="hint" id="mi-m" role="status" style="font-weight:700"></p><div id="mi-lots"></div>
     <details id="mi-up"><summary>Envoyer un nouveau fichier missions</summary><p class="hint" style="margin:0 0 6px">Fichier créé par l'Excel Statut Galia. Choisissez la personne : son téléphone la guide box par box. L'ancienne mission du même shopstock se termine toute seule. La page Fiabilité se remplit en même temps.</p>
       <label for="mi-file">Fichier missions (.xlsx)</label><input type="file" id="mi-file" accept=".xlsx"><div id="mi-new"></div></details></div>
-  <div class="card" id="a-acc"><h2 style="font-size:20px;margin:0 0 4px">👷 Comptes opérateurs</h2><p class="hint" style="margin:0 0 6px">Chaque inventoriste choisit son nom dans la liste et tape son PIN à 4 ou 5 chiffres (à l'entrée et après une pause de plus d'1 min). Liste vide = nom libre, comme avant. Le PIN n'est jamais enregistré, seulement son empreinte.</p>
+  <div class="card" id="a-acc"><h2 style="font-size:20px;margin:0 0 4px">👷 Comptes opérateurs</h2><p class="hint" style="margin:0 0 6px">Chaque inventoriste choisit son nom dans la liste et tape son PIN à 4 ou 5 chiffres (à l'entrée et après une pause de plus d'1 min). Le PIN n'est jamais enregistré, seulement son empreinte.</p>
     <div id="acc-l"></div><div class="acadd"><input id="acc-n" placeholder="Nom" maxlength="40"><input id="acc-p" inputmode="numeric" maxlength="5" placeholder="PIN (4 ou 5)"><button class="pri" id="acc-ok">➕ Ajouter</button></div><div id="acc-m" class="hint"></div></div>
   <details class="card" id="a-fiab"><summary><h2 style="font-size:20px;margin:0;display:inline">📈 Fiabilité par shopstock</h2></summary>
     <p class="hint" style="margin:6px 0 8px">KPI global = MII × RCSoft × SAP. Objectif : 99 % par système, 97 % global. Rempli tout seul par l'Excel du bureau. Visible seulement par l'admin, aucune référence PN.</p>
@@ -683,7 +683,6 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
   <div class="modal hide" id="m-quit"><b>Quitter l'inventaire ?</b><p class="hint" id="i-quit"></p><div class="row"><button id="b-quit-xls">📤 Envoyer le rapport d'abord</button><button class="dan" id="b-quit-ok">Oui, quitter</button><button id="b-quit-no">Continuer l'inventaire</button></div></div>
   <details class="card" id="setd"><summary>⚙️ Réglages et outils</summary><p class="hint hide" id="swok" style="font-weight:700;color:var(--ok);margin:6px 0">📴 Disponible hors ligne ✓</p>
     <div class="row">
-      <select id="wl" class="hide" aria-hidden="true"><option value="0">Sans emplacement</option><option value="1">Avec emplacement</option></select>
     </div>
     <label class="chk"><input type="checkbox" id="autoocr" checked> Lecture auto du numéro si le QR Galia ne passe pas</label>
     <label for="scan">Saisie manuelle (envoi automatique dès que le n° est complet)</label>
@@ -692,45 +691,9 @@ body.tvm.t13 #v-tv{--u:min(calc(100vw/1280),calc(100vh/720));display:flex!import
     <p class="hint" id="diag" style="white-space:pre-line;font-family:ui-monospace,monospace;font-size:12px">Diagnostic caméra : démarrez le scan.</p>
     <label class="hint" style="margin:10px 0">Scanner une photo (plusieurs QR possibles) :<input type="file" id="f-photo" accept="image/*" capture="environment"></label>
     <p class="hint" id="st-e">Emplacements : <b id="c-e">0</b></p>
-    <div class="row"><button id="b-exp">Exporter le CSV</button><button id="b-cpy">Copier le CSV</button><button class="dan" id="b-clr">Tout effacer</button></div>
-    <div class="modal hide" id="m-clr"><b>Effacer tous les scans de cet appareil ?</b><p class="hint">Exportez d'abord le fichier Excel si ce n'est pas fait.</p><div class="row"><button class="dan" id="b-clr-ok">Oui, effacer</button><button id="b-clr-no">Annuler</button></div></div>
   </details>
-  <textarea id="out" class="hide" readonly aria-label="Export"></textarea>
 </section>
 
-<section id="v-rap" class="hide">
-  <div class="card">
-    <h2 style="font-size:24px;margin-bottom:10px">1. Les scans terrain</h2>
-    <div class="row"><button class="pri" id="b-local">Utiliser les scans de cet appareil</button><div><label for="f-scan">Ou importer un ou plusieurs CSV (un par Zebra)</label><input type="file" id="f-scan" accept=".csv,.txt" multiple></div></div>
-    <p class="hint" id="i-scan">Aucun scan chargé.</p>
-  </div>
-  <div class="card">
-    <h2 style="font-size:24px;margin-bottom:10px">2. L'export SAP</h2>
-    <label for="f-sap">Fichier .xlsx, .csv ou .txt (une ligne par bac / UM)</label><input type="file" id="f-sap" accept=".csv,.txt,.xlsx,.xls">
-    <div class="row hide" id="map" style="margin-top:10px">
-      <div><label for="m-g">Colonne N° Galia / UM</label><select id="m-g"></select></div>
-      <div><label for="m-r">Colonne Référence</label><select id="m-r"></select></div>
-      <div><label for="m-e">Colonne Emplacement</label><select id="m-e"></select></div>
-    </div>
-    <p class="hint" id="i-sap">Aucun export chargé.</p>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="useloc" style="width:22px;height:22px"> Comparer aussi les emplacements</label>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="partiel" style="width:22px;height:22px"> Inventaire partiel : ne comparer que les emplacements scannés</label>
-  </div>
-  <div class="row"><button class="pri" id="b-cmp">Comparer</button><button id="b-demo">Charger un exemple</button></div>
-  <div id="res" class="hide" style="margin-top:16px">
-    <div class="stats">
-      <div class="stat s-y"><b id="r-f">0 %</b><span>Fiabilité</span></div>
-      <div class="stat s-ok"><b id="r-ok">0</b><span>OK</span></div>
-      <div class="stat s-wa"><b id="r-me">0</b><span>Mauvais emplacement</span></div>
-      <div class="stat s-ko"><b id="r-ma">0</b><span>Manquant</span></div>
-      <div class="stat s-vi"><b id="r-ab">0</b><span>Absent de SAP</span></div>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="row"><button class="pri" id="b-rexp">Exporter le rapport</button><button id="b-rcpy">Copier le rapport</button></div>
-    <div class="card" style="margin-top:12px"><div class="scroll"><table class="stack"><thead><tr><th>Statut</th><th>N° Galia</th><th>Référence</th><th>Empl. scanné</th><th>Empl. SAP</th></tr></thead><tbody id="rt"></tbody></table></div></div>
-  </div>
-  <textarea id="rout" class="hide" readonly aria-label="Rapport CSV"></textarea>
-</section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1154,12 +1117,10 @@ $('b-quit').onclick=()=>{$('i-quit').innerHTML=esc(`Les ${S.scans.length} Galia 
 $('b-quit-no').onclick=()=>$('m-quit').classList.add('hide');
 $('b-quit-xls').onclick=()=>exportXls();
 $('b-quit-ok').onclick=async()=>{if(UI9)await relCur('quit');HOME=0;$('m-sent').classList.add('hide');lastDl=null;if(stream)stopCam();$('m-quit').classList.add('hide');S.sess=null;S.scans=[];S.dup=0;S.nok=0;save();render();scrollTo(0,0);fb('Inventaire quitté.','wa')};;
-$('wl').addEventListener('change',e=>{S.wl=e.target.value==='1';save();render();$('partiel').checked=false;$('useloc').checked=S.wl});
 $('autoocr').checked=S.ao!==false;$('autoocr').addEventListener('change',e=>{S.ao=e.target.checked;save()});
 S.mode='auto';
 $('b-man').onclick=()=>{ev('manuel');const d=$('setd');/* v12.0 : avant, après une liste « scannés ≠ comptés », ⌨️ ouvrait cette liste au lieu de la saisie */if(d)d.open=true;inp.scrollIntoView({block:'center'});inp.focus()};
 
-const toCSV=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
 const src=s=>s.m==1?'Saisi':s.m==2?'Texte':'QR';
 /* v7.3 : liste repliable des Galia du module en cours, l'operateur retire un Galia precis sans refaire le module (demande de Younes) */
 function mglDraw(){const s=S.sess,m=s&&!s.end&&s.cur>=0?smods()[s.cur]:null,id=m&&m.id,L=m&&m.st==='todo'&&m.pre!=null?S.scans.filter(x=>x.e===id).sort((a,b)=>b.t-a.t):[];
@@ -1168,24 +1129,9 @@ function mglDraw(){const s=S.sess,m=s&&!s.end&&s.cur>=0?smods()[s.cur]:null,id=m
   $('mgl-l').innerHTML=L.map(x=>`<li><span>${esc(x.g)} <small>${hhmm(x.t)} · ${src(x)}</small></span><button data-mg="${esc(x.g)}" aria-label="Retirer ${esc(x.g)}">✖</button></li>`).join('')}
 $('mgl-l').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(!b)return;const g=b.dataset.mg,id=curId(),i=S.scans.findIndex(x=>x.g===g&&x.e===id),z0=S.scans[i];if(i<0)return;
   if(!confirm(`Retirer ${g} du module ${id} ?`))return;S.scans.splice(i,1);ev('undo',{g,via:'gestion'});if(S.sess.on)scDel(z0);save();render();fb(`Retiré : ${g}`,'wa')});
-const scanCSV=()=>toCSV([['Shopstock','Rack','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[S.sess?S.sess.shop:'',S.sess?S.sess.rack:'',s.g,src(s),new Date(s.t).toISOString(),s.o])]);
-const scanCSVold=()=>S.wl?toCSV([['Emplacement','Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.e,s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]):toCSV([['Reference','N_Galia','Source','Heure','Operateur'],...S.scans.map(s=>[s.r||'',s.g,src(s),new Date(s.t).toISOString(),s.o])]);
-let dl=null;
-async function download(name,text,ta){
-  try{if(window.claude&&!dl)dl=await claude.use('downloads')}catch(e){}
-  if(dl){try{await dl.save({filename:name,data:text});return}catch(e){}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
-  ta.value=text;ta.classList.remove('hide');
-}
-async function copy(text,ta,btn){try{await navigator.clipboard.writeText(text);btn.textContent='Copié ✓';setTimeout(()=>btn.textContent=btn.dataset.t,1500)}catch(e){ta.value=text;ta.classList.remove('hide');ta.select()}}
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 $('b-xls').onclick=()=>exportXls();
-$('b-exp').onclick=()=>download(`scans_${(S.op||'zebra').replace(/\W/g,'')}_${stamp()}.csv`,scanCSV(),$('out'));
-$('b-cpy').dataset.t='Copier le CSV';$('b-cpy').onclick=e=>copy(scanCSV(),$('out'),e.target);
 $('b-undo').onclick=()=>{const l=S.scans[S.scans.length-1];if(!l||!S.sess||l.e!==curId()){fb('Rien à annuler dans ce module.','wa');return}S.scans.pop();ev('undo',{g:l.g});render();if(S.sess.on)scDel(l);fb(`Annulé : ${l.g}`,'wa');inp.focus()};
-$('b-clr').onclick=()=>$('m-clr').classList.remove('hide');
-$('b-clr-no').onclick=()=>{$('m-clr').classList.add('hide');inp.focus()};
-$('b-clr-ok').onclick=()=>{S.scans=[];S.loc='';S.dup=0;S.nok=0;save();render();$('m-clr').classList.add('hide');fb('Tous les scans ont été effacés.','wa')};
 
 /* ===== v4.0 : inventaire en ligne (Firebase : Auth + Firestore) =====
    inv/{id} = {no,dt,mode:'libre'|'reparti',mods,ops,shops,open,by} ; inv/{id}/m/{module} = verrou {op,uid,st,pre,n} ; inv/{id}/g/{galia} = scan {g,e,op,uid,src,rt}
@@ -2681,7 +2627,7 @@ function drawSimu(){if(!$('a-simu'))return;const sh=SUO.filter(s=>SU.sh.includes
     <div class="hint" style="margin-top:4px">☁️ Firebase ≈ ${wp} % des écritures gratuites du jour${wp>=80?' · <b style="color:var(--ko)">⚠️ trop près de la limite</b>':''}</div></div>`;
   const NS=[4,6,8,10,12,14,16,20],pts=NS.map(n=>[n,smDur(sh,n)/60e3]),mx=Math.max(...pts.map(p=>p[1])),X=n=>24+(n-4)/16*300,Y=v=>170-v/mx*140;
   $('sm-cv').innerHTML=`<div class="hint" style="margin:8px 0 2px;font-weight:700">Durée selon le nombre d'opérateurs</div><svg viewBox="0 0 350 200" style="width:100%;max-width:420px"><polyline fill="none" stroke="#1F8A70" stroke-width="3" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${p[0]===N?6:4}" fill="${p[0]===N?'#F4A300':'#1F8A70'}"/><text x="${X(p[0])}" y="${Y(p[1])-9}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${suDur(p[1]*60e3).replace(' h ','h').replace(' min','′')}</text><text x="${X(p[0])}" y="192" text-anchor="middle" font-size="11" fill="#777">${p[0]}</text>`).join('')}</svg>`;
-  $('sm-src').innerHTML=SML?`🧠 Appris sur <b>${SML.n} inventaire${SML.n>1?'s':''}</b> · dernier le ${hdd(SML.last)} · vitesse ${f1(SML.v)} s / Galia de présence · précision ± ${Math.round(SML.prec)} %`:`🧠 Pas encore d'inventaire clôturé sur ce téléphone : valeurs du 12/12 (vitesse ${f1(SM_V)} s / Galia de présence). Ouvrez 📚 Historique une fois pour apprendre.`;
+  $('sm-src').innerHTML=SML?`🧠 Appris sur <b>${SML.n} inventaire${SML.n>1?'s':''}</b> · dernier le ${hdd(SML.last)} · vitesse ${f1(SML.v)} s / Galia de présence · précision ± ${Math.round(SML.prec)} %`:`🧠 Pas encore d'inventaire clôturé sur ce téléphone : valeurs de départ (vitesse ${f1(SM_V)} s / Galia de présence). Ouvrez « Historique et Excel » une fois pour apprendre.`;
   window.__smLast={N,D,G:d.G,M:d.M,v:d.v}}
 $('a-simu').addEventListener('toggle',()=>{if($('a-simu').open){drawSimu();smLearn().then(()=>{drawSimu();suHist()})}});
 let SUH=0;async function suHist(){if(SUH||!isAdm()||!FX)return;SUH=1;try{if(!HIST)await loadHist()}catch(e){}SUH=2;await smLearn();drawSimu()}
@@ -3562,7 +3508,7 @@ function home0(){const e=$('hm0'),c=$('nvc');if(!UI9||!e||!c)return;rkPark();con
   const tl=(id,ic,t,sm)=>`<button class="tl9" id="${id}"><i>${ic}</i><span><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span></button>`,sub=lv.length?T9("Rejoignez l'inventaire en cours",'دخل للانفونتير اللي خدام'):T9("Pas d'inventaire lancé",'ما كاين حتى لانفونتير');
   e.classList.remove('hide');e.innerHTML='<div id="mi-h0"></div>'+tl('h0-plan','🗺️',T9('Plan des modules','بلان ديال الموديلات'),sub)+tl('h0-qc','🔎',T9('Contrôle qualité','كونترول ديال الجودة'),T9("après la fin de l'inventaire",'من بعد ما يسالي لانفونتير'))+
     tl('h0-res','📊',T9('Mon résultat','النتيجة ديالي'),(last?`${sc1(last.s)} s/Galia · `:'')+T9('🎓 ma fiche de formation','🎓 فيش التكوين ديالي'))+tl('h0-rk','🏆',T9('Classement des inventoristes','الترتيب ديال لانفونتوريست'),'')+
-    tl('h0-fm','📝',T9('Inventaire sans admin','لانفونتير بلا أدمين'),T9('choisir soi-même le stock et les modules','ختار بوحدك الستوك والموديلات'))+
+    
     tl('h0-tr','🎓',T9('Entraînement','تدريب'),T9("rien n'est envoyé ni compté",'والو ما كيتصيفط ولا كيتحسب'))+`<div id="h0-out"></div>`;
   $('h0-out').before($('rkw'));try{miTiles()}catch(e){}}
 function drawHome(){const e=$('v-home'),s=S.sess;if(!s)return;rkPark();const m=ui9Busy(),p=myPerf(),q=s.on?qcList():[],dn=smods().filter(x=>x.st!=='todo').length;let o='';
@@ -3662,79 +3608,7 @@ async function exportXls(){
   if(lastDl&&lastDl.key===key){sentCard(lastDl.name,txt,true);return}
   dlBlob(blob,name);lastDl={key,name};sentCard(name,txt,false);fb(`Rapport enregistré : ${name}`,'ok')}
 
-/* ---- Rapport ---- */
-let SC=[],SAP={head:[],rows:[]},R=[],filt='Tous';
-function parseText(t){
-  t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';
-  const d=[';','\t',',','|'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
-  const out=[];let row=[],cur='',q=false;
-  for(let i=0;i<t.length;i++){const c=t[i];
-    if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
-    else if(c==='"')q=true;else if(c===d){row.push(cur);cur=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}
-  if(cur||row.length){row.push(cur);out.push(row)}
-  return out.filter(r=>r.some(c=>String(c).trim()!==''));
-}
-function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();
-  if(/\.xlsx?$/i.test(f.name)){r.onload=()=>{try{if(!window.XLSX)throw new Error('xlsx');const wb=XLSX.read(r.result,{type:'array'});res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}))}catch(e){rej(e)}};r.onerror=rej;r.readAsArrayBuffer(f)}
-  else{r.onload=()=>res(parseText(r.result));r.onerror=rej;r.readAsText(f)}})}
-function scansFromRows(rows){
-  const h=rows[0].map(x=>String(x).toLowerCase());let ie=h.findIndex(x=>x.includes('empl')),ig=h.findIndex(x=>x.includes('galia'));
-  const hdr=ig>=0;const body=hdr?rows.slice(1):rows;if(!hdr){ie=0;ig=1}
-  const ir=h.findIndex(x=>x.startsWith('ref'));return body.map(r=>({e:ie>=0?normE(r[ie]):'',g:normG(r[ig])||(/^(400\d{6}|0\d{8})$/.test(String(r[ig]).trim())?String(r[ig]).trim():''),r:ir>=0?r[ir]:''})).filter(s=>s.g);
-}
-function setScans(list,label){const seen=new Set();SC=list.filter(s=>!seen.has(keyG(s.g))&&seen.add(keyG(s.g)));$('i-scan').textContent=`${SC.length} Galia chargés (${label}).`}
-$('b-local').onclick=()=>setScans(S.scans.map(s=>({e:s.e,g:s.g,r:s.r||''})),'cet appareil');
-$('f-scan').onchange=async e=>{let all=[];for(const f of e.target.files){try{all=all.concat(scansFromRows(await readFile(f)))}catch(x){}}setScans(all,`${e.target.files.length} fichier(s)`)};
-function guess(head,rows,tests){
-  for(const t of tests){const i=head.findIndex(h=>t.test(String(h)));if(i>=0)return i}
-  return -1;
-}
-function setSAP(rows,label){
-  if(!rows.length){$('i-sap').textContent='Fichier vide.';return}
-  const head=rows[0].map((h,i)=>String(h).trim()||`Colonne ${i+1}`);SAP={head,rows:rows.slice(1)};
-  let ig=guess(head,SAP.rows,[/galia/i,/^(um|hu|su)$/i,/unit[ée]? de manut|handling unit|storage unit|n.?\s?um/i]);
-  if(ig<0){ig=head.findIndex((_,i)=>SAP.rows.slice(0,30).filter(r=>/^(S?0*400\d{6,}|S\d{6,})$/i.test(String(r[i]).trim())).length>=Math.min(5,SAP.rows.length*.5))}
-  const ir=guess(head,SAP.rows,[/^r[ée]f/i,/article|material|mat[ée]riel/i]);
-  const ie=guess(head,SAP.rows,[/empl/i,/storage bin|bin|casier/i]);
-  for(const [id,idx] of [['m-g',ig],['m-r',ir],['m-e',ie]]){$(id).innerHTML='<option value="-1">(aucune)</option>'+head.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');$(id).value=String(idx)}
-  $('map').classList.remove('hide');$('i-sap').textContent=`${SAP.rows.length} lignes SAP (${label}). Vérifiez les colonnes ci-dessus.`;
-}
-$('f-sap').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setSAP(await readFile(f),f.name)}catch(x){$('i-sap').textContent=/xlsx?$/i.test(f.name)?'Lecture .xlsx impossible ici : enregistrez l\'export en CSV puis réessayez.':'Fichier illisible.'}};
-const ST={OK:['OK','t-ok'],ME:['Mauvais emplacement','t-wa'],MA:['Manquant','t-ko'],AB:['Absent de SAP','t-vi']};
-$('b-cmp').onclick=()=>{
-  if(!SC.length){$('i-scan').textContent='Chargez d\'abord les scans.';return}
-  const ig=+$('m-g').value,ir=+$('m-r').value,ie=+$('m-e').value;
-  if(ig<0){$('i-sap').textContent='Choisissez la colonne N° Galia / UM.';return}
-  const sap=new Map();const gSap=v=>{const s=String(v??'').trim();const d=s.replace(/\D/g,'');return normG(s)||(d.length>=6?d:'')};
-  for(const r of SAP.rows){const g=gSap(r[ig]);if(g)sap.set(keyG(g),{g,r:ir>=0?r[ir]:'',e:ie>=0?normE(r[ie]):''})}
-  const useLoc=$('useloc').checked&&SC.some(s=>s.e);const locs=new Set(SC.map(s=>s.e));const part=useLoc&&$('partiel').checked;R=[];
-  for(const s of SC){const x=sap.get(keyG(s.g));
-    if(!x)R.push({s:'AB',g:s.g,r:s.r||'',es:s.e,ea:''});
-    else R.push({s:(!useLoc||!x.e||x.e===s.e)?'OK':'ME',g:s.g,r:x.r||s.r||'',es:s.e,ea:x.e})}
-  const scanned=new Set(SC.map(s=>keyG(s.g)));
-  for(const [k,x] of sap){if(scanned.has(k))continue;if(part&&!locs.has(x.e))continue;R.push({s:'MA',g:x.g,r:x.r,es:'',ea:x.e})}
-  const order={MA:0,ME:1,AB:2,OK:3};R.sort((a,b)=>order[a.s]-order[b.s]||String(a.ea||a.es).localeCompare(String(b.ea||b.es)));
-  const n=k=>R.filter(x=>x.s===k).length,base=n('OK')+n('ME')+n('MA');
-  $('r-ok').textContent=n('OK');$('r-me').textContent=n('ME');$('r-ma').textContent=n('MA');$('r-ab').textContent=n('AB');
-  $('r-f').textContent=base?(n('OK')/base*100).toFixed(1).replace('.',',')+' %':'—';
-  filt='Tous';drawR();$('res').classList.remove('hide');
-};
-function drawR(){
-  $('chips').innerHTML=['Tous','MA','ME','AB','OK'].map(k=>`<button data-k="${k}" class="${filt===k?'on':''}">${k==='Tous'?'Tous':ST[k][0]} (${k==='Tous'?R.length:R.filter(x=>x.s===k).length})</button>`).join('');
-  const rows=R.filter(x=>filt==='Tous'||x.s===filt).slice(0,2000);
-  $('rt').innerHTML=rows.map(x=>`<tr><td data-l="Statut"><span class="tag ${ST[x.s][1]}">${ST[x.s][0]}</span></td><td data-l="N° Galia"><b>${esc(x.g)}</b></td><td data-l="Référence">${esc(x.r)}</td><td data-l="Empl. scanné">${esc(x.es)}</td><td data-l="Empl. SAP">${esc(x.ea)}</td></tr>`).join('');
-}
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.k;drawR()}});
-const repCSV=()=>toCSV([['Statut','N_Galia','Reference_SAP','Empl_scanne','Empl_SAP'],...R.map(x=>[ST[x.s][0],x.g,x.r,x.es,x.ea])]);
-$('b-rexp').onclick=()=>download(`rapport_ecarts_${stamp()}.csv`,repCSV(),$('rout'));
-$('b-rcpy').dataset.t='Copier le rapport';$('b-rcpy').onclick=e=>copy(repCSV(),$('rout'),e.target);
-$('b-demo').onclick=()=>{
-  setScans([['J31C','400147466'],['J31C','400160224'],['J31C','400160225'],['J31B','400147760'],['J31B','400147759'],['J31A','400146815'],['J31A','400146814'],['J31A','400132225'],['J31A','400199001']].map(([e,g])=>({e,g})),'exemple');
-  setSAP([['N° UM','Article','Emplacement','Quantité'],['400147466','EXEMPLE-REF-01','J31C','60'],['400160224','EXEMPLE-REF-02','J31C','72'],['400160225','EXEMPLE-REF-03','J31C','120'],['400147760','EXEMPLE-REF-04','J31B','60'],['400147759','EXEMPLE-REF-04','J31B','60'],['400146815','EXEMPLE-REF-05','J31A','60'],['400146814','EXEMPLE-REF-05','J31A','60'],['400132225','EXEMPLE-REF-06','J30C','60'],['400147761','EXEMPLE-REF-05','J31A','60']],'exemple fictif');
-  $('b-cmp').click();
-};
-
+/* v14.7 : onglet « Rapport d'écarts » SAP retiré (masqué depuis la v3.0 ; la comparaison SAP se fait dans l'Excel du bureau) */
 
 /* ---- Caméra ---- */
 let ZX=null,zxTried=false;
@@ -3756,7 +3630,6 @@ function process(codes){
   const gs=codes.filter(c=>normG(c.t)),refs=codes.filter(c=>isRef(c.t));
   {const rk=codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&rackMod(c.t));for(const c of rk){const n=!recent.has(c.t);recent.set(c.t,now);if(n)handle(c.t)}
    if(S.sess&&!S.sess.end&&S.sess.cur<0)for(const c of codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&!rackMod(c.t))){const n=!recent.has(c.t);recent.set(c.t,now);if(n){ev('qrinc',{raw:String(c.t).slice(0,60)});fb(`QR lu : « ${String(c.t).slice(0,60)} » : module non reconnu. Envoyez une capture à l'admin.`,'wa')}}}
-  if(S.wl){const locs=codes.filter(c=>!normG(c.t)&&!isRef(c.t)&&isLoc(c.t));for(const c of locs){const n=!recent.has(c.t);recent.set(c.t,now);if(n)handle(c.t)}}
   for(const c of gs){
     let best=null,d=1e9;for(const r of refs){const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<d&&dd<8*Math.max(r.q||0,c.q||0,20)){d=dd;best=r}}
     const k=normG(c.t);
@@ -3929,10 +3802,10 @@ async function fullOcr(){
   if(aBusy||!stream||!$('autoocr').checked)return;const now=Date.now();if(now-aLast<(D.light?3000:1200))return;
   aBusy=true;aLast=now;const crop=frameCrop();
   try{const g=pickGalia(await ocrRead(crop,'11'));if(g)accept(g,'',crop)}catch(e){}finally{aBusy=false}}
-function route(){$('v-rap').classList.add('hide');view();return;const r=location.hash==='#rapport';$('v-scan').classList.toggle('hide',r);$('v-rap').classList.toggle('hide',!r);$('n-scan').classList.toggle('on',!r);$('n-rap').classList.toggle('on',r);if(!r&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),50)}
+function route(){view()}/* v14.7 : plus d'onglet SAP */
 addEventListener('hashchange',route);route();render();importAssign();
 if(ss.get('inv_reopen')){const o=ss.get('inv_reopen');ss.set('inv_reopen','');if(o==='1'&&ss.get('inv_admin')==='1')openAdmin()}
-else if(TVL)tvInit();else if(ADML&&!adminOpen&&!S.sess&&!S.online&&!S.assign)$('b-admin').click();/* v7.11 : lien admin → admin ouvert tout de suite (connexion Firebase) */$('useloc').checked=!!S.wl;
+else if(TVL)tvInit();else if(ADML&&!adminOpen&&!S.sess&&!S.online&&!S.assign)$('b-admin').click();/* v7.11 : lien admin → admin ouvert tout de suite (connexion Firebase) */
 /* ===== v5.0 : écrans opérateur en arabe (« mix » : arabe simple + mots de l'usine ; الجرد → لانفونتير). L'admin reste en français.
    Traduction à l'affichage : un observateur traduit les textes français des écrans opérateur (exact AR_X puis motifs AR_R). ===== */
 const AR_X={'⭐ Conseillé pour vous':'⭐ مقترح ليك','📤 Conseil envoyé aux téléphones':'📤 النصيحة تصيفطات للتيليفونات',/* v10.9 ④ */
@@ -4668,7 +4541,7 @@ function start12(){const e=$('hm0'),c=$('nvc');if(!e||!c)return;rkPark();const a
   set12('u12',FM&&!asg?`<button type="button" class="h12" data-a12="start" aria-label="${T9('Maison','الدار')}">${I12('home',30)}</button><span class="n">${TRN?T9('Entraînement','تدريب'):T9('Inventaire sans admin','لانفونتير بلا أدمين')}</span>`:`<span class="who12"><span class="n"><bdi>${esc(nc12(S.op))}</bdi></span>${accOn()&&!asg&&!S.sess?`<button type="button" class="cp12" data-a12="cpt">${S.op?T9('Changer','بدّل'):T9('Choisir mon compte','ختار الكونط ديالي')}</button>`:''}</span><button type="button" data-a12="lang" aria-label="${T9('Langue','اللغة')}"><span${AR9()?'':' style="color:#f6c400"'}>FR</span>  |  <span${AR9()?' style="color:#f6c400"':''}>ع</span></button>`);
   const who=String(S.op||'').trim().toLowerCase(),hs=who&&scoreHist()[who]?(scoreHist()[who].h||[]):[],l=hs[hs.length-1];
   const sp=(OPS&&OPS.sp)||{},pl=Object.keys(sp).length&&(!S.op||Object.keys(sp).some(n=>nmk(n)===nmk(S.op))),pb=w12('@pil','flag',T9('Piloter un inventaire','سيّر لانفونتير'));
-  const h=`<div class="li12"><div id="mi-h0"></div>${pl?pb:''}${w12('h0-res','bar',T9('Mon résultat','النتيجة ديالي'),l?sb12(l.s):'')}${w12('h0-rk','cup',T9('Classement','الترتيب'),plc12())}<div id="h0-out"></div><details id="h0-plus"><summary>${T9('Plus','كثر')}</summary>${w12('h0-tr','key',T9('Entraînement<small>rien n\'est envoyé ni compté</small>','تدريب<small>والو ما كيتصيفط ولا كيتحسب</small>'))}${w12('h0-fm','chk',T9('Inventaire sans admin','لانفونتير بلا أدمين'))}${rfr12()}${ver12()}</details></div>`;
+  const h=`<div class="li12"><div id="mi-h0"></div>${pl?pb:''}${w12('h0-res','bar',T9('Mon résultat','النتيجة ديالي'),l?sb12(l.s):'')}${w12('h0-rk','cup',T9('Classement','الترتيب'),plc12())}<div id="h0-out"></div><details id="h0-plus"><summary>${T9('Plus','كثر')}</summary>${w12('h0-tr','key',T9('Entraînement<small>rien n\'est envoyé ni compté</small>','تدريب<small>والو ما كيتصيفط ولا كيتحسب</small>'))}${rfr12()}${ver12()}</details></div>`;
   e.classList.toggle('hide',!!FM||asg);if(HO12!==h||!$('h0-out')){HO12=h;const o=$('h0-plus')&&$('h0-plus').open;e.innerHTML=h;if(o)$('h0-plus').open=true}try{miTiles()}catch(x){}}
 function live12(){const e=$('lv');if(!lvOn()||FM){e.classList.add('hide');return}e.classList.remove('hide');if(!LVT&&!LVW)lvLoad();const nm=S.op||'',ac=accOn(),keep=$('lv-nm')?$('lv-nm').value:'';let h;
   if(!LV)h=`<div class="he12">${he12(T9('Un instant','شوية'),T9('Recherche','كنقلبو'),T9("d'un inventaire lancé",'على شي لانفونتير خدام'),'','m')}</div>`;

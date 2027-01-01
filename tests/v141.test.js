@@ -19,8 +19,8 @@ test('changer de compte sur l\'accueil', {timeout:90000}, async t => {
   /* bon PIN : nouveau nom partout, et il peut piloter */
   await p.fill('#pn-p','43210');await p.waitForSelector('[data-a12="pil"]:visible');assert.match(await p.innerText('#u12'),/Karim Alaoui/i);if(SHOT)await p.screenshot({path:SHOT+'/v141_apres.png'});
   await p.reload();await p.waitForSelector('[data-a12="cpt"]:visible',{timeout:20000});assert.equal(await p.evaluate(()=>__on.S().op),'Karim Alaoui');
-  /* pas pendant un inventaire sans admin */
-  await p.evaluate(()=>{document.getElementById('h0-plus').open=true});await A(p,'h0-fm').catch(()=>p.click('#h0-fm'));await p.waitForTimeout(400);assert.equal(await p.locator('[data-a12="cpt"]:visible').count(),0);assert.deepEqual(p.err,[]);
+  /* pas pendant un entraînement (v14.7 : « Inventaire sans admin » retiré) */
+  await p.evaluate(()=>{document.getElementById('h0-plus').open=true});await A(p,'h0-tr').catch(()=>p.click('#h0-tr'));await p.waitForTimeout(400);assert.equal(await p.locator('[data-a12="cpt"]:visible').count(),0);assert.deepEqual(p.err,[]);
 });
 
 test('nom long, arabe, et sans comptes', {timeout:90000}, async t => {
