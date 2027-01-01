@@ -8,7 +8,7 @@ const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const txt=(p,sel,re)=>p.waitForFunction(([s,r])=>new RegExp(r).test((document.querySelector(s)||{}).textContent||''),[sel,re.source],{timeout:20000});
 
 test('pastille, cache, objectif 5 s, libellés', () => {
-  assert.match(H,/<span class="ver" id="ver">v1[0-9]\.\d+ · \d\d\/12\/2026<\/span>/);
+  assert.match(H,/<span class="ver" id="ver">v1[0-9]\.\d+ · \d\d\/\d\d\/20\d\d<\/span>/);
   assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[0-9]\.\d+/);
   assert.match(H,/const KPI_OBJ=5\b/);
   assert.match(H,/<small>👷 Vitesse moyenne de l'équipe<\/small>/,'tuile TV');
