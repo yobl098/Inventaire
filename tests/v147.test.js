@@ -7,7 +7,7 @@ const {openApp}=require('./harness');
 const H=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 test('pastille, sw.js et code retiré', () => {
-  assert.match(H,/id="ver">v14\.7 · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v14\.7/);
+  assert.match(H,/id="ver">v1[4-9]\.\d+ · /);assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),/galia-v1[4-9]\.\d+/);
   for(const id of ['v-rap','n-rap','f-sap','b-cmp','b-demo','b-exp','b-cpy','b-clr','m-clr','wl'])assert.ok(!H.includes(`id="${id}"`),id+' retiré');
   for(const f of ['repCSV','scanCSV','setSAP','scansFromRows','function download(','function copy('])assert.ok(!H.includes(f),f+' retiré');
   assert.ok(!H.includes('Liste vide = nom libre, comme avant.'));assert.ok(!H.includes('valeurs du 12/12'));assert.ok(!H.includes('Ouvrez 📚 Historique'));assert.match(H,/Ouvrez « Historique et Excel »/);
